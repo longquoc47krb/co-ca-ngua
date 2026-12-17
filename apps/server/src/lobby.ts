@@ -1,0 +1,416 @@
+import { randomInt, randomUUID } from 'node:crypto';
+import { RULE_PRESETS, type BotLevel, type RulePreset, type Seat } from '@ccn/engine';
+import { config } from './config.js';
+import { MatchRuntime, type Emitter, type MatchResult, type MatchSeat } from './match.js';
+import type { Store } from './store.js';
+
+export interface Player { userId: string; pid: string; name: string }
+export type RoomStatus = 'LOBBY' | 'READY_CHECK' | 'PLAYING' | 'CLOSED';
+
+export interface Slot {
+  seat: Seat;
+  kind: 'human' | 'bot';
+  userId?: string;
+  pid?: string;
+  name: string;
+  level: BotLevel;
+  ready: boolean;
+  online: boolean;
+  offlineSince?: number;
+}
+
+export interface RoomSettings {
+  rulePreset: RulePreset;
+  mapId: string;
+  isPrivate: boolean;
+  maxPlayers: number;
+  stopOnFirstWinner: boolean;
+}
+
+export interface Room {
+  id: string;
+  inviteCode: string;
+  name: string;
+  hostUserId: string;
+  settings: RoomSettings;
+  slots: (Slot | null)[]; // theo chỉ số ghế 0..3
+  status: RoomStatus;
+  readyDeadline?: number;
+  readyTimer?: NodeJS.Timeout;
+  closedTimer?: NodeJS.Timeout;
+  match?: MatchRuntime;
+  rematch: Set<string>;
+  createdAt: number;
+}
+
+export class LobbyError extends Error {
+  constructor(public code: string, message: string) { super(message); }
+}
+
+/** Thứ tự cấp ghế: 2 người ngồi đối diện */
+const SEAT_ORDER: Seat[] = [0, 2, 1, 3];
+const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+export interface LobbyHooks {
+  toRoom: Emitter['toRoom'];
+  toUser(userId: string, event: string, payload: unknown): void;
+  joinSocketRoom(userId: string, roomId: string): void;
+  leaveSocketRoom(userId: string, roomId: string): void;
+}
+
+export class Lobby {
+  rooms = new Map<string, Room>();
+  private byCode = new Map<string, string>();
+  private userRoom = new Map<string, string>();
+  private sweeper: NodeJS.Timeout;
+
+  constructor(private hooks: LobbyHooks, private store: Store) {
+    this.sweeper = setInterval(() => this.sweep(), 15_000);
+    this.sweeper.unref();
+  }
+
+  // ---------- truy vấn ----------
+  roomOf(userId: string): Room | undefined {
+    const id = this.userRoom.get(userId);
+    return id ? this.rooms.get(id) : undefined;
+  }
+  getRoom(roomId: string): Room {
+    const r = this.rooms.get(roomId);
+    if (!r) throw new LobbyError('ROOM_NOT_FOUND', 'Không tìm thấy phòng');
+    return r;
+  }
+
+  view(room: Room) {
+    return {
+      roomId: room.id,
+      inviteCode: room.inviteCode,
+      name: room.name,
+      hostPid: room.slots.find((s) => s?.userId === room.hostUserId)?.pid ?? null,
+      status: room.status,
+      settings: room.settings,
+      readyDeadline: room.readyDeadline ?? null,
+      matchId: room.match?.id ?? null,
+      seats: room.slots.map((s, seat) =>
+        s
+          ? { seat, kind: s.kind, pid: s.pid, name: s.name, level: s.kind === 'bot' ? s.level : undefined, ready: s.ready, online: s.online }
+          : { seat, empty: this.allowedSeats(room).includes(seat as Seat) ? 'open' : 'closed' },
+      ),
+    };
+  }
+  private allowedSeats(room: Room): Seat[] { return SEAT_ORDER.slice(0, room.settings.maxPlayers); }
+  private push(room: Room) { this.hooks.toRoom(room.id, 'room:state', this.view(room)); }
+
+  list(mode?: string, page = 0) {
+    const open = [...this.rooms.values()].filter(
+      (r) => !r.settings.isPrivate && r.status === 'LOBBY' && this.allowedSeats(r).some((s) => !r.slots[s]),
+    );
+    open.sort((a, b) => b.createdAt - a.createdAt);
+    const per = 20;
+    return {
+      total: open.length,
+      rooms: open.slice(page * per, page * per + per).map((r) => ({
+        roomId: r.id, inviteCode: r.inviteCode, name: r.name,
+        players: r.slots.filter(Boolean).length, maxPlayers: r.settings.maxPlayers,
+        rulePreset: r.settings.rulePreset, mapId: r.settings.mapId,
+      })),
+    };
+  }
+
+  // ---------- phòng ----------
+  create(p: Player, opts: Partial<RoomSettings> & { name?: string }): Room {
+    if (this.roomOf(p.userId)) throw new LobbyError('ALREADY_IN_ROOM', 'Bạn đang ở trong một phòng');
+    let code = '';
+    do { code = Array.from({ length: 6 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join(''); } while (this.byCode.has(code));
+    const room: Room = {
+      id: randomUUID(),
+      inviteCode: code,
+      name: (opts.name ?? `Phòng của ${p.name}`).slice(0, 30),
+      hostUserId: p.userId,
+      settings: {
+        rulePreset: opts.rulePreset ?? 'chuan-viet',
+        mapId: 'san-dinh',
+        isPrivate: opts.isPrivate ?? false,
+        maxPlayers: Math.min(4, Math.max(2, opts.maxPlayers ?? 4)),
+        stopOnFirstWinner: opts.stopOnFirstWinner ?? false,
+      },
+      slots: [null, null, null, null],
+      status: 'LOBBY',
+      rematch: new Set(),
+      createdAt: Date.now(),
+    };
+    this.rooms.set(room.id, room);
+    this.byCode.set(code, room.id);
+    this.seatHuman(room, p);
+    this.push(room);
+    return room;
+  }
+
+  private seatHuman(room: Room, p: Player): Slot {
+    const seat = this.allowedSeats(room).find((s) => !room.slots[s]);
+    if (seat === undefined) throw new LobbyError('ROOM_FULL', 'Phòng đã đủ người');
+    const slot: Slot = { seat, kind: 'human', userId: p.userId, pid: p.pid, name: p.name, level: 'easy', ready: false, online: true };
+    room.slots[seat] = slot;
+    this.userRoom.set(p.userId, room.id);
+    this.hooks.joinSocketRoom(p.userId, room.id);
+    return slot;
+  }
+
+  join(p: Player, target: { inviteCode?: string; roomId?: string }): Room {
+    const existing = this.roomOf(p.userId);
+    if (existing) {
+      if (existing.id === target.roomId || existing.inviteCode === target.inviteCode?.toUpperCase()) return existing;
+      throw new LobbyError('ALREADY_IN_ROOM', 'Bạn đang ở trong một phòng khác');
+    }
+    const id = target.roomId ?? this.byCode.get((target.inviteCode ?? '').trim().toUpperCase());
+    const room = id ? this.rooms.get(id) : undefined;
+    if (!room) throw new LobbyError('ROOM_NOT_FOUND', 'Không tìm thấy phòng');
+    if (room.status === 'PLAYING') throw new LobbyError('MATCH_STARTED', 'Trận đã bắt đầu');
+    if (room.status !== 'LOBBY') throw new LobbyError('ROOM_BUSY', 'Phòng đang chuẩn bị, thử lại sau');
+    this.seatHuman(room, p);
+    this.push(room);
+    return room;
+  }
+
+  leave(userId: string) {
+    const room = this.roomOf(userId);
+    if (!room) return;
+    const seat = room.slots.findIndex((s) => s?.userId === userId) as Seat;
+    if (room.status === 'PLAYING' && room.match && !room.match.ended) room.match.forfeit(userId);
+    // sau forfeit, trận có thể đã kết thúc và đặt room về CLOSED
+    room.slots[seat] = null;
+    this.userRoom.delete(userId);
+    this.hooks.leaveSocketRoom(userId, room.id);
+    room.rematch.delete(userId);
+    this.afterRemoval(room, userId);
+  }
+
+  private afterRemoval(room: Room, leftUserId: string) {
+    const humans = room.slots.filter((s) => s?.kind === 'human');
+    if (humans.length === 0) return this.destroy(room);
+    if (room.hostUserId === leftUserId) room.hostUserId = humans[0]!.userId!;
+    if (room.status === 'READY_CHECK') this.cancelReady(room);
+    this.push(room);
+  }
+
+  destroy(room: Room) {
+    if (room.readyTimer) clearTimeout(room.readyTimer);
+    if (room.closedTimer) clearTimeout(room.closedTimer);
+    room.match?.destroy();
+    for (const s of room.slots) if (s?.userId) { this.userRoom.delete(s.userId); this.hooks.leaveSocketRoom(s.userId, room.id); }
+    this.rooms.delete(room.id);
+    this.byCode.delete(room.inviteCode);
+  }
+
+  private requireHost(room: Room, userId: string) {
+    if (room.hostUserId !== userId) throw new LobbyError('NOT_HOST', 'Chỉ chủ phòng làm được việc này');
+    if (room.status !== 'LOBBY') throw new LobbyError('ROOM_BUSY', 'Chỉ làm được khi phòng ở sảnh chờ');
+  }
+
+  settings(userId: string, patch: Partial<RoomSettings>) {
+    const room = this.roomOf(userId);
+    if (!room) throw new LobbyError('ROOM_NOT_FOUND', 'Bạn chưa ở trong phòng');
+    this.requireHost(room, userId);
+    if (patch.maxPlayers !== undefined) {
+      const mp = Math.min(4, Math.max(2, patch.maxPlayers));
+      const allowed = SEAT_ORDER.slice(0, mp);
+      if (room.slots.some((s, i) => s && !allowed.includes(i as Seat))) throw new LobbyError('SEATS_TAKEN', 'Có người đang ngồi ghế sẽ bị đóng');
+      room.settings.maxPlayers = mp;
+    }
+    if (patch.rulePreset && RULE_PRESETS[patch.rulePreset]) room.settings.rulePreset = patch.rulePreset;
+    if (patch.isPrivate !== undefined) room.settings.isPrivate = patch.isPrivate;
+    if (patch.stopOnFirstWinner !== undefined) room.settings.stopOnFirstWinner = patch.stopOnFirstWinner;
+    for (const s of room.slots) if (s) s.ready = false;
+    this.push(room);
+  }
+
+  addBot(userId: string, level: BotLevel = 'easy', seatWanted?: Seat) {
+    const room = this.roomOf(userId);
+    if (!room) throw new LobbyError('ROOM_NOT_FOUND', 'Bạn chưa ở trong phòng');
+    this.requireHost(room, userId);
+    const allowed = this.allowedSeats(room);
+    const seat = seatWanted !== undefined && allowed.includes(seatWanted) && !room.slots[seatWanted] ? seatWanted : allowed.find((s) => !room.slots[s]);
+    if (seat === undefined) throw new LobbyError('ROOM_FULL', 'Hết ghế trống');
+    room.slots[seat] = { seat, kind: 'bot', name: `Máy ${level === 'easy' ? 'Dễ' : 'Vừa'} ${seat + 1}`, level, ready: true, online: true };
+    this.push(room);
+  }
+
+  kick(userId: string, seat: Seat) {
+    const room = this.roomOf(userId);
+    if (!room) throw new LobbyError('ROOM_NOT_FOUND', 'Bạn chưa ở trong phòng');
+    this.requireHost(room, userId);
+    const s = room.slots[seat];
+    if (!s) return;
+    if (s.userId === userId) throw new LobbyError('ILLEGAL_ACTION', 'Không thể tự đuổi mình');
+    room.slots[seat] = null;
+    if (s.userId) {
+      this.userRoom.delete(s.userId);
+      this.hooks.toUser(s.userId, 'room:kicked', { roomId: room.id });
+      this.hooks.leaveSocketRoom(s.userId, room.id);
+    }
+    this.push(room);
+  }
+
+  ready(userId: string, ready: boolean) {
+    const room = this.roomOf(userId);
+    if (!room) throw new LobbyError('ROOM_NOT_FOUND', 'Bạn chưa ở trong phòng');
+    const slot = room.slots.find((s) => s?.userId === userId);
+    if (!slot) return;
+    slot.ready = ready;
+    this.push(room);
+    if (room.status === 'READY_CHECK' && room.slots.every((s) => !s || s.ready)) this.startMatch(room);
+  }
+
+  // ---------- bắt đầu trận ----------
+  requestStart(userId: string) {
+    const room = this.roomOf(userId);
+    if (!room) throw new LobbyError('ROOM_NOT_FOUND', 'Bạn chưa ở trong phòng');
+    this.requireHost(room, userId);
+    const filled = room.slots.filter(Boolean);
+    if (filled.length < 2) throw new LobbyError('NOT_ENOUGH_PLAYERS', 'Cần ít nhất 2 người chơi (thêm máy nếu muốn)');
+    for (const s of filled) if (s!.kind === 'bot' || s!.userId === userId) s!.ready = true;
+    const humans = filled.filter((s) => s!.kind === 'human');
+    if (humans.every((s) => s!.ready)) return this.startMatch(room);
+    room.status = 'READY_CHECK';
+    room.readyDeadline = Date.now() + config.readyCheckSec * 1000;
+    room.readyTimer = setTimeout(() => this.readyTimeout(room), config.readyCheckSec * 1000);
+    this.push(room);
+  }
+
+  private readyTimeout(room: Room) {
+    if (room.status !== 'READY_CHECK') return;
+    for (let i = 0; i < 4; i++) {
+      const s = room.slots[i];
+      if (s && s.kind === 'human' && !s.ready) {
+        room.slots[i] = null;
+        this.userRoom.delete(s.userId!);
+        this.hooks.toUser(s.userId!, 'room:kicked', { roomId: room.id, reason: 'Không bấm Sẵn sàng' });
+        this.hooks.leaveSocketRoom(s.userId!, room.id);
+      }
+    }
+    this.cancelReady(room);
+    this.push(room);
+  }
+
+  private cancelReady(room: Room) {
+    if (room.readyTimer) clearTimeout(room.readyTimer);
+    room.readyTimer = undefined;
+    room.readyDeadline = undefined;
+    room.status = 'LOBBY';
+    for (const s of room.slots) if (s && s.kind === 'human') s.ready = false;
+  }
+
+  private startMatch(room: Room) {
+    if (room.readyTimer) clearTimeout(room.readyTimer);
+    room.readyTimer = undefined; room.readyDeadline = undefined;
+    const seats: MatchSeat[] = room.slots.filter((s): s is Slot => !!s).map((s) => ({
+      seat: s.seat, userId: s.userId, pid: s.pid, name: s.name, kind: s.kind, level: s.level,
+      status: s.kind === 'bot' ? 'bot' : s.online ? 'online' : 'offline', graceUntil: s.online ? undefined : Date.now() + config.graceSec * 1000,
+      timeouts: 0, lastSeq: 0,
+    }));
+    room.status = 'PLAYING';
+    room.rematch.clear();
+    const match = new MatchRuntime(
+      randomUUID(), room.id, seats, room.settings.rulePreset, room.settings.stopOnFirstWinner,
+      { toRoom: this.hooks.toRoom }, (r) => this.onMatchEnd(room, r), room.settings.mapId,
+    );
+    room.match = match;
+    this.push(room);
+    match.start();
+  }
+
+  private onMatchEnd(room: Room, r: MatchResult) {
+    room.status = 'CLOSED';
+    for (const s of room.slots) if (s) s.ready = false;
+    const players = r.seats.map((s) => ({ seat: s.seat, userId: s.userId, name: s.name, bot: s.kind === 'bot' }));
+    this.store.addHistory({
+      matchId: r.matchId, endedAt: Date.now(), rulePreset: r.preset, mapId: r.state.mapId, seed: r.seed,
+      players, ranking: r.ranking, turns: r.state.turnCount, reason: r.reason, actions: r.actions,
+    });
+    for (const s of r.seats) {
+      const u = s.userId ? this.store.getUser(s.userId) : undefined;
+      if (!u) continue;
+      u.stats.games += 1;
+      if (r.ranking[0] === s.seat) u.stats.wins += 1;
+      u.stats.captures += r.state.stats[s.seat]?.captures ?? 0;
+    }
+    this.store.touchUser();
+    this.hooks.toRoom(room.id, 'match:ended', {
+      matchId: r.matchId, ranking: r.ranking, seed: r.seed, replayId: r.matchId, reason: r.reason,
+      scores: r.ranking.map((seat, i) => ({ seat, rank: i + 1, ...r.state.stats[seat] })),
+      closesAt: Date.now() + config.closedSec * 1000,
+    });
+    this.push(room);
+    room.closedTimer = setTimeout(() => this.backToLobby(room), config.closedSec * 1000);
+  }
+
+  rematch(userId: string) {
+    const room = this.roomOf(userId);
+    if (!room || room.status !== 'CLOSED') return;
+    room.rematch.add(userId);
+    const humans = room.slots.filter((s) => s?.kind === 'human').length;
+    if (room.rematch.size >= Math.min(2, humans)) this.backToLobby(room);
+  }
+
+  private backToLobby(room: Room) {
+    if (!this.rooms.has(room.id) || room.status !== 'CLOSED') return;
+    if (room.closedTimer) clearTimeout(room.closedTimer);
+    room.status = 'LOBBY';
+    room.match = undefined;
+    room.rematch.clear();
+    // người đã rời/offline lâu bị dọn
+    for (let i = 0; i < 4; i++) {
+      const s = room.slots[i];
+      if (s?.kind === 'human' && !s.online) { room.slots[i] = null; this.userRoom.delete(s.userId!); }
+    }
+    const humans = room.slots.filter((s) => s?.kind === 'human');
+    if (humans.length === 0) return this.destroy(room);
+    if (!humans.some((s) => s!.userId === room.hostUserId)) room.hostUserId = humans[0]!.userId!;
+    this.push(room);
+  }
+
+  // ---------- kết nối ----------
+  /** Gọi khi một người vừa có socket đầu tiên. Trả về phòng nếu họ đang ở trong phòng (reconnect). */
+  attach(userId: string): Room | undefined {
+    const room = this.roomOf(userId);
+    if (!room) return undefined;
+    const slot = room.slots.find((s) => s?.userId === userId);
+    if (slot) { slot.online = true; slot.offlineSince = undefined; }
+    this.hooks.joinSocketRoom(userId, room.id);
+    room.match?.setOnline(userId, true);
+    this.push(room);
+    return room;
+  }
+  detach(userId: string) {
+    const room = this.roomOf(userId);
+    if (!room) return;
+    const slot = room.slots.find((s) => s?.userId === userId);
+    if (slot) { slot.online = false; slot.offlineSince = Date.now(); }
+    room.match?.setOnline(userId, false);
+    this.push(room);
+  }
+
+  private sweep() {
+    const now = Date.now();
+    for (const room of [...this.rooms.values()]) {
+      const humans = room.slots.filter((s) => s?.kind === 'human');
+      if (humans.length === 0) { this.destroy(room); continue; }
+      // dọn người offline quá lâu khi chưa vào trận
+      if (room.status === 'LOBBY' || room.status === 'CLOSED') {
+        for (let i = 0; i < 4; i++) {
+          const s = room.slots[i];
+          if (s?.kind === 'human' && !s.online && s.offlineSince && now - s.offlineSince > 2 * 60_000) {
+            room.slots[i] = null; this.userRoom.delete(s.userId!);
+            this.afterRemoval(room, s.userId!);
+          }
+        }
+      }
+      // phòng không còn ai online quá 5 phút
+      if (humans.every((s) => !s!.online && s!.offlineSince && now - s!.offlineSince > 5 * 60_000)) this.destroy(room);
+    }
+  }
+
+  shutdown() {
+    clearInterval(this.sweeper);
+    for (const r of this.rooms.values()) this.destroy(r);
+  }
+}

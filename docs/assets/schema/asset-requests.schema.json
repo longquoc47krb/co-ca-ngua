@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "contractVersion",
+    "requests"
+  ],
+  "properties": {
+    "contractVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "updatedAt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "requests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "category",
+          "description",
+          "visualReference",
+          "format",
+          "resolution",
+          "aspectRatio",
+          "cameraAngle",
+          "anchor",
+          "animation",
+          "colorCustomization",
+          "budget",
+          "priority",
+          "milestone",
+          "acceptanceCriteria",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(board|piece|character|prop|ui|vfx|background|audio)(\\.[a-z0-9_]+)+$"
+          },
+          "priority": {
+            "enum": [
+              "P0",
+              "P1",
+              "P2",
+              "P3"
+            ]
+          },
+          "status": {
+            "enum": [
+              "DRAFT",
+              "REQUESTED",
+              "INTEGRATED",
+              "CANCELLED"
+            ]
+          },
+          "acceptanceCriteria": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "budget": {
+            "type": "object",
+            "required": [
+              "maxBytes"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

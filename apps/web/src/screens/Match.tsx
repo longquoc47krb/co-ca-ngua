@@ -1,0 +1,208 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { Seat } from '@ccn/engine';
+import { emit } from '../net';
+import { setBoard } from '../playback';
+import { move, roll, targetOf } from '../session';
+import { setSoundEnabled, sfx } from '../sound';
+import { mySeatOf, useGame } from '../store';
+import { Board3D, SEAT_CSS, SEAT_NAME } from '../three/Board3D';
+import { Modal, SeatBadge, useNow } from '../ui';
+
+const EMOTES = ['😄', '😂', '😎', '😡', '😭', '👍', '🔥', '🐴'];
+const PHRASES = ['Ngựa nhà ai mà chậm thế?', 'Đá nhẹ thôi mà!', 'Cho tôi xin số 6!', 'Hên xui thôi!', 'Tới công chuyện rồi!', 'Chơi hay lắm!', 'Đợi tôi với!', 'Hẹn trận sau nhé!'];
+
+function BoardCanvas({ mySeat }: { mySeat: Seat }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const boardRef = useRef<Board3D | null>(null);
+  const match = useGame((s) => s.match)!;
+  const snap = useGame((s) => s.snap);
+  const turn = useGame((s) => s.turn);
+  const busy = useGame((s) => s.busy);
+  const activeSeats = useMemo(() => match.seats.map((s) => s.seat), [match]);
+
+  useEffect(() => {
+    const b = new Board3D(ref.current!, {
+      winMinStep: match.ruleConfig.winMinStep,
+      mySeat,
+      onPick: (id) => {
+        const bd = boardRef.current!;
+        if (bd.selectedPiece === id) { bd.clearSelection(); sfx.click(); void move(id); return; }
+        const t = targetOf(id);
+        if (t === null) return;
+        sfx.click();
+        bd.showGhost(id, t);
+      },
+      onQuality: (low) => { useGame.setState({ lowQuality: low }); },
+    });
+    boardRef.current = b;
+    setBoard(b);
+    const reset = () => b.resetCamera(mySeat);
+    window.addEventListener('ccn:reset-camera', reset);
+    const st = useGame.getState();
+    b.setPieces(st.pieces, activeSeats);
+    return () => { window.removeEventListener('ccn:reset-camera', reset); setBoard(null); b.dispose(); boardRef.current = null; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [match.matchId]);
+
+  useEffect(() => { boardRef.current?.setPieces(useGame.getState().pieces, activeSeats); }, [snap, activeSeats]);
+
+  useEffect(() => {
+    const b = boardRef.current; if (!b) return;
+    b.setActiveSeat(turn?.seat ?? null);
+    const canMove = !busy && turn && turn.seat === mySeat && turn.phase === 'MOVE';
+    b.setLegal(canMove ? turn!.legal : []);
+    if (!canMove) b.clearSelection();
+  }, [turn, busy, mySeat]);
+
+  return <canvas ref={ref} className="board-canvas" aria-label="Bàn cờ 3D" />;
+}
+
+function PlayerCard({ seat, mySeat }: { seat: Seat; mySeat: Seat }) {
+  const match = useGame((s) => s.match)!;
+  const turn = useGame((s) => s.turn);
+  const pieces = useGame((s) => s.pieces);
+  const conn = useGame((s) => s.conn[seat]);
+  const emotes = useGame((s) => s.emotes.filter((e) => e.seat === seat));
+  const busy = useGame((s) => s.busy);
+  const now = useNow(250);
+  const info = match.seats.find((s) => s.seat === seat)!;
+  const active = turn?.seat === seat;
+  const home = pieces.filter((p) => p.seat === seat && p.prog >= 48).length;
+  const yard = pieces.filter((p) => p.seat === seat && p.prog === -1).length;
+  const total = match.ruleConfig.turnSeconds * 1000;
+  const frac = active && turn?.deadline && !busy ? Math.max(0, Math.min(1, (turn.deadline - now) / total)) : 0;
+  const secs = active && turn?.deadline && !busy ? Math.max(0, Math.ceil((turn.deadline - now) / 1000)) : null;
+  const status = conn ?? info.status;
+  return (
+    <div className={`pcard ${active ? 'active' : ''} ${seat === mySeat ? 'me' : ''}`} style={{ ['--c' as any]: SEAT_CSS[seat] }}>
+      <div className="ring" style={{ background: `conic-gradient(${SEAT_CSS[seat]} ${frac * 360}deg, rgba(255,255,255,.12) 0)` }}><div className="ring-in"><SeatBadge seat={seat} size={26} /></div></div>
+      <div className="pinfo">
+        <b>{info.name}{seat === mySeat ? ' (bạn)' : ''}</b>
+        <span className="muted">{info.kind === 'bot' ? 'Máy' : status === 'offline' ? 'Mất kết nối' : status === 'bot' ? 'Máy giữ chỗ' : SEAT_NAME[seat]} · chuồng {yard} · đích {home}/4</span>
+      </div>
+      {secs !== null && <span className={`secs ${secs <= 5 ? 'low' : ''}`}>{secs}</span>}
+      {emotes.map((e) => <div className="bubble" key={e.id}>{e.emoteId < 8 ? EMOTES[e.emoteId] : PHRASES[e.emoteId - 8]}</div>)}
+    </div>
+  );
+}
+
+function ActionBar({ mySeat }: { mySeat: Seat }) {
+  const turn = useGame((s) => s.turn);
+  const busy = useGame((s) => s.busy);
+  const dice = useGame((s) => s.diceValue);
+  const match = useGame((s) => s.match)!;
+  const mine = turn?.seat === mySeat;
+  const canRoll = mine && !busy && turn?.phase === 'ROLL';
+  const name = turn ? match.seats.find((s) => s.seat === turn.seat)?.name : '';
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.code === 'Space' && canRoll) { e.preventDefault(); void roll(); } };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [canRoll]);
+  return (
+    <div className="actionbar">
+      {canRoll ? (
+        <button className="btn primary huge pulse" onClick={() => roll()}>🎲 Tung xúc xắc</button>
+      ) : mine && !busy && turn?.phase === 'MOVE' ? (
+        <div className="hint-pill">Chạm quân đang nhấp nhô để xem đích, chạm lần nữa để đi{dice ? ` (${dice} ô)` : ''}</div>
+      ) : (
+        <div className="hint-pill">{busy ? 'Đang diễn…' : turn ? `Đến lượt ${name}` : 'Đang chờ…'}{dice && !busy ? ` · vừa tung ${dice}` : ''}</div>
+      )}
+    </div>
+  );
+}
+
+function Result({ mySeat }: { mySeat: Seat }) {
+  const result = useGame((s) => s.result)!;
+  const match = useGame((s) => s.match)!;
+  const now = useNow(500);
+  const [voted, setVoted] = useState(false);
+  const nameOf = (seat: number) => match.seats.find((s) => s.seat === seat)?.name ?? SEAT_NAME[seat];
+  const myRank = result.ranking.indexOf(mySeat) + 1;
+  useEffect(() => { if (myRank === 1) sfx.win(); }, [myRank]);
+  const secs = Math.max(0, Math.ceil((result.closesAt - now) / 1000));
+  const reasons: Record<string, string> = { 'all-done': 'Mọi người đã về đích', 'first-winner': 'Có người thắng', time: 'Hết giờ', 'last-standing': 'Những người khác đã rời trận' };
+  return (
+    <Modal title={myRank === 1 ? '🏆 Bạn thắng!' : `Bạn về hạng ${myRank}`}>
+      <p className="muted">{reasons[result.reason] ?? ''}</p>
+      <ol className="ranking">
+        {result.ranking.map((seat, i) => {
+          const sc = result.scores.find((x) => x.seat === seat);
+          return (
+            <li key={seat} className={seat === mySeat ? 'me' : ''}>
+              <span className="rk">{i + 1}</span><SeatBadge seat={seat} /> <b>{nameOf(seat)}</b>
+              <span className="muted">đá {sc?.captures ?? 0} · bị đá {sc?.captured ?? 0} · {sc?.sixes ?? 0} lần 6</span>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="muted small">Mã seed trận: {result.seed} (dùng để phát lại)</p>
+      <div className="row">
+        <button className="btn primary" disabled={voted} onClick={() => { setVoted(true); void emit('room:rematch'); }}>{voted ? 'Đang chờ người khác…' : `Đấu lại (${secs}s)`}</button>
+        <button className="btn" onClick={() => emit('room:leave')}>Về sảnh</button>
+      </div>
+    </Modal>
+  );
+}
+
+export function Match() {
+  const profile = useGame((s) => s.profile)!;
+  const match = useGame((s) => s.match);
+  const room = useGame((s) => s.room);
+  const result = useGame((s) => s.result);
+  const banner = useGame((s) => s.banner);
+  const log = useGame((s) => s.log);
+  const chat = useGame((s) => s.chat);
+  const ui = useGame((s) => s.ui);
+  const connected = useGame((s) => s.connected);
+  const low = useGame((s) => s.lowQuality);
+  const [text, setText] = useState('');
+  const mySeat = mySeatOf({ profile, match, room });
+  useEffect(() => setSoundEnabled(ui.sound), [ui.sound]);
+  if (!match || mySeat === null) return <div className="center">Đang vào trận…</div>;
+
+  const send = async () => { const t = text.trim(); if (!t) return; setText(''); await emit('chat:send', { text: t }); };
+  const order = [...match.seats.map((s) => s.seat)].sort((a, b) => ((a - mySeat + 4) % 4) - ((b - mySeat + 4) % 4));
+
+  return (
+    <div className="match">
+      <BoardCanvas mySeat={mySeat} />
+      <div className="players">{order.map((s) => <PlayerCard key={s} seat={s} mySeat={mySeat} />)}</div>
+
+      <div className="tools">
+        <button className="icon" title="Về góc nhìn mặc định" onClick={() => window.dispatchEvent(new Event('ccn:reset-camera'))}>🎥</button>
+        <button className={`icon ${ui.fast ? 'on' : ''}`} title="Tua nhanh hoạt ảnh ×2" onClick={() => useGame.getState().setUi({ fast: !ui.fast })}>⏩</button>
+        <button className="icon" title={ui.sound ? 'Tắt âm thanh' : 'Bật âm thanh'} onClick={() => useGame.getState().setUi({ sound: !ui.sound })}>{ui.sound ? '🔊' : '🔇'}</button>
+        <button className={`icon ${ui.chatOpen ? 'on' : ''}`} title="Trò chuyện & biểu cảm" onClick={() => useGame.getState().setUi({ chatOpen: !ui.chatOpen })}>💬</button>
+        <button className="icon" title="Menu" onClick={() => useGame.getState().setUi({ menuOpen: true })}>☰</button>
+      </div>
+
+      <div className="log" aria-live="polite">{log.slice(-5).map((l, i) => <div key={i}>{l}</div>)}</div>
+      {banner && <div key={banner.id} className={`banner ${banner.kind}`}>{banner.text}</div>}
+      {!result && <ActionBar mySeat={mySeat} />}
+      {!connected && <div className="offline">Mất kết nối — đang thử lại… (máy sẽ chơi thay bạn nếu bạn vắng quá lâu)</div>}
+      {low && <div className="lowq">Đã giảm chất lượng đồ họa để mượt hơn</div>}
+
+      {ui.chatOpen && (
+        <aside className="chatdrawer">
+          <div className="emotes">{EMOTES.map((e, i) => <button key={i} onClick={() => emit('emote:send', { emoteId: i })}>{e}</button>)}</div>
+          <div className="phrases">{PHRASES.map((p, i) => <button key={i} onClick={() => emit('emote:send', { emoteId: 8 + i })}>{p}</button>)}</div>
+          <div className="chatlog">{chat.map((m, i) => <div key={i}><b style={{ color: m.seat !== null ? SEAT_CSS[m.seat] : undefined }}>{m.name}:</b> {m.text}</div>)}</div>
+          <div className="row"><input value={text} maxLength={120} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="Nhắn gì đó…" /><button className="btn" onClick={send}>Gửi</button></div>
+        </aside>
+      )}
+
+      {ui.menuOpen && (
+        <Modal title="Tạm dừng" onClose={() => useGame.getState().setUi({ menuOpen: false })}>
+          <p>Rời trận giữa chừng sẽ bị tính thua, quân của bạn bị loại khỏi bàn.</p>
+          <div className="row">
+            <button className="btn" onClick={() => useGame.getState().setUi({ menuOpen: false })}>Tiếp tục chơi</button>
+            <button className="btn danger" onClick={() => { useGame.getState().setUi({ menuOpen: false }); void emit('room:leave'); }}>Rời trận</button>
+          </div>
+        </Modal>
+      )}
+      {result && <Result mySeat={mySeat} />}
+      {room?.status === 'CLOSED' && !result && <div className="hint-pill endhint">Trận đã kết thúc…</div>}
+    </div>
+  );
+}

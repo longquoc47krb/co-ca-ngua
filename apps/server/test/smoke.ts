@@ -1,0 +1,106 @@
+// Kiểm thử đầu-cuối: server thật + 2 client socket + 2 bot, chơi trọn một trận.
+process.env.CCN_FAST = '1';
+process.env.CCN_PERSIST = '0';
+process.env.CCN_DATA_DIR = (await import('node:os')).tmpdir() + '/ccn-smoke-' + Date.now();
+
+import assert from 'node:assert/strict';
+import { io, type Socket } from 'socket.io-client';
+import { chooseMove, makeRng } from '@ccn/engine';
+
+const { startServer } = await import('../src/index.js');
+const srv = await startServer(0);
+const base = `http://127.0.0.1:${srv.port}`;
+const post = async (path: string, body: unknown, token?: string, cookie?: string) => {
+  const r = await fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}), ...(cookie ? { cookie } : {}) }, body: JSON.stringify(body) });
+  return { status: r.status, json: (await r.json()) as any, cookie: r.headers.get('set-cookie') };
+};
+
+// --- hồ sơ khách + khôi phục ---
+const ga = await post('/api/guest', { deviceLabel: 'A' });
+const gb = await post('/api/guest', { deviceLabel: 'B' });
+assert.equal(ga.json.ok, true);
+assert.match(ga.json.recoveryCode, /^[0-9A-Z]{4}(-[0-9A-Z]{4}){3}$/);
+const refresh = await post('/api/auth/refresh', {}, undefined, ga.cookie!.split(';')[0]);
+assert.equal(refresh.json.ok, true, 'refresh');
+const reuse = await post('/api/auth/refresh', {}, undefined, ga.cookie!.split(';')[0]); // dùng lại token cũ
+assert.equal(reuse.status, 401, 'dùng lại refresh token cũ phải bị từ chối');
+const afterReuse = await post('/api/auth/refresh', {}, undefined, refresh.cookie!.split(';')[0]);
+assert.equal(afterReuse.status, 401, 'phiên bị thu hồi sau khi phát hiện dùng lại');
+const rec = await post('/api/recover/code', { recoveryCode: ga.json.recoveryCode.toLowerCase() });
+assert.equal(rec.json.ok, true, 'khôi phục bằng mã');
+assert.equal(rec.json.profile.publicId, ga.json.profile.publicId);
+const bad = await post('/api/recover/code', { recoveryCode: 'AAAA-AAAA-AAAA-AAAA' });
+assert.equal(bad.status, 401);
+const pw = await fetch(base + '/api/account/password', { method: 'PUT', headers: { 'content-type': 'application/json', authorization: `Bearer ${rec.json.accessToken}` }, body: JSON.stringify({ newPassword: 'matkhau-du-phong', reauth: { recoveryCode: ga.json.recoveryCode } }) });
+assert.equal((await pw.json() as any).ok, true, 'đặt mật khẩu dự phòng');
+const byPw = await post('/api/recover/password', { publicId: ga.json.profile.publicId, password: 'matkhau-du-phong' });
+assert.equal(byPw.json.ok, true, 'khôi phục bằng mật khẩu');
+assert.notEqual(byPw.json.recoveryCode, ga.json.recoveryCode, 'mã mới bắt buộc');
+const oldCode = await post('/api/recover/code', { recoveryCode: ga.json.recoveryCode });
+assert.equal(oldCode.status, 401, 'mã cũ vô hiệu sau khi đổi');
+
+// --- socket ---
+const tokenA: string = byPw.json.accessToken, tokenB: string = gb.json.accessToken;
+const emit = <T = any>(s: Socket, ev: string, data: unknown = {}) => new Promise<T>((res) => s.emit(ev, data, res));
+const mk = (token: string) => io(base, { auth: { token }, transports: ['websocket'], forceNew: true });
+const ready = (s: Socket) => new Promise<Socket>((res, rej) => { s.on('connect', () => res(s)); s.on('connect_error', rej); });
+
+function autoPlayer(s: Socket, label: string, stopAfterEvents = Infinity) {
+  const st = { seat: -1, matchId: '', version: 0, seq: Date.now(), state: null as any, events: 0, ended: null as any, stopped: false };
+  const rng = makeRng(label.charCodeAt(0));
+  s.on('match:started', (m) => { st.matchId = m.matchId; st.version = m.view.version; st.state = m.view; });
+  s.on('room:state', (r) => { const me = r.seats.find((x: any) => x.pid === (label === 'A' ? ga.json.profile.publicId : gb.json.profile.publicId)); if (me) st.seat = me.seat; });
+  s.on('game:events', (m) => { st.version = m.version; st.events += m.events.length; if (st.events > stopAfterEvents && !st.stopped) { st.stopped = true; s.disconnect(); } });
+  s.on('match:ended', (m) => { st.ended = m; });
+  s.on('game:turn', async (t) => {
+    if (st.stopped || t.seat !== st.seat) return;
+    await new Promise((r) => setTimeout(r, 1));
+    if (t.phase === 'ROLL') await emit(s, 'game:action', { matchId: t.matchId, seq: st.seq++, expectedVersion: st.version, action: { type: 'roll' } });
+    else if (t.legal.length > 1) {
+      const pick = t.legal[Math.floor(rng() * t.legal.length)];
+      await emit(s, 'game:action', { matchId: t.matchId, seq: st.seq++, action: { type: 'move', pieceId: pick } });
+    }
+  });
+  return st;
+}
+const A = mk(tokenA), B = mk(tokenB);
+const sa = autoPlayer(A, 'A'), sb = autoPlayer(B, 'B', 25);
+await Promise.all([ready(A), ready(B)]);
+
+const created = await emit(A, 'room:create', { rulePreset: 'nhanh', maxPlayers: 4 });
+assert.equal(created.ok, true, 'tạo phòng');
+const list = await emit(B, 'room:list', {});
+assert.ok(list.rooms.some((r: any) => r.inviteCode === created.inviteCode), 'thấy phòng công khai trong danh sách');
+const joined = await emit(B, 'room:join', { inviteCode: created.inviteCode.toLowerCase() });
+assert.equal(joined.ok, true, 'vào phòng bằng mã');
+assert.equal((await emit(B, 'room:addBot', {})).ok, false, 'chỉ chủ phòng thêm máy được');
+assert.equal((await emit(A, 'room:addBot', { difficulty: 'easy' })).ok, true);
+assert.equal((await emit(A, 'room:addBot', { difficulty: 'medium' })).ok, true);
+assert.equal((await emit(A, 'room:addBot', {})).ok, false, 'phòng đầy');
+assert.equal((await emit(A, 'room:start')).ok, true);
+await new Promise((r) => setTimeout(r, 50));
+assert.equal((await emit(B, 'room:ready', { ready: true })).ok, true);
+
+const t0 = Date.now();
+// B bị ngắt sau ~25 sự kiện, 300ms sau kết nối lại bằng socket mới → phải nhận snapshot và chơi tiếp
+while (!sb.stopped && Date.now() - t0 < 60_000) await new Promise((r) => setTimeout(r, 20));
+assert.ok(sb.stopped, 'B bị ngắt giữa trận');
+await new Promise((r) => setTimeout(r, 300));
+const B2 = mk(tokenB);
+let gotSnapshot = false;
+B2.on('match:snapshot', (m) => { gotSnapshot = m.view.version >= 0; });
+const sb2 = autoPlayer(B2, 'B');
+await ready(B2);
+while (!gotSnapshot && Date.now() - t0 < 10_000) await new Promise((r) => setTimeout(r, 20));
+assert.ok(gotSnapshot, 'kết nối lại giữa trận nhận được snapshot');
+while (!sa.ended && Date.now() - t0 < 120_000) await new Promise((r) => setTimeout(r, 100));
+assert.ok(sa.ended, 'trận kết thúc');
+assert.equal(sa.ended.ranking.length, 4);
+
+const hist = await fetch(base + '/api/history', { headers: { authorization: `Bearer ${tokenA}` } }).then((r) => r.json() as any);
+assert.equal(hist.matches.length, 1, 'có lịch sử trận');
+
+console.log(`OK: trận ${sa.ended.matchId.slice(0, 8)} kết thúc, ${sa.events} sự kiện, hạng`, sa.ended.ranking.join('>'), `(${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+A.close(); B.close(); B2.close(); void sb2;
+await srv.close();
+process.exit(0);

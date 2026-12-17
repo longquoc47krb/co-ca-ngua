@@ -1,0 +1,547 @@
+{
+  "contractVersion": "1.0",
+  "updatedAt": "2026-12-17",
+  "requests": [
+    {
+      "id": "ui.app_icon",
+      "category": "ui",
+      "description": "Icon ứng dụng PWA: đầu ngựa đặc trưng của game. Thay apps/web/public/icon.svg.",
+      "visualReference": "Low-poly flat-shading, ấm, chủ đề sân đình Việt Nam; khớp bảng màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Tham chiếu: bản dựng procedural trong apps/web/src/three/Board3D.ts",
+      "format": "png hoặc webp",
+      "resolution": "512x512 và 192x192",
+      "aspectRatio": "1:1",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 153600
+      },
+      "priority": "P1",
+      "milestone": "M1",
+      "acceptanceCriteria": [
+        "Maskable: nội dung chính trong vòng tròn 80% ở giữa",
+        "Nhận ra được ở 48px",
+        "Đúng bytes/sha256"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.logo",
+      "category": "ui",
+      "description": "Logo chữ \"Cờ Cá Ngựa\" cho màn chào và sảnh.",
+      "visualReference": "Low-poly flat-shading, ấm, chủ đề sân đình Việt Nam; khớp bảng màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Tham chiếu: bản dựng procedural trong apps/web/src/three/Board3D.ts",
+      "format": "png hoặc webp",
+      "resolution": "1024x512",
+      "aspectRatio": "2:1",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 204800
+      },
+      "priority": "P2",
+      "milestone": "M1",
+      "acceptanceCriteria": [
+        "Đủ dấu tiếng Việt",
+        "Đọc rõ trên nền tối #15202b",
+        "Nền trong suốt"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.icon_atlas",
+      "category": "ui",
+      "description": "Icon HUD thay emoji. Frame: dice, camera, fast_forward, sound_on, sound_off, chat, menu, trophy, bot, offline, copy, close.",
+      "visualReference": "Low-poly flat-shading, ấm, chủ đề sân đình Việt Nam; khớp bảng màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Tham chiếu: bản dựng procedural trong apps/web/src/three/Board3D.ts",
+      "format": "png + atlas JSON",
+      "resolution": "1024x1024 (ô 128x128)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 204800
+      },
+      "priority": "P1",
+      "milestone": "M1",
+      "acceptanceCriteria": [
+        "Đủ 12 frame đúng tên",
+        "Đơn sắc trắng để tô bằng code",
+        "Rõ ở 24px"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.seat_emblem_atlas",
+      "category": "ui",
+      "description": "4 huy hiệu họa tiết cho người mù màu. Frame: stripes, dots, star, leaf.",
+      "visualReference": "Low-poly flat-shading, ấm, chủ đề sân đình Việt Nam; khớp bảng màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Tham chiếu: bản dựng procedural trong apps/web/src/three/Board3D.ts",
+      "format": "png + atlas JSON",
+      "resolution": "512x512 (ô 256x256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "trắng, code tô màu ghế",
+      "budget": {
+        "maxBytes": 81920
+      },
+      "priority": "P1",
+      "milestone": "M1",
+      "acceptanceCriteria": [
+        "Đủ 4 frame",
+        "Phân biệt được ở 16px khi in đen trắng"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "board.san_dinh",
+      "category": "board",
+      "description": "Bàn gỗ, nỉ, viền và trang trí tâm bàn. Chỉ phần nền: ô cờ, cột đích, chuồng do code đặt theo dữ liệu bản đồ.",
+      "visualReference": "Low-poly flat-shading, ấm, chủ đề sân đình Việt Nam; khớp bảng màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Tham chiếu: bản dựng procedural trong apps/web/src/three/Board3D.ts",
+      "format": "glb",
+      "resolution": "mặt bàn rộng ~17.5 đơn vị, texture ≤ 1024x1024",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên xuống, camera xoay được 360° (góc cực 15°–73°)",
+      "anchor": "tâm mặt trên tại (0,0,0)",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 921600,
+        "maxTriangles": 12000
+      },
+      "priority": "P2",
+      "milestone": "M1",
+      "acceptanceCriteria": [
+        "Mặt bàn phẳng tại y=0, không vật nào cao hơn 0 trong vùng 14.3x14.3 ở giữa",
+        "Không vẽ sẵn ô cờ",
+        "Trong budget"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "prop.dice",
+      "category": "prop",
+      "description": "Xúc xắc 6 mặt. Mặt: +Y=1, -Y=6, +X=3, -X=4, +Z=2, -Z=5.",
+      "visualReference": "Low-poly flat-shading, ấm, chủ đề sân đình Việt Nam; khớp bảng màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Tham chiếu: bản dựng procedural trong apps/web/src/three/Board3D.ts",
+      "format": "glb",
+      "resolution": "cạnh 0.9 đơn vị, texture ≤ 512x512",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên xuống, camera xoay được 360° (góc cực 15°–73°)",
+      "anchor": "tâm khối",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 153600,
+        "maxTriangles": 800
+      },
+      "priority": "P2",
+      "milestone": "M1",
+      "acceptanceCriteria": [
+        "Đúng hướng từng mặt",
+        "Mặt 1 chấm đỏ",
+        "Đọc được trên màn hình điện thoại"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "background.san_dinh",
+      "category": "background",
+      "description": "Nền phía sau bàn cờ (sân đình lúc chiều), mờ để không át bàn cờ.",
+      "visualReference": "Low-poly flat-shading, ấm, chủ đề sân đình Việt Nam; khớp bảng màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Tham chiếu: bản dựng procedural trong apps/web/src/three/Board3D.ts",
+      "format": "webp",
+      "resolution": "2048x1024",
+      "aspectRatio": "2:1",
+      "cameraAngle": "panorama equirectangular",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 358400
+      },
+      "priority": "P3",
+      "milestone": "M1",
+      "acceptanceCriteria": [
+        "Nối mép trái-phải liền mạch",
+        "Tương phản thấp ở nửa dưới"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "piece.horse.base",
+      "category": "piece",
+      "description": "Quân ngựa cơ bản dùng khi chưa chọn nhân vật.",
+      "visualReference": "Low-poly flat-shading, ấm, chủ đề sân đình Việt Nam; khớp bảng màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Tham chiếu: bản dựng procedural trong apps/web/src/three/Board3D.ts",
+      "format": "glb",
+      "resolution": "texture ≤ 1024x1024",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên xuống, camera xoay được 360° (góc cực 15°–73°)",
+      "anchor": "tâm đáy",
+      "animation": "idle, hop, captured, celebrate (không bắt buộc ở v1)",
+      "colorCustomization": "material tint_primary, tint_secondary",
+      "budget": {
+        "maxBytes": 204800,
+        "maxTriangles": 2500
+      },
+      "priority": "P1",
+      "milestone": "M1",
+      "acceptanceCriteria": [
+        "Cao ~1.0, đế ≤ 0.72",
+        "Mặt hướng +X",
+        "Đổi màu 4 ghế không cần texture riêng",
+        "Trong budget"
+      ],
+      "status": "DRAFT"
+    },
+    {
+      "id": "character.c01.model",
+      "category": "character",
+      "description": "Quân của nhân vật số 1. Tên và tính cách chờ Owner duyệt.",
+      "visualReference": "Low-poly flat-shading, ấm, chủ đề sân đình Việt Nam; khớp bảng màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Tham chiếu: bản dựng procedural trong apps/web/src/three/Board3D.ts",
+      "format": "glb",
+      "resolution": "texture ≤ 1024x1024",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên xuống, camera xoay được 360° (góc cực 15°–73°)",
+      "anchor": "tâm đáy",
+      "animation": "idle, hop, captured, celebrate",
+      "colorCustomization": "material tint_primary, tint_secondary",
+      "budget": {
+        "maxBytes": 307200,
+        "maxTriangles": 3500
+      },
+      "priority": "P2",
+      "milestone": "M3",
+      "acceptanceCriteria": [
+        "Silhouette khác biệt với các nhân vật còn lại ở góc nhìn mặc định",
+        "Theo quy cách piece.horse.base"
+      ],
+      "status": "DRAFT"
+    },
+    {
+      "id": "character.c01.portrait",
+      "category": "character",
+      "description": "Chân dung nhân vật số 1 cho màn chọn và HUD.",
+      "visualReference": "Low-poly flat-shading, ấm, chủ đề sân đình Việt Nam; khớp bảng màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Tham chiếu: bản dựng procedural trong apps/web/src/three/Board3D.ts",
+      "format": "png hoặc webp",
+      "resolution": "512x512",
+      "aspectRatio": "1:1",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "tint_mask cho phụ kiện",
+      "budget": {
+        "maxBytes": 153600
+      },
+      "priority": "P2",
+      "milestone": "M3",
+      "acceptanceCriteria": [
+        "Khớp model cùng nhân vật",
+        "Nhận ra ở 48px"
+      ],
+      "status": "DRAFT"
+    },
+    {
+      "id": "character.c02.model",
+      "category": "character",
+      "description": "Quân của nhân vật số 2. Tên và tính cách chờ Owner duyệt.",
+      "visualReference": "Low-poly flat-shading, ấm, chủ đề sân đình Việt Nam; khớp bảng màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Tham chiếu: bản dựng procedural trong apps/web/src/three/Board3D.ts",
+      "format": "glb",
+      "resolution": "texture ≤ 1024x1024",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên xuống, camera xoay được 360° (góc cực 15°–73°)",
+      "anchor": "tâm đáy",
+      "animation": "idle, hop, captured, celebrate",
+      "colorCustomization": "material tint_primary, tint_secondary",
+      "budget": {
+        "maxBytes": 307200,
+        "maxTriangles": 3500
+      },
+      "priority": "P2",
+      "milestone": "M3",
+      "acceptanceCriteria": [
+        "Silhouette khác biệt với các nhân vật còn lại ở góc nhìn mặc định",
+        "Theo quy cách piece.horse.base"
+      ],
+      "status": "DRAFT"
+    },
+    {
+      "id": "character.c02.portrait",
+      "category": "character",
+      "description": "Chân dung nhân vật số 2 cho màn chọn và HUD.",
+      "visualReference": "Low-poly flat-shading, ấm, chủ đề sân đình Việt Nam; khớp bảng màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Tham chiếu: bản dựng procedural trong apps/web/src/three/Board3D.ts",
+      "format": "png hoặc webp",
+      "resolution": "512x512",
+      "aspectRatio": "1:1",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "tint_mask cho phụ kiện",
+      "budget": {
+        "maxBytes": 153600
+      },
+      "priority": "P2",
+      "milestone": "M3",
+      "acceptanceCriteria": [
+        "Khớp model cùng nhân vật",
+        "Nhận ra ở 48px"
+      ],
+      "status": "DRAFT"
+    },
+    {
+      "id": "character.c03.model",
+      "category": "character",
+      "description": "Quân của nhân vật số 3. Tên và tính cách chờ Owner duyệt.",
+      "visualReference": "Low-poly flat-shading, ấm, chủ đề sân đình Việt Nam; khớp bảng màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Tham chiếu: bản dựng procedural trong apps/web/src/three/Board3D.ts",
+      "format": "glb",
+      "resolution": "texture ≤ 1024x1024",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên xuống, camera xoay được 360° (góc cực 15°–73°)",
+      "anchor": "tâm đáy",
+      "animation": "idle, hop, captured, celebrate",
+      "colorCustomization": "material tint_primary, tint_secondary",
+      "budget": {
+        "maxBytes": 307200,
+        "maxTriangles": 3500
+      },
+      "priority": "P2",
+      "milestone": "M3",
+      "acceptanceCriteria": [
+        "Silhouette khác biệt với các nhân vật còn lại ở góc nhìn mặc định",
+        "Theo quy cách piece.horse.base"
+      ],
+      "status": "DRAFT"
+    },
+    {
+      "id": "character.c03.portrait",
+      "category": "character",
+      "description": "Chân dung nhân vật số 3 cho màn chọn và HUD.",
+      "visualReference": "Low-poly flat-shading, ấm, chủ đề sân đình Việt Nam; khớp bảng màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Tham chiếu: bản dựng procedural trong apps/web/src/three/Board3D.ts",
+      "format": "png hoặc webp",
+      "resolution": "512x512",
+      "aspectRatio": "1:1",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "tint_mask cho phụ kiện",
+      "budget": {
+        "maxBytes": 153600
+      },
+      "priority": "P2",
+      "milestone": "M3",
+      "acceptanceCriteria": [
+        "Khớp model cùng nhân vật",
+        "Nhận ra ở 48px"
+      ],
+      "status": "DRAFT"
+    },
+    {
+      "id": "character.c04.model",
+      "category": "character",
+      "description": "Quân của nhân vật số 4. Tên và tính cách chờ Owner duyệt.",
+      "visualReference": "Low-poly flat-shading, ấm, chủ đề sân đình Việt Nam; khớp bảng màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Tham chiếu: bản dựng procedural trong apps/web/src/three/Board3D.ts",
+      "format": "glb",
+      "resolution": "texture ≤ 1024x1024",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên xuống, camera xoay được 360° (góc cực 15°–73°)",
+      "anchor": "tâm đáy",
+      "animation": "idle, hop, captured, celebrate",
+      "colorCustomization": "material tint_primary, tint_secondary",
+      "budget": {
+        "maxBytes": 307200,
+        "maxTriangles": 3500
+      },
+      "priority": "P2",
+      "milestone": "M3",
+      "acceptanceCriteria": [
+        "Silhouette khác biệt với các nhân vật còn lại ở góc nhìn mặc định",
+        "Theo quy cách piece.horse.base"
+      ],
+      "status": "DRAFT"
+    },
+    {
+      "id": "character.c04.portrait",
+      "category": "character",
+      "description": "Chân dung nhân vật số 4 cho màn chọn và HUD.",
+      "visualReference": "Low-poly flat-shading, ấm, chủ đề sân đình Việt Nam; khớp bảng màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Tham chiếu: bản dựng procedural trong apps/web/src/three/Board3D.ts",
+      "format": "png hoặc webp",
+      "resolution": "512x512",
+      "aspectRatio": "1:1",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "tint_mask cho phụ kiện",
+      "budget": {
+        "maxBytes": 153600
+      },
+      "priority": "P2",
+      "milestone": "M3",
+      "acceptanceCriteria": [
+        "Khớp model cùng nhân vật",
+        "Nhận ra ở 48px"
+      ],
+      "status": "DRAFT"
+    },
+    {
+      "id": "ui.skill_icon_atlas",
+      "category": "ui",
+      "description": "Icon kỹ năng. Danh sách frame chốt cùng bộ kỹ năng M3.",
+      "visualReference": "Low-poly flat-shading, ấm, chủ đề sân đình Việt Nam; khớp bảng màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Tham chiếu: bản dựng procedural trong apps/web/src/three/Board3D.ts",
+      "format": "png + atlas JSON",
+      "resolution": "1024x1024 (ô 256x256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 358400
+      },
+      "priority": "P2",
+      "milestone": "M3",
+      "acceptanceCriteria": [
+        "Một frame cho mỗi kỹ năng đã duyệt"
+      ],
+      "status": "DRAFT"
+    },
+    {
+      "id": "vfx.capture",
+      "category": "vfx",
+      "description": "Va chạm khi đá quân.",
+      "visualReference": "Low-poly flat-shading, ấm, chủ đề sân đình Việt Nam; khớp bảng màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Tham chiếu: bản dựng procedural trong apps/web/src/three/Board3D.ts",
+      "format": "png spritesheet",
+      "resolution": "1024x1024, lưới 4x4, ô 256x256",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard hướng camera",
+      "anchor": "[0.5, 0.5]",
+      "animation": "16 frame, 24 fps, không lặp",
+      "colorCustomization": "trắng, code tô màu",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P2",
+      "milestone": "M3",
+      "acceptanceCriteria": [
+        "Frame cuối trong suốt hoàn toàn",
+        "Không che quân quá 0.5 giây"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "vfx.skill_cast",
+      "category": "vfx",
+      "description": "Hiệu ứng chung khi dùng kỹ năng.",
+      "visualReference": "Low-poly flat-shading, ấm, chủ đề sân đình Việt Nam; khớp bảng màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Tham chiếu: bản dựng procedural trong apps/web/src/three/Board3D.ts",
+      "format": "png spritesheet",
+      "resolution": "1024x1024, lưới 4x4, ô 256x256",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard hướng camera",
+      "anchor": "[0.5, 0.5]",
+      "animation": "16 frame, 24 fps, không lặp",
+      "colorCustomization": "trắng, code tô màu",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P2",
+      "milestone": "M3",
+      "acceptanceCriteria": [
+        "Frame cuối trong suốt hoàn toàn"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "vfx.shield",
+      "category": "vfx",
+      "description": "Khiên bảo vệ quanh quân.",
+      "visualReference": "Low-poly flat-shading, ấm, chủ đề sân đình Việt Nam; khớp bảng màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Tham chiếu: bản dựng procedural trong apps/web/src/three/Board3D.ts",
+      "format": "png spritesheet",
+      "resolution": "1024x512, lưới 4x2, ô 256x256",
+      "aspectRatio": "2:1",
+      "cameraAngle": "billboard hướng camera",
+      "anchor": "[0.5, 0.5]",
+      "animation": "8 frame, 12 fps, lặp",
+      "colorCustomization": "trắng, code tô màu",
+      "budget": {
+        "maxBytes": 204800
+      },
+      "priority": "P3",
+      "milestone": "M3",
+      "acceptanceCriteria": [
+        "Lặp liền mạch",
+        "Vẫn nhìn rõ quân bên trong"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.item_icon_atlas",
+      "category": "ui",
+      "description": "Icon vật phẩm. Danh sách chốt cùng bộ vật phẩm M4.",
+      "visualReference": "Low-poly flat-shading, ấm, chủ đề sân đình Việt Nam; khớp bảng màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Tham chiếu: bản dựng procedural trong apps/web/src/three/Board3D.ts",
+      "format": "png + atlas JSON",
+      "resolution": "1024x1024 (ô 256x256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 358400
+      },
+      "priority": "P2",
+      "milestone": "M4",
+      "acceptanceCriteria": [
+        "Một frame cho mỗi vật phẩm đã duyệt"
+      ],
+      "status": "DRAFT"
+    },
+    {
+      "id": "prop.item_box",
+      "category": "prop",
+      "description": "Hộp vật phẩm đặt trên ô cờ.",
+      "visualReference": "Low-poly flat-shading, ấm, chủ đề sân đình Việt Nam; khớp bảng màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Tham chiếu: bản dựng procedural trong apps/web/src/three/Board3D.ts",
+      "format": "glb",
+      "resolution": "texture ≤ 1024x1024",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên xuống, camera xoay được 360° (góc cực 15°–73°)",
+      "anchor": "tâm đáy",
+      "animation": "idle (xoay do code)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 102400,
+        "maxTriangles": 600
+      },
+      "priority": "P3",
+      "milestone": "M4",
+      "acceptanceCriteria": [
+        "Lọt trong ô 0.94x0.94, cao ≤ 0.6",
+        "Không nhầm với quân cờ"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "prop.trap",
+      "category": "prop",
+      "description": "Bẫy đã lộ trên ô cờ.",
+      "visualReference": "Low-poly flat-shading, ấm, chủ đề sân đình Việt Nam; khớp bảng màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Tham chiếu: bản dựng procedural trong apps/web/src/three/Board3D.ts",
+      "format": "glb",
+      "resolution": "texture ≤ 1024x1024",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên xuống, camera xoay được 360° (góc cực 15°–73°)",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "material tint_primary (chủ bẫy)",
+      "budget": {
+        "maxBytes": 102400,
+        "maxTriangles": 600
+      },
+      "priority": "P3",
+      "milestone": "M4",
+      "acceptanceCriteria": [
+        "Cao ≤ 0.25, quân đứng cùng ô không bị che"
+      ],
+      "status": "DRAFT"
+    }
+  ]
+}

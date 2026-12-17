@@ -1,0 +1,99 @@
+# Shared Asset Contract v1.0
+
+Thỏa thuận giữa **Claude Code** (game) và **Codex** (asset). Đổi contract = sửa file này, tăng `contractVersion` trong hai file JSON và ghi vào CHANGELOG.
+
+## 1. Quyền ghi
+
+| Đường dẫn | Ghi | Đọc |
+|---|---|---|
+| `docs/assets/ASSET_REQUESTS.json` | Claude Code | Codex |
+| `docs/assets/ASSET_MANIFEST.json` | Codex | Claude Code |
+| `assets/source/**`, `assets/runtime/**` | Codex | Claude Code |
+| `docs/assets/ASSET_CONTRACT.md`, `docs/assets/schema/**` | Claude Code (Owner duyệt) | cả hai |
+| `apps/**`, `packages/**`, `scripts/**` | Claude Code | — |
+
+Mỗi file JSON chỉ có một bên ghi để tránh xung đột. Placeholder do Claude tạo nằm trong code, **không** đặt vào `assets/`.
+
+## 2. Asset ID
+
+- Dạng `category.name[.variant]`, chữ thường, `[a-z0-9_]`, ngăn bằng dấu chấm. Ví dụ `piece.horse.base`.
+- Category: `board`, `piece`, `character`, `prop`, `ui`, `vfx`, `background`, `audio`.
+- Phần tử trong atlas: `asset_id#frame`, ví dụ `ui.icon_atlas#dice`.
+- ID không đổi và không tái sử dụng. Nâng cấp hình ảnh = tăng `version`.
+
+## 3. Vòng đời
+
+**Request** (`status` trong REQUESTS, Claude cập nhật):
+
+| Status | Nghĩa |
+|---|---|
+| `DRAFT` | Chờ Owner quyết định thiết kế. **Codex chưa làm.** |
+| `REQUESTED` | Codex được làm. |
+| `INTEGRATED` | Đã ghép vào game và qua kiểm thử. |
+| `CANCELLED` | Bỏ. |
+
+**Manifest** (`status`, Codex cập nhật): `WIP` → `READY` (xong, qua validate) → `APPROVED` (Owner duyệt) → `DEPRECATED`.
+
+Game **chỉ nạp `READY` và `APPROVED`**. Còn lại dùng placeholder.
+
+Nếu request không làm được hoặc thiếu thông tin, Codex tạo entry `status: "WIP"` với `files: []` và ghi vấn đề vào `notes`.
+
+## 4. Manifest entry
+
+```json
+{
+  "id": "ui.app_icon",
+  "version": 1,
+  "status": "READY",
+  "type": "image",
+  "files": [
+    { "role": "main", "path": "ui/app_icon/v1/app_icon_512.png", "bytes": 48213, "sha256": "<64 hex>" }
+  ],
+  "meta": { "width": 512, "height": 512 },
+  "updatedAt": "2026-12-17",
+  "notes": ""
+}
+```
+
+- `path` tương đối từ `assets/runtime/`, dạng `category/name[_variant]/v<version>/file`.
+- `type`: `image`, `atlas`, `spritesheet`, `model`, `audio`.
+- `role`: `main`, `atlas_data`, `tint_mask`, `source_preview`.
+- File đã phát hành không bị sửa tại chỗ: tạo thư mục `v<n+1>` rồi cập nhật manifest.
+
+## 5. Quy cách kỹ thuật
+
+**Ảnh 2D:** PNG-32 hoặc WebP, sRGB, alpha không premultiply, padding ≥ 2px trong atlas. Atlas tối đa 2048×2048.
+
+**Atlas data:** JSON
+```json
+{ "frames": { "dice": { "x": 0, "y": 0, "w": 128, "h": 128 } } }
+```
+
+**Spritesheet:** lưới đều; `meta` gồm `frameWidth`, `frameHeight`, `frames`, `fps`, `loop`.
+
+**Model:** `.glb` (glTF 2.0), Y-up, mặt trước +X (khớp renderer hiện tại), gốc tọa độ ở **tâm đáy**. Đơn vị thế giới: một ô cờ rộng 0.94, quân cờ cao ~1.0, đế đường kính ≤ 0.72. Không nhúng camera/đèn. Không dùng nén cần decoder ngoài (Draco, KTX2) ở v1. Texture ≤ 1024².
+
+**Animation (model):** tên clip `idle`, `hop`, `captured`, `celebrate`. Di chuyển giữa các ô do code điều khiển, clip không dịch chuyển gốc. Thiếu clip thì code tự tween.
+
+**Tô màu người chơi:** material cần đổi màu đặt tên `tint_primary` (màu ghế) và `tint_secondary` (màu ghế tối hơn), albedo trắng/xám. Ảnh 2D: kèm file `tint_mask` (trắng = vùng tô). Không vẽ sẵn 4 bản màu.
+
+**Anchor:** ảnh 2D ghi `meta.anchor: [x, y]` chuẩn hóa 0–1, gốc trên-trái.
+
+**Audio:** OGG + MP3, 44.1 kHz. (Âm thanh hiện được tổng hợp bằng code, chưa có request.)
+
+**Bản quyền:** chỉ asset gốc hoặc có giấy phép cho phép dùng thương mại; ghi nguồn trong `notes`. Không mô phỏng nhân vật/thương hiệu của bên khác.
+
+## 6. Ngân sách tổng
+
+Nạp ban đầu ≤ 3 MB; một trận (đã gồm nạp ban đầu) ≤ 12 MB; ≤ 100k tam giác và ≤ 150 draw call trên điện thoại tầm trung.
+
+## 7. Kiểm tra
+
+```
+pnpm assets:validate
+```
+Kiểm tra ID, trạng thái, trường bắt buộc, file tồn tại, `bytes`, `sha256` và `budget.maxBytes`. Codex chạy trước khi chuyển `READY`. Số tam giác, kích thước ảnh và tên material/clip hiện phải tự kiểm; Claude sẽ tự động hóa khi ghép (M1).
+
+## 8. Phía game (Claude, M1)
+
+`AssetManager.get(id)` luôn trả về một đối tượng dùng được: asset thật nếu có, nếu không thì placeholder đã đăng ký cho ID đó. Lỗi nạp hoặc sai hash → placeholder + cảnh báo, không làm hỏng trận. Cache theo `id@version`. Preload nhóm `boot` và `match`, còn lại lazy.

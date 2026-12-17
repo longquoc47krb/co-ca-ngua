@@ -1,0 +1,11 @@
+{
+  "name": "Cờ Cá Ngựa Online",
+  "short_name": "Cá Ngựa",
+  "lang": "vi",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#15202b",
+  "theme_color": "#15202b",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

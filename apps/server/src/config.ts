@@ -1,0 +1,35 @@
+import { mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
+import { join, resolve } from 'node:path';
+
+const dataDir = resolve(process.env.CCN_DATA_DIR ?? join(process.cwd(), 'data'));
+mkdirSync(dataDir, { recursive: true });
+
+function loadSecret(): string {
+  if (process.env.CCN_SECRET) return process.env.CCN_SECRET;
+  const f = join(dataDir, 'secret.key');
+  if (existsSync(f)) return readFileSync(f, 'utf8').trim();
+  const s = randomBytes(32).toString('hex');
+  writeFileSync(f, s, { mode: 0o600 });
+  return s;
+}
+
+/** CCN_FAST=1: rút ngắn mọi độ trễ (dùng cho test tự động) */
+const fast = process.env.CCN_FAST === '1';
+
+export const config = {
+  port: Number(process.env.PORT ?? 3001),
+  host: process.env.HOST ?? '0.0.0.0',
+  dataDir,
+  secret: loadSecret(),
+  corsOrigin: process.env.CCN_CORS_ORIGIN ?? true,
+  accessTtlSec: 15 * 60,
+  refreshTtlSec: 30 * 24 * 3600,
+  fast,
+  /** nhân độ trễ hoạt ảnh / bot */
+  delay: (ms: number) => (fast ? Math.max(1, Math.round(ms * 0.02)) : ms),
+  readyCheckSec: fast ? 3 : 15,
+  graceSec: fast ? 2 : 60,
+  closedSec: fast ? 2 : 30,
+  persist: process.env.CCN_PERSIST !== '0',
+};

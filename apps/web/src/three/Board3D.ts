@@ -1,0 +1,584 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { getMap, progPosition, type MapDef, type Seat } from '@ccn/engine';
+
+export const SEAT_HEX = [0xe0453a, 0x3b7de0, 0xf2b632, 0x3fae5a];
+export const SEAT_CSS = ['#e0453a', '#3b7de0', '#f2b632', '#3fae5a'];
+export const SEAT_NAME = ['Đỏ', 'Xanh dương', 'Vàng', 'Xanh lá'];
+/** họa tiết giúp người mù màu phân biệt (mục 11): đỏ = vạch chéo, xanh dương = chấm, vàng = sao, xanh lá = lá */
+export const SEAT_PATTERN = ['vạch chéo', 'chấm', 'sao', 'lá'];
+
+const K = 1.1; // khoảng cách giữa các ô (đơn vị thế giới)
+const HALF = 6;
+const TILE_Y = 0.16;
+
+interface Tween { t: number; dur: number; update: (k: number) => void; done: () => void; ease?: (k: number) => number }
+const easeInOut = (k: number) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
+
+interface PieceView { id: number; seat: Seat; group: THREE.Group; prog: number; heading: number; base: THREE.Mesh }
+
+export interface BoardOptions {
+  winMinStep: number;
+  mySeat: Seat;
+  onPick: (pieceId: number) => void;
+  onQuality?: (low: boolean) => void;
+}
+
+function worldOf(grid: [number, number], y = 0): THREE.Vector3 {
+  return new THREE.Vector3((grid[0] - HALF) * K, y, (grid[1] - HALF) * K);
+}
+
+function shade(hex: number, f: number): THREE.Color {
+  const c = new THREE.Color(hex);
+  return f >= 0 ? c.lerp(new THREE.Color(0xffffff), f) : c.lerp(new THREE.Color(0x000000), -f);
+}
+
+function starShape(r: number): THREE.Shape {
+  const s = new THREE.Shape();
+  for (let i = 0; i < 10; i++) {
+    const a = (Math.PI / 5) * i - Math.PI / 2;
+    const rr = i % 2 === 0 ? r : r * 0.45;
+    const x = Math.cos(a) * rr, y = Math.sin(a) * rr;
+    if (i === 0) s.moveTo(x, y); else s.lineTo(x, y);
+  }
+  s.closePath();
+  return s;
+}
+
+/** Hình đầu ngựa nhìn nghiêng, đùn thành khối low-poly (đơn vị ~ 1 = chiều cao quân) */
+function horseShape(): THREE.Shape {
+  const pts: [number, number][] = [
+    [-0.17, 0.0], [-0.21, 0.30], [-0.15, 0.50], [-0.13, 0.66], [-0.05, 0.60], [0.0, 0.80], [0.05, 0.62],
+    [0.15, 0.58], [0.30, 0.38], [0.36, 0.30], [0.33, 0.21], [0.20, 0.24], [0.12, 0.28], [0.12, 0.12], [0.20, 0.0],
+  ];
+  const s = new THREE.Shape();
+  pts.forEach(([x, y], i) => (i === 0 ? s.moveTo(x, y) : s.lineTo(x, y)));
+  s.closePath();
+  return s;
+}
+const HORSE_GEO = (() => {
+  const g = new THREE.ExtrudeGeometry(horseShape(), { depth: 0.2, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.03, bevelSegments: 1 });
+  g.translate(0, 0, -0.1);
+  return g;
+})();
+const MANE_GEO = (() => {
+  const s = new THREE.Shape();
+  s.moveTo(-0.14, 0.62); s.lineTo(-0.24, 0.40); s.lineTo(-0.22, 0.12); s.lineTo(-0.17, 0.02); s.lineTo(-0.13, 0.30); s.lineTo(-0.09, 0.60); s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth: 0.26, bevelEnabled: false });
+  g.translate(0, 0, -0.13);
+  return g;
+})();
+
+function patternMesh(seat: number): THREE.Object3D {
+  const g = new THREE.Group();
+  const dark = seat === 2;
+  const mat = new THREE.MeshStandardMaterial({ color: dark ? 0x3a2a00 : 0xffffff, roughness: 0.5, flatShading: true });
+  if (seat === 0) {
+    for (const rot of [Math.PI / 4, -Math.PI / 4]) {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.03, 0.045), mat);
+      b.rotation.y = rot; g.add(b);
+    }
+  } else if (seat === 1) {
+    for (const [x, z] of [[-0.065, 0.04], [0.065, 0.04], [0, -0.07]]) {
+      const d = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), mat);
+      d.position.set(x, 0.01, z); d.scale.y = 0.6; g.add(d);
+    }
+  } else if (seat === 2) {
+    const st = new THREE.Mesh(new THREE.ExtrudeGeometry(starShape(0.11), { depth: 0.03, bevelEnabled: false }), mat);
+    st.rotation.x = -Math.PI / 2; g.add(st);
+  } else {
+    const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 6), mat);
+    leaf.scale.set(1, 0.3, 0.55); leaf.rotation.y = Math.PI / 5; g.add(leaf);
+    const stem = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.025, 0.02), mat);
+    stem.position.set(-0.1, 0, 0.05); stem.rotation.y = Math.PI / 5; g.add(stem);
+  }
+  return g;
+}
+
+function buildPiece(seat: Seat): { group: THREE.Group; base: THREE.Mesh } {
+  const color = SEAT_HEX[seat];
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.05, flatShading: true });
+  const dark = new THREE.MeshStandardMaterial({ color: shade(color, -0.35), roughness: 0.7, flatShading: true });
+  const group = new THREE.Group();
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.36, 0.14, 16), mat);
+  base.position.y = 0.07; base.castShadow = true; base.receiveShadow = true;
+  group.add(base);
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 0.1, 12), dark);
+  collar.position.y = 0.19; collar.castShadow = true; group.add(collar);
+  const horse = new THREE.Group();
+  const head = new THREE.Mesh(HORSE_GEO, mat); head.castShadow = true;
+  const mane = new THREE.Mesh(MANE_GEO, dark); mane.castShadow = true;
+  horse.add(head, mane);
+  const eye = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 4), new THREE.MeshBasicMaterial({ color: 0x111111 }));
+  eye.position.set(0.17, 0.5, 0.115); const eye2 = eye.clone(); eye2.position.z = -0.115; horse.add(eye, eye2);
+  horse.position.y = 0.22; horse.scale.setScalar(0.95);
+  group.add(horse);
+  const med = patternMesh(seat);
+  med.position.set(-0.17, 0.155, 0.1);
+  group.add(med);
+  group.userData.horse = horse;
+  return { group, base };
+}
+
+export class Board3D {
+  readonly map: MapDef;
+  private renderer: THREE.WebGLRenderer;
+  private scene = new THREE.Scene();
+  private camera: THREE.PerspectiveCamera;
+  private controls: OrbitControls;
+  private world = new THREE.Group();
+  private pieces = new Map<number, PieceView>();
+  private tweens: Tween[] = [];
+  private raf = 0;
+  private last = performance.now();
+  private resizeObs: ResizeObserver;
+  private legal = new Set<number>();
+  private ghost = new THREE.Group();
+  private ghostRing: THREE.Mesh;
+  private selected: number | null = null;
+  private yardGlow: THREE.Mesh[] = [];
+  private dice: THREE.Mesh;
+  private diceTex: THREE.CanvasTexture[] = [];
+  private diceHome = new THREE.Vector3(0, 0.55, 0);
+  private ray = new THREE.Raycaster();
+  private ptr = new THREE.Vector2();
+  private downAt: [number, number] | null = null;
+  private time = 0;
+  private slow = 0;
+  private lowQ = false;
+  private activeSeat: Seat | null = null;
+  private shakeT = 0;
+
+  constructor(private canvas: HTMLCanvasElement, private opts: BoardOptions) {
+    this.map = getMap('san-dinh');
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.scene.background = new THREE.Color(0x15202b);
+    this.scene.fog = new THREE.Fog(0x15202b, 28, 60);
+    this.camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+    this.controls = new OrbitControls(this.camera, canvas);
+    this.controls.enablePan = false;
+    this.controls.enableDamping = true;
+    this.controls.dampingFactor = 0.08;
+    this.controls.minDistance = 9;
+    this.controls.maxDistance = 26;
+    this.controls.minPolarAngle = 0.25;
+    this.controls.maxPolarAngle = 1.28;
+    this.controls.rotateSpeed = 0.7;
+    this.controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_ROTATE };
+
+    this.scene.add(this.world);
+    this.buildLights();
+    this.buildBoard();
+    this.dice = this.buildDice();
+    this.world.add(this.dice);
+    this.dice.visible = false;
+    this.ghostRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.34, 0.5, 28),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, side: THREE.DoubleSide }),
+    );
+    this.ghostRing.rotation.x = -Math.PI / 2;
+    const beam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.3, 0.3, 1.1, 16, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }),
+    );
+    beam.position.y = 0.55;
+    this.ghost.add(this.ghostRing, beam);
+    this.ghost.visible = false;
+    this.world.add(this.ghost);
+
+    this.resetCamera(opts.mySeat);
+    this.resizeObs = new ResizeObserver(() => this.resize());
+    this.resizeObs.observe(canvas.parentElement ?? canvas);
+    canvas.addEventListener('pointerdown', this.onDown);
+    canvas.addEventListener('pointerup', this.onUp);
+    canvas.addEventListener('pointermove', this.onMove);
+    this.resize();
+    this.raf = requestAnimationFrame(this.loop);
+  }
+
+  // ---------- dựng cảnh ----------
+  private buildLights() {
+    this.scene.add(new THREE.HemisphereLight(0xfff4e0, 0x2a3a4a, 0.85));
+    const sun = new THREE.DirectionalLight(0xfff0d8, 1.7);
+    sun.position.set(7, 15, 6);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1536, 1536);
+    sun.shadow.camera.left = -11; sun.shadow.camera.right = 11; sun.shadow.camera.top = 11; sun.shadow.camera.bottom = -11;
+    sun.shadow.camera.near = 1; sun.shadow.camera.far = 40;
+    sun.shadow.bias = -0.0004;
+    this.scene.add(sun);
+  }
+
+  private buildBoard() {
+    const size = 13 * K + 3.2;
+    const wood = new THREE.MeshStandardMaterial({ color: 0x6b4a2f, roughness: 0.85, flatShading: true });
+    const base = new THREE.Mesh(new THREE.BoxGeometry(size, 0.5, size), wood);
+    base.position.y = -0.27; base.receiveShadow = true; base.castShadow = true;
+    this.world.add(base);
+    const felt = new THREE.Mesh(new THREE.BoxGeometry(size - 0.7, 0.06, size - 0.7), new THREE.MeshStandardMaterial({ color: 0x2f5d50, roughness: 0.95 }));
+    felt.position.y = 0.01; felt.receiveShadow = true;
+    this.world.add(felt);
+    const rim = new THREE.Mesh(new THREE.BoxGeometry(size + 0.3, 0.12, size + 0.3), new THREE.MeshStandardMaterial({ color: 0x4a3220, roughness: 0.9 }));
+    rim.position.y = -0.46; this.world.add(rim);
+
+    // Ô đường vòng
+    const tileGeo = new THREE.BoxGeometry(0.94, 0.14, 0.94);
+    for (const t of this.map.tiles) {
+      let color: THREE.ColorRepresentation = 0xf4ead0;
+      if (t.type === 'spawn') color = SEAT_HEX[t.owner!];
+      else if (t.type === 'gate') color = shade(SEAT_HEX[t.owner!], 0.55);
+      const m = new THREE.Mesh(tileGeo, new THREE.MeshStandardMaterial({ color, roughness: 0.6, flatShading: true }));
+      const p = worldOf(t.pos, TILE_Y / 2 + 0.05);
+      m.position.copy(p); m.receiveShadow = true; this.world.add(m);
+      if (t.type === 'gate') {
+        const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.34, 3), new THREE.MeshStandardMaterial({ color: SEAT_HEX[t.owner!], flatShading: true }));
+        arrow.position.copy(p).setY(TILE_Y + 0.18);
+        // đầu mũi tên chỉ vào tâm bàn
+        const toCenter = new THREE.Vector3(-p.x, 0, -p.z).normalize();
+        arrow.rotation.order = 'YXZ';
+        arrow.rotation.set(Math.PI / 2, Math.atan2(toCenter.x, toCenter.z), 0);
+        this.world.add(arrow);
+      }
+    }
+    // Cột đích + chuồng
+    for (const seat of [0, 1, 2, 3] as Seat[]) {
+      const pm = this.map.players[seat];
+      pm.homePos.forEach((g, i) => {
+        const win = i + 1 >= this.opts.winMinStep;
+        const m = new THREE.Mesh(
+          new THREE.BoxGeometry(0.8, 0.14, 0.8),
+          new THREE.MeshStandardMaterial({ color: shade(SEAT_HEX[seat], win ? 0.3 : 0.62), roughness: 0.6, flatShading: true }),
+        );
+        m.position.copy(worldOf(g, TILE_Y / 2 + 0.05)); m.receiveShadow = true; this.world.add(m);
+        if (win) {
+          const dot = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.03, 10), new THREE.MeshStandardMaterial({ color: 0xffd45e, metalness: 0.4, roughness: 0.4 }));
+          dot.position.copy(worldOf(g, TILE_Y + 0.07)); this.world.add(dot);
+        }
+      });
+      const yc = this.yardCenter(seat);
+      const yard = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.75, 1.85, 0.12, 36),
+        new THREE.MeshStandardMaterial({ color: shade(SEAT_HEX[seat], 0.15), roughness: 0.7, flatShading: true }),
+      );
+      yard.position.copy(yc).setY(0.09); yard.receiveShadow = true; this.world.add(yard);
+      const glow = new THREE.Mesh(
+        new THREE.RingGeometry(1.85, 2.12, 48),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }),
+      );
+      glow.rotation.x = -Math.PI / 2; glow.position.copy(yc).setY(0.17);
+      this.world.add(glow); this.yardGlow[seat] = glow;
+      for (const g of pm.yardPos) {
+        const ring = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.42, 20), new THREE.MeshBasicMaterial({ color: shade(SEAT_HEX[seat], -0.35), side: THREE.DoubleSide }));
+        ring.rotation.x = -Math.PI / 2; ring.position.copy(worldOf(g, 0.16)); this.world.add(ring);
+      }
+    }
+    // Tâm bàn: 4 múi màu + vòng vàng
+    for (let s = 0; s < 4; s++) {
+      const wedge = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.85, 0.85, 0.12, 12, 1, false, (Math.PI / 2) * s + Math.PI / 4, Math.PI / 2),
+        new THREE.MeshStandardMaterial({ color: SEAT_HEX[s as Seat], roughness: 0.5, flatShading: true }),
+      );
+      wedge.position.y = 0.1; wedge.receiveShadow = true; this.world.add(wedge);
+    }
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.05, 6, 32), new THREE.MeshStandardMaterial({ color: 0xffd45e, metalness: 0.5, roughness: 0.4 }));
+    ring.rotation.x = Math.PI / 2; ring.position.y = 0.16; this.world.add(ring);
+  }
+
+  private yardCenter(seat: Seat): THREE.Vector3 {
+    const ys = this.map.players[seat].yardPos;
+    const cx = ys.reduce((a, p) => a + p[0], 0) / ys.length, cy = ys.reduce((a, p) => a + p[1], 0) / ys.length;
+    return worldOf([cx, cy]);
+  }
+
+  private pipTexture(n: number): THREE.CanvasTexture {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d')!;
+    g.fillStyle = '#fbf7ec'; g.fillRect(0, 0, 128, 128);
+    g.strokeStyle = '#d8cfb8'; g.lineWidth = 6; g.strokeRect(3, 3, 122, 122);
+    const pos: Record<number, [number, number][]> = {
+      1: [[64, 64]], 2: [[34, 34], [94, 94]], 3: [[30, 30], [64, 64], [98, 98]],
+      4: [[34, 34], [94, 34], [34, 94], [94, 94]], 5: [[32, 32], [96, 32], [64, 64], [32, 96], [96, 96]],
+      6: [[36, 28], [92, 28], [36, 64], [92, 64], [36, 100], [92, 100]],
+    };
+    g.fillStyle = n === 1 ? '#d63a30' : '#222';
+    for (const [x, y] of pos[n]) { g.beginPath(); g.arc(x, y, n === 1 ? 18 : 12, 0, Math.PI * 2); g.fill(); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    return t;
+  }
+
+  private buildDice(): THREE.Mesh {
+    // thứ tự mặt BoxGeometry: +x, -x, +y, -y, +z, -z
+    const faces = [3, 4, 1, 6, 2, 5];
+    const mats = faces.map((n) => { const t = this.pipTexture(n); this.diceTex.push(t); return new THREE.MeshStandardMaterial({ map: t, roughness: 0.4 }); });
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.9), mats);
+    m.castShadow = true; m.position.copy(this.diceHome);
+    return m;
+  }
+
+  // ---------- điều khiển ----------
+  resetCamera(seat: Seat) {
+    const theta = [Math.PI, Math.PI / 2, 0, (3 * Math.PI) / 2][seat];
+    const aspect = this.canvas.clientWidth / Math.max(1, this.canvas.clientHeight);
+    const dist = aspect < 1 ? 15 / Math.max(0.55, aspect) + 3 : 17;
+    const polar = 0.82;
+    this.camera.position.set(Math.sin(polar) * Math.sin(theta) * dist, Math.cos(polar) * dist, Math.sin(polar) * Math.cos(theta) * dist);
+    this.controls.target.set(0, 0, 0);
+    this.controls.update();
+  }
+
+  private resize() {
+    const p = this.canvas.parentElement ?? this.canvas;
+    const w = Math.max(1, p.clientWidth), h = Math.max(1, p.clientHeight);
+    this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+  }
+
+  setActiveSeat(seat: Seat | null) { this.activeSeat = seat; }
+  setLegal(ids: number[]) {
+    this.legal = new Set(ids);
+    if (this.selected !== null && !this.legal.has(this.selected)) this.clearSelection();
+    this.canvas.style.cursor = ids.length ? 'pointer' : 'grab';
+  }
+  clearSelection() { this.selected = null; this.ghost.visible = false; }
+
+  /** hiện đích đến của quân đang chọn */
+  showGhost(pieceId: number, targetProg: number) {
+    const pv = this.pieces.get(pieceId); if (!pv) return;
+    this.selected = pieceId;
+    const g = progPosition(this.map, pv.seat, targetProg, pieceId % 4);
+    this.ghost.position.copy(worldOf(g, 0.2));
+    (this.ghostRing.material as THREE.MeshBasicMaterial).color.set(SEAT_HEX[pv.seat]);
+    ((this.ghost.children[1] as THREE.Mesh).material as THREE.MeshBasicMaterial).color.set(SEAT_HEX[pv.seat]);
+    this.ghost.visible = true;
+  }
+  get selectedPiece() { return this.selected; }
+
+  // ---------- quân ----------
+  private pieceWorld(seat: Seat, prog: number, k: number): THREE.Vector3 {
+    return worldOf(progPosition(this.map, seat, prog, k), prog < 0 ? 0.16 : TILE_Y + 0.05);
+  }
+
+  setPieces(list: { id: number; seat: Seat; prog: number }[], activeSeats: Seat[]) {
+    this.tweens = [];
+    for (const pv of this.pieces.values()) this.world.remove(pv.group);
+    this.pieces.clear();
+    for (const p of list) {
+      if (!activeSeats.includes(p.seat)) continue;
+      const { group, base } = buildPiece(p.seat);
+      group.position.copy(this.pieceWorld(p.seat, p.prog, p.id % 4));
+      const toC = Math.atan2(-group.position.x, -group.position.z);
+      group.rotation.y = toC - Math.PI / 2;
+      group.traverse((o) => { o.userData.pieceId = p.id; });
+      this.world.add(group);
+      this.pieces.set(p.id, { id: p.id, seat: p.seat, group, prog: p.prog, heading: group.rotation.y, base });
+    }
+    this.clearSelection();
+  }
+
+  private face(pv: PieceView, to: THREE.Vector3) {
+    const d = to.clone().sub(pv.group.position);
+    if (d.lengthSq() < 1e-4) return;
+    pv.heading = Math.atan2(d.x, d.z) - Math.PI / 2; // đầu ngựa hướng +x cục bộ
+  }
+
+  private tween(dur: number, update: (k: number) => void, ease = easeInOut): Promise<void> {
+    return new Promise((res) => {
+      if (dur <= 0) { update(1); return res(); }
+      this.tweens.push({ t: 0, dur, update, done: res, ease });
+    });
+  }
+
+  private hop(pv: PieceView, to: THREE.Vector3, dur: number, height = 0.45): Promise<void> {
+    const from = pv.group.position.clone();
+    this.face(pv, to);
+    return this.tween(dur, (k) => {
+      pv.group.position.lerpVectors(from, to, k);
+      pv.group.position.y = from.y + (to.y - from.y) * k + Math.sin(k * Math.PI) * height;
+    });
+  }
+
+  async animateMove(pieceId: number, path: number[], speed = 1): Promise<void> {
+    const pv = this.pieces.get(pieceId); if (!pv) return;
+    const per = Math.min(0.14, 1.1 / Math.max(1, path.length)) / speed;
+    for (const prog of path) {
+      const to = this.pieceWorld(pv.seat, prog, pieceId % 4);
+      await this.hop(pv, to, pv.prog === -1 ? 0.45 / speed : per, pv.prog === -1 ? 1.1 : 0.4);
+      pv.prog = prog;
+    }
+    pv.group.position.copy(this.pieceWorld(pv.seat, pv.prog, pieceId % 4));
+  }
+
+  async animateCapture(pieceId: number, speed = 1): Promise<void> {
+    const pv = this.pieces.get(pieceId); if (!pv) return;
+    this.shakeT = 0.28;
+    const to = this.pieceWorld(pv.seat, -1, pieceId % 4);
+    const from = pv.group.position.clone();
+    this.face(pv, to);
+    await this.tween(0.7 / speed, (k) => {
+      pv.group.position.lerpVectors(from, to, k);
+      pv.group.position.y = from.y + Math.sin(k * Math.PI) * 2.2;
+      pv.group.rotation.z = k * Math.PI * 4 * (1 - k);
+    });
+    pv.group.rotation.z = 0;
+    pv.prog = -1;
+  }
+
+  async pop(pieceId: number): Promise<void> {
+    const pv = this.pieces.get(pieceId); if (!pv) return;
+    await this.tween(0.3, (k) => pv.group.scale.setScalar(1 + Math.sin(k * Math.PI) * 0.35));
+    pv.group.scale.setScalar(1);
+  }
+
+  // ---------- xúc xắc ----------
+  private static faceQuat(v: number): THREE.Quaternion {
+    const q = new THREE.Quaternion(), e = new THREE.Euler();
+    switch (v) {
+      case 1: break;
+      case 6: e.set(Math.PI, 0, 0); break;
+      case 3: e.set(0, 0, Math.PI / 2); break;
+      case 4: e.set(0, 0, -Math.PI / 2); break;
+      case 2: e.set(-Math.PI / 2, 0, 0); break;
+      default: e.set(Math.PI / 2, 0, 0); break; // 5
+    }
+    return q.setFromEuler(e);
+  }
+
+  async animateDice(value: number, seat: Seat, speed = 1): Promise<void> {
+    this.dice.visible = true;
+    // đặt xúc xắc trước mặt người đang tung (phía ghế của họ)
+    const side = this.yardCenter(seat).clone().multiplyScalar(0.35);
+    const start = this.diceHome.clone().add(new THREE.Vector3(side.x, 3.2, side.z));
+    const end = this.diceHome.clone().add(new THREE.Vector3(side.x * 0.5, 0, side.z * 0.5));
+    const spin = new THREE.Vector3(Math.random() * 6 + 6, Math.random() * 6 + 6, Math.random() * 6 + 6);
+    const q0 = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random() * 6, Math.random() * 6, Math.random() * 6));
+    const yaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (Math.random() - 0.5) * 1.2);
+    const qEnd = yaw.multiply(Board3D.faceQuat(value));
+    await this.tween(0.75 / speed, (k) => {
+      this.dice.position.lerpVectors(start, end, k);
+      this.dice.position.y = end.y + (1 - k) * (start.y - end.y) + Math.abs(Math.sin(k * Math.PI * 3)) * (1 - k) * 0.9;
+      const e = new THREE.Euler(spin.x * (1 - k), spin.y * (1 - k), spin.z * (1 - k));
+      const qs = new THREE.Quaternion().setFromEuler(e).multiply(q0);
+      this.dice.quaternion.copy(qs).slerp(qEnd, k * k);
+    }, (k) => k);
+    this.dice.quaternion.copy(qEnd);
+    this.dice.position.copy(end);
+  }
+  hideDice() { this.dice.visible = false; }
+
+  // ---------- vòng lặp ----------
+  private loop = (now: number) => {
+    this.raf = requestAnimationFrame(this.loop);
+    const dt = Math.min(0.05, (now - this.last) / 1000);
+    this.last = now;
+    this.time += dt;
+    for (let i = this.tweens.length - 1; i >= 0; i--) {
+      const tw = this.tweens[i];
+      tw.t += dt;
+      const k = Math.min(1, tw.t / tw.dur);
+      tw.update((tw.ease ?? easeInOut)(k));
+      if (k >= 1) { this.tweens.splice(i, 1); tw.done(); }
+    }
+    // quân xoay về hướng đi, quân hợp lệ nhấp nhô
+    for (const pv of this.pieces.values()) {
+      const cur = pv.group.rotation.y;
+      let d = pv.heading - cur;
+      d = Math.atan2(Math.sin(d), Math.cos(d));
+      pv.group.rotation.y = cur + d * Math.min(1, dt * 12);
+      const horse = pv.group.userData.horse as THREE.Object3D;
+      const isLegal = this.legal.has(pv.id);
+      const sel = this.selected === pv.id;
+      const bob = isLegal && this.tweens.length === 0 ? Math.abs(Math.sin(this.time * 5 + pv.id)) * (sel ? 0.28 : 0.14) : 0;
+      horse.position.y = 0.22 + bob;
+      const m = pv.base.material as THREE.MeshStandardMaterial;
+      m.emissive.set(isLegal ? 0xffffff : 0x000000);
+      m.emissiveIntensity = isLegal ? 0.18 + Math.sin(this.time * 6) * 0.1 + (sel ? 0.25 : 0) : 0;
+    }
+    this.yardGlow.forEach((g, s) => {
+      const on = this.activeSeat === s;
+      const mat = g.material as THREE.MeshBasicMaterial;
+      mat.color.set(SEAT_HEX[s]);
+      mat.opacity = on ? 0.55 + Math.sin(this.time * 4) * 0.25 : 0;
+    });
+    if (this.ghost.visible) {
+      this.ghostRing.scale.setScalar(1 + Math.sin(this.time * 6) * 0.12);
+    }
+    if (this.shakeT > 0) {
+      this.shakeT -= dt;
+      this.world.position.set((Math.random() - 0.5) * 0.14, 0, (Math.random() - 0.5) * 0.14);
+    } else this.world.position.set(0, 0, 0);
+    this.controls.update();
+    this.renderer.render(this.scene, this.camera);
+
+    // chất lượng thích ứng: tụt dưới ~40 fps kéo dài thì tắt bóng + giảm độ phân giải
+    if (!this.lowQ) {
+      this.slow = dt > 0.026 ? this.slow + dt : Math.max(0, this.slow - dt * 2);
+      if (this.slow > 2.5) {
+        this.lowQ = true;
+        this.renderer.shadowMap.enabled = false;
+        this.renderer.setPixelRatio(1);
+        this.scene.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m) m.needsUpdate = true; });
+        this.opts.onQuality?.(true);
+      }
+    }
+  };
+
+  // ---------- chọn quân ----------
+  private pick(ev: PointerEvent): number | null {
+    const r = this.canvas.getBoundingClientRect();
+    this.ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+    this.ray.setFromCamera(this.ptr, this.camera);
+    const objs: THREE.Object3D[] = [];
+    for (const id of this.legal) { const pv = this.pieces.get(id); if (pv) objs.push(pv.group); }
+    const hits = this.ray.intersectObjects(objs, true);
+    if (hits.length) { const id = hits[0].object.userData.pieceId; if (typeof id === 'number') return id; }
+    // chạm vào vòng đích cũng tính là xác nhận
+    if (this.ghost.visible && this.selected !== null) {
+      const h = this.ray.intersectObject(this.ghost, true);
+      if (h.length) return this.selected;
+    }
+    // nới vùng chạm: quân hợp lệ gần nhất trong 0.7 đơn vị theo màn hình
+    let best: number | null = null, bestD = 0.06;
+    for (const id of this.legal) {
+      const pv = this.pieces.get(id); if (!pv) continue;
+      const p = pv.group.position.clone().setY(0.4).project(this.camera);
+      const d = Math.hypot(p.x - this.ptr.x, p.y - this.ptr.y);
+      if (d < bestD) { bestD = d; best = id; }
+    }
+    return best;
+  }
+  private onDown = (e: PointerEvent) => { this.downAt = [e.clientX, e.clientY]; };
+  private onUp = (e: PointerEvent) => {
+    if (!this.downAt) return;
+    const moved = Math.hypot(e.clientX - this.downAt[0], e.clientY - this.downAt[1]);
+    this.downAt = null;
+    if (moved > 6 || this.legal.size === 0) return; // kéo xoay camera, không phải chạm
+    const id = this.pick(e);
+    if (id !== null) this.opts.onPick(id);
+  };
+  private onMove = (e: PointerEvent) => {
+    if (this.legal.size === 0 || e.buttons) return;
+    this.canvas.style.cursor = this.pick(e) !== null ? 'pointer' : 'grab';
+  };
+
+  dispose() {
+    cancelAnimationFrame(this.raf);
+    this.resizeObs.disconnect();
+    this.canvas.removeEventListener('pointerdown', this.onDown);
+    this.canvas.removeEventListener('pointerup', this.onUp);
+    this.canvas.removeEventListener('pointermove', this.onMove);
+    this.controls.dispose();
+    this.scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.geometry && m.geometry !== HORSE_GEO && m.geometry !== MANE_GEO) m.geometry.dispose();
+      const mat = m.material as THREE.Material | THREE.Material[] | undefined;
+      (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach((x) => x.dispose());
+    });
+    this.diceTex.forEach((t) => t.dispose());
+    this.renderer.dispose();
+  }
+}

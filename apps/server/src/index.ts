@@ -1,0 +1,33 @@
+import cookie from '@fastify/cookie';
+import cors from '@fastify/cors';
+import Fastify from 'fastify';
+import { Server } from 'socket.io';
+import { registerAuth } from './auth.js';
+import { config } from './config.js';
+import { setupSockets } from './sockets.js';
+import { Store } from './store.js';
+
+export async function startServer(port = config.port) {
+  const app = Fastify({ logger: !config.fast });
+  await app.register(cookie);
+  await app.register(cors, { origin: config.corsOrigin, credentials: true });
+  const store = new Store();
+
+  let sockets: ReturnType<typeof setupSockets> | undefined;
+  registerAuth(app, store, { onSessionRevoked: (sid) => sockets?.disconnectSession(sid) });
+  app.get('/api/health', async () => ({ ok: true, rooms: sockets?.lobby.rooms.size ?? 0 }));
+  app.get('/api/maps', async () => ({ ok: true, maps: [{ id: 'san-dinh', name: 'Sân đình' }] }));
+
+  await app.ready();
+  const io = new Server(app.server, { cors: { origin: config.corsOrigin, credentials: true } });
+  sockets = setupSockets(io, store);
+  await app.listen({ port, host: config.host });
+
+  const close = async () => {
+    sockets?.lobby.shutdown();
+    io.close();
+    await app.close();
+    store.flush();
+  };
+  return { app, io, store, close, port: (app.server.address() as { port: number }).port };
+}
