@@ -1,5 +1,5 @@
 {
-  "contractVersion": "1.0",
+  "contractVersion": "1.1",
   "updatedAt": "2026-12-17",
   "assets": [
     {
@@ -299,6 +299,36 @@
       },
       "updatedAt": "2026-12-17",
       "notes": "Original geometry. Idle rotation supplied by engine."
+    },
+    {
+      "id": "piece.horse.base",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "path": "piece/horse_base/v1/horse.png",
+          "role": "main",
+          "bytes": 192849,
+          "sha256": "99758d818e37f4ca786f6aa8e77c08f99052ab6e0248febdec64f4a866116cc1"
+        },
+        {
+          "path": "piece/horse_base/v1/horse_mask.png",
+          "role": "tint_mask",
+          "bytes": 19157,
+          "sha256": "f31c01243a39144fe68c7627355fc182b6cd4d9d0e1bf17e788e9b81dcd497d3"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ]
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "OpenAI ImageGen adaptation of assets/source/horse.png. White mask covers scarf and pedestal enamel."
     }
   ]
 }

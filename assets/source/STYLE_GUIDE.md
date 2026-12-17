@@ -10,3 +10,7 @@ Chạy tại thư mục gốc với Python 3.12, Pillow 13, NumPy 2.5, Arial Bol
 2. Chạy python assets/source/check_models.py rồi xem preview.png và models.png. Preview GLB là phép chiếu trực giao đơn giản. Kiểm tra logo đủ dấu, huy hiệu ở 16 px, HUD 24 px và icon 48 px.
 3. Với phiên bản mới, chỉ sau khi duyệt ảnh, khai báo WIP và tăng version. Chạy python assets/source/package.py để ghi tệp và hash. Script giữ nguyên file đã xuất bản. Hai kích cỡ PWA có role main theo thứ tự 512, 192. Atlas dùng JSON và PNG cùng tên. VFX chạy từ trái sang phải rồi xuống hàng.
 4. Chạy pnpm assets:validate trước và sau khi chuyển READY. Chỉ lần sau kiểm tra hash runtime. Không tự chuyển APPROVED hoặc INTEGRATED.
+
+## Quân ngựa mặc áo khoác
+
+Claude Code đọc [hướng dẫn triển khai 10 màu áo](COURIER_HANDOFF.md). [Mẫu vàng mới](horse_courier_yellow_base.png) thay mẫu đế xanh cũ. Men đế cùng màu chính của thân áo, giữ viền vàng kim. Không dùng logo hoặc tên hãng. Hiển thị dấu ghế riêng. Các bản thiết kế áo đang chờ asset runtime.
