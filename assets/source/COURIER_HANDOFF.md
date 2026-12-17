@@ -1,12 +1,12 @@
 # Bàn giao Claude Code · Quân ngựa mặc áo khoác
 
-Ngày 17/12/2026 · Chỉ thay ngoại hình ngựa cơ bản. Giữ nguyên luật và kỹ năng M3.
+Cập nhật 18/12/2026 · Chỉ thay ngoại hình ngựa cơ bản. Giữ nguyên luật và kỹ năng M3.
 
 ## Trạng thái
 
-[Manifest](../../docs/assets/ASSET_MANIFEST.json) đã có `piece.horse.base` v1 READY. Đây là ngựa đeo khăn, mặt nạ chỉ phủ khăn và men đế. [Báo cáo](../../docs/REPORT.md) còn ghi chưa giao. Claude cập nhật mục này khi tích hợp, ghi riêng tình trạng asset và tình trạng chạy trong game.
+[Manifest](../../docs/assets/ASSET_MANIFEST.json) đã có 10 sprite áo khoác v1 READY. Dùng ID `piece.horse.courier_<mã>` theo bảng bên dưới. Giữ `piece.horse.base` v1 đeo khăn làm mặc định.
 
-Áo khoác mới có bản thiết kế. Chưa có sprite áo khoác trong manifest. Giữ ngựa mặc định trong lúc chờ. Không nạp ảnh source vào game hoặc dùng mặt nạ khăn để tô áo.
+Mỗi sprite có hai PNG RGBA 512×512, neo [0.5, 0.875]. Lấy alpha của tint_mask làm trọng số khi nhân RGB với màu chính. Màu phụ đã nằm trong main. Giữ nguyên alpha ảnh chính. Xem [10 mẫu, bản lật ngang ở 64 px và mặt nạ](courier_preview.png). Mỗi mẫu dùng 228.606–285.018 byte, nên chỉ tải mẫu cần dùng.
 
 ## Thiết kế đã chốt
 
@@ -17,7 +17,7 @@ Ngựa chibi men sứ ngà, bờm nâu, khóa kéo ngôi sao. **Men đế cùng 
 
 ## Bảng màu cho giao diện
 
-Mã lưu và HEX là đề xuất, cần đối chiếu trên sprite thực tế. Dùng cột chính cho cả thân áo và men đế.
+Mã và HEX theo yêu cầu đã đóng gói. Dùng cột chính cho cả thân áo và men đế.
 
 | Mã | Tên | Chính | Phụ | Chi tiết |
 |---|---|---|---|---|
@@ -32,9 +32,9 @@ Mã lưu và HEX là đề xuất, cần đối chiếu trên sprite thực tế
 | lime | Xanh chanh | #BAE800 | #607D08 | Sọc chữ V bạc |
 | graphite | Đen than | #303139 | #BEC1C7 | Sọc chữ V bạc |
 
-## Trình tự triển khai đề xuất
+## Đối chiếu khi tích hợp
 
-1. Claude tạo request theo [hợp đồng](../../docs/assets/ASSET_CONTRACT.md) cho từng kiểu áo và màu phụ cần thiết. Với một `tint_mask` theo v1.1, giữ màu phụ trong ảnh chính, dùng xám sáng trung tính cho màu chính và men đế. Mặt nạ trắng phủ hai vùng đó, chừa viền kim loại, sọc bạc, khóa kéo, mặt và bờm. Giữ nguyên v1. Chỉ bật lựa chọn có asset READY hoặc APPROVED.
+1. Đọc hai file main và tint_mask cùng phiên bản qua AssetManager. Chỉ dùng asset READY hoặc APPROVED.
 2. Thêm mục “Áo khoác” trước trận với lựa chọn “Mặc định”, tên màu, ảnh xem trước và dấu chọn. Vùng chạm tối thiểu 44 px. Áp dụng cho mọi ngựa cơ bản của người chơi. Giữ sprite riêng khi chọn nhân vật.
 3. Lưu mã màu tùy chọn theo người chơi, tách khỏi mã ghế. Khi chơi online, máy chủ kiểm tra mã theo danh sách cho phép và đồng bộ qua dữ liệu phòng, trận và kết nối lại. Mã thiếu hoặc lạ dùng mặc định.
 4. Tra Asset ID và màu chính qua theme. Nạp qua AssetManager. Nhân RGB vùng mặt nạ với màu chính, giữ alpha gốc. Dùng chung cách tô cho ảnh xem trước và Board3D. Sprite 512×512, neo [0.5, 0.875], lật ngang đồng thời ảnh và mặt nạ. Bóng và chuyển động do code tạo. Nếu tải lỗi, dùng ngựa mặc định rồi đến hình tạm.

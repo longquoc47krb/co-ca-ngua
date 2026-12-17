@@ -24,4 +24,4 @@ Chỉ đóng gói các ID được yêu cầu. Giữ nguyên file đã phát hà
 
 ## Quân ngựa mặc áo khoác
 
-Claude Code đọc [hướng dẫn triển khai 10 màu áo](COURIER_HANDOFF.md). [Mẫu vàng mới](horse_courier_yellow_base.png) thay mẫu đế xanh cũ. Men đế cùng màu chính của thân áo, giữ viền vàng kim. Không dùng logo hoặc tên hãng. Hiển thị dấu ghế riêng. Các bản thiết kế áo đang chờ asset runtime.
+Claude Code đọc [hướng dẫn triển khai 10 màu áo](COURIER_HANDOFF.md). [Mẫu vàng mới](horse_courier_yellow_base.png) thay mẫu đế xanh cũ. Men đế cùng màu chính của thân áo, giữ viền vàng kim. Không dùng logo hoặc tên hãng. Hiển thị dấu ghế riêng. Đã đóng gói [10 sprite áo khoác v1](courier_preview.png) ngày 18/12/2026. Dùng màu chính theo mã áo để tô thân áo và men đế.

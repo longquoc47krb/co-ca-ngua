@@ -1,6 +1,6 @@
 {
   "contractVersion": "1.2",
-  "updatedAt": "2026-12-17",
+  "updatedAt": "2026-12-18",
   "assets": [
     {
       "id": "ui.app_icon",
@@ -627,6 +627,326 @@
       },
       "updatedAt": "2026-12-17",
       "notes": "Original procedural artwork, bamboo series."
+    },
+    {
+      "id": "piece.horse.courier_yellow",
+      "status": "READY",
+      "version": 1,
+      "type": "image",
+      "files": [
+        {
+          "path": "piece/horse_courier_yellow/v1/yellow.png",
+          "role": "main",
+          "bytes": 218255,
+          "sha256": "5636656790ea761e81eed7888925a2be18bcc5f8b6da75b9f285151fa0e9fba7"
+        },
+        {
+          "path": "piece/horse_courier_yellow/v1/yellow_mask.png",
+          "role": "tint_mask",
+          "bytes": 10351,
+          "sha256": "cb1c33fec08690e6084f7168a84c84df22074aed18535eb5c9c77a3df715f3a4"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ],
+        "primary": "#FFCE00",
+        "secondary": "#1427A4"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen courier horse and custom material mask. Multiply jacket and base by #FFCE00 independently of seat."
+    },
+    {
+      "id": "piece.horse.courier_teal",
+      "status": "READY",
+      "version": 1,
+      "type": "image",
+      "files": [
+        {
+          "path": "piece/horse_courier_teal/v1/teal.png",
+          "role": "main",
+          "bytes": 241961,
+          "sha256": "e099025b312ff2819a8b8c08c47a6746a594306e81ecae65026295bac5cc2904"
+        },
+        {
+          "path": "piece/horse_courier_teal/v1/teal_mask.png",
+          "role": "tint_mask",
+          "bytes": 21864,
+          "sha256": "0dd0312913411538f733f1e1c858a6b53f9b661f2c9dad4568f5793954f61c8f"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ],
+        "primary": "#12CDBA",
+        "secondary": "#006B70"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen courier horse and custom material mask. Multiply jacket and base by #12CDBA independently of seat."
+    },
+    {
+      "id": "piece.horse.courier_green",
+      "status": "READY",
+      "version": 1,
+      "type": "image",
+      "files": [
+        {
+          "path": "piece/horse_courier_green/v1/green.png",
+          "role": "main",
+          "bytes": 240392,
+          "sha256": "c60f029cc5d37fe5c70c9936a95ea4d3ffcd3970c5964d07e5f4a7db73d56911"
+        },
+        {
+          "path": "piece/horse_courier_green/v1/green_mask.png",
+          "role": "tint_mask",
+          "bytes": 21962,
+          "sha256": "9322aebfa883340c3c10d990221be6eec631b6098167ca1aa32bf3b2052bfc16"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ],
+        "primary": "#009447",
+        "secondary": "#00522D"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen courier horse and custom material mask. Multiply jacket and base by #009447 independently of seat."
+    },
+    {
+      "id": "piece.horse.courier_orange",
+      "status": "READY",
+      "version": 1,
+      "type": "image",
+      "files": [
+        {
+          "path": "piece/horse_courier_orange/v1/orange.png",
+          "role": "main",
+          "bytes": 244984,
+          "sha256": "6fd17f51d443e176313c412dfe5d77e9cb0fb75e60ffe004ebf8346b1b74d429"
+        },
+        {
+          "path": "piece/horse_courier_orange/v1/orange_mask.png",
+          "role": "tint_mask",
+          "bytes": 15501,
+          "sha256": "c68272bb87c05609750611be2ac0e293bc56445c57b6855ee09d22672ca1934b"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ],
+        "primary": "#FF531D",
+        "secondary": "#35343C"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen courier horse and custom material mask. Multiply jacket and base by #FF531D independently of seat."
+    },
+    {
+      "id": "piece.horse.courier_violet",
+      "status": "READY",
+      "version": 1,
+      "type": "image",
+      "files": [
+        {
+          "path": "piece/horse_courier_violet/v1/violet.png",
+          "role": "main",
+          "bytes": 243042,
+          "sha256": "d9daddc6fdecc805fafa975fdf9513feaa112cfccc39318f2e4723b65fbdc63e"
+        },
+        {
+          "path": "piece/horse_courier_violet/v1/violet_mask.png",
+          "role": "tint_mask",
+          "bytes": 21864,
+          "sha256": "0dd0312913411538f733f1e1c858a6b53f9b661f2c9dad4568f5793954f61c8f"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ],
+        "primary": "#AD58F5",
+        "secondary": "#63216F"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen courier horse and custom material mask. Multiply jacket and base by #AD58F5 independently of seat."
+    },
+    {
+      "id": "piece.horse.courier_pink",
+      "status": "READY",
+      "version": 1,
+      "type": "image",
+      "files": [
+        {
+          "path": "piece/horse_courier_pink/v1/pink.png",
+          "role": "main",
+          "bytes": 242627,
+          "sha256": "0653752771568b7c05bacea4755b0bfe225c4b2b8666605bb1955280097407f1"
+        },
+        {
+          "path": "piece/horse_courier_pink/v1/pink_mask.png",
+          "role": "tint_mask",
+          "bytes": 21864,
+          "sha256": "0dd0312913411538f733f1e1c858a6b53f9b661f2c9dad4568f5793954f61c8f"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ],
+        "primary": "#FF72B0",
+        "secondary": "#C41561"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen courier horse and custom material mask. Multiply jacket and base by #FF72B0 independently of seat."
+    },
+    {
+      "id": "piece.horse.courier_red",
+      "status": "READY",
+      "version": 1,
+      "type": "image",
+      "files": [
+        {
+          "path": "piece/horse_courier_red/v1/red.png",
+          "role": "main",
+          "bytes": 242466,
+          "sha256": "9f2994c9638403a0b6530057f845a2098deda78226e928959ca98a3938fd4ac0"
+        },
+        {
+          "path": "piece/horse_courier_red/v1/red_mask.png",
+          "role": "tint_mask",
+          "bytes": 21864,
+          "sha256": "0dd0312913411538f733f1e1c858a6b53f9b661f2c9dad4568f5793954f61c8f"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ],
+        "primary": "#DF1538",
+        "secondary": "#830F2E"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen courier horse and custom material mask. Multiply jacket and base by #DF1538 independently of seat."
+    },
+    {
+      "id": "piece.horse.courier_sky",
+      "status": "READY",
+      "version": 1,
+      "type": "image",
+      "files": [
+        {
+          "path": "piece/horse_courier_sky/v1/sky.png",
+          "role": "main",
+          "bytes": 242948,
+          "sha256": "b95508443678a60aa55f07d16452dcff55aa876eab1e5221ae581e139538a003"
+        },
+        {
+          "path": "piece/horse_courier_sky/v1/sky_mask.png",
+          "role": "tint_mask",
+          "bytes": 21864,
+          "sha256": "0dd0312913411538f733f1e1c858a6b53f9b661f2c9dad4568f5793954f61c8f"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ],
+        "primary": "#079FF5",
+        "secondary": "#103883"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen courier horse and custom material mask. Multiply jacket and base by #079FF5 independently of seat."
+    },
+    {
+      "id": "piece.horse.courier_lime",
+      "status": "READY",
+      "version": 1,
+      "type": "image",
+      "files": [
+        {
+          "path": "piece/horse_courier_lime/v1/lime.png",
+          "role": "main",
+          "bytes": 242515,
+          "sha256": "3cabeea7a321916e65c4068bee54d14f660ca567916316536791c4c5bc41feb9"
+        },
+        {
+          "path": "piece/horse_courier_lime/v1/lime_mask.png",
+          "role": "tint_mask",
+          "bytes": 21864,
+          "sha256": "0dd0312913411538f733f1e1c858a6b53f9b661f2c9dad4568f5793954f61c8f"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ],
+        "primary": "#BAE800",
+        "secondary": "#607D08"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen courier horse and custom material mask. Multiply jacket and base by #BAE800 independently of seat."
+    },
+    {
+      "id": "piece.horse.courier_graphite",
+      "status": "READY",
+      "version": 1,
+      "type": "image",
+      "files": [
+        {
+          "path": "piece/horse_courier_graphite/v1/graphite.png",
+          "role": "main",
+          "bytes": 241518,
+          "sha256": "21b49ad7961cabd8a31325da15e9883d33381f9833c90079a8e476edbeddb86c"
+        },
+        {
+          "path": "piece/horse_courier_graphite/v1/graphite_mask.png",
+          "role": "tint_mask",
+          "bytes": 43500,
+          "sha256": "d36b10172c9b4954fd66c65ebf6e88bc09fc1986182801be9c67681c7d164541"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ],
+        "primary": "#303139",
+        "secondary": "#BEC1C7"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen courier horse and custom material mask. Multiply jacket and base by #303139 independently of seat."
     }
   ]
 }
