@@ -1,7 +1,7 @@
 // Điều phối một trận: lượt, bot, timeout, reconnect. Thuần TypeScript (không Node, không DOM):
 // server dùng cho PvP online, trình duyệt dùng cho PvE/hot-seat offline.
 import {
-  RULE_PRESETS, apply, chooseMove, createMatch, makeRng, validateAction, viewFor,
+  RULE_PRESETS, apply, chooseAction, chooseMove, createMatch, makeRng, skillOption, validateAction, viewFor,
   IllegalActionError, DEFAULT_MAP_ID, type Action, type BotLevel, type GameEvent, type MatchState, type Rng, type Seat,
   type StampedEvent, type RulePreset, type RuleConfig,
 } from '@ccn/engine';
@@ -16,6 +16,7 @@ export interface MatchSeat {
   name: string;
   kind: 'human' | 'bot';
   level: BotLevel;
+  character?: string;
   status: ConnStatus;
   graceUntil?: number;
   timeouts: number;
@@ -57,8 +58,8 @@ export interface MatchOptions {
   turnTimer?: boolean;
   /** giới hạn thời gian trận theo luật */
   timeLimit?: boolean;
-  /** thay bộ chọn nước của bot (vd chạy trong Web Worker) */
-  chooseBotMove?: (state: MatchState, level: BotLevel) => Promise<number>;
+  /** thay bộ chọn hành động của bot (vd chạy trong Web Worker) */
+  chooseBotAction?: (state: MatchState, level: BotLevel) => Promise<Action>;
 }
 
 const ERROR_TEXT: Record<string, string> = {
@@ -103,7 +104,9 @@ export class MatchController {
     this.graceMs = opts.graceMs ?? 60_000;
     this.turnTimer = opts.turnTimer ?? true;
     const cfg = { ...RULE_PRESETS[opts.preset], stopOnFirstWinner: opts.stopOnFirstWinner };
-    this.state = createMatch({ seats: this.seats.map((s) => s.seat), config: cfg, seed: this.seed, mapId: opts.mapId ?? DEFAULT_MAP_ID });
+    this.state = createMatch({ seats: this.seats.map((s) => s.seat), config: cfg, seed: this.seed, mapId: opts.mapId ?? DEFAULT_MAP_ID,
+      characters: Object.fromEntries(this.seats.map((s) => [s.seat, s.character])),
+    });
     this.botRng = makeRng(opts.botSeed);
     if (cfg.maxMatchSeconds && (opts.timeLimit ?? true)) {
       this.limitLeft = cfg.maxMatchSeconds * 1000;
@@ -126,7 +129,7 @@ export class MatchController {
       seedHash: this.seedHash,
       mapId: this.state.mapId,
       ruleConfig: this.state.config,
-      seats: this.seats.map((s) => ({ seat: s.seat, pid: s.pid, name: s.name, kind: s.kind, status: s.status, level: s.kind === 'bot' ? s.level : undefined })),
+      seats: this.seats.map((s) => ({ seat: s.seat, pid: s.pid, name: s.name, kind: s.kind, status: s.status, level: s.kind === 'bot' ? s.level : undefined, character: s.character })),
     };
   }
 
@@ -143,7 +146,12 @@ export class MatchController {
 
   turnInfo() {
     const t = this.state.turn;
-    return { matchId: this.id, seat: t.seat, phase: t.phase, dice: t.dice, legal: t.legal, round: this.state.round, deadline: this.deadline };
+    const option = this.ended ? null : skillOption(this.state);
+    return {
+      matchId: this.id, seat: t.seat, phase: t.phase, dice: t.dice, legal: t.legal, round: this.state.round, deadline: this.deadline,
+      skill: option && { targets: option.targets }, cooldowns: { ...this.state.cooldowns },
+      shields: this.state.effects.map(({ pieceId, turns }) => ({ pieceId, turns })),
+    };
   }
 
   start() {
@@ -222,7 +230,7 @@ export class MatchController {
   private step(action: Action, by: Seat | null): ActionResult {
     if (this.ended) return { ok: false, code: 'MATCH_FINISHED', message: ERROR_TEXT.MATCH_FINISHED };
     try {
-      if (by !== null && (action.type === 'roll' || action.type === 'move')) validateAction(this.state, by, action);
+      if (by !== null) validateAction(this.state, by, action);
       const res = apply(this.state, action);
       this.state = res.state;
       this.actions.push({ seat: by, action });
@@ -245,6 +253,9 @@ export class MatchController {
     let ms = 250;
     for (const e of events) {
       if (e.type === 'rolled') ms += 800;
+      else if (e.type === 'skill_used') ms += 700;
+      else if (e.type === 'die_changed') ms += 400;
+      else if (e.type === 'pushed') ms += 700;
       else if (e.type === 'moved') ms += Math.min(1200, 120 * e.path.length) + 150;
       else if (e.type === 'captured') ms += 900;
       else if (e.type === 'no_moves') ms += 1000;
@@ -269,17 +280,18 @@ export class MatchController {
     const auto = this.isAuto(info);
     let delay: number;
     if (auto) delay = gapMs + this.delay(t.phase === 'ROLL' ? 700 : 900);
-    else if (t.phase === 'MOVE' && t.legal.length === 1) delay = gapMs + this.delay(600); // chỉ có 1 nước: tự đi
+    else if (this.onlyMove()) delay = gapMs + this.delay(600); // chỉ có 1 nước: tự đi
     else if (!this.turnTimer) return; // chờ người chơi vô thời hạn
     else {
       // đồng hồ lượt chạy sau khoảng nghỉ hoạt ảnh
       this.deadline = Date.now() + gapMs + this.state.config.turnSeconds * 1000;
       delay = gapMs + this.state.config.turnSeconds * 1000;
     }
+    const single = !auto && this.onlyMove();
     const seatAtSchedule = t.seat, versionAtSchedule = this.state.version;
     this.timer = setTimeout(() => {
       if (this.ended || this.state.version !== versionAtSchedule || this.state.turn.seat !== seatAtSchedule) return;
-      const forced = !auto && !(t.phase === 'MOVE' && t.legal.length === 1);
+      const forced = !auto && !single;
       if (forced) {
         info.timeouts += 1;
         if (info.timeouts >= 2 && info.kind === 'human') {
@@ -291,17 +303,29 @@ export class MatchController {
     }, delay);
   }
 
+  /** Chỉ còn đúng một việc có thể làm: tự đi giúp. Còn kỹ năng thì để người chơi quyết định. */
+  private onlyMove(): boolean {
+    const t = this.state.turn;
+    return t.phase === 'MOVE' && t.legal.length === 1 && !skillOption(this.state);
+  }
+
   private autoplay(info: MatchSeat) {
     const t = this.state.turn;
-    if (t.phase === 'ROLL') { this.step({ type: 'roll' }, info.seat); return; }
-    const level: BotLevel = info.kind === 'bot' ? info.level : 'easy';
-    const sync = () => this.step({ type: 'move', pieceId: chooseMove(this.state, level, this.botRng) }, info.seat);
-    // chỉ có một nước thì không cần hỏi bộ chọn bất đồng bộ
-    if (!this.opts.chooseBotMove || t.legal.length === 1) { sync(); return; }
+    // người bị hết giờ hoặc vắng mặt: máy chỉ tung/đi giúp, không tiêu kỹ năng của họ
+    if (info.kind === 'human') {
+      if (t.phase === 'ROLL') this.step({ type: 'roll' }, info.seat);
+      else if (t.legal.length === 0) this.step({ type: 'pass' }, info.seat);
+      else this.step({ type: 'move', pieceId: chooseMove(this.state, 'easy', this.botRng) }, info.seat);
+      return;
+    }
+    const sync = () => this.step(chooseAction(this.state, info.level, this.botRng), info.seat);
+    // không có gì để cân nhắc thì không cần hỏi bộ chọn bất đồng bộ
+    const trivial = !skillOption(this.state) && (t.phase === 'ROLL' || t.legal.length === 1);
+    if (!this.opts.chooseBotAction || trivial) { sync(); return; }
     const version = this.state.version;
     const stale = () => this.ended || this.paused || this.state.version !== version;
-    this.opts.chooseBotMove(this.state, level).then(
-      (pieceId) => { if (!stale()) this.step({ type: 'move', pieceId }, info.seat); },
+    this.opts.chooseBotAction(this.state, info.level).then(
+      (action) => { if (!stale()) this.step(action, info.seat); },
       () => { if (!stale()) sync(); },
     );
   }

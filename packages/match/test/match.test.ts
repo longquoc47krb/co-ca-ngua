@@ -61,10 +61,18 @@ describe('MatchController', () => {
     expect(result()!.reason).toBe('time');
   });
 
+  it('trận bot có nhân vật chạy hết và có dùng kỹ năng', async () => {
+    const { m, result } = make([{ ...seat(0, 'bot'), character: 'c02' }, { ...seat(2, 'bot'), character: 'c04' }]);
+    m.start();
+    await vi.runAllTimersAsync();
+    expect(result()!.state.status).toBe('finished');
+    expect(m.log.some((e) => e.type === 'skill_used')).toBe(true);
+  });
+
   it('bộ chọn nước bất đồng bộ: dùng kết quả, lỗi thì dùng bot thường', async () => {
     let calls = 0;
     const { m, result } = make([seat(0, 'bot'), seat(2, 'bot')], {
-      chooseBotMove: async (state) => { if (++calls % 2) throw new Error('worker chết'); return state.turn.legal[0]; },
+      chooseBotAction: async (state) => { if (++calls % 2) throw new Error('worker chết'); return { type: 'move', pieceId: state.turn.legal[0] }; },
     });
     m.start();
     await vi.runAllTimersAsync();

@@ -11,7 +11,7 @@ function fresh(preset: 'chuan-viet' | 'nhanh' = 'chuan-viet', seats: Seat[] = [0
 }
 function put(s: MatchState, seat: Seat, k: number, prog: number) { s.pieces[seat * 4 + k].prog = prog; }
 function setMove(s: MatchState, seat: Seat, dice: number) {
-  s.turn = { seat, phase: 'MOVE', dice, sixes: dice === 6 ? 1 : 0, legal: movablePieces(s, seat, dice) };
+  s.turn = { ...s.turn, seat, phase: 'MOVE', dice, natural: dice, sixes: dice === 6 ? 1 : 0, legal: movablePieces(s, seat, dice) };
 }
 
 describe('bản đồ', () => {

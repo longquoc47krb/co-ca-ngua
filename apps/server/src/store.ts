@@ -35,6 +35,7 @@ export interface HistoryRow {
   mapId: string;
   seed: string;
   engineVersion: number;
+  characters?: Partial<Record<number, string>>;
   contentHash: string;
   config: RuleConfig;
   seats: Seat[];

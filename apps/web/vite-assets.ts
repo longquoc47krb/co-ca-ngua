@@ -35,7 +35,7 @@ export function precacheList(): Plugin {
     generateBundle(_options, bundle) {
       const hashes = new Map<string, string>(readAssets().usable.flatMap((a) => a.files.map((f) => [`game-assets/${f.path}`, f.sha256.slice(0, 12)] as const)));
       const files = Object.keys(bundle).map((name) => (hashes.has(name) ? `/${name}?v=${hashes.get(name)}` : `/${name}`));
-      this.emitFile({ type: 'asset', fileName: 'precache.json', source: JSON.stringify(['/', '/icon.svg', '/manifest.webmanifest', ...files]) });
+      this.emitFile({ type: 'asset', fileName: 'precache.json', source: JSON.stringify(['/', '/manifest.webmanifest', '/placeholder/piece.main.webp', '/placeholder/piece.mask.png', ...files]) });
     },
   };
 }

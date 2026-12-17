@@ -1,4 +1,4 @@
-import type { Seat, StampedEvent } from '@ccn/engine';
+import { SKILLS, type Seat, type StampedEvent } from '@ccn/engine';
 import type { Board3D } from './three/Board3D';
 import { sfx } from './sound';
 import { SPEED } from './speed';
@@ -86,6 +86,29 @@ async function handle(ev: StampedEvent, speed: number) {
       if (board) await board.pop(ev.pieceId);
       break;
     }
+    case 'skill_used': {
+      const skill = SKILLS[ev.skillId];
+      sfx.turn();
+      banner(`${nameOf(ev.seat)}: ${skill.name}!`, 'good');
+      pushLog(`${nameOf(ev.seat)} dùng ${skill.name}`);
+      board?.playSkill(ev.seat, ev.target, speed);
+      await sleep(700 / speed);
+      break;
+    }
+    case 'die_changed': {
+      useGame.setState({ diceValue: ev.to });
+      pushLog(`Xúc xắc ${ev.from} → ${ev.to}`);
+      await sleep(400 / speed);
+      break;
+    }
+    case 'pushed': {
+      sfx.capture();
+      pushLog(`Quân của ${nameOf(ev.seat)} bị đẩy lùi ${ev.from - ev.to} ô`);
+      if (board) await board.animateMove(ev.pieceId, ev.path, speed); else await sleep(400 / speed);
+      if (gen === generation) setPiece(ev.pieceId, ev.to);
+      break;
+    }
+    case 'shielded': case 'shield_ended': break; // khiên vẽ theo trạng thái lượt
     case 'no_moves': {
       banner('Không có nước đi', 'info');
       pushLog(`${nameOf(ev.seat)} không có nước đi`);

@@ -12,6 +12,7 @@ export interface ReplayRecord {
   seats: Seat[];
   mapId: string;
   contentHash?: string;
+  characters?: Partial<Record<Seat, string>>;
   actions: { action: Action }[];
 }
 
@@ -19,10 +20,10 @@ export function replay(record: ReplayRecord): MatchState {
   if (record.engineVersion !== ENGINE_VERSION) {
     throw new Error(`Bản ghi thuộc engine v${record.engineVersion}, engine hiện tại v${ENGINE_VERSION}`);
   }
-  if (record.contentHash && record.contentHash !== contentHash(record.mapId)) {
+  if (record.contentHash && record.contentHash !== contentHash(record.mapId, Object.values(record.characters ?? {}))) {
     throw new Error(`Bản đồ ${record.mapId} đã thay đổi so với lúc ghi`);
   }
-  let state = createMatch({ seats: record.seats, config: record.config, seed: record.seed, mapId: record.mapId });
+  let state = createMatch({ seats: record.seats, config: record.config, seed: record.seed, mapId: record.mapId, characters: record.characters });
   for (const { action } of record.actions) state = apply(state, action).state;
   return state;
 }

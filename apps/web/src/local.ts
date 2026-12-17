@@ -1,5 +1,5 @@
 // PvE và hot-seat không cần mạng: MatchController chạy ngay trong trình duyệt.
-import { chooseMove, makeRng, type Action, type BotLevel, type MatchState, type RulePreset, type Seat } from '@ccn/engine';
+import { chooseAction, makeRng, type Action, type BotLevel, type MatchState, type RulePreset, type Seat } from '@ccn/engine';
 import { MatchController, type MatchResult, type MatchSeat } from '@ccn/match';
 import { onConnection, onEnded, onEvents, onMatchStarted, onTurn } from './feed';
 import { resetPlayback } from './playback';
@@ -8,7 +8,7 @@ import { useGame } from './store';
 
 export type LocalPlayer = 'human' | BotLevel;
 export interface LocalConfig {
-  players: { seat: Seat; player: LocalPlayer; name: string }[];
+  players: { seat: Seat; player: LocalPlayer; name: string; character?: string }[];
   preset: RulePreset;
   stopOnFirstWinner: boolean;
 }
@@ -21,13 +21,13 @@ let seq = 0;
 // ---------- bot Khó chạy trong Web Worker để không giật hình ----------
 let worker: Worker | null = null;
 let requestNo = 0;
-const pending = new Map<number, { resolve: (pieceId: number) => void; reject: (e: unknown) => void }>();
+const pending = new Map<number, { resolve: (action: Action) => void; reject: (e: unknown) => void }>();
 
 function botWorker(): Worker {
   if (worker) return worker;
   worker = new Worker(new URL('./bot.worker.ts', import.meta.url), { type: 'module' });
-  worker.onmessage = (e: MessageEvent<{ id: number; pieceId: number }>) => {
-    pending.get(e.data.id)?.resolve(e.data.pieceId);
+  worker.onmessage = (e: MessageEvent<{ id: number; action: Action }>) => {
+    pending.get(e.data.id)?.resolve(e.data.action);
     pending.delete(e.data.id);
   };
   worker.onerror = (e) => {
@@ -40,8 +40,8 @@ function botWorker(): Worker {
 }
 
 const botRng = makeRng(Date.now() >>> 0);
-function chooseBotMove(state: MatchState, level: BotLevel): Promise<number> {
-  if (level !== 'hard') return Promise.resolve(chooseMove(state, level, botRng));
+function chooseBotAction(state: MatchState, level: BotLevel): Promise<Action> {
+  if (level !== 'hard') return Promise.resolve(chooseAction(state, level, botRng));
   return new Promise((resolve, reject) => {
     const id = ++requestNo;
     pending.set(id, { resolve, reject });
@@ -70,8 +70,8 @@ export function startLocal(cfg: LocalConfig) {
   controller?.destroy();
   resetPlayback();
   lastConfig = cfg;
-  const seats: MatchSeat[] = cfg.players.map(({ seat, player, name }) => ({
-    seat, name, kind: player === 'human' ? 'human' : 'bot', level: player === 'human' ? 'easy' : player,
+  const seats: MatchSeat[] = cfg.players.map(({ seat, player, name, character }) => ({
+    seat, name, character, kind: player === 'human' ? 'human' : 'bot', level: player === 'human' ? 'easy' : player,
     userId: player === 'human' ? `local-${seat}` : undefined, status: player === 'human' ? 'online' : 'bot', timeouts: 0, lastSeq: 0,
   }));
   useGame.setState({
@@ -82,7 +82,7 @@ export function startLocal(cfg: LocalConfig) {
   controller = new MatchController({
     id: `local-${++matchNo}`, seats, preset: cfg.preset, stopOnFirstWinner: cfg.stopOnFirstWinner,
     seed: randomHex(32), seedHash: '', botSeed: (Math.random() * 2 ** 31) | 0,
-    emit: receive, onEnd: (r) => onEnded(toResult(r)), delay: (ms) => ms / SPEED, turnTimer: false, chooseBotMove,
+    emit: receive, onEnd: (r) => onEnded(toResult(r)), delay: (ms) => ms / SPEED, turnTimer: false, chooseBotAction,
   });
   controller.start();
 }

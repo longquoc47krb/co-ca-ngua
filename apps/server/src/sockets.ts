@@ -60,8 +60,7 @@ export function setupSockets(io: Server, store: Store) {
     if (room?.match && !room.match.ended) {
       socket.emit('match:started', { ...room.match.meta(), view: room.match.snapshot().view });
       socket.emit('match:snapshot', room.match.snapshot());
-      const t = room.match.state.turn;
-      socket.emit('game:turn', { matchId: room.match.id, seat: t.seat, phase: t.phase, dice: t.dice, legal: t.legal, round: room.match.state.round, deadline: room.match.deadline });
+      socket.emit('game:turn', room.match.turnInfo());
     } else if (!room) {
       socket.emit('room:none', {});
     }
@@ -97,6 +96,7 @@ export function setupSockets(io: Server, store: Store) {
       lobby.addBot(userId, d.difficulty ?? 'easy', d.seat); ack({ ok: true });
     });
     on('room:kick', (d, ack) => { lobby.kick(userId, d.seat); ack({ ok: true }); });
+    on('room:character', (d, ack) => { lobby.setCharacter(userId, d.characterId); ack({ ok: true }); });
     on('room:ready', (d, ack) => { lobby.ready(userId, d.ready); ack({ ok: true }); });
     on('room:start', (_d, ack) => { lobby.requestStart(userId); ack({ ok: true }); });
     on('room:rematch', (_d, ack) => { lobby.rematch(userId); ack({ ok: true }); });
@@ -110,8 +110,7 @@ export function setupSockets(io: Server, store: Store) {
       const room = lobby.roomOf(userId);
       if (!room?.match || room.match.id !== d.matchId) return ack({ ok: false, code: 'ROOM_NOT_FOUND', message: 'Không có trận này' });
       ack({ ok: true, ...room.match.snapshot(), meta: room.match.meta() });
-      const t = room.match.state.turn;
-      socket.emit('game:turn', { matchId: room.match.id, seat: t.seat, phase: t.phase, dice: t.dice, legal: t.legal, round: room.match.state.round, deadline: room.match.deadline });
+      socket.emit('game:turn', room.match.turnInfo());
     });
 
     on('chat:send', (d, ack) => {

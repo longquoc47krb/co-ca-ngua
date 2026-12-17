@@ -15,12 +15,24 @@ function collectErrors(page: Page) {
 async function setup(page: Page, choices: string[], url = '/?speed=40') {
   await page.goto(url);
   await page.getByRole('button', { name: /Chơi offline/ }).click();
-  for (let i = 0; i < 4; i++) await page.getByLabel(`Ghế ${SEATS[i]}`).selectOption(choices[i]);
+  for (let i = 0; i < 4; i++) await page.getByLabel(`Ghế ${SEATS[i]}`, { exact: true }).selectOption(choices[i]);
   await page.locator('label', { hasText: 'Luật' }).locator('select').selectOption('nhanh');
 }
 
 /** Một thao tác của người chơi nếu đang tới lượt: tung, hoặc chọn quân đầu tiên đi được (phím 1 hai lần). */
 async function act(page: Page): Promise<'roll' | 'move' | 'wait'> {
+  const skip = page.getByRole('button', { name: /bỏ lượt/ });
+  if (await skip.isVisible()) {
+    await skip.click({ timeout: 1000 }).catch(() => {});
+    return 'move';
+  }
+  // dùng kỹ năng mỗi khi có (kỹ năng cần mục tiêu thì chọn mục tiêu đầu tiên)
+  const skill = page.locator('.btn.skill:not(.on)');
+  if (await skill.isVisible()) await page.keyboard.press('k');
+  if (await page.locator('.btn.skill.on').isVisible()) {
+    await page.keyboard.press('1');
+    return 'move';
+  }
   if (await rollButton(page).isVisible()) {
     // nút nhấp nháy liên tục nên không bao giờ "đứng yên": bỏ qua kiểm tra đó
     await rollButton(page).click({ force: true, timeout: 2000 }).catch(() => {});

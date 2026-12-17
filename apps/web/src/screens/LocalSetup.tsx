@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { RulePreset, Seat } from '@ccn/engine';
+import { CHARACTERS, SKILLS, type RulePreset, type Seat } from '@ccn/engine';
 import { startLocal, type LocalPlayer } from '../local';
 import { useGame } from '../store';
 import { SEAT_NAME } from '../theme';
@@ -19,6 +19,8 @@ export function LocalSetup() {
   const [choices, setChoices] = useState<Choice[]>(['human', 'medium', 'medium', 'medium']);
   const [preset, setPreset] = useState<RulePreset>('chuan-viet');
   const [stopOnFirstWinner, setStop] = useState(false);
+  const [skills, setSkills] = useState(true);
+  const [characters, setCharacters] = useState(() => SEATS.map((seat) => Object.keys(CHARACTERS)[seat]));
   const humans = choices.filter((c) => c === 'human').length;
   const players = choices.filter((c) => c !== 'none').length;
   const problem = players < 2 ? 'Cần ít nhất 2 ghế có người chơi' : humans === 0 ? 'Cần ít nhất 1 người chơi' : null;
@@ -32,7 +34,7 @@ export function LocalSetup() {
         if (player === 'none') return [];
         const name = player !== 'human' ? `${LABEL[player]} (${SEAT_NAME[seat]})`
           : humans > 1 ? `Người chơi ${++n}` : profile?.displayName ?? 'Bạn';
-        return [{ seat, player, name }];
+        return [{ seat, player, name, character: skills ? characters[seat] : undefined }];
       }),
     });
   };
@@ -45,6 +47,7 @@ export function LocalSetup() {
       </header>
       <section className="card">
         <p className="hint">Không cần mạng. Chọn nhiều ghế "Người chơi" để chuyền tay nhau trên cùng một máy.</p>
+        <label className="check"><input type="checkbox" checked={skills} onChange={(e) => setSkills(e.target.checked)} /> Nhân vật & kỹ năng</label>
         <ul className="seats">
           {SEATS.map((seat) => (
             <li key={seat}>
@@ -53,9 +56,19 @@ export function LocalSetup() {
               <select aria-label={`Ghế ${SEAT_NAME[seat]}`} value={choices[seat]} onChange={(e) => setChoices(choices.map((c, i) => (i === seat ? (e.target.value as Choice) : c)))}>
                 {(Object.keys(LABEL) as Choice[]).map((k) => <option key={k} value={k}>{LABEL[k]}</option>)}
               </select>
+              {skills && choices[seat] !== 'none' && (
+                <select aria-label={`Nhân vật ghế ${SEAT_NAME[seat]}`} title={SKILLS[CHARACTERS[characters[seat]].skill].description} value={characters[seat]} onChange={(e) => setCharacters(characters.map((c, i) => (i === seat ? e.target.value : c)))}>
+                  {Object.values(CHARACTERS).map((c) => <option key={c.id} value={c.id}>{c.name} · {SKILLS[c.skill].name}</option>)}
+                </select>
+              )}
             </li>
           ))}
         </ul>
+        {skills && (
+          <ul className="plain hint">
+            {Object.values(CHARACTERS).map((c) => <li key={c.id}><span><b>{c.name} · {SKILLS[c.skill].name}</b> — {SKILLS[c.skill].description}</span></li>)}
+          </ul>
+        )}
         <label>Luật
           <select value={preset} onChange={(e) => setPreset(e.target.value as RulePreset)}>
             {(Object.keys(PRESET_LABEL) as RulePreset[]).map((k) => <option key={k} value={k}>{PRESET_LABEL[k]}</option>)}

@@ -10,10 +10,13 @@ const settings = {
   isPrivate: z.boolean().optional(),
   maxPlayers: z.number().int().min(2).max(4).optional(),
   stopOnFirstWinner: z.boolean().optional(),
+  characters: z.boolean().optional(),
 };
 const action = z.union([
   z.object({ type: z.literal('roll') }),
   z.object({ type: z.literal('move'), pieceId: z.number().int().min(0).max(15) }),
+  z.object({ type: z.literal('use_skill'), target: z.number().int().min(0).max(15).optional() }),
+  z.object({ type: z.literal('pass') }),
 ]);
 
 export const clientMessages = {
@@ -24,6 +27,7 @@ export const clientMessages = {
   'room:settings': z.object(settings),
   'room:addBot': z.object({ difficulty: z.enum(['easy', 'medium']).optional(), seat: seat.optional() }),
   'room:kick': z.object({ seat }),
+  'room:character': z.object({ characterId: z.string().max(16) }),
   'room:ready': z.object({ ready: z.boolean() }),
   'room:start': z.object({}),
   'room:rematch': z.object({}),
@@ -43,6 +47,8 @@ export interface RoomSettings {
   isPrivate: boolean;
   maxPlayers: number;
   stopOnFirstWinner: boolean;
+  /** bật nhân vật và kỹ năng */
+  characters: boolean;
 }
 export interface RoomSeat {
   seat: number;
@@ -50,6 +56,7 @@ export interface RoomSeat {
   pid?: string;
   name?: string;
   level?: string;
+  character?: string;
   ready?: boolean;
   online?: boolean;
   empty?: 'open' | 'closed';
@@ -70,7 +77,7 @@ export interface MatchMeta {
   seedHash: string;
   mapId: string;
   ruleConfig: MatchState['config'];
-  seats: { seat: Seat; pid?: string; name: string; kind: 'human' | 'bot'; status: string; level?: string }[];
+  seats: { seat: Seat; pid?: string; name: string; kind: 'human' | 'bot'; status: string; level?: string; character?: string }[];
 }
 export interface TurnInfo {
   seat: Seat;
@@ -79,6 +86,10 @@ export interface TurnInfo {
   legal: number[];
   deadline: number | null;
   round: number;
+  /** kỹ năng ghế đang đi dùng được lúc này */
+  skill: { targets: number[] | null } | null;
+  cooldowns: Record<number, number>;
+  shields: { pieceId: number; turns: number }[];
 }
 export interface MatchEnded {
   matchId: string;

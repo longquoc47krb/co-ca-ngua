@@ -34,10 +34,10 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 ## M3 — Nhân vật và kỹ năng
 | ID | P | Task | Phụ thuộc | Status |
 |---|---|---|---|---|
-| T301 | P0 | State machine mở rộng + Effect Engine | T101 | TODO |
-| T302 | P0 | Content nhân vật/kỹ năng | T301, D1, D3 | BLOCKED |
-| T303 | P1 | UI chọn nhân vật, dùng kỹ năng, chọn mục tiêu | T301 | TODO |
-| T304 | P1 | Bot dùng kỹ năng + mô phỏng cân bằng | T302 | TODO |
+| T301 | P0 | State machine mở rộng + Effect Engine | T101 | DONE |
+| T302 | P0 | Content nhân vật/kỹ năng (bản đề xuất, chờ Owner duyệt: `docs/design/M3_CHARACTERS.md`) | T301, D1, D3 | DOING |
+| T303 | P1 | UI chọn nhân vật, dùng kỹ năng, chọn mục tiêu | T301 | DONE |
+| T304 | P1 | Bot dùng kỹ năng + mô phỏng cân bằng | T302 | DONE |
 
 ## M4 — Vật phẩm
 | ID | P | Task | Phụ thuộc | Status |

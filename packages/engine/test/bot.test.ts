@@ -4,7 +4,7 @@ import { apply, chooseMove, createMatch, makeRng, movablePieces, RULE_PRESETS, s
 const at = (progs: Record<number, number>, seat: Seat, dice: number): MatchState => {
   const s = createMatch({ seats: [0, 1], config: RULE_PRESETS.nhanh, seed: 1 });
   for (const [id, prog] of Object.entries(progs)) s.pieces[Number(id)].prog = prog;
-  s.turn = { seat, phase: 'MOVE', dice, sixes: 0, legal: movablePieces(s, seat, dice) };
+  s.turn = { ...s.turn, seat, phase: 'MOVE', dice, natural: dice, legal: movablePieces(s, seat, dice) };
   return s;
 };
 

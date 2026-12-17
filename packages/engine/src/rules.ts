@@ -1,6 +1,7 @@
-import { DEFAULT_MAP_ID } from '@ccn/content';
+import { CHARACTERS, DEFAULT_MAP_ID } from '@ccn/content';
 import { getMap, tileIndex } from './map';
 import { randomInt, rollDie, seedState } from './rng';
+import { isShielded, pushTarget, skillOf, skillOptionFor, type SkillOption } from './skills';
 import {
   type Action, type ApplyResult, type GameEvent, type MapDef, type MatchState, type Piece, type RuleConfig,
   type Seat, SEATS, COLORS, IllegalActionError,
@@ -11,6 +12,7 @@ export interface CreateMatchOptions {
   mapId?: string;
   config: RuleConfig;
   seed: number | string; // xem seedState()
+  characters?: Partial<Record<Seat, string>>;
 }
 
 export function createMatch(opts: CreateMatchOptions): MatchState {
@@ -29,7 +31,14 @@ export function createMatch(opts: CreateMatchOptions): MatchState {
     config: opts.config,
     seats: SEATS.map((seat) => ({ seat, color: COLORS[seat], active: active.includes(seat) })),
     pieces,
-    turn: { seat: startSeat, phase: 'ROLL', dice: null, sixes: 0, legal: [] },
+    turn: freshTurn(startSeat),
+    characters: Object.fromEntries(active.flatMap((seat) => {
+      const id = opts.characters?.[seat];
+      if (id && !CHARACTERS[id]) throw new Error(`Không có nhân vật ${id}`);
+      return id ? [[seat, id]] : [];
+    })),
+    cooldowns: { 0: 0, 1: 0, 2: 0, 3: 0 },
+    effects: [],
     round: 1,
     turnCount: 1,
     moveCount: 0,
@@ -40,6 +49,9 @@ export function createMatch(opts: CreateMatchOptions): MatchState {
     stats,
   };
 }
+
+const freshTurn = (seat: Seat): MatchState['turn'] =>
+  ({ seat, phase: 'ROLL', dice: null, sixes: 0, legal: [], natural: null, priorSixes: 0, skillUsed: false });
 
 const gateProg = (loop: number) => loop - 1;
 
@@ -86,6 +98,7 @@ export function targetProg(state: MatchState, piece: Piece, d: number): number |
   // Điểm dừng: không dừng trên quân mình
   const at = occupantAt(occ, map, piece.seat, t);
   if (at && at.seat === piece.seat) return null;
+  if (at && isShielded(state, at.id)) return null; // quân có khiên không bị đá
   return t;
 }
 
@@ -112,10 +125,17 @@ export function movablePieces(state: MatchState, seat: Seat, d: number): number[
   return out;
 }
 
+/** Kỹ năng ghế đang đi dùng được lúc này (kèm mục tiêu), hoặc null. */
+export const skillOption = (state: MatchState): SkillOption | null =>
+  skillOptionFor(state, (dice) => movablePieces(state, state.turn.seat, dice));
+
 export function legalActions(state: MatchState, seat: Seat): Action[] {
   if (state.status !== 'playing' || state.turn.seat !== seat) return [];
-  if (state.turn.phase === 'ROLL') return [{ type: 'roll' }];
-  return state.turn.legal.map((pieceId) => ({ type: 'move', pieceId }));
+  const option = skillOption(state);
+  const skills: Action[] = !option ? [] : option.targets ? option.targets.map((target) => ({ type: 'use_skill', target })) : [{ type: 'use_skill' }];
+  if (state.turn.phase === 'ROLL') return [{ type: 'roll' }, ...skills];
+  const moves: Action[] = state.turn.legal.map((pieceId) => ({ type: 'move', pieceId }));
+  return [...(moves.length ? moves : [{ type: 'pass' } as Action]), ...skills];
 }
 
 function clone(state: MatchState): MatchState {
@@ -126,6 +146,8 @@ function clone(state: MatchState): MatchState {
     turn: { ...state.turn, legal: [...state.turn.legal] },
     ranking: [...state.ranking],
     left: [...state.left],
+    cooldowns: { ...state.cooldowns },
+    effects: state.effects.map((e) => ({ ...e })),
     stats: Object.fromEntries(Object.entries(state.stats).map(([k, v]) => [k, { ...v }])) as MatchState['stats'],
   };
 }
@@ -153,8 +175,15 @@ function advanceTurn(state: MatchState, events: GameEvent[]) {
   const prev = state.turn.seat;
   const nxt = nextSeat(state, prev);
   if (nxt <= prev) state.round += 1;
-  state.turn = { seat: nxt, phase: 'ROLL', dice: null, sixes: 0, legal: [] };
+  state.turn = freshTurn(nxt);
   state.turnCount += 1;
+  // đầu lượt của một ghế: hồi kỹ năng và trừ hạn khiên của ghế đó
+  if (state.cooldowns[nxt] > 0) state.cooldowns[nxt] -= 1;
+  state.effects = state.effects.filter((e) => {
+    if (state.pieces[e.pieceId].seat !== nxt || --e.turns > 0) return true;
+    events.push({ type: 'shield_ended', pieceId: e.pieceId });
+    return false;
+  });
   events.push({ type: 'turn', seat: nxt, phase: 'ROLL', round: state.round });
 }
 
@@ -196,6 +225,64 @@ function checkEnd(state: MatchState, events: GameEvent[]): boolean {
   return false;
 }
 
+/** Xử lý sau khi biết mặt xúc xắc (tung lần đầu hoặc tung lại). */
+function resolveRoll(s: MatchState, seat: Seat, d: number, events: GameEvent[]) {
+  const sixes = d === 6 ? s.turn.priorSixes + 1 : 0;
+  s.stats[seat].sixes += d === 6 ? 1 : 0;
+  events.push({ type: 'rolled', seat, value: d, sixes });
+  if (sixes >= 3) {
+    events.push({ type: 'triple_six', seat });
+    advanceTurn(s, events);
+    return;
+  }
+  const legal = movablePieces(s, seat, d);
+  s.turn = { ...s.turn, phase: 'MOVE', dice: d, natural: d, sixes, legal };
+  // không có nước đi nhưng còn kỹ năng cứu được thì để người chơi quyết định
+  if (legal.length === 0 && !skillOption(s)) {
+    events.push({ type: 'no_moves', seat, value: d });
+    advanceTurn(s, events);
+    return;
+  }
+  events.push({ type: 'turn', seat, phase: 'MOVE', round: s.round });
+}
+
+function applySkill(s: MatchState, target: number | undefined, events: GameEvent[]) {
+  const option = skillOption(s);
+  if (!option) throw new IllegalActionError('ILLEGAL_ACTION', 'Chưa dùng được kỹ năng');
+  if (option.targets ? target === undefined || !option.targets.includes(target) : target !== undefined) {
+    throw new IllegalActionError('ILLEGAL_ACTION', 'Mục tiêu không hợp lệ');
+  }
+  const seat = s.turn.seat;
+  const skill = skillOf(s, seat)!;
+  s.turn.skillUsed = true;
+  s.cooldowns[seat] = skill.activation.cooldownTurns;
+  events.push({ type: 'skill_used', seat, skillId: skill.id, target });
+
+  for (const effect of skill.effects) {
+    if (effect.op === 'shield') {
+      s.effects.push({ kind: 'shield', pieceId: target!, turns: effect.turns });
+      events.push({ type: 'shielded', seat: s.pieces[target!].seat, pieceId: target! });
+    } else if (effect.op === 'move_by') {
+      const piece = s.pieces[target!];
+      const from = piece.prog;
+      const to = pushTarget(s, piece, effect.steps)!;
+      piece.prog = to;
+      const path: number[] = [];
+      for (let q = from - 1; q >= to; q--) path.push(q);
+      events.push({ type: 'pushed', seat: piece.seat, pieceId: piece.id, from, to, path });
+    } else if (effect.op === 'modify_die') {
+      const from = s.turn.dice as number;
+      s.turn.dice = from + effect.amount;
+      s.turn.legal = movablePieces(s, seat, s.turn.dice);
+      events.push({ type: 'die_changed', seat, from, to: s.turn.dice });
+    } else {
+      const r = rollDie(s.rng);
+      s.rng = r.state;
+      resolveRoll(s, seat, r.value, events);
+    }
+  }
+}
+
 export function apply(state: MatchState, action: Action): ApplyResult {
   if (state.status !== 'playing') throw new IllegalActionError('MATCH_FINISHED');
   const s = clone(state);
@@ -207,29 +294,20 @@ export function apply(state: MatchState, action: Action): ApplyResult {
     if (!isPlaying(s, action.seat)) throw new IllegalActionError('ILLEGAL_ACTION', 'Ghế không còn trong trận');
     s.left.push(action.seat);
     for (const p of s.pieces) if (p.seat === action.seat) p.prog = -1;
+    s.effects = s.effects.filter((e) => s.pieces[e.pieceId].seat !== action.seat);
     if (!checkEnd(s, events) && s.turn.seat === action.seat) advanceTurn(s, events);
   } else if (action.type === 'roll') {
     if (s.turn.phase !== 'ROLL') throw new IllegalActionError('WRONG_PHASE');
-    const seat = s.turn.seat;
     const r = rollDie(s.rng);
     s.rng = r.state;
-    const d = r.value;
-    const sixes = d === 6 ? s.turn.sixes + 1 : 0;
-    s.stats[seat].sixes += d === 6 ? 1 : 0;
-    events.push({ type: 'rolled', seat, value: d, sixes });
-    if (sixes >= 3) {
-      events.push({ type: 'triple_six', seat });
-      advanceTurn(s, events);
-    } else {
-      const legal = movablePieces(s, seat, d);
-      if (legal.length === 0) {
-        events.push({ type: 'no_moves', seat, value: d });
-        advanceTurn(s, events);
-      } else {
-        s.turn = { seat, phase: 'MOVE', dice: d, sixes, legal };
-        events.push({ type: 'turn', seat, phase: 'MOVE', round: s.round });
-      }
-    }
+    s.turn.priorSixes = s.turn.sixes;
+    resolveRoll(s, s.turn.seat, r.value, events);
+  } else if (action.type === 'use_skill') {
+    applySkill(s, action.target, events);
+  } else if (action.type === 'pass') {
+    if (s.turn.phase !== 'MOVE' || s.turn.legal.length > 0) throw new IllegalActionError('ILLEGAL_ACTION', 'Vẫn còn nước đi');
+    events.push({ type: 'no_moves', seat: s.turn.seat, value: s.turn.natural as number });
+    advanceTurn(s, events);
   } else if (action.type === 'move') {
     if (s.turn.phase !== 'MOVE') throw new IllegalActionError('WRONG_PHASE');
     if (!s.turn.legal.includes(action.pieceId)) throw new IllegalActionError('ILLEGAL_ACTION', 'Quân không đi được');
@@ -255,10 +333,12 @@ export function apply(state: MatchState, action: Action): ApplyResult {
       if (victim) {
         events.push({ type: 'captured', seat, victimSeat: victim.seat, pieceId: victim.id, fromProg: victim.prog });
         victim.prog = -1;
+        s.effects = s.effects.filter((e) => e.pieceId !== victim.id);
         s.stats[seat].captures += 1;
         s.stats[victim.seat].captured += 1;
       }
     } else {
+      s.effects = s.effects.filter((e) => e.pieceId !== piece.id);
       events.push({ type: 'entered_home', seat, pieceId: piece.id, step: to - (L - 1) });
     }
     let finished = false;
@@ -269,8 +349,9 @@ export function apply(state: MatchState, action: Action): ApplyResult {
     }
     const ended = checkEnd(s, events);
     if (!ended) {
-      if (d === 6 && !finished) {
-        s.turn = { seat, phase: 'ROLL', dice: null, sixes: s.turn.sixes, legal: [] };
+      if (s.turn.natural === 6 && !finished) {
+        // lượt thêm vẫn là lượt này: chuỗi số 6 và việc đã dùng kỹ năng được giữ nguyên
+        s.turn = { ...freshTurn(seat), sixes: s.turn.sixes, skillUsed: s.turn.skillUsed };
         s.turnCount += 1;
         events.push({ type: 'extra_turn', seat });
         events.push({ type: 'turn', seat, phase: 'ROLL', round: s.round });
@@ -295,4 +376,9 @@ export function validateAction(state: MatchState, seat: Seat, action: Action): v
     if (state.turn.phase !== 'MOVE') throw new IllegalActionError('WRONG_PHASE');
     if (!state.turn.legal.includes(action.pieceId)) throw new IllegalActionError('ILLEGAL_ACTION');
   }
+  if (action.type === 'use_skill') {
+    const option = skillOption(state);
+    if (!option || (option.targets ? !option.targets.includes(action.target as number) : action.target !== undefined)) throw new IllegalActionError('ILLEGAL_ACTION');
+  }
+  if (action.type === 'pass' && (state.turn.phase !== 'MOVE' || state.turn.legal.length > 0)) throw new IllegalActionError('ILLEGAL_ACTION');
 }

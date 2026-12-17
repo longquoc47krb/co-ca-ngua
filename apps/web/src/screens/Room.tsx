@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { CHARACTERS, SKILLS } from '@ccn/engine';
 import { emit } from '../net';
 import { mySeatOf, useGame } from '../store';
 import { SeatBadge, PRESET_HELP, PRESET_LABEL, useCopy, useNow } from '../ui';
@@ -47,6 +48,14 @@ export function Room() {
                       <b>{s.name}</b> {s.pid === room.hostPid && <span className="tag">Chủ phòng</span>} {s.pid === profile.publicId && <span className="tag">Bạn</span>}
                       <div className="muted">{s.kind === 'bot' ? `Máy · ${s.level === 'medium' ? 'Vừa' : 'Dễ'}` : s.online ? 'Trực tuyến' : 'Mất kết nối'}</div>
                     </div>
+                    {room.settings.characters && s.pid === profile.publicId && !checking ? (
+                      <select aria-label="Nhân vật của bạn" value={s.character ?? ''} onChange={(e) => call('room:character', { characterId: e.target.value })}>
+                        {!s.character && <option value="">Ngẫu nhiên</option>}
+                        {Object.values(CHARACTERS).map((c) => <option key={c.id} value={c.id} title={SKILLS[c.skill].description}>{c.name} · {SKILLS[c.skill].name}</option>)}
+                      </select>
+                    ) : room.settings.characters && (
+                      <span className="muted">{s.character ? CHARACTERS[s.character].name : 'Ngẫu nhiên'}</span>
+                    )}
                     <span className={`ready ${s.ready ? 'on' : ''}`}>{s.ready ? 'Sẵn sàng' : 'Chờ'}</span>
                     {isHost && s.pid !== profile.publicId && !checking && <button className="btn small" onClick={() => call('room:kick', { seat: s.seat })}>Mời ra</button>}
                   </>
@@ -95,6 +104,7 @@ export function Room() {
           </label>
           <label className="check"><input type="checkbox" disabled={!isHost || checking} checked={room.settings.isPrivate} onChange={(e) => call('room:settings', { isPrivate: e.target.checked })} /> Phòng riêng (không hiện trong danh sách)</label>
           <label className="check"><input type="checkbox" disabled={!isHost || checking} checked={room.settings.stopOnFirstWinner} onChange={(e) => call('room:settings', { stopOnFirstWinner: e.target.checked })} /> Dừng khi có người thắng</label>
+          <label className="check"><input type="checkbox" disabled={!isHost || checking} checked={room.settings.characters} onChange={(e) => call('room:settings', { characters: e.target.checked })} /> Nhân vật & kỹ năng</label>
           {!isHost && <p className="hint">Chỉ chủ phòng đổi được thiết lập.</p>}
 
           <h2>Trò chuyện</h2>

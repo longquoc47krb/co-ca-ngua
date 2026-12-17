@@ -1,6 +1,18 @@
 # Changelog
 
 ## [Unreleased]
+### Hình ảnh
+- Quân cờ dùng ngựa sứ của Codex (cắt tạm từ `assets/source/horse.png`, tô màu theo ghế) cho tới khi có asset `piece.horse.base`; asset READY sẽ tự thay thế.
+- Bỏ icon SVG tạm, dùng `ui.app_icon` của Codex.
+
+### M3 — Nhân vật và kỹ năng (nội dung tạm, chờ duyệt)
+- Bốn nhân vật Phong, Thạch, May, Sấm với kỹ năng khai báo bằng JSON; bật/tắt khi chơi offline và trong phòng online.
+- Bot dùng kỹ năng; công cụ đo cân bằng `pnpm --filter @ccn/engine balance`.
+- Phím K dùng kỹ năng.
+
+### Fixed
+- Bot Vừa yếu hơn bot Dễ (lỗi từ V1); thứ tự sức mạnh giờ là Dễ < Vừa < Khó.
+
 ### M2 — PvE và Local
 - Chơi offline: đấu máy và hot-seat 2–4 người, không cần hồ sơ hay server; cài PWA xong tắt mạng vẫn chơi được.
 - Bot Khó (Web Worker).

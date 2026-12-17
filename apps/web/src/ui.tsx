@@ -26,8 +26,8 @@ function AtlasMask({ sheet, frame, size, color }: { sheet: Atlas; frame: string;
   );
 }
 
-export function Icon({ name, fallback }: { name: string; fallback: string }) {
-  const sheet = useAtlas(THEME.assets.icons);
+export function Icon({ name, fallback, from = THEME.assets.icons }: { name: string; fallback: string; from?: string }) {
+  const sheet = useAtlas(from);
   return sheet?.frames[name] ? <AtlasMask sheet={sheet} frame={name} size="1.25em" /> : <span aria-hidden>{fallback}</span>;
 }
 

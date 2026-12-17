@@ -199,7 +199,7 @@
     {
       "id": "character.c01.sprite",
       "category": "character",
-      "description": "Quân của nhân vật số 1. Tên và tính cách chờ Owner duyệt.",
+      "description": "Quân của nhân vật Phong (gió, tăng tốc). Tên và tính cách là đề xuất, chờ Owner duyệt (docs/design/M3_CHARACTERS.md).",
       "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
       "format": "png (main + tint_mask)",
       "resolution": "512x512",
@@ -226,7 +226,7 @@
     {
       "id": "character.c01.portrait",
       "category": "character",
-      "description": "Chân dung nhân vật số 1 cho màn chọn và HUD.",
+      "description": "Chân dung của nhân vật Phong (gió, tăng tốc). Tên và tính cách là đề xuất, chờ Owner duyệt (docs/design/M3_CHARACTERS.md).",
       "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
       "format": "png hoặc webp",
       "resolution": "512x512",
@@ -249,7 +249,7 @@
     {
       "id": "character.c02.sprite",
       "category": "character",
-      "description": "Quân của nhân vật số 2. Tên và tính cách chờ Owner duyệt.",
+      "description": "Quân của nhân vật Thạch (đá, che chở). Tên và tính cách là đề xuất, chờ Owner duyệt (docs/design/M3_CHARACTERS.md).",
       "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
       "format": "png (main + tint_mask)",
       "resolution": "512x512",
@@ -276,7 +276,7 @@
     {
       "id": "character.c02.portrait",
       "category": "character",
-      "description": "Chân dung nhân vật số 2 cho màn chọn và HUD.",
+      "description": "Chân dung của nhân vật Thạch (đá, che chở). Tên và tính cách là đề xuất, chờ Owner duyệt (docs/design/M3_CHARACTERS.md).",
       "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
       "format": "png hoặc webp",
       "resolution": "512x512",
@@ -299,7 +299,7 @@
     {
       "id": "character.c03.sprite",
       "category": "character",
-      "description": "Quân của nhân vật số 3. Tên và tính cách chờ Owner duyệt.",
+      "description": "Quân của nhân vật May (vận may, đổi số). Tên và tính cách là đề xuất, chờ Owner duyệt (docs/design/M3_CHARACTERS.md).",
       "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
       "format": "png (main + tint_mask)",
       "resolution": "512x512",
@@ -326,7 +326,7 @@
     {
       "id": "character.c03.portrait",
       "category": "character",
-      "description": "Chân dung nhân vật số 3 cho màn chọn và HUD.",
+      "description": "Chân dung của nhân vật May (vận may, đổi số). Tên và tính cách là đề xuất, chờ Owner duyệt (docs/design/M3_CHARACTERS.md).",
       "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
       "format": "png hoặc webp",
       "resolution": "512x512",
@@ -349,7 +349,7 @@
     {
       "id": "character.c04.sprite",
       "category": "character",
-      "description": "Quân của nhân vật số 4. Tên và tính cách chờ Owner duyệt.",
+      "description": "Quân của nhân vật Sấm (sấm sét, đẩy lùi). Tên và tính cách là đề xuất, chờ Owner duyệt (docs/design/M3_CHARACTERS.md).",
       "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
       "format": "png (main + tint_mask)",
       "resolution": "512x512",
@@ -376,7 +376,7 @@
     {
       "id": "character.c04.portrait",
       "category": "character",
-      "description": "Chân dung nhân vật số 4 cho màn chọn và HUD.",
+      "description": "Chân dung của nhân vật Sấm (sấm sét, đẩy lùi). Tên và tính cách là đề xuất, chờ Owner duyệt (docs/design/M3_CHARACTERS.md).",
       "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
       "format": "png hoặc webp",
       "resolution": "512x512",
@@ -399,7 +399,7 @@
     {
       "id": "ui.skill_icon_atlas",
       "category": "ui",
-      "description": "Icon kỹ năng. Danh sách frame chốt cùng bộ kỹ năng M3.",
+      "description": "Icon bốn kỹ năng. Frame: boost (Thúc Ngựa), shield (Khiên Men), reroll (Gieo Lại), push (Hất Lùi). Đơn sắc, code tô màu.",
       "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
       "format": "png + atlas JSON",
       "resolution": "1024x1024 (ô 256x256)",
@@ -414,7 +414,9 @@
       "priority": "P2",
       "milestone": "M3",
       "acceptanceCriteria": [
-        "Một frame cho mỗi kỹ năng đã duyệt"
+        "Đủ 4 frame: boost, shield, reroll, push",
+        "Đọc được ở 20px",
+        "Nền trong suốt, hình đặc một màu (dùng làm mask)"
       ],
       "status": "DRAFT"
     },

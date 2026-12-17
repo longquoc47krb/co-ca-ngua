@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { getMap, progPosition, type MapDef, type Seat } from '@ccn/engine';
 import { SEAT_CSS, THEME } from '../theme';
-import { loadBadgeTexture, loadModel, loadPieceTextures, loadSheet, loadTexture, type Sheet } from './loaders';
+import { loadBadgeTexture, loadModel, loadPieceTextures, loadPlaceholderPiece, loadSheet, loadTexture, type Sheet } from './loaders';
 
 const SEAT_HEX = SEAT_CSS.map((c) => new THREE.Color(c).getHex());
 
@@ -25,6 +25,8 @@ export interface BoardOptions {
   mapId: string;
   winMinStep: number;
   mySeat: Seat;
+  /** sprite riêng theo nhân vật của ghế; thiếu thì dùng quân mặc định */
+  pieceAssets?: Partial<Record<Seat, string>>;
   onPick: (pieceId: number) => void;
   onQuality?: (low: boolean) => void;
 }
@@ -146,6 +148,10 @@ export class Board3D {
   private tableMeshes: THREE.Object3D[] = [];
   private pieceTextures: ([THREE.Texture, THREE.Texture] | null)[] = [];
   private captureSheet: Sheet | null = null;
+  private skillSheet: Sheet | null = null;
+  private shieldSheet: Sheet | null = null;
+  private shielded = new Set<number>();
+  private shieldFx = new Map<number, { node: THREE.Sprite; map: THREE.Texture | null }>();
   private badges: (THREE.Texture | null)[] = [];
   private disposed = false;
   private diceTex: THREE.CanvasTexture[] = [];
@@ -230,8 +236,15 @@ export class Board3D {
       apply(loadModel(ids.dice), (model) => { this.dice.clear(); this.dice.add(model); }),
       apply(loadTexture(ids.background), (t) => { t.mapping = THREE.EquirectangularReflectionMapping; this.scene.background = t; }),
       apply(loadSheet(ids.captureVfx), (sheet) => { this.captureSheet = sheet; }),
+      apply(loadSheet(ids.skillVfx), (sheet) => { this.skillSheet = sheet; }),
+      apply(loadSheet(ids.shieldVfx), (sheet) => { this.shieldSheet = sheet; this.refreshShields(); }),
       ...SEAT_CSS.map((color, seat) =>
-        apply(loadPieceTextures(ids.piece, color), (textures) => {
+        apply((async () => {
+          const own = this.opts.pieceAssets?.[seat as Seat];
+          return (own ? await loadPieceTextures(own, color) : null)
+            ?? (await loadPieceTextures(ids.piece, color))
+            ?? loadPlaceholderPiece(color);
+        })(), (textures) => {
           this.pieceTextures[seat] = textures;
           for (const pv of this.pieces.values()) if (pv.seat === seat) this.useSprite(pv);
         })),
@@ -241,7 +254,7 @@ export class Board3D {
   private useSprite(pv: PieceView) {
     const textures = this.pieceTextures[pv.seat];
     if (!textures || pv.sprite) return;
-    for (const child of pv.group.children) if (child !== pv.ring) child.visible = false;
+    for (const child of pv.group.children) if (child !== pv.ring && !child.userData.fx) child.visible = false;
     const node = new THREE.Sprite(new THREE.SpriteMaterial({ map: textures[0], alphaTest: 0.35 }));
     node.center.set(0.5, 0.125); // neo tâm đế [0.5, 0.875] tính từ trên
     node.scale.setScalar(SPRITE_SIZE);
@@ -454,6 +467,42 @@ export class Board3D {
       this.useSprite(pv);
     }
     this.clearSelection();
+    this.shieldFx.clear();
+    this.refreshShields();
+  }
+
+  // ---------- kỹ năng ----------
+  setShields(ids: number[]) {
+    this.shielded = new Set(ids);
+    this.refreshShields();
+  }
+
+  private refreshShields() {
+    for (const [id, fx] of this.shieldFx) {
+      // dựng lại khi spritesheet vừa nạp xong
+      if (this.shielded.has(id) && !!fx.map === !!this.shieldSheet) continue;
+      fx.node.removeFromParent(); fx.node.material.dispose(); fx.map?.dispose();
+      this.shieldFx.delete(id);
+    }
+    for (const id of this.shielded) {
+      const pv = this.pieces.get(id);
+      if (!pv || this.shieldFx.has(id)) continue;
+      const sheet = this.shieldSheet;
+      const map = sheet ? sheet.texture.clone() : null;
+      if (map && sheet) map.repeat.set(1 / sheet.cols, 1 / sheet.rows);
+      const node = new THREE.Sprite(new THREE.SpriteMaterial({ map, color: 0x9fe8ff, transparent: true, opacity: map ? 1 : 0.35, depthWrite: false }));
+      node.position.y = 0.55;
+      node.scale.setScalar(1.3);
+      node.userData = { fx: true, pieceId: id };
+      pv.group.add(node);
+      this.shieldFx.set(id, { node, map });
+    }
+  }
+
+  /** Hiệu ứng dùng kỹ năng tại một quân, hoặc tại chuồng của ghế nếu kỹ năng không có mục tiêu. */
+  playSkill(seat: Seat, pieceId: number | undefined, speed = 1) {
+    const pv = pieceId === undefined ? undefined : this.pieces.get(pieceId);
+    this.playEffect(this.skillSheet, pv ? pv.group.position : this.yardCenter(seat), seat, speed);
   }
 
   private face(pv: PieceView, to: THREE.Vector3) {
@@ -576,6 +625,11 @@ export class Board3D {
       const k = Math.min(1, tw.t / tw.dur);
       tw.update((tw.ease ?? easeInOut)(k));
       if (k >= 1) { this.tweens.splice(i, 1); tw.done(); }
+    }
+    if (this.shieldSheet) {
+      const { frames, fps, cols, rows } = this.shieldSheet;
+      const i = Math.floor(this.time * fps) % frames;
+      for (const fx of this.shieldFx.values()) fx.map?.offset.set((i % cols) / cols, 1 - (Math.floor(i / cols) + 1) / rows);
     }
     // quân xoay về hướng đi, quân hợp lệ nhấp nhô
     for (const pv of this.pieces.values()) {

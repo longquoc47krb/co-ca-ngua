@@ -51,9 +51,9 @@ content ──► engine ◄── bot
 ## 4. Game Engine
 
 ### 4.1 State
-`MatchState` (đã có): `version`, `eventSeq`, `config`, `seats`, `pieces`, `turn`, `ranking`, `rng`, `stats`.
+`MatchState` (đã có): `characters`, `cooldowns`, `effects`, `version`, `eventSeq`, `config`, `seats`, `pieces`, `turn`, `ranking`, `rng`, `stats`.
 
-Mở rộng `[M3]`: `engineVersion`, `contentHash`, `characters[seat]`, `effects[]` (hiệu ứng đang tồn tại), `inventory[seat]` `[M4]`, `boardObjects[]` `[M4]`, `cooldowns`.
+Mở rộng `[M4]`: `inventory[seat]`, `boardObjects[]`.
 
 ### 4.2 State machine
 Hiện tại:
@@ -71,26 +71,25 @@ Pha nào không có lựa chọn thì engine tự đi qua, để trận không d
 
 Action mới: `use_skill`, `use_item`, `choose_target`, `pass`. `legalActions()` là nguồn duy nhất cho UI, bot và server.
 
-### 4.3 Effect Engine `[M3]`
-Kỹ năng và vật phẩm đều biên dịch về cùng một mô hình:
+### 4.3 Kỹ năng và hiệu ứng
+Kỹ năng khai báo trong `packages/content/packs/skills.json`, nhân vật trong `characters.json`:
 
 ```json
 {
-  "id": "skill.sample_reroll",
-  "activation": { "type": "active", "phase": "POST_ROLL", "cooldownTurns": 3 },
-  "target": { "type": "self" },
-  "effects": [{ "op": "reroll_die" }],
-  "presentation": { "icon": "ui.skill_icon_atlas#reroll", "vfx": "vfx.skill_cast" }
+  "id": "skill.khien_men",
+  "activation": { "phase": "pre_roll", "cooldownTurns": 2 },
+  "target": "own_piece",
+  "effects": [{ "op": "shield", "turns": 2 }],
+  "ai": { "min": 3 },
+  "presentation": { "icon": "shield", "fallback": "🛡️" }
 }
 ```
 
-(Ví dụ minh họa định dạng, chưa phải thiết kế đã duyệt.)
-
-- **Trigger:** `onTurnStart`, `beforeRoll`, `afterRoll`, `beforeMove`, `onPass`, `onLand`, `beforeCapture`, `afterCapture`, `onEnterHome`, `onTurnEnd`.
-- **Op** (tập đóng, có test riêng): `modify_die`, `reroll_die`, `move_by`, `send_to_yard`, `shield`, `ignore_blocking`, `place_object`, `grant_item`, `skip_turn`, …
-- **Thứ tự xử lý cố định:** priority → khoảng cách ghế tính từ người đang đi → id thực thể hiệu ứng. Giới hạn độ sâu chuỗi trigger để không lặp vô hạn.
-- Thêm kỹ năng mới bằng op có sẵn = chỉ sửa JSON. Thêm op mới = sửa engine + test.
-- Engine phát `events` mô tả điều đã xảy ra; `presentation` chỉ dành cho client.
+- Kỹ năng là hành động tùy chọn (`use_skill`) trước hoặc sau khi tung, không thêm pha mới. `pass` chỉ dùng khi không còn quân đi được.
+- Một lần mỗi lượt (kể cả lượt thêm do tung 6); hồi theo số lượt của chính mình.
+- Op đã có: `modify_die`, `reroll_die`, `shield`, `move_by` (đẩy lùi). Thêm kỹ năng bằng op có sẵn = chỉ sửa JSON; thêm op mới = sửa `skills.ts`, `rules.ts`, test.
+- Chưa có trigger bị động (`onLand`, `beforeCapture`…); thêm khi M4 cần, với thứ tự xử lý cố định.
+- Bot dùng kỹ năng theo loại op và ngưỡng `ai.min`. Cân bằng đo bằng `pnpm --filter @ccn/engine balance`.
 
 ### 4.4 Determinism và replay
 Replay = `engineVersion + contentHash + config + seed + actions[]`. Engine đọc bản đồ và luật từ `@ccn/content` (import tĩnh, chỉ đọc); bản ghi lưu `contentHash` và `replay()` từ chối nếu bản đồ đã đổi.
@@ -101,7 +100,7 @@ Replay = `engineVersion + contentHash + config + seed + actions[]`. Engine đọ
 `viewFor(state, seat)` phải lọc bẫy ẩn và túi đồ đối thủ; **events cũng phải lọc theo người xem** (hiện server phát chung cho cả phòng). Bot chỉ được đọc `viewFor` của ghế nó, không đọc state đầy đủ.
 
 ## 5. AI Opponent
-Easy: ưu tiên theo loại nước. Medium: tham lam 1 bước theo V(s). Hard: thứ tự ưu tiên của quân đua trừ nguy cơ bị đá ở lượt tới (tính đúng luật cho từng đối thủ × 6 mặt), chạy trong Web Worker khi chơi local, không đọc trạng thái RNG. Số đo (1 bot gặp 3, công bằng = 25%): Hard gặp Easy 35%/38% (Chuẩn Việt/Nhanh); **Medium gặp Easy chỉ 18% — cần chỉnh lại**. `[M3–M4]` bot chấm điểm cả `use_skill`/`use_item` qua `legalActions()`, với trọng số khai báo trong content.
+Easy: ưu tiên theo loại nước. Medium: cùng khung ưu tiên của quân đua, ước lượng nguy hiểm sơ sài, 10% ngẫu hứng. Hard: trừ nguy cơ bị đá ở lượt tới (tính đúng luật cho từng đối thủ × 6 mặt), chạy trong Web Worker khi chơi local. Bot không đọc trạng thái RNG. Số đo (1 bot gặp 3, công bằng = 25%; Chuẩn Việt/Nhanh): Medium gặp Easy 28%/31%, Hard gặp Medium 31%/33%. `[M3–M4]` bot chấm điểm cả `use_skill`/`use_item` qua `legalActions()`, với trọng số khai báo trong content.
 
 ## 6. Networking
 

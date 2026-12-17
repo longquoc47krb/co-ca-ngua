@@ -3,8 +3,11 @@ import type { RngState } from './rng';
 
 import type { RuleConfig, Seat } from '@ccn/content';
 
-export type { MapDef, PlayerMapDef, RuleConfig, RulePreset, Seat, TileDef, TileType } from '@ccn/content';
-export { RULE_PRESETS } from '@ccn/content';
+export type { CharacterDef, MapDef, PlayerMapDef, RuleConfig, RulePreset, Seat, SkillDef, SkillOp, TileDef, TileType } from '@ccn/content';
+export { CHARACTERS, RULE_PRESETS, SKILLS } from '@ccn/content';
+
+/** Hiệu ứng đang tồn tại. `turns`: số lần tới lượt chủ quân trước khi hết. */
+export interface Effect { kind: 'shield'; pieceId: number; turns: number }
 
 export const SEATS: Seat[] = [0, 1, 2, 3];
 export type Color = 'red' | 'blue' | 'yellow' | 'green';
@@ -32,7 +35,17 @@ export interface MatchState {
   config: RuleConfig;
   seats: SeatInfo[];
   pieces: Piece[];
-  turn: { seat: Seat; phase: Phase; dice: number | null; sixes: number; legal: number[] };
+  turn: {
+    seat: Seat; phase: Phase; dice: number | null; sixes: number; legal: number[];
+    /** mặt xúc xắc thật (quyết định được đi thêm lượt), `dice` có thể đã được kỹ năng cộng thêm */
+    natural: number | null;
+    priorSixes: number;
+    skillUsed: boolean;
+  };
+  characters: Partial<Record<Seat, string>>;
+  /** số lượt của chính mình còn phải chờ trước khi dùng lại kỹ năng */
+  cooldowns: Record<number, number>;
+  effects: Effect[];
   round: number;
   turnCount: number;
   moveCount: number;
@@ -47,6 +60,8 @@ export interface MatchState {
 export type Action =
   | { type: 'roll' }
   | { type: 'move'; pieceId: number }
+  | { type: 'use_skill'; target?: number }
+  | { type: 'pass' } // không còn quân đi được và không muốn dùng kỹ năng
   | { type: 'forfeit'; seat: Seat } // người rời trận
   | { type: 'timeup' }; // hết giờ trận (chế độ có giới hạn thời gian)
 
@@ -56,6 +71,11 @@ export type GameEvent =
   | { type: 'captured'; seat: Seat; victimSeat: Seat; pieceId: number; fromProg: number }
   | { type: 'entered_home'; seat: Seat; pieceId: number; step: number }
   | { type: 'no_moves'; seat: Seat; value: number }
+  | { type: 'skill_used'; seat: Seat; skillId: string; target?: number }
+  | { type: 'die_changed'; seat: Seat; from: number; to: number }
+  | { type: 'shielded'; seat: Seat; pieceId: number }
+  | { type: 'shield_ended'; pieceId: number }
+  | { type: 'pushed'; seat: Seat; pieceId: number; from: number; to: number; path: number[] }
   | { type: 'extra_turn'; seat: Seat }
   | { type: 'triple_six'; seat: Seat }
   | { type: 'turn'; seat: Seat; phase: Phase; round: number }

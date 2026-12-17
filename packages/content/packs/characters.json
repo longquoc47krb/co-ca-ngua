@@ -1,0 +1,6 @@
+{
+  "c01": { "id": "c01", "name": "Phong", "skill": "skill.thuc_ngua", "assets": { "sprite": "character.c01.sprite", "portrait": "character.c01.portrait" } },
+  "c02": { "id": "c02", "name": "Thạch", "skill": "skill.khien_men", "assets": { "sprite": "character.c02.sprite", "portrait": "character.c02.portrait" } },
+  "c03": { "id": "c03", "name": "May", "skill": "skill.gieo_lai", "assets": { "sprite": "character.c03.sprite", "portrait": "character.c03.portrait" } },
+  "c04": { "id": "c04", "name": "Sấm", "skill": "skill.hat_lui", "assets": { "sprite": "character.c04.sprite", "portrait": "character.c04.portrait" } }
+}

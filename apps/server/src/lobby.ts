@@ -1,6 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import type { RoomSettings, RoomStatus, RoomView } from '@ccn/protocol';
-import { DEFAULT_MAP_ID, ENGINE_VERSION, RULE_PRESETS, contentHash, type BotLevel, type RulePreset, type Seat } from '@ccn/engine';
+import { CHARACTERS, DEFAULT_MAP_ID, ENGINE_VERSION, RULE_PRESETS, contentHash, type BotLevel, type RulePreset, type Seat } from '@ccn/engine';
 import { config } from './config.js';
 import { MatchRuntime, type Emitter, type MatchResult, type MatchSeat } from './match.js';
 import type { Store } from './store.js';
@@ -15,6 +15,7 @@ export interface Slot {
   pid?: string;
   name: string;
   level: BotLevel;
+  character?: string;
   ready: boolean;
   online: boolean;
   offlineSince?: number;
@@ -85,7 +86,7 @@ export class Lobby {
       matchId: room.match?.id ?? null,
       seats: room.slots.map((s, seat) =>
         s
-          ? { seat, kind: s.kind, pid: s.pid, name: s.name, level: s.kind === 'bot' ? s.level : undefined, ready: s.ready, online: s.online }
+          ? { seat, kind: s.kind, pid: s.pid, name: s.name, level: s.kind === 'bot' ? s.level : undefined, character: room.settings.characters ? s.character : undefined, ready: s.ready, online: s.online }
           : { seat, empty: this.allowedSeats(room).includes(seat as Seat) ? 'open' : 'closed' },
       ),
     };
@@ -125,6 +126,7 @@ export class Lobby {
         isPrivate: opts.isPrivate ?? false,
         maxPlayers: Math.min(4, Math.max(2, opts.maxPlayers ?? 4)),
         stopOnFirstWinner: opts.stopOnFirstWinner ?? false,
+        characters: opts.characters ?? false,
       },
       slots: [null, null, null, null],
       status: 'LOBBY',
@@ -212,7 +214,18 @@ export class Lobby {
     if (patch.rulePreset && RULE_PRESETS[patch.rulePreset]) room.settings.rulePreset = patch.rulePreset;
     if (patch.isPrivate !== undefined) room.settings.isPrivate = patch.isPrivate;
     if (patch.stopOnFirstWinner !== undefined) room.settings.stopOnFirstWinner = patch.stopOnFirstWinner;
+    if (patch.characters !== undefined) room.settings.characters = patch.characters;
     for (const s of room.slots) if (s) s.ready = false;
+    this.push(room);
+  }
+
+  setCharacter(userId: string, characterId: string) {
+    const room = this.roomOf(userId);
+    if (!room) throw new LobbyError('ROOM_NOT_FOUND', 'Bạn chưa ở trong phòng');
+    if (room.status !== 'LOBBY') throw new LobbyError('ROOM_BUSY', 'Chỉ làm được khi phòng ở sảnh chờ');
+    const slot = room.slots.find((s) => s?.userId === userId);
+    if (!slot || !Object.hasOwn(CHARACTERS, characterId)) throw new LobbyError('ILLEGAL_ACTION', 'Không có nhân vật này');
+    slot.character = characterId;
     this.push(room);
   }
 
@@ -295,7 +308,11 @@ export class Lobby {
   private startMatch(room: Room) {
     if (room.readyTimer) clearTimeout(room.readyTimer);
     room.readyTimer = undefined; room.readyDeadline = undefined;
+    const ids = Object.keys(CHARACTERS);
+    // ai chưa chọn (kể cả máy) được chọn ngẫu nhiên
+    const characterOf = (s: Slot) => (room.settings.characters ? s.character ?? ids[randomInt(ids.length)] : undefined);
     const seats: MatchSeat[] = room.slots.filter((s): s is Slot => !!s).map((s) => ({
+      character: characterOf(s),
       seat: s.seat, userId: s.userId, pid: s.pid, name: s.name, kind: s.kind, level: s.level,
       status: s.kind === 'bot' ? 'bot' : s.online ? 'online' : 'offline', graceUntil: s.online ? undefined : Date.now() + config.graceSec * 1000,
       timeouts: 0, lastSeq: 0,
@@ -317,7 +334,7 @@ export class Lobby {
     const players = r.seats.map((s) => ({ seat: s.seat, userId: s.userId, name: s.name, bot: s.kind === 'bot' }));
     this.store.addHistory({
       matchId: r.matchId, endedAt: Date.now(), rulePreset: r.preset, mapId: r.state.mapId, seed: r.seed,
-      engineVersion: ENGINE_VERSION, contentHash: contentHash(r.state.mapId), config: r.config, seats: r.seats.map((s) => s.seat),
+      engineVersion: ENGINE_VERSION, contentHash: contentHash(r.state.mapId, Object.values(r.state.characters)), characters: r.state.characters, config: r.config, seats: r.seats.map((s) => s.seat),
       players, ranking: r.ranking, turns: r.state.turnCount, reason: r.reason, actions: r.actions,
     });
     for (const s of r.seats) {

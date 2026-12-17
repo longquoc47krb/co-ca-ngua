@@ -47,5 +47,31 @@ export interface ThemeDef {
   id: string;
   seats: { color: string; name: string; pattern: string; emblem: string; patternInk: string }[];
   /** vai trò hiển thị → Asset ID */
-  assets: Record<'board' | 'background' | 'dice' | 'piece' | 'captureVfx' | 'logo' | 'icons' | 'emblems' | 'appIcon', string>;
+  assets: Record<'board' | 'background' | 'dice' | 'piece' | 'captureVfx' | 'skillVfx' | 'shieldVfx' | 'skillIcons' | 'logo' | 'icons' | 'emblems' | 'appIcon', string>;
+}
+
+export type SkillOp =
+  | { op: 'modify_die'; amount: number }
+  | { op: 'reroll_die' }
+  | { op: 'shield'; turns: number }
+  | { op: 'move_by'; steps: number };
+
+/** Kỹ năng chủ động: nhiều nhất một lần mỗi lượt, hồi theo số lượt của chính mình. */
+export interface SkillDef {
+  id: string;
+  name: string;
+  description: string;
+  activation: { phase: 'pre_roll' | 'post_roll'; cooldownTurns: number };
+  target: 'self' | 'own_piece' | 'enemy_piece';
+  effects: SkillOp[];
+  /** ngưỡng lợi ích để bot quyết định dùng */
+  ai: { min: number };
+  presentation: { icon: string; fallback: string };
+}
+
+export interface CharacterDef {
+  id: string;
+  name: string;
+  skill: string;
+  assets: { sprite: string; portrait: string };
 }

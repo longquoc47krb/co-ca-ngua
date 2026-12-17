@@ -33,17 +33,33 @@ async function pixels(buf: ArrayBuffer): Promise<{ canvas: HTMLCanvasElement; da
 /** Sprite quân cờ đã tô màu ghế: [quay phải, quay trái]. */
 export async function loadPieceTextures(id: string, color: string): Promise<[THREE.Texture, THREE.Texture] | null> {
   await assetsReady();
-  return assets.load(id, async (f: LoadedFiles) => {
-    const main = await pixels(f.bytes('main'));
-    const mask = await pixels(f.bytes('tint_mask'));
-    tintPixels(main.data.data, mask.data.data, hexToRgb(color));
-    main.canvas.getContext('2d')!.putImageData(main.data, 0, 0);
-    const right = new THREE.CanvasTexture(main.canvas);
-    right.colorSpace = THREE.SRGBColorSpace;
-    const left = right.clone();
-    left.repeat.x = -1; left.offset.x = 1; left.needsUpdate = true;
-    return [right, left] as [THREE.Texture, THREE.Texture];
-  }, `piece:${color}`);
+  return assets.load(id, (f: LoadedFiles) => pieceTextures(f.bytes('main'), f.bytes('tint_mask'), color), `piece:${color}`);
+}
+
+/**
+ * Quân tạm khi manifest chưa có asset quân: cắt từ ảnh ngựa nguồn của Codex
+ * (apps/web/scripts/make-piece-placeholder.py). Asset READY/APPROVED luôn được ưu tiên hơn.
+ */
+export async function loadPlaceholderPiece(color: string): Promise<[THREE.Texture, THREE.Texture] | null> {
+  const get = async (url: string) => {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status} ${url}`);
+    return res.arrayBuffer();
+  };
+  const [main, mask] = await Promise.all([get('/placeholder/piece.main.webp'), get('/placeholder/piece.mask.png')]);
+  return pieceTextures(main, mask, color);
+}
+
+async function pieceTextures(mainBytes: ArrayBuffer, maskBytes: ArrayBuffer, color: string): Promise<[THREE.Texture, THREE.Texture]> {
+  const main = await pixels(mainBytes);
+  const mask = await pixels(maskBytes);
+  tintPixels(main.data.data, mask.data.data, hexToRgb(color));
+  main.canvas.getContext('2d')!.putImageData(main.data, 0, 0);
+  const right = new THREE.CanvasTexture(main.canvas);
+  right.colorSpace = THREE.SRGBColorSpace;
+  const left = right.clone();
+  left.repeat.x = -1; left.offset.x = 1; left.needsUpdate = true;
+  return [right, left];
 }
 
 /** Huy hiệu ghế (màu + họa tiết) cho người mù màu, gắn lên quân dạng sprite. */

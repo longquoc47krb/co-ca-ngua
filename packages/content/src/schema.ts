@@ -50,7 +50,30 @@ export const themeSchema = z.strictObject({
   id: z.string(),
   seats: z.array(z.strictObject({ color: hex, name: z.string(), pattern: z.string(), emblem: z.string(), patternInk: hex })).length(4),
   assets: z.strictObject({
-    board: assetId, background: assetId, dice: assetId, piece: assetId, captureVfx: assetId,
+    board: assetId, background: assetId, dice: assetId, piece: assetId, captureVfx: assetId, skillVfx: assetId, shieldVfx: assetId, skillIcons: assetId,
     logo: assetId, icons: assetId, emblems: assetId, appIcon: assetId,
   }),
+});
+
+export const skillSchema = z.strictObject({
+  id: z.string().regex(/^skill\.[a-z0-9_]+$/),
+  name: z.string(),
+  description: z.string(),
+  activation: z.strictObject({ phase: z.enum(['pre_roll', 'post_roll']), cooldownTurns: z.number().int().min(1) }),
+  target: z.enum(['self', 'own_piece', 'enemy_piece']),
+  effects: z.array(z.discriminatedUnion('op', [
+    z.strictObject({ op: z.literal('modify_die'), amount: z.number().int().min(1).max(3) }),
+    z.strictObject({ op: z.literal('reroll_die') }),
+    z.strictObject({ op: z.literal('shield'), turns: z.number().int().min(1) }),
+    z.strictObject({ op: z.literal('move_by'), steps: z.number().int().max(-1) }),
+  ])).min(1),
+  ai: z.strictObject({ min: z.number() }),
+  presentation: z.strictObject({ icon: z.string(), fallback: z.string() }),
+});
+
+export const characterSchema = z.strictObject({
+  id: z.string(),
+  name: z.string(),
+  skill: z.string(),
+  assets: z.strictObject({ sprite: assetId, portrait: z.string() }),
 });

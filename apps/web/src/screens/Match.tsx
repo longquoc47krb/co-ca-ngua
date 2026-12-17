@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { getMap, type Seat } from '@ccn/engine';
+import { CHARACTERS, SKILLS, getMap, type Seat } from '@ccn/engine';
 import { emit } from '../net';
 import { setBoard } from '../playback';
 import { pauseLocal, rematchLocal } from '../local';
-import { leaveLocal, move, roll, targetOf } from '../session';
+import { castSkill, leaveLocal, move, pass, roll, targetOf } from '../session';
 import { setSoundEnabled, sfx } from '../sound';
 import { canAct, mySeatOf, useGame } from '../store';
 import { preloadTheme } from '../assets';
-import { SEAT_CSS, SEAT_NAME } from '../theme';
+import { SEAT_CSS, SEAT_NAME, THEME } from '../theme';
 import { Board3D } from '../three/Board3D';
 import { Icon, Modal, SeatBadge, useNow } from '../ui';
 
@@ -17,6 +17,7 @@ const PHRASES = ['Ngựa nhà ai mà chậm thế?', 'Đá nhẹ thôi mà!', 'C
 
 /** Chạm một quân: lần đầu hiện đích, lần hai thì đi. */
 function pickPiece(board: Board3D, id: number) {
+  if (useGame.getState().targeting) { sfx.click(); void castSkill(id); return; }
   if (board.selectedPiece === id) { board.clearSelection(); sfx.click(); void move(id); return; }
   const t = targetOf(id);
   if (t === null) return;
@@ -32,6 +33,7 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
   const snap = useGame((s) => s.snap);
   const turn = useGame((s) => s.turn);
   const busy = useGame((s) => s.busy);
+  const targeting = useGame((s) => s.targeting);
   const activeSeats = useMemo(() => match.seats.map((s) => s.seat), [match]);
 
   useEffect(() => {
@@ -39,6 +41,7 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
       mapId: match.mapId,
       winMinStep: match.ruleConfig.winMinStep,
       mySeat,
+      pieceAssets: Object.fromEntries(match.seats.flatMap((s) => (s.character ? [[s.seat, CHARACTERS[s.character].assets.sprite]] : []))),
       onPick: (id) => pickPiece(boardRef.current!, id),
       onQuality: (low) => { useGame.setState({ lowQuality: low }); },
     });
@@ -53,22 +56,25 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
   }, [match.matchId]);
 
   useEffect(() => { boardRef.current?.setPieces(useGame.getState().pieces, activeSeats); }, [snap, activeSeats]);
+  useEffect(() => { boardRef.current?.setShields(turn?.shields.map((x) => x.pieceId) ?? []); }, [turn, snap]);
 
   useEffect(() => {
     const b = boardRef.current; if (!b) return;
     b.setActiveSeat(turn?.seat ?? null);
-    const canMove = !busy && turn && canAct(useGame.getState(), turn.seat) && turn.phase === 'MOVE';
-    b.setLegal(canMove ? turn!.legal : []);
-    if (!canMove) b.clearSelection();
-  }, [turn, busy, mySeat]);
+    const mine = !busy && turn && canAct(useGame.getState(), turn.seat);
+    const ids = !mine ? [] : targeting ? turn!.skill?.targets ?? [] : turn!.phase === 'MOVE' ? turn!.legal : [];
+    b.setLegal(ids);
+    if (targeting || ids.length === 0) b.clearSelection();
+  }, [turn, busy, mySeat, targeting]);
 
   // phím 1–4 chọn quân đi được (nhấn lần nữa để đi)
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const st = useGame.getState();
       const t = st.turn;
-      if (typing(e) || st.busy || !t || t.phase !== 'MOVE' || !canAct(st, t.seat)) return;
-      const id = t.legal[Number(e.key) - 1];
+      if (typing(e) || st.busy || !t || !canAct(st, t.seat)) return;
+      const list = st.targeting ? t.skill?.targets ?? [] : t.phase === 'MOVE' ? t.legal : [];
+      const id = list[Number(e.key) - 1];
       if (id !== undefined && boardRef.current) pickPiece(boardRef.current, id);
     };
     window.addEventListener('keydown', k);
@@ -89,6 +95,9 @@ function PlayerCard({ seat, mySeat }: { seat: Seat; mySeat: Seat }) {
   const now = useNow(250);
   const info = match.seats.find((s) => s.seat === seat)!;
   const active = turn?.seat === seat;
+  const character = info.character ? CHARACTERS[info.character] : null;
+  const skill = character ? SKILLS[character.skill] : null;
+  const cooldown = turn?.cooldowns[seat] ?? 0;
   const home = pieces.filter((p) => p.seat === seat && p.prog >= getMap(match.mapId).loopLength).length;
   const yard = pieces.filter((p) => p.seat === seat && p.prog === -1).length;
   const total = match.ruleConfig.turnSeconds * 1000;
@@ -100,6 +109,7 @@ function PlayerCard({ seat, mySeat }: { seat: Seat; mySeat: Seat }) {
       <div className="ring" style={{ background: `conic-gradient(${SEAT_CSS[seat]} ${frac * 360}deg, rgba(255,255,255,.12) 0)` }}><div className="ring-in"><SeatBadge seat={seat} size={26} /></div></div>
       <div className="pinfo">
         <b>{info.name}{seat === mySeat && !hotSeat ? ' (bạn)' : ''}</b>
+        {character && <span className="muted" title={skill!.description}>{character.name} · {skill!.name}{cooldown ? ` (chờ ${cooldown})` : ''}</span>}
         <span className="muted">{info.kind === 'bot' ? 'Máy' : status === 'offline' ? 'Mất kết nối' : status === 'bot' ? 'Máy giữ chỗ' : SEAT_NAME[seat]} · chuồng {yard} · đích {home}/4</span>
       </div>
       {secs !== null && <span className={`secs ${secs <= 5 ? 'low' : ''}`}>{secs}</span>}
@@ -116,7 +126,22 @@ function ActionBar() {
   const mine = useGame((s) => !!turn && canAct(s, turn.seat));
   const hotSeat = useGame((s) => (s.localSeats?.length ?? 0) > 1);
   const canRoll = mine && !busy && turn?.phase === 'ROLL';
-  const name = turn ? match.seats.find((s) => s.seat === turn.seat)?.name : '';
+  const info = match.seats.find((s) => s.seat === turn?.seat);
+  const name = info?.name ?? '';
+  const targeting = useGame((s) => s.targeting);
+  const skill = mine && !busy && turn?.skill && info?.character ? SKILLS[CHARACTERS[info.character].skill] : null;
+  const stuck = mine && !busy && turn?.phase === 'MOVE' && turn.legal.length === 0;
+  const toggleSkill = () => {
+    if (!skill) return;
+    sfx.click();
+    if (turn!.skill!.targets) useGame.setState({ targeting: !targeting });
+    else void castSkill();
+  };
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.code === 'KeyK' && !typing(e)) toggleSkill(); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  });
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.code === 'Space' && canRoll && !typing(e)) { e.preventDefault(); void roll(); } };
     window.addEventListener('keydown', k);
@@ -124,7 +149,16 @@ function ActionBar() {
   }, [canRoll]);
   return (
     <div className="actionbar">
-      {canRoll ? (
+      {skill && (
+        <button className={`btn skill ${targeting ? 'on' : ''}`} title={`${skill.description} (phím K)`} onClick={toggleSkill}>
+          <Icon from={THEME.assets.skillIcons} name={skill.presentation.icon} fallback={skill.presentation.fallback} /> {targeting ? 'Hủy chọn' : skill.name}
+        </button>
+      )}
+      {targeting ? (
+        <div className="hint-pill">Chạm quân đang nhấp nhô để dùng {skill?.name}</div>
+      ) : stuck ? (
+        <button className="btn" onClick={() => pass()}>Không có nước đi — bỏ lượt</button>
+      ) : canRoll ? (
         <button className="btn primary huge pulse" onClick={() => roll()}><Icon name="dice" fallback="🎲" /> {hotSeat ? `${name}: ` : ''}Tung xúc xắc</button>
       ) : mine && !busy && turn?.phase === 'MOVE' ? (
         <div className="hint-pill">{hotSeat ? `${name}: ` : ''}Chạm quân đang nhấp nhô để xem đích, chạm lần nữa để đi{dice ? ` (${dice} ô)` : ''}</div>

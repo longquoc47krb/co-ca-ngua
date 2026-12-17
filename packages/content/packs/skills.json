@@ -1,0 +1,93 @@
+{
+  "skill.thuc_ngua": {
+    "id": "skill.thuc_ngua",
+    "name": "Thúc Ngựa",
+    "description": "Sau khi tung: cộng 1 vào xúc xắc.",
+    "activation": {
+      "phase": "post_roll",
+      "cooldownTurns": 8
+    },
+    "target": "self",
+    "effects": [
+      {
+        "op": "modify_die",
+        "amount": 1
+      }
+    ],
+    "ai": {
+      "min": 20
+    },
+    "presentation": {
+      "icon": "boost",
+      "fallback": "💨"
+    }
+  },
+  "skill.khien_men": {
+    "id": "skill.khien_men",
+    "name": "Khiên Men",
+    "description": "Trước khi tung: một quân của bạn không bị đá trong 2 vòng.",
+    "activation": {
+      "phase": "pre_roll",
+      "cooldownTurns": 2
+    },
+    "target": "own_piece",
+    "effects": [
+      {
+        "op": "shield",
+        "turns": 2
+      }
+    ],
+    "ai": {
+      "min": 3
+    },
+    "presentation": {
+      "icon": "shield",
+      "fallback": "🛡️"
+    }
+  },
+  "skill.gieo_lai": {
+    "id": "skill.gieo_lai",
+    "name": "Gieo Lại",
+    "description": "Sau khi tung: bỏ kết quả và tung lại.",
+    "activation": {
+      "phase": "post_roll",
+      "cooldownTurns": 4
+    },
+    "target": "self",
+    "effects": [
+      {
+        "op": "reroll_die"
+      }
+    ],
+    "ai": {
+      "min": 10
+    },
+    "presentation": {
+      "icon": "reroll",
+      "fallback": "🔁"
+    }
+  },
+  "skill.hat_lui": {
+    "id": "skill.hat_lui",
+    "name": "Hất Lùi",
+    "description": "Trước khi tung: đẩy một quân đối thủ lùi 4 ô.",
+    "activation": {
+      "phase": "pre_roll",
+      "cooldownTurns": 6
+    },
+    "target": "enemy_piece",
+    "effects": [
+      {
+        "op": "move_by",
+        "steps": -4
+      }
+    ],
+    "ai": {
+      "min": 12
+    },
+    "presentation": {
+      "icon": "push",
+      "fallback": "💥"
+    }
+  }
+}

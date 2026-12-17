@@ -1,4 +1,4 @@
-import { targetProg, type StampedEvent } from '@ccn/engine';
+import { targetProg, type Action, type StampedEvent } from '@ccn/engine';
 import { api, connectSocket, deviceLabel, emit, getSocket, nextSeq, refreshToken, setToken, type Profile } from './net';
 import { applySnapshot, onConnection, onEnded, onEvents, onMatchStarted, onTurn } from './feed';
 import { localAction, stopLocal } from './local';
@@ -110,7 +110,8 @@ export async function resync() {
 }
 
 // ---------- hành động ----------
-async function act(action: { type: 'roll' } | { type: 'move'; pieceId: number }) {
+async function act(action: Action) {
+  if (action.type === 'forfeit' || action.type === 'timeup') return;
   const m = get().match;
   if (!m) return;
   if (get().localSeats) {
@@ -127,6 +128,8 @@ async function act(action: { type: 'roll' } | { type: 'move'; pieceId: number })
 }
 export const roll = () => act({ type: 'roll' });
 export const move = (pieceId: number) => act({ type: 'move', pieceId });
+export const pass = () => act({ type: 'pass' });
+export const castSkill = (target?: number) => { set({ targeting: false }); return act({ type: 'use_skill', target }); };
 
 /** prog đích của một quân theo luật hiện tại (để hiện vòng đích trước khi xác nhận) */
 export function targetOf(pieceId: number): number | null {
@@ -134,7 +137,7 @@ export function targetOf(pieceId: number): number | null {
   if (!st.match || !st.turn?.dice) return null;
   const piece = st.pieces.find((p) => p.id === pieceId);
   if (!piece) return null;
-  return targetProg({ config: st.match.ruleConfig, mapId: st.match.mapId, pieces: st.pieces } as any, piece as any, st.turn.dice);
+  return targetProg({ config: st.match.ruleConfig, mapId: st.match.mapId, pieces: st.pieces, effects: st.turn.shields.map((x) => ({ kind: 'shield', ...x })) } as any, piece as any, st.turn.dice);
 }
 
 /** Rời trận offline; nếu có hồ sơ thì nối lại để đồng bộ phòng online. */
