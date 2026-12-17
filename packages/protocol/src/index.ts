@@ -34,7 +34,7 @@ export const clientMessages = {
   'room:addBot': z.object({ difficulty: z.enum(['easy', 'medium']).optional(), seat: seat.optional() }),
   'room:kick': z.object({ seat }),
   'room:character': z.object({ characterId: z.string().max(16) }),
-  'room:outfit': z.object({ outfitId: z.string().max(32) }),
+  'room:outfit': z.object({ outfitId: z.string().max(32), seat: seat.optional() }),
   'room:ready': z.object({ ready: z.boolean() }),
   'room:start': z.object({}),
   'room:rematch': z.object({}),

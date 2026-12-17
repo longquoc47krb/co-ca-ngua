@@ -235,12 +235,14 @@ export class Lobby {
     this.push(room);
   }
 
-  /** Mã không có trong danh sách của theme → dùng mặc định. */
-  setOutfit(userId: string, outfitId: string) {
+  /** Mã không có trong danh sách của theme → dùng mặc định. `seat`: chủ phòng chọn áo cho ghế máy. */
+  setOutfit(userId: string, outfitId: string, seat?: Seat) {
     const room = this.roomOf(userId);
     if (!room) throw new LobbyError('ROOM_NOT_FOUND', 'Bạn chưa ở trong phòng');
     if (room.status !== 'LOBBY') throw new LobbyError('ROOM_BUSY', 'Chỉ làm được khi phòng ở sảnh chờ');
-    const slot = room.slots.find((s) => s?.userId === userId);
+    if (seat !== undefined) this.requireHost(room, userId);
+    const slot = seat === undefined ? room.slots.find((s) => s?.userId === userId) : room.slots[seat];
+    if (seat !== undefined && slot?.kind !== 'bot') throw new LobbyError('ILLEGAL_ACTION', 'Chỉ chọn được áo cho ghế máy');
     if (!slot) return;
     const outfit = findOutfit(THEMES['san-dinh'], outfitId)?.id;
     // áo quyết định màu người chơi nên không cho trùng

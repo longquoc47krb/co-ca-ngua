@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CHARACTERS, ITEMS, SKILLS, type RulePreset, type Seat, seatLooks } from '@ccn/engine';
 import { startLocal, type LocalPlayer } from '../local';
-import { saveOutfit, savedOutfit } from '../outfit';
+import { saveBotOutfit, saveOutfit, savedBotOutfit, savedOutfit } from '../outfit';
 import { OutfitPicker } from '../OutfitPicker';
 import { useGame } from '../store';
 import { Looks } from '../looks';
@@ -25,10 +25,15 @@ export function LocalSetup() {
   const [characters, setCharacters] = useState(() => SEATS.map((seat) => Object.keys(CHARACTERS)[seat]));
   // áo khoác nhớ theo người (người thứ mấy trên máy), không theo ghế
   const [outfits, setOutfits] = useState(() => SEATS.map((_, i) => savedOutfit(i)));
+  const [botOutfits, setBotOutfits] = useState(() => SEATS.map(savedBotOutfit));
   const humanSeats = SEATS.filter((seat) => choices[seat] === 'human');
   const humans = choices.filter((c) => c === 'human').length;
   const players = choices.filter((c) => c !== 'none').length;
-  const looks = seatLooks(THEME, SEATS.filter((seat) => choices[seat] !== 'none').map((seat) => ({ seat, outfit: choices[seat] === 'human' ? outfits[humanSeats.indexOf(seat)] : undefined })));
+  const active = SEATS.filter((seat) => choices[seat] !== 'none');
+  const outfitOf = (seat: Seat) => (choices[seat] === 'human' ? outfits[humanSeats.indexOf(seat)] : botOutfits[seat]);
+  const takenBy = (seat: Seat) => active.filter((other) => other !== seat).map(outfitOf);
+  // người chọn trước được giữ màu
+  const looks = seatLooks(THEME, [...humanSeats, ...active.filter((s) => choices[s] !== 'human')].map((seat) => ({ seat, outfit: outfitOf(seat) })));
   const problem = players < 2 ? 'Cần ít nhất 2 ghế có người chơi' : humans === 0 ? 'Cần ít nhất 1 người chơi' : null;
 
   const start = () => {
@@ -40,8 +45,7 @@ export function LocalSetup() {
         if (player === 'none') return [];
         const name = player !== 'human' ? `${LABEL[player]} (${looks[seat].name})`
           : humans > 1 ? `Người chơi ${++n}` : profile?.displayName ?? 'Bạn';
-        const outfit = player === 'human' ? outfits[humanSeats.indexOf(seat)] : undefined;
-        return [{ seat, player, name, outfit, character: skills ? characters[seat] : undefined }];
+        return [{ seat, player, name, outfit: looks[seat].outfit, character: skills ? characters[seat] : undefined }];
       }),
     });
   };
@@ -74,8 +78,12 @@ export function LocalSetup() {
           ))}
         </ul>
         {humanSeats.map((seat, i) => (
-          <OutfitPicker key={seat} seat={seat} title={humans > 1 ? `Người chơi ${i + 1}` : 'Ngựa của bạn'} value={outfits[i]} taken={outfits.slice(0, humans).filter((_, j) => j !== i)}
+          <OutfitPicker key={seat} seat={seat} title={humans > 1 ? `Người chơi ${i + 1}` : 'Ngựa của bạn'} value={outfits[i]} taken={takenBy(seat)}
             onChange={(id) => { saveOutfit(i, id); setOutfits(outfits.map((o, j) => (j === i ? id : o))); }} />
+        ))}
+        {active.filter((seat) => choices[seat] !== 'human').map((seat) => (
+          <OutfitPicker key={seat} compact seat={seat} title={`${LABEL[choices[seat]]} (${looks[seat].name})`} value={botOutfits[seat]} taken={takenBy(seat)}
+            onChange={(id) => { saveBotOutfit(seat, id); setBotOutfits(botOutfits.map((o, s) => (s === seat ? id : o))); }} />
         ))}
         {skills && (
           <ul className="plain hint">

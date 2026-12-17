@@ -115,14 +115,12 @@ label.check { display: flex; align-items: center; gap: .5rem; color: var(--ink);
 
 /* áo khoác */
 .outfits { margin: .6rem 0; }
-.outfits summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: .4rem; }
-.outfit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
-.outfit { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px; min-height: 44px; background: var(--bg); border: 2px solid var(--line); border-radius: 12px; font-size: .76rem; }
-.outfit[aria-checked="true"] { border-color: var(--accent); background: var(--bg3); }
-.outfit[aria-checked="true"]::after { content: '✓'; position: absolute; top: 2px; right: 6px; color: var(--accent); font-weight: 800; }
-.outfit:disabled { opacity: .45; cursor: not-allowed; }
-.outfit img, .outfit .swatch { width: 64px; height: 64px; }
-.outfit .swatch { border-radius: 50%; transform: scale(.6); }
+.outfit-head { display: flex; align-items: center; gap: .5rem; }
+.outfit-head img, .outfit-head .swatch { width: 64px; height: 64px; flex: none; border-radius: 12px; }
+.outfit-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+.outfit { width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 2px solid rgba(255,255,255,.55); color: #fff; font-weight: 800; font-size: 1.1rem; text-shadow: 0 1px 3px #000; }
+.outfit[aria-checked="true"] { border: 3px solid var(--accent); box-shadow: 0 0 0 2px #000 inset; }
+.outfit:disabled { opacity: .3; cursor: not-allowed; }
 
 .dice-choice { display: flex; gap: 8px; justify-content: center; width: 100%; }
 .dice-choice .die { min-width: 56px; font-weight: 700; font-size: 1.1rem; }

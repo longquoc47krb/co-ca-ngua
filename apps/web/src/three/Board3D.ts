@@ -17,12 +17,34 @@ const easeInOut = (k: number) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2,
 interface PieceView {
   id: number; seat: Seat; group: THREE.Group; prog: number; heading: number; base: THREE.Mesh;
   ring: THREE.Mesh;
+  /** mũi tên trên đầu quân đi được */
+  arrow: THREE.Sprite;
   /** có khi asset sprite đã nạp; không có thì dùng hình dựng sẵn */
   sprite?: { node: THREE.Sprite; textures: [THREE.Texture, THREE.Texture]; flipped: boolean };
   /** biểu cảm đang thay tạm hình quân */
   mood?: { textures: [THREE.Texture, THREE.Texture]; until: number };
 }
 const SPRITE_SIZE = 1.25; // canvas 512 cho quân cao ~1 đơn vị
+const ARROW_Y = 1.5; // ngay trên tai ngựa
+
+/** Mũi tên chỉ xuống, màu ghế, viền trắng và viền tối để nổi trên mọi nền. */
+const arrowTextures = new Map<number, THREE.Texture>();
+function arrowTexture(color: number): THREE.Texture {
+  let t = arrowTextures.get(color);
+  if (t) return t;
+  const canvas = document.createElement('canvas'); canvas.width = canvas.height = 128;
+  const g = canvas.getContext('2d')!;
+  g.beginPath();
+  for (const [i, [x, y]] of [[42, 14], [86, 14], [86, 58], [112, 58], [64, 114], [16, 58], [42, 58]].entries()) g[i ? 'lineTo' : 'moveTo'](x, y);
+  g.closePath();
+  g.lineJoin = 'round';
+  g.strokeStyle = '#1c1206'; g.lineWidth = 20; g.stroke();
+  g.strokeStyle = '#ffffff'; g.lineWidth = 10; g.stroke();
+  g.fillStyle = `#${color.toString(16).padStart(6, '0')}`; g.fill();
+  t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace;
+  arrowTextures.set(color, t);
+  return t;
+}
 export type Mood = 'laugh' | 'joy' | 'cool' | 'angry' | 'cry' | 'thumbs_up' | 'fire' | 'horse';
 /** Phần bàn cờ có model riêng; chưa có model thì giữ hình dựng sẵn. */
 type Part = 'path' | 'spawn' | 'gate' | 'home' | 'yard' | 'center' | 'corner';
@@ -612,8 +634,12 @@ export class Board3D {
       ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03; ring.visible = false;
       ring.userData.pieceId = p.id;
       group.add(ring);
+      const arrow = new THREE.Sprite(new THREE.SpriteMaterial({ map: arrowTexture(SEAT_HEX[p.seat]), depthTest: false, transparent: true }));
+      arrow.scale.setScalar(0.5); arrow.renderOrder = 2; arrow.visible = false;
+      arrow.userData.pieceId = p.id; arrow.userData.fx = true; // không bị ẩn khi thay bằng sprite quân
+      group.add(arrow);
       this.world.add(group);
-      const pv: PieceView = { id: p.id, seat: p.seat, group, prog: p.prog, heading: group.rotation.y, base, ring };
+      const pv: PieceView = { id: p.id, seat: p.seat, group, prog: p.prog, heading: group.rotation.y, base, ring, arrow };
       this.pieces.set(p.id, pv);
       this.useSprite(pv);
     }
@@ -859,6 +885,8 @@ export class Board3D {
       m.emissive.set(isLegal ? 0xffffff : 0x000000);
       m.emissiveIntensity = isLegal ? 0.18 + Math.sin(this.time * 6) * 0.1 + (sel ? 0.25 : 0) : 0;
       pv.ring.visible = isLegal;
+      pv.arrow.visible = isLegal && this.tweens.length === 0;
+      if (pv.arrow.visible) pv.arrow.position.y = ARROW_Y + Math.sin(this.time * 6) * 0.08 + (sel ? 0.12 : 0);
       if (isLegal) pv.ring.scale.setScalar((sel ? 1.15 : 1) + Math.sin(this.time * 6) * 0.08);
       if (pv.mood && this.time >= pv.mood.until) {
         pv.mood = undefined;

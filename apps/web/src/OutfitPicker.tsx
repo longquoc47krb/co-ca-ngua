@@ -1,43 +1,47 @@
 import { useEffect, useState } from 'react';
 import { findOutfit } from '@ccn/engine';
 import { assets, assetsReady } from './assets';
-import { piecePreview } from './pieceArt';
 import { useLooks } from './looks';
+import { piecePreview } from './pieceArt';
 import { THEME } from './theme';
 
-function Option({ label, asset, color, ready, taken, checked, onPick }: { label: string; asset: string; color: string; ready: boolean; taken?: boolean; checked: boolean; onPick: () => void }) {
+/** Chọn màu áo cho ngựa: hàng ô màu luôn hiện, kèm hình con ngựa đang chọn (chỉ tải một ảnh; `compact` thì không hiện hình). */
+export function OutfitPicker({ title, seat, value, taken = [], compact, onChange }: { title: string; seat: number; value: string; taken?: (string | undefined)[]; compact?: boolean; onChange: (id: string) => void }) {
+  const look = useLooks()[seat];
+  const [loaded, setLoaded] = useState(false);
   const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => { void assetsReady().then(() => setLoaded(true)); }, []);
+  const outfit = findOutfit(THEME, value);
+  const asset = outfit?.asset ?? THEME.assets.piece;
+  const color = outfit?.color ?? look.color;
   useEffect(() => {
+    if (compact) return;
     let live = true;
-    setUrl(null);
     void piecePreview(asset, color).then((v) => live && setUrl(v));
     return () => { live = false; };
-  }, [asset, color, ready]);
+  }, [asset, color, loaded, compact]);
+  const name = outfit?.name ?? 'Mặc định';
   return (
-    <button type="button" role="radio" aria-checked={checked} aria-label={label} className="outfit" disabled={!ready || taken} title={taken ? `${label}: người khác đã chọn` : ready ? label : `${label}: chưa có hình`} onClick={onPick}>
-      {url ? <img src={url} alt="" /> : <span className="swatch" style={{ background: color }} />}
-      <span>{label}</span>
-    </button>
+    <div className="outfits">
+      <div className="outfit-head">
+        {!compact && (url ? <img src={url} alt="" /> : <span className="swatch" style={{ background: color }} />)}
+        <span>Màu áo · {title}: <b>{name}</b></span>
+      </div>
+      <div className="outfit-grid" role="radiogroup" aria-label={`Màu áo · ${title}`}>
+        <Swatch label="Mặc định" color={look.color} checked={!value} onPick={() => onChange('')} mark="↺" />
+        {THEME.outfits.map((o) => (
+          <Swatch key={o.id} label={o.name} color={o.color} checked={value === o.id}
+            disabled={!loaded || !assets.get(o.asset) || taken.includes(o.id)}
+            hint={taken.includes(o.id) ? 'người khác đã chọn' : undefined} onPick={() => onChange(o.id)} />
+        ))}
+      </div>
+    </div>
   );
 }
 
-/** Chọn áo khoác cho ngựa cơ bản. Chỉ bật áo đã có asset; ảnh chỉ tải khi mở mục này. */
-export function OutfitPicker({ title, seat, value, taken = [], onChange }: { title: string; seat: number; value: string; taken?: (string | undefined)[]; onChange: (id: string) => void }) {
-  const look = useLooks()[seat];
-  const [open, setOpen] = useState(false);
-  const [loaded, setLoaded] = useState(false);
-  useEffect(() => { void assetsReady().then(() => setLoaded(true)); }, []);
+function Swatch({ label, color, checked, disabled, hint, mark, onPick }: { label: string; color: string; checked: boolean; disabled?: boolean; hint?: string; mark?: string; onPick: () => void }) {
   return (
-    <details className="outfits" onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>Áo khoác · {title}: <b>{findOutfit(THEME, value)?.name ?? 'Mặc định'}</b></summary>
-      {open && (
-        <div className="outfit-grid" role="radiogroup" aria-label={`Áo khoác · ${title}`}>
-          <Option label="Mặc định" asset={THEME.assets.piece} color={value ? THEME.seats[seat].color : look.color} ready checked={!value} onPick={() => onChange('')} />
-          {THEME.outfits.map((o) => (
-            <Option key={o.id} label={o.name} asset={o.asset} color={o.color} ready={loaded && !!assets.get(o.asset)} taken={taken.includes(o.id)} checked={value === o.id} onPick={() => onChange(o.id)} />
-          ))}
-        </div>
-      )}
-    </details>
+    <button type="button" role="radio" aria-checked={checked} aria-label={label} className="outfit" disabled={disabled}
+      title={hint ? `${label}: ${hint}` : label} style={{ background: color }} onClick={onPick}>{checked ? '✓' : mark}</button>
   );
 }

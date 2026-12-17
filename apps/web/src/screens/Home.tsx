@@ -1,11 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
+import { seatLooks } from '@ccn/engine';
+import { Looks } from '../looks';
+import { THEME } from '../theme';
 import { emit } from '../net';
-import { saveOutfit, savedOutfit } from '../outfit';
+import { saveBotOutfit, saveOutfit, savedBotOutfit, savedOutfit } from '../outfit';
 import { OutfitPicker } from '../OutfitPicker';
 import { useGame } from '../store';
 import { DICE_LABEL, DiceSelect, PRESET_HELP, PRESET_LABEL } from '../ui';
 
 type Preset = 'chuan-viet' | 'nhanh';
+// chơi nhanh: người ở ghế 0, ba máy ở các ghế còn lại
+const BOTS = [{ seat: 1, level: 'easy' }, { seat: 2, level: 'medium' }, { seat: 3, level: 'medium' }] as const;
 interface RoomRow { roomId: string; inviteCode: string; name: string; players: number; maxPlayers: number; rulePreset: Preset; dice: 1 | 2 }
 
 export function Home() {
@@ -19,6 +24,8 @@ export function Home() {
   const [rooms, setRooms] = useState<RoomRow[]>([]);
   const [busy, setBusy] = useState(false);
   const [outfit, setOutfit] = useState(() => savedOutfit(0));
+  const [botOutfits, setBotOutfits] = useState(() => [0, 1, 2, 3].map(savedBotOutfit));
+  const looks = seatLooks(THEME, [{ seat: 0, outfit }, ...BOTS.map(({ seat }) => ({ seat, outfit: botOutfits[seat] }))]);
 
   const load = useCallback(async () => {
     const r = await emit('room:list', {});
@@ -37,7 +44,13 @@ export function Home() {
   const quickPlay = () => guard(async () => {
     const c = await emit('room:create', { rulePreset: preset, dice, isPrivate: true, maxPlayers: 4 });
     if (!c.ok) return c;
-    for (const d of ['easy', 'medium', 'medium']) { const b = await emit('room:addBot', { difficulty: d }); if (!b.ok) return b; }
+    // áo gửi trước khi bắt đầu; không gửi được thì dùng màu mặc định, không chặn trận
+    if (outfit) await emit('room:outfit', { outfitId: outfit });
+    for (const { seat, level } of BOTS) {
+      const b = await emit('room:addBot', { difficulty: level, seat });
+      if (!b.ok) return b;
+      if (botOutfits[seat]) await emit('room:outfit', { outfitId: botOutfits[seat], seat });
+    }
     return emit('room:start', {});
   });
   const create = () => guard(() => emit('room:create', { rulePreset: preset, dice, isPrivate, maxPlayers }));
@@ -65,7 +78,14 @@ export function Home() {
           </label>
           <DiceSelect value={dice} onChange={setDice} />
           <p className="hint">{PRESET_HELP[preset][dice]}</p>
-          <OutfitPicker seat={0} title="Ngựa của bạn" value={outfit} onChange={(id) => { saveOutfit(0, id); setOutfit(id); }} />
+          <Looks.Provider value={looks}>
+            <OutfitPicker seat={0} title="Ngựa của bạn" value={outfit} taken={BOTS.map(({ seat }) => botOutfits[seat])}
+              onChange={(id) => { saveOutfit(0, id); setOutfit(id); }} />
+            {BOTS.map(({ seat }, i) => (
+              <OutfitPicker key={seat} compact seat={seat} title={`Máy ${i + 1}`} value={botOutfits[seat]} taken={[outfit, ...botOutfits.filter((_, s) => s !== seat)]}
+                onChange={(id) => { saveBotOutfit(seat, id); setBotOutfits(botOutfits.map((o, s) => (s === seat ? id : o))); }} />
+            ))}
+          </Looks.Provider>
           <button className="btn primary big" disabled={busy} onClick={quickPlay}>Chơi với 3 máy</button>
           <button className="btn" onClick={() => useGame.getState().set({ localSetup: true })}>Chơi trên máy này (offline, chung máy)</button>
           <hr />

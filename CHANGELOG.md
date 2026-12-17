@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 ### Cân bằng và áo khoác
+- Chọn được màu áo cho quân máy (chơi nhanh, chơi trên máy, phòng online do chủ phòng chọn).
+- Quân đi được có mũi tên trên đầu. Chọn màu áo bằng hàng ô màu luôn hiện.
 - Biểu cảm dùng chung một lớp nét mặt cho mọi ngựa (`piece.horse.emote_overlay` của Codex).
 - Ảo Lửa đổi được quân phía trước trong 14 ô (Dây Thừng giữ 12).
 - Màu người chơi theo áo khoác đã chọn: chuồng, đường về đích, huy hiệu, thẻ. Hai người không chọn trùng áo; ghế dùng ngựa mặc định nhường màu nếu trùng.
