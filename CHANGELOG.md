@@ -2,7 +2,8 @@
 
 ## [Unreleased]
 ### Cân bằng và áo khoác
-- Ảo Lửa và Dây Thừng chỉ đổi với quân phía trước trong 12 ô. Rễ Cuốn hồi 3, lùi 6. Đóng Băng hồi 3.
+- Ảo Lửa và Dây Thừng chỉ đổi với quân phía trước trong 12 ô. Rễ Cuốn hồi 3, lùi 6. Đóng Băng hồi 3. Ảo Lửa hồi 6.
+- Thẻ người chơi: chân dung nằm trong vòng đồng hồ, chữ không còn bị cắt.
 - 10 áo khoác ngựa của Codex đã dùng được.
 ### Tám nhân vật nguyên tố
 - Phong, Thạch, Vân, Lôi, Mộc, Băng, Thủy, Hỏa; bốn kỹ năng mới (gài bẫy, đóng băng, đi lùi, đổi chỗ).

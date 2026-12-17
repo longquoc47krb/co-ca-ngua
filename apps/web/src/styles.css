@@ -129,3 +129,6 @@ label.check { display: flex; align-items: center; gap: .5rem; color: var(--ink);
 .dice-choice .die.on { outline: 3px solid #ffd45e; outline-offset: 1px; }
 .emote-img { display: inline-block; width: 1.8em; height: 1.8em; vertical-align: middle; background-repeat: no-repeat; }
 .portrait { flex: none; display: inline-grid; place-items: center; border-radius: 50%; object-fit: cover; color: #1d2b3a; font-weight: 700; }
+.ring { position: relative; }
+.ring-badge { position: absolute; right: -5px; bottom: -4px; display: flex; }
+.pinfo span.muted:last-child { white-space: normal; }

@@ -247,7 +247,7 @@
         "Nội dung chính nằm trong vòng tròn (game cắt tròn)",
         "Phân biệt được cả tám người ở 36px"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "character.c02.sprite",
@@ -298,7 +298,7 @@
         "Nội dung chính nằm trong vòng tròn (game cắt tròn)",
         "Phân biệt được cả tám người ở 36px"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "character.c03.sprite",
@@ -349,7 +349,7 @@
         "Nội dung chính nằm trong vòng tròn (game cắt tròn)",
         "Phân biệt được cả tám người ở 36px"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "character.c04.sprite",
@@ -400,7 +400,7 @@
         "Nội dung chính nằm trong vòng tròn (game cắt tròn)",
         "Phân biệt được cả tám người ở 36px"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "ui.skill_icon_atlas",
@@ -425,7 +425,7 @@
         "Nền trong suốt",
         "Hình đặc một màu trắng (dùng làm mask)"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "vfx.capture",
@@ -1056,7 +1056,7 @@
         "Nội dung chính nằm trong vòng tròn (game cắt tròn)",
         "Phân biệt được cả tám người ở 36px"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "character.c06.portrait",
@@ -1080,7 +1080,7 @@
         "Nội dung chính nằm trong vòng tròn (game cắt tròn)",
         "Phân biệt được cả tám người ở 36px"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "character.c07.portrait",
@@ -1104,7 +1104,7 @@
         "Nội dung chính nằm trong vòng tròn (game cắt tròn)",
         "Phân biệt được cả tám người ở 36px"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "character.c08.portrait",
@@ -1128,7 +1128,7 @@
         "Nội dung chính nằm trong vòng tròn (game cắt tròn)",
         "Phân biệt được cả tám người ở 36px"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     }
   ]
 }

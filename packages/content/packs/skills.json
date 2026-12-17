@@ -164,7 +164,7 @@
     "description": "Trước khi tung: đổi chỗ một quân của bạn với một quân đối thủ ở phía trước, cách tối đa 12 ô.",
     "activation": {
       "phase": "pre_roll",
-      "cooldownTurns": 10
+      "cooldownTurns": 6
     },
     "target": "swap",
     "effects": [

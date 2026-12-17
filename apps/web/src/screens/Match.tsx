@@ -138,8 +138,10 @@ function PlayerCard({ seat, mySeat }: { seat: Seat; mySeat: Seat }) {
   const status = conn ?? info.status;
   return (
     <div className={`pcard ${active ? 'active' : ''} ${seat === mySeat && !hotSeat ? 'me' : ''}`} style={{ ['--c' as any]: SEAT_CSS[seat] }}>
-      <div className="ring" style={{ background: `conic-gradient(${SEAT_CSS[seat]} ${frac * 360}deg, rgba(255,255,255,.12) 0)` }}><div className="ring-in"><SeatBadge seat={seat} size={26} /></div></div>
-      {character && <Portrait id={character.id} />}
+      <div className="ring" style={{ background: `conic-gradient(${SEAT_CSS[seat]} ${frac * 360}deg, rgba(255,255,255,.12) 0)` }}><div className="ring-in">{character ? <Portrait id={character.id} size={34} /> : <SeatBadge seat={seat} size={26} />}</div>
+        {/* có chân dung thì huy hiệu ghế thu nhỏ ở góc, vẫn nhận ra ghế bằng họa tiết */}
+        {character && <span className="ring-badge"><SeatBadge seat={seat} size={18} /></span>}
+      </div>
       <div className="pinfo">
         <b>{info.name}{seat === mySeat && !hotSeat ? ' (bạn)' : ''}</b>
         {character && <span className="muted" title={skill!.description}>{character.name} · {skill!.name}{cooldown ? ` (chờ ${cooldown})` : ''}</span>}

@@ -56,8 +56,8 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 | A07 | P1 | `piece.horse.courier_yellow` (mẫu chuẩn, làm trước) | — | DONE |
 | A08 | P2 | 9 áo còn lại `piece.horse.courier_*` (`assets/source/COURIER_HANDOFF.md`) | A07 | DONE |
 | A02 | P2 | `character.c01`–`c04.sprite` | O1 | CANCELLED |
-| A03 | P2 | `character.c01`–`c04.portrait` | O1 | TODO |
-| A04 | P2 | `ui.skill_icon_atlas` | O1 | TODO |
+| A03 | P2 | `character.c01`–`c04.portrait` | O1 | DONE |
+| A04 | P2 | `ui.skill_icon_atlas` | O1 | DONE |
 | A05 | P2 | `ui.item_icon_atlas` | O2 | DONE |
 | A06 | P3 | `prop.trap` (GLB) | O2 | DONE |
 
