@@ -1,0 +1,2 @@
+# Asset phải giữ nguyên từng byte vì manifest kiểm tra sha256
+assets/** -text

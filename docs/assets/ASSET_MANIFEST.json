@@ -1,0 +1,304 @@
+{
+  "contractVersion": "1.0",
+  "updatedAt": "2026-12-17",
+  "assets": [
+    {
+      "id": "ui.app_icon",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "path": "ui/app_icon/v1/app_icon.512.webp",
+          "role": "main",
+          "bytes": 33676,
+          "sha256": "c02edf67288bb0076fb08e1136238599cc5622bdd4434581cab1e2b29764ee0d"
+        },
+        {
+          "path": "ui/app_icon/v1/app_icon.192.webp",
+          "role": "main",
+          "bytes": 8628,
+          "sha256": "7be25c4ab4083c8b8ab73781032ffeb19779e6684e38417351715db53e780ed3"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "sizes": [
+          512,
+          192
+        ]
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "OpenAI ImageGen original horse, custom medallion. Two main sizes."
+    },
+    {
+      "id": "ui.logo",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "path": "ui/logo/v1/logo.png",
+          "role": "main",
+          "bytes": 116790,
+          "sha256": "921de32716d01912b0e4303355c3271957c029f926d19c00ebfae43f765d44c9"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "Original lettering composition rendered with Arial Bold (Windows)."
+    },
+    {
+      "id": "ui.icon_atlas",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "path": "ui/icon_atlas/v1/icon_atlas.png",
+          "role": "main",
+          "bytes": 9341,
+          "sha256": "03b18eb75620a033e44a0e4a7e8786a1b25bfe29d60d28814bddfbc3b57dd022"
+        },
+        {
+          "path": "ui/icon_atlas/v1/icon_atlas.json",
+          "role": "atlas_data",
+          "bytes": 1107,
+          "sha256": "c8bc6bf58d5ab86e321fe29807a13838a561ef187fbeae46b3ce72ac81d68060"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "Original procedural artwork."
+    },
+    {
+      "id": "ui.seat_emblem_atlas",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "path": "ui/seat_emblem_atlas/v1/seat_emblem_atlas.png",
+          "role": "main",
+          "bytes": 17173,
+          "sha256": "0d078248f3c937d478e9df8481d86d65a97ecbb606a36187afc0b2b5f3ee9a7e"
+        },
+        {
+          "path": "ui/seat_emblem_atlas/v1/seat_emblem_atlas.json",
+          "role": "atlas_data",
+          "bytes": 378,
+          "sha256": "315f55496be730a6c8104a3eef6a139d98f15f0db50ba0dc25c7762c1c1227a6"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "Original monochrome art. Alpha is the tint mask."
+    },
+    {
+      "id": "board.san_dinh",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "path": "board/san_dinh/v1/san_dinh.glb",
+          "role": "main",
+          "bytes": 70312,
+          "sha256": "e42c8ff40c54137cdc417989ab54944386bd9b03bf0ab9b815e400aecbbac51e"
+        }
+      ],
+      "meta": {
+        "triangles": 906,
+        "origin": "tâm mặt trên tại (0,0,0)"
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "Original procedural artwork."
+    },
+    {
+      "id": "prop.dice",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "path": "prop/dice/v1/dice.glb",
+          "role": "main",
+          "bytes": 34300,
+          "sha256": "d39f9378d8ecc5ab508c7a50ddd56bf5de701e64171af82c8bdde139da685561"
+        }
+      ],
+      "meta": {
+        "triangles": 444,
+        "origin": "tâm khối"
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "Original procedural artwork."
+    },
+    {
+      "id": "background.san_dinh",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "path": "background/san_dinh/v1/san_dinh.webp",
+          "role": "main",
+          "bytes": 199546,
+          "sha256": "8896af60d82478d55e6a585e01176f13ec356805480c40284e1de239ee5b6846"
+        }
+      ],
+      "meta": {
+        "width": 2048,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "OpenAI ImageGen original panorama, blurred and seam matched."
+    },
+    {
+      "id": "vfx.capture",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/capture/v1/capture.png",
+          "role": "main",
+          "bytes": 68716,
+          "sha256": "16642f5089dfe6f1d8b28ed2c2eb542dd901d25a05e982b384f3557171f2ddb6"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 24,
+        "loop": false,
+        "durationMs": 666.667,
+        "order": "row-major",
+        "tint": "alpha"
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "Original procedural artwork."
+    },
+    {
+      "id": "vfx.skill_cast",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/skill_cast/v1/skill_cast.png",
+          "role": "main",
+          "bytes": 91324,
+          "sha256": "887ac8ef350069aea531f73d5b3994e0a8dae7b3d308b2f7cea01d5d4741a335"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 24,
+        "loop": false,
+        "durationMs": 666.667,
+        "order": "row-major",
+        "tint": "alpha"
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "Original procedural artwork."
+    },
+    {
+      "id": "vfx.shield",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/shield/v1/shield.png",
+          "role": "main",
+          "bytes": 56726,
+          "sha256": "7571af90bf83cceb1342368376a4cdb6901ff208fc9ca6aa0587c5da8f4db441"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 8,
+        "fps": 12,
+        "loop": true,
+        "durationMs": 666.667,
+        "order": "row-major",
+        "tint": "alpha"
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "Original procedural artwork."
+    },
+    {
+      "id": "prop.item_box",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "path": "prop/item_box/v1/item_box.glb",
+          "role": "main",
+          "bytes": 27604,
+          "sha256": "89bb284dff8a386268d33864789d68b4faee515566ed314dd7cda08405d5c39c"
+        }
+      ],
+      "meta": {
+        "triangles": 352,
+        "origin": "tâm đáy"
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "Original geometry. Idle rotation supplied by engine."
+    }
+  ]
+}
