@@ -27,9 +27,9 @@ function setRoll(s: MatchState, seat: Seat, d: number) {
 describe('Dây Thừng', () => {
   it('đổi chỗ hai quân theo đúng ô trên bàn', () => {
     const s = setup('item.day_thung', { 0: 5 });
-    s.pieces[4].prog = forSeat1(s, 30);
+    s.pieces[4].prog = forSeat1(s, 15);
     const r = apply(s, { type: 'use_item', slot: 0, target: 0, target2: 4 });
-    expect(r.state.pieces[0].prog).toBe(30);
+    expect(r.state.pieces[0].prog).toBe(15);
     expect(r.state.pieces[4].prog).toBe(forSeat1(s, 5));
     expect(r.state.turn.phase).toBe('ROLL');
     expect(r.state.inventory[0]).toEqual([]);
@@ -37,10 +37,18 @@ describe('Dây Thừng', () => {
 
   it('không đổi quân trong cặp, và từ chối mục tiêu thiếu', () => {
     const s = setup('item.day_thung', { 0: 5, 1: 5, 2: 9 });
-    s.pieces[4].prog = forSeat1(s, 30);
+    s.pieces[4].prog = forSeat1(s, 17);
     expect(itemOptions(s)[0].targets).toEqual([2]);
     expect(() => validateAction(s, 0, { type: 'use_item', slot: 0, target: 2 })).toThrow();
     expect(() => apply(s, { type: 'use_item', slot: 0, target: 0, target2: 4 })).toThrow();
+  });
+
+  it('chỉ đổi với quân phía trước trong 12 ô', () => {
+    const s = setup('item.day_thung', { 0: 10 });
+    for (const [at, ok] of [[22, true], [23, false], [6, false]] as const) {
+      s.pieces[4].prog = forSeat1(s, at);
+      expect(itemOptions(s).length > 0).toBe(ok);
+    }
   });
 });
 

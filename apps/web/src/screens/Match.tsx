@@ -10,7 +10,7 @@ import { activeDie, canAct, dieOf, movableNow, mySeatOf, useGame, type DieChoice
 import { preloadTheme } from '../assets';
 import { SEAT_CSS, SEAT_NAME, THEME } from '../theme';
 import { Board3D } from '../three/Board3D';
-import { EMOTES, Emote, Icon, Modal, SeatBadge, useNow } from '../ui';
+import { EMOTES, Emote, Icon, Modal, Portrait, SeatBadge, useNow } from '../ui';
 
 const PHRASES = ['Ngựa nhà ai mà chậm thế?', 'Đá nhẹ thôi mà!', 'Cho tôi xin số 6!', 'Hên xui thôi!', 'Tới công chuyện rồi!', 'Chơi hay lắm!', 'Đợi tôi với!', 'Hẹn trận sau nhé!'];
 
@@ -28,8 +28,7 @@ function pickPiece(board: Board3D, id: number) {
 const ITEM_KEYS = ['KeyI', 'KeyO', 'KeyP', 'KeyL'];
 /** lựa chọn hiện có khi đang dùng kỹ năng/vật phẩm có mục tiêu */
 function targetsOf(turn: NonNullable<ReturnType<typeof useGame.getState>['turn']>, targeting: 'skill' | number, first: number | null): number[] {
-  if (targeting === 'skill') return turn.skill?.targets ?? [];
-  const option = turn.itemOptions.find((o) => o.slot === targeting);
+  const option = targeting === 'skill' ? turn.skill : turn.itemOptions.find((o) => o.slot === targeting);
   return (first === null ? option?.targets : option?.targets2?.[first]) ?? [];
 }
 /** vật phẩm đang ngắm chọn mặt xúc xắc chứ không chọn quân */
@@ -59,7 +58,7 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
       mapId: match.mapId,
       winMinStep: match.ruleConfig.winMinStep,
       mySeat,
-      pieceSources: Object.fromEntries(match.seats.map((s) => [s.seat, pieceSources(THEME, s.seat, s.character, s.outfit)])),
+      pieceSources: Object.fromEntries(match.seats.map((s) => [s.seat, pieceSources(THEME, s.seat, s.outfit)])),
       items: match.items,
       onPick: (id) => pickPiece(boardRef.current!, id),
       onQuality: (low) => { useGame.setState({ lowQuality: low }); },
@@ -140,6 +139,7 @@ function PlayerCard({ seat, mySeat }: { seat: Seat; mySeat: Seat }) {
   return (
     <div className={`pcard ${active ? 'active' : ''} ${seat === mySeat && !hotSeat ? 'me' : ''}`} style={{ ['--c' as any]: SEAT_CSS[seat] }}>
       <div className="ring" style={{ background: `conic-gradient(${SEAT_CSS[seat]} ${frac * 360}deg, rgba(255,255,255,.12) 0)` }}><div className="ring-in"><SeatBadge seat={seat} size={26} /></div></div>
+      {character && <Portrait id={character.id} />}
       <div className="pinfo">
         <b>{info.name}{seat === mySeat && !hotSeat ? ' (bạn)' : ''}</b>
         {character && <span className="muted" title={skill!.description}>{character.name} · {skill!.name}{cooldown ? ` (chờ ${cooldown})` : ''}</span>}
@@ -180,7 +180,7 @@ function ActionBar() {
   const faces = facing && mine && !busy ? targetsOf(turn!, targeting!, firstTarget) : [];
   const prompt = facing
     ? values.length === 0 && match.ruleConfig.dice === 2 ? `Chọn số cho viên thứ ${firstTarget === null ? 'nhất' : 'hai'}` : 'Chọn số muốn tung'
-    : ITEMS[turn && typeof targeting === 'number' ? turn.items[targeting] : '']?.target === 'swap'
+    : (targeting === 'skill' ? skill?.target : ITEMS[turn && typeof targeting === 'number' ? turn.items[targeting] : '']?.target) === 'swap'
       ? firstTarget === null ? 'Chạm quân của bạn muốn đổi chỗ' : 'Chạm quân đối thủ muốn đổi chỗ'
       : null;
   const toggleSkill = () => {

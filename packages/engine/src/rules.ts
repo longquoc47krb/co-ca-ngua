@@ -212,8 +212,8 @@ export const skillOption = (state: MatchState): SkillOption | null => skillOptio
 /** Vật phẩm ghế đang đi dùng được lúc này. */
 export const itemOptions = (state: MatchState): ItemOption[] => itemOptionsFor(state, probe(state));
 
-/** Mọi cách dùng một vật phẩm. */
-export function itemChoices(o: ItemOption): { target?: number; target2?: number }[] {
+/** Mọi cách dùng một kỹ năng hay vật phẩm. */
+export function abilityChoices(o: Pick<ItemOption, 'targets' | 'targets2'>): { target?: number; target2?: number }[] {
   if (!o.targets) return [{}];
   if (!o.targets2) return o.targets.map((target) => ({ target }));
   return o.targets.flatMap((target) => o.targets2![target].map((target2) => ({ target, target2 })));
@@ -222,9 +222,9 @@ export function itemChoices(o: ItemOption): { target?: number; target2?: number 
 export function legalActions(state: MatchState, seat: Seat): Action[] {
   if (state.status !== 'playing' || state.turn.seat !== seat) return [];
   const option = skillOption(state);
-  const skills: Action[] = !option ? [] : option.targets ? option.targets.map((target) => ({ type: 'use_skill', target })) : [{ type: 'use_skill' }];
+  const skills: Action[] = !option ? [] : abilityChoices(option).map((choice) => ({ type: 'use_skill', ...choice }));
   for (const o of itemOptions(state)) {
-    for (const choice of itemChoices(o)) skills.push({ type: 'use_item', slot: o.slot, ...choice });
+    for (const choice of abilityChoices(o)) skills.push({ type: 'use_item', slot: o.slot, ...choice });
   }
   if (state.turn.phase === 'ROLL') return [{ type: 'roll' }, ...skills];
   const moves: Action[] = state.turn.moves.map((m) => ({ type: 'move', ...m }));
@@ -381,32 +381,26 @@ function endRoll(s: MatchState, events: GameEvent[], finished: boolean) {
   } else advanceTurn(s, events);
 }
 
-function checkTarget(targets: number[] | null, target: number | undefined) {
-  if (targets ? target === undefined || !targets.includes(target) : target !== undefined) {
-    throw new IllegalActionError('ILLEGAL_ACTION', 'Mục tiêu không hợp lệ');
-  }
+function allows(o: Pick<ItemOption, 'targets' | 'targets2'> | null | undefined, target: number | undefined, target2: number | undefined): boolean {
+  return !!o && abilityChoices(o).some((c) => c.target === target && c.target2 === target2);
 }
 
-function applySkill(s: MatchState, target: number | undefined, events: GameEvent[]) {
+function applySkill(s: MatchState, target: number | undefined, target2: number | undefined, events: GameEvent[]) {
   const option = skillOption(s);
   if (!option) throw new IllegalActionError('ILLEGAL_ACTION', 'Chưa dùng được kỹ năng');
-  checkTarget(option.targets, target);
+  if (!allows(option, target, target2)) throw new IllegalActionError('ILLEGAL_ACTION', 'Mục tiêu không hợp lệ');
   const seat = s.turn.seat;
   const skill = skillOf(s, seat)!;
   s.turn.skillUsed = true;
   s.cooldowns[seat] = skill.activation.cooldownTurns;
   events.push({ type: 'skill_used', seat, skillId: skill.id, target });
-  applyEffects(s, skill, target, events);
-}
-
-function itemAllows(o: ItemOption | undefined, target: number | undefined, target2: number | undefined): o is ItemOption {
-  return !!o && itemChoices(o).some((c) => c.target === target && c.target2 === target2);
+  applyEffects(s, skill, target, events, target2);
 }
 
 function applyItem(s: MatchState, slot: number, target: number | undefined, target2: number | undefined, events: GameEvent[]) {
   const option = itemOptions(s).find((o) => o.slot === slot);
   if (!option) throw new IllegalActionError('ILLEGAL_ACTION', 'Chưa dùng được vật phẩm');
-  if (!itemAllows(option, target, target2)) throw new IllegalActionError('ILLEGAL_ACTION', 'Mục tiêu không hợp lệ');
+  if (!allows(option, target, target2)) throw new IllegalActionError('ILLEGAL_ACTION', 'Mục tiêu không hợp lệ');
   const seat = s.turn.seat;
   s.inventory[seat].splice(slot, 1);
   s.turn.itemUsed = true;
@@ -433,7 +427,7 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
       events.push({ type: 'pushed', seat: piece.seat, pieceId: piece.id, from, to, path: backPath(from, to) });
     } else if (effect.op === 'swap') {
       const own = s.pieces[target!], other = s.pieces[target2!];
-      const [to, otherTo] = swapProgs(s, own, other)!;
+      const [to, otherTo] = swapProgs(s, own, other, effect.range)!;
       events.push({ type: 'swapped', seat, pieceId: own.id, from: own.prog, to, otherId: other.id, otherFrom: other.prog, otherTo });
       own.prog = to;
       other.prog = otherTo;
@@ -508,7 +502,7 @@ export function apply(state: MatchState, action: Action): ApplyResult {
     s.turn.priorChain = s.turn.chain;
     resolveRoll(s, s.turn.seat, rollDice(s), events);
   } else if (action.type === 'use_skill') {
-    applySkill(s, action.target, events);
+    applySkill(s, action.target, action.target2, events);
   } else if (action.type === 'use_item') {
     applyItem(s, action.slot, action.target, action.target2, events);
   } else if (action.type === 'pass') {
@@ -585,12 +579,7 @@ export function validateAction(state: MatchState, seat: Seat, action: Action): v
     if (state.turn.phase !== 'MOVE') throw new IllegalActionError('WRONG_PHASE');
     if (!hasMove(state, action.pieceId, action.die)) throw new IllegalActionError('ILLEGAL_ACTION');
   }
-  if (action.type === 'use_skill') {
-    const option = skillOption(state);
-    if (!option || (option.targets ? !option.targets.includes(action.target as number) : action.target !== undefined)) throw new IllegalActionError('ILLEGAL_ACTION');
-  }
-  if (action.type === 'use_item') {
-    if (!itemAllows(itemOptions(state).find((o) => o.slot === action.slot), action.target, action.target2)) throw new IllegalActionError('ILLEGAL_ACTION');
-  }
+  if (action.type === 'use_skill' && !allows(skillOption(state), action.target, action.target2)) throw new IllegalActionError('ILLEGAL_ACTION');
+  if (action.type === 'use_item' && !allows(itemOptions(state).find((o) => o.slot === action.slot), action.target, action.target2)) throw new IllegalActionError('ILLEGAL_ACTION');
   if (action.type === 'pass' && (state.turn.phase !== 'MOVE' || state.turn.moves.length > 0)) throw new IllegalActionError('ILLEGAL_ACTION');
 }

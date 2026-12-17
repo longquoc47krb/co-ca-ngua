@@ -53,7 +53,7 @@ Giữ cả bốn món hiện có (Bùa Hộ Mệnh, Cỏ Non, Pháo Tép, Bẫy 
 
 | Món | Hiệu ứng |
 | --- | --- |
-| Dây Thừng | Đổi chỗ một quân mình với một quân đối thủ |
+| Dây Thừng | Đổi chỗ một quân mình với một quân đối thủ phía trước, cách tối đa 12 ô |
 | Móng Sắt | Đi lùi đúng số vừa tung, đá được quân phía sau |
 | Chuông Ngủ | Một quân đối thủ không đi được trong lượt kế của họ |
 | Túi Thần Tài | Tự chọn số cho lần tung này |

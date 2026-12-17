@@ -15,7 +15,7 @@ export const isAsleep = (state: Pick<MatchState, 'effects'>, pieceId: number): b
   state.effects?.some((e) => e.kind === 'sleep' && e.pieceId === pieceId) ?? false;
 
 /** Ô của hai quân sau khi đổi chỗ (tính theo đường đi của chủ từng quân), hoặc null nếu không đổi được. */
-export function swapProgs(state: MatchState, own: Piece, enemy: Piece): [number, number] | null {
+export function swapProgs(state: MatchState, own: Piece, enemy: Piece, range: number): [number, number] | null {
   const map = getMap(state.mapId);
   const L = map.loopLength;
   const onTrack = (p: Piece) => p.prog >= 0 && p.prog < L;
@@ -26,6 +26,8 @@ export function swapProgs(state: MatchState, own: Piece, enemy: Piece): [number,
   const alone = (piece: Piece, tile: number) => !state.pieces.some((p) => p.id !== piece.id && onTrack(p) && tileIndex(map, p.seat, p.prog) === tile);
   if (a === b || !alone(own, a) || !alone(enemy, b)) return null;
   const progAt = (seat: Seat, tile: number) => (tile - map.players[seat].spawnIndex + L) % L;
+  const ahead = progAt(own.seat, b) - own.prog;
+  if (ahead < 1 || ahead > range) return null;
   return [progAt(own.seat, b), progAt(enemy.seat, a)];
 }
 
@@ -49,6 +51,7 @@ export interface SkillOption {
   skill: SkillDef;
   /** null = kỹ năng không cần chọn mục tiêu */
   targets: number[] | null;
+  targets2?: Record<number, number[]>;
 }
 
 export interface ItemOption {
@@ -80,10 +83,10 @@ function usable(state: MatchState, def: AbilityDef, probe: Probe): Usable | unde
   if (def.target === 'face') {
     return { targets: FACES, targets2: state.config.dice === 2 ? Object.fromEntries(FACES.map((f) => [f, FACES])) : undefined };
   }
-  if (def.target === 'swap') {
+  if (def.target === 'swap' && effect.op === 'swap') {
     const targets2: Record<number, number[]> = {};
     for (const own of state.pieces.filter((p) => p.seat === seat)) {
-      const others = state.pieces.filter((p) => swapProgs(state, own, p)).map((p) => p.id);
+      const others = state.pieces.filter((p) => swapProgs(state, own, p, effect.range)).map((p) => p.id);
       if (others.length) targets2[own.id] = others;
     }
     const targets = Object.keys(targets2).map(Number);
@@ -119,7 +122,7 @@ export function skillOptionFor(state: MatchState, probe: Probe): SkillOption | n
   const skill = skillOf(state, seat);
   if (!skill || (state.cooldowns?.[seat] ?? 0) > 0) return null;
   const found = usable(state, skill, probe);
-  return found ? { skill, targets: found.targets } : null;
+  return found ? { skill, ...found } : null;
 }
 
 /** Vật phẩm trong túi ghế đang đi dùng được ngay lúc này. */

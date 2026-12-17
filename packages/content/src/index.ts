@@ -28,18 +28,13 @@ export const ITEM_RULES: ItemRules = itemPack.rules;
 export const findOutfit = (theme: ThemeDef, id?: string): OutfitDef | undefined => theme.outfits.find((o) => o.id === id);
 
 /**
- * Hình quân của một ghế, theo thứ tự ưu tiên: sprite riêng của nhân vật, áo khoác đã chọn,
- * ngựa mặc định. Nơi vẽ dùng cái đầu tiên tải được.
+ * Hình quân của một ghế, theo thứ tự ưu tiên: áo khoác đã chọn, ngựa mặc định.
+ * Nơi vẽ dùng cái đầu tiên tải được. Nhân vật chỉ có chân dung, không đổi hình quân.
  */
-export function pieceSources(theme: ThemeDef, seat: number, characterId?: string, outfitId?: string): { asset: string; color: string }[] {
+export function pieceSources(theme: ThemeDef, seat: number, outfitId?: string): { asset: string; color: string }[] {
   const color = theme.seats[seat].color;
-  const character = characterId ? CHARACTERS[characterId] : undefined;
   const outfit = findOutfit(theme, outfitId);
-  return [
-    ...(character ? [{ asset: character.assets.sprite, color }] : []),
-    ...(outfit ? [{ asset: outfit.asset, color: outfit.color }] : []),
-    { asset: theme.assets.piece, color },
-  ];
+  return [...(outfit ? [{ asset: outfit.asset, color: outfit.color }] : []), { asset: theme.assets.piece, color }];
 }
 
 /** Dấu vân tay của dữ liệu ảnh hưởng tới luật (bản đồ; luật của trận đã nằm trong bản ghi). */

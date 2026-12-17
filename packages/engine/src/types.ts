@@ -88,7 +88,7 @@ export interface MoveOption { pieceId: number; die?: number }
 export type Action =
   | { type: 'roll' }
   | { type: 'move'; pieceId: number; die?: number }
-  | { type: 'use_skill'; target?: number }
+  | { type: 'use_skill'; target?: number; target2?: number }
   | { type: 'use_item'; slot: number; target?: number; target2?: number }
   | { type: 'pass' } // không còn quân đi được và không muốn dùng kỹ năng
   | { type: 'forfeit'; seat: Seat } // người rời trận

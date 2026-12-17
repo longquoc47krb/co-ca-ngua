@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { atlasCss } from '@ccn/assets';
-import { useAtlas, type Atlas } from './assets';
+import { CHARACTERS } from '@ccn/engine';
+import { useAtlas, useImage, type Atlas } from './assets';
 import { SEAT_CSS, SEAT_NAME, SEAT_PATTERN, THEME } from './theme';
 
 export function Modal({ title, children, onClose, wide }: { title: string; children: ReactNode; onClose?: () => void; wide?: boolean }) {
@@ -43,6 +44,15 @@ export function Emote({ id }: { id: number }) {
   if (!sheet?.frames[frame]) return <span>{label}</span>;
   const css = atlasCss(sheet.frames[frame], sheet);
   return <span className="emote-img" role="img" aria-label={label} style={{ backgroundImage: `url(${sheet.url})`, backgroundSize: css.size, backgroundPosition: css.position }} />;
+}
+
+/** Chân dung nhân vật; chưa có asset thì là vòng màu nguyên tố với chữ cái đầu. */
+export function Portrait({ id, size = 36 }: { id: string; size?: number }) {
+  const character = CHARACTERS[id];
+  const url = useImage(character.assets.portrait);
+  return url
+    ? <img className="portrait" src={url} alt="" width={size} height={size} />
+    : <span className="portrait" aria-hidden style={{ width: size, height: size, background: character.color, fontSize: size * 0.5 }}>{character.name[0]}</span>;
 }
 
 export function SeatBadge({ seat, size = 22 }: { seat: number; size?: number }) {

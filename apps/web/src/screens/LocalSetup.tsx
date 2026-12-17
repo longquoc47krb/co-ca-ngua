@@ -5,7 +5,7 @@ import { saveOutfit, savedOutfit } from '../outfit';
 import { OutfitPicker } from '../OutfitPicker';
 import { useGame } from '../store';
 import { SEAT_NAME, THEME } from '../theme';
-import { DiceSelect, Icon, PRESET_HELP, PRESET_LABEL, SeatBadge } from '../ui';
+import { DiceSelect, Icon, Portrait, PRESET_HELP, PRESET_LABEL, SeatBadge } from '../ui';
 
 type Choice = LocalPlayer | 'none';
 const LABEL: Record<Choice, string> = { human: 'Người chơi', easy: 'Máy Dễ', medium: 'Máy Vừa', hard: 'Máy Khó', none: 'Để trống' };
@@ -76,7 +76,7 @@ export function LocalSetup() {
         ))}
         {skills && (
           <ul className="plain hint">
-            {Object.values(CHARACTERS).map((c) => <li key={c.id}><span><b>{c.name} · {SKILLS[c.skill].name}</b> — {SKILLS[c.skill].description}</span></li>)}
+            {Object.values(CHARACTERS).map((c) => <li key={c.id}><Portrait id={c.id} size={28} /><span><b>{c.name} · {SKILLS[c.skill].name}</b> — {SKILLS[c.skill].description}</span></li>)}
           </ul>
         )}
         {items && (

@@ -223,30 +223,31 @@
         "Silhouette đọc được ở 64px",
         "Silhouette khác các nhân vật còn lại"
       ],
-      "status": "DRAFT"
+      "status": "CANCELLED"
     },
     {
       "id": "character.c01.portrait",
       "category": "character",
-      "description": "Chân dung của nhân vật Phong (gió, tăng tốc). Tên và tính cách là đề xuất, chờ Owner duyệt (docs/design/M3_CHARACTERS.md).",
-      "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
-      "format": "png hoặc webp",
-      "resolution": "512x512",
+      "description": "Chân dung Phong (gió: khăn choàng bay, xanh ngọc nhạt). Kỹ năng Thuận Gió: Sau khi tung: cộng 1 vào xúc xắc.",
+      "visualReference": "Tám nhân vật nguyên tố (Owner duyệt 2026-12-18): chibi nửa người, cùng nét men sứ với ngựa của game, đạo cụ và trang phục làng quê tre nứa. Mỗi người một nguyên tố, một tông màu chủ đạo, nhìn ở 36 px vẫn phân biệt được. Nhân vật tự thiết kế, không phỏng theo nhân vật có sẵn. Màu chủ đạo #7fd6c2.",
+      "format": "webp",
+      "resolution": "256x256",
       "aspectRatio": "1:1",
-      "cameraAngle": "chính diện 2D",
+      "cameraAngle": "chính diện hoặc 3/4, nửa người",
       "anchor": "[0.5, 0.5]",
       "animation": "không",
-      "colorCustomization": "tint_mask cho phụ kiện",
+      "colorCustomization": "không",
       "budget": {
-        "maxBytes": 153600
+        "maxBytes": 40960
       },
-      "priority": "P2",
-      "milestone": "M3",
+      "priority": "P1",
+      "milestone": "M6",
       "acceptanceCriteria": [
-        "Khớp sprite cùng nhân vật",
-        "Nhận ra ở 48px"
+        "Nền trong suốt",
+        "Nội dung chính nằm trong vòng tròn (game cắt tròn)",
+        "Phân biệt được cả tám người ở 36px"
       ],
-      "status": "DRAFT"
+      "status": "REQUESTED"
     },
     {
       "id": "character.c02.sprite",
@@ -273,30 +274,31 @@
         "Silhouette đọc được ở 64px",
         "Silhouette khác các nhân vật còn lại"
       ],
-      "status": "DRAFT"
+      "status": "CANCELLED"
     },
     {
       "id": "character.c02.portrait",
       "category": "character",
-      "description": "Chân dung của nhân vật Thạch (đá, che chở). Tên và tính cách là đề xuất, chờ Owner duyệt (docs/design/M3_CHARACTERS.md).",
-      "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
-      "format": "png hoặc webp",
-      "resolution": "512x512",
+      "description": "Chân dung Thạch (đá: giáp vai bằng đá, nâu xám). Kỹ năng Giáp Đá: Trước khi tung: một quân của bạn không bị đá trong 2 vòng.",
+      "visualReference": "Tám nhân vật nguyên tố (Owner duyệt 2026-12-18): chibi nửa người, cùng nét men sứ với ngựa của game, đạo cụ và trang phục làng quê tre nứa. Mỗi người một nguyên tố, một tông màu chủ đạo, nhìn ở 36 px vẫn phân biệt được. Nhân vật tự thiết kế, không phỏng theo nhân vật có sẵn. Màu chủ đạo #a89279.",
+      "format": "webp",
+      "resolution": "256x256",
       "aspectRatio": "1:1",
-      "cameraAngle": "chính diện 2D",
+      "cameraAngle": "chính diện hoặc 3/4, nửa người",
       "anchor": "[0.5, 0.5]",
       "animation": "không",
-      "colorCustomization": "tint_mask cho phụ kiện",
+      "colorCustomization": "không",
       "budget": {
-        "maxBytes": 153600
+        "maxBytes": 40960
       },
-      "priority": "P2",
-      "milestone": "M3",
+      "priority": "P1",
+      "milestone": "M6",
       "acceptanceCriteria": [
-        "Khớp sprite cùng nhân vật",
-        "Nhận ra ở 48px"
+        "Nền trong suốt",
+        "Nội dung chính nằm trong vòng tròn (game cắt tròn)",
+        "Phân biệt được cả tám người ở 36px"
       ],
-      "status": "DRAFT"
+      "status": "REQUESTED"
     },
     {
       "id": "character.c03.sprite",
@@ -323,30 +325,31 @@
         "Silhouette đọc được ở 64px",
         "Silhouette khác các nhân vật còn lại"
       ],
-      "status": "DRAFT"
+      "status": "CANCELLED"
     },
     {
       "id": "character.c03.portrait",
       "category": "character",
-      "description": "Chân dung của nhân vật May (vận may, đổi số). Tên và tính cách là đề xuất, chờ Owner duyệt (docs/design/M3_CHARACTERS.md).",
-      "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
-      "format": "png hoặc webp",
-      "resolution": "512x512",
+      "description": "Chân dung Vân (mây: dải mây quấn vai, trắng). Kỹ năng Mây Đổi: Sau khi tung: bỏ kết quả và tung lại.",
+      "visualReference": "Tám nhân vật nguyên tố (Owner duyệt 2026-12-18): chibi nửa người, cùng nét men sứ với ngựa của game, đạo cụ và trang phục làng quê tre nứa. Mỗi người một nguyên tố, một tông màu chủ đạo, nhìn ở 36 px vẫn phân biệt được. Nhân vật tự thiết kế, không phỏng theo nhân vật có sẵn. Màu chủ đạo #cfd8ea.",
+      "format": "webp",
+      "resolution": "256x256",
       "aspectRatio": "1:1",
-      "cameraAngle": "chính diện 2D",
+      "cameraAngle": "chính diện hoặc 3/4, nửa người",
       "anchor": "[0.5, 0.5]",
       "animation": "không",
-      "colorCustomization": "tint_mask cho phụ kiện",
+      "colorCustomization": "không",
       "budget": {
-        "maxBytes": 153600
+        "maxBytes": 40960
       },
-      "priority": "P2",
-      "milestone": "M3",
+      "priority": "P1",
+      "milestone": "M6",
       "acceptanceCriteria": [
-        "Khớp sprite cùng nhân vật",
-        "Nhận ra ở 48px"
+        "Nền trong suốt",
+        "Nội dung chính nằm trong vòng tròn (game cắt tròn)",
+        "Phân biệt được cả tám người ở 36px"
       ],
-      "status": "DRAFT"
+      "status": "REQUESTED"
     },
     {
       "id": "character.c04.sprite",
@@ -373,55 +376,56 @@
         "Silhouette đọc được ở 64px",
         "Silhouette khác các nhân vật còn lại"
       ],
-      "status": "DRAFT"
+      "status": "CANCELLED"
     },
     {
       "id": "character.c04.portrait",
       "category": "character",
-      "description": "Chân dung của nhân vật Sấm (sấm sét, đẩy lùi). Tên và tính cách là đề xuất, chờ Owner duyệt (docs/design/M3_CHARACTERS.md).",
-      "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
-      "format": "png hoặc webp",
-      "resolution": "512x512",
+      "description": "Chân dung Lôi (sấm: tia sét, vàng tím). Kỹ năng Sấm Giật: Trước khi tung: đẩy một quân đối thủ lùi 4 ô.",
+      "visualReference": "Tám nhân vật nguyên tố (Owner duyệt 2026-12-18): chibi nửa người, cùng nét men sứ với ngựa của game, đạo cụ và trang phục làng quê tre nứa. Mỗi người một nguyên tố, một tông màu chủ đạo, nhìn ở 36 px vẫn phân biệt được. Nhân vật tự thiết kế, không phỏng theo nhân vật có sẵn. Màu chủ đạo #b58cf0.",
+      "format": "webp",
+      "resolution": "256x256",
       "aspectRatio": "1:1",
-      "cameraAngle": "chính diện 2D",
+      "cameraAngle": "chính diện hoặc 3/4, nửa người",
       "anchor": "[0.5, 0.5]",
       "animation": "không",
-      "colorCustomization": "tint_mask cho phụ kiện",
+      "colorCustomization": "không",
       "budget": {
-        "maxBytes": 153600
+        "maxBytes": 40960
       },
-      "priority": "P2",
-      "milestone": "M3",
+      "priority": "P1",
+      "milestone": "M6",
       "acceptanceCriteria": [
-        "Khớp sprite cùng nhân vật",
-        "Nhận ra ở 48px"
+        "Nền trong suốt",
+        "Nội dung chính nằm trong vòng tròn (game cắt tròn)",
+        "Phân biệt được cả tám người ở 36px"
       ],
-      "status": "DRAFT"
+      "status": "REQUESTED"
     },
     {
       "id": "ui.skill_icon_atlas",
       "category": "ui",
-      "description": "Icon bốn kỹ năng: boost (Thúc Ngựa), shield (Khiên Men), reroll (Gieo Lại), push (Hất Lùi).",
+      "description": "Bản v2: icon tám kỹ năng nguyên tố: boost (Thuận Gió), shield (Giáp Đá), reroll (Mây Đổi), push (Sấm Giật), roots (Rễ Cuốn), freeze (Đóng Băng), wave (Sóng Ngược), mirage (Ảo Lửa). Trắng đặc, code tô màu.",
       "visualReference": "Bộ icon riêng của game theo đồng quê tre nứa: nét đậm, bo tròn, cùng một độ dày. Không sao chép emoji hay bộ icon có sẵn.",
       "format": "png + atlas JSON",
-      "resolution": "1024x1024 (ô 256x256)",
+      "resolution": "1024x512 (ô 256x256, lưới 4x2)",
       "aspectRatio": "n/a",
       "cameraAngle": "chính diện 2D",
       "anchor": "[0.5, 0.5]",
       "animation": "không",
       "colorCustomization": "trắng, code tô màu",
       "budget": {
-        "maxBytes": 204800
+        "maxBytes": 307200
       },
       "priority": "P1",
       "milestone": "M3",
       "acceptanceCriteria": [
-        "Đủ 4 frame: boost, shield, reroll, push",
+        "Đủ 8 frame: boost, shield, reroll, push, roots, freeze, wave, mirage",
         "Đọc được ở 20px",
         "Nền trong suốt",
         "Hình đặc một màu trắng (dùng làm mask)"
       ],
-      "status": "INTEGRATED"
+      "status": "REQUESTED"
     },
     {
       "id": "vfx.capture",
@@ -588,7 +592,7 @@
         "Silhouette đọc được ở 64px",
         "Không logo, chữ hay tên hãng"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "piece.horse.courier_green",
@@ -615,7 +619,7 @@
         "Silhouette đọc được ở 64px",
         "Không logo, chữ hay tên hãng"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "piece.horse.courier_orange",
@@ -642,7 +646,7 @@
         "Silhouette đọc được ở 64px",
         "Không logo, chữ hay tên hãng"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "piece.horse.courier_yellow",
@@ -669,7 +673,7 @@
         "Silhouette đọc được ở 64px",
         "Không logo, chữ hay tên hãng"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "piece.horse.courier_violet",
@@ -696,7 +700,7 @@
         "Silhouette đọc được ở 64px",
         "Không logo, chữ hay tên hãng"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "piece.horse.courier_pink",
@@ -723,7 +727,7 @@
         "Silhouette đọc được ở 64px",
         "Không logo, chữ hay tên hãng"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "piece.horse.courier_red",
@@ -750,7 +754,7 @@
         "Silhouette đọc được ở 64px",
         "Không logo, chữ hay tên hãng"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "piece.horse.courier_sky",
@@ -777,7 +781,7 @@
         "Silhouette đọc được ở 64px",
         "Không logo, chữ hay tên hãng"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "piece.horse.courier_lime",
@@ -804,7 +808,7 @@
         "Silhouette đọc được ở 64px",
         "Không logo, chữ hay tên hãng"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "piece.horse.courier_graphite",
@@ -832,7 +836,7 @@
         "Không logo, chữ hay tên hãng",
         "Sau khi nhân #303139 vẫn thấy rõ khối áo (có thể làm nhạt mask ở điểm bắt sáng)"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "prop.tile_path",
@@ -1029,6 +1033,102 @@
         "Nền trong suốt"
       ],
       "status": "INTEGRATED"
+    },
+    {
+      "id": "character.c05.portrait",
+      "category": "character",
+      "description": "Chân dung Mộc (cây: dây leo, lá non). Kỹ năng Rễ Cuốn: Trước khi tung: giấu bẫy tại ô một quân của bạn. Đối thủ dừng ở đó bị lùi 4 ô.",
+      "visualReference": "Tám nhân vật nguyên tố (Owner duyệt 2026-12-18): chibi nửa người, cùng nét men sứ với ngựa của game, đạo cụ và trang phục làng quê tre nứa. Mỗi người một nguyên tố, một tông màu chủ đạo, nhìn ở 36 px vẫn phân biệt được. Nhân vật tự thiết kế, không phỏng theo nhân vật có sẵn. Màu chủ đạo #6fbf5a.",
+      "format": "webp",
+      "resolution": "256x256",
+      "aspectRatio": "1:1",
+      "cameraAngle": "chính diện hoặc 3/4, nửa người",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 40960
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Nền trong suốt",
+        "Nội dung chính nằm trong vòng tròn (game cắt tròn)",
+        "Phân biệt được cả tám người ở 36px"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "character.c06.portrait",
+      "category": "character",
+      "description": "Chân dung Băng (băng: tinh thể băng, lam nhạt). Kỹ năng Đóng Băng: Trước khi tung: một quân đối thủ đứng yên trong lượt kế của họ.",
+      "visualReference": "Tám nhân vật nguyên tố (Owner duyệt 2026-12-18): chibi nửa người, cùng nét men sứ với ngựa của game, đạo cụ và trang phục làng quê tre nứa. Mỗi người một nguyên tố, một tông màu chủ đạo, nhìn ở 36 px vẫn phân biệt được. Nhân vật tự thiết kế, không phỏng theo nhân vật có sẵn. Màu chủ đạo #6fc4f2.",
+      "format": "webp",
+      "resolution": "256x256",
+      "aspectRatio": "1:1",
+      "cameraAngle": "chính diện hoặc 3/4, nửa người",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 40960
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Nền trong suốt",
+        "Nội dung chính nằm trong vòng tròn (game cắt tròn)",
+        "Phân biệt được cả tám người ở 36px"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "character.c07.portrait",
+      "category": "character",
+      "description": "Chân dung Thủy (nước: làn sóng cuộn, xanh biển). Kỹ năng Sóng Ngược: Sau khi tung: nước này đi lùi đúng số vừa tung, đá được quân phía sau.",
+      "visualReference": "Tám nhân vật nguyên tố (Owner duyệt 2026-12-18): chibi nửa người, cùng nét men sứ với ngựa của game, đạo cụ và trang phục làng quê tre nứa. Mỗi người một nguyên tố, một tông màu chủ đạo, nhìn ở 36 px vẫn phân biệt được. Nhân vật tự thiết kế, không phỏng theo nhân vật có sẵn. Màu chủ đạo #3b7fd0.",
+      "format": "webp",
+      "resolution": "256x256",
+      "aspectRatio": "1:1",
+      "cameraAngle": "chính diện hoặc 3/4, nửa người",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 40960
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Nền trong suốt",
+        "Nội dung chính nằm trong vòng tròn (game cắt tròn)",
+        "Phân biệt được cả tám người ở 36px"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "character.c08.portrait",
+      "category": "character",
+      "description": "Chân dung Hỏa (lửa: ngọn lửa, đỏ cam). Kỹ năng Ảo Lửa: Trước khi tung: đổi chỗ một quân của bạn với một quân đối thủ.",
+      "visualReference": "Tám nhân vật nguyên tố (Owner duyệt 2026-12-18): chibi nửa người, cùng nét men sứ với ngựa của game, đạo cụ và trang phục làng quê tre nứa. Mỗi người một nguyên tố, một tông màu chủ đạo, nhìn ở 36 px vẫn phân biệt được. Nhân vật tự thiết kế, không phỏng theo nhân vật có sẵn. Màu chủ đạo #f0663a.",
+      "format": "webp",
+      "resolution": "256x256",
+      "aspectRatio": "1:1",
+      "cameraAngle": "chính diện hoặc 3/4, nửa người",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 40960
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Nền trong suốt",
+        "Nội dung chính nằm trong vòng tròn (game cắt tròn)",
+        "Phân biệt được cả tám người ở 36px"
+      ],
+      "status": "REQUESTED"
     }
   ]
 }

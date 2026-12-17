@@ -1,6 +1,6 @@
 import { getMap, tileIndex } from './map';
 import { ITEM_RULES, type AbilityDef } from '@ccn/content';
-import { apply, itemChoices, itemOptions, movesFor, skillOption, targetFor, targetProg, victimsAt } from './rules';
+import { abilityChoices, apply, itemOptions, movesFor, skillOption, targetFor, targetProg, victimsAt } from './rules';
 import { isShielded } from './skills';
 import type { Action, MatchState, MoveOption, Seat } from './types';
 import type { Rng } from './rng';
@@ -145,10 +145,10 @@ function chooseAbility(state: MatchState, level: BotLevel, rng: Rng): Action | n
   const skill = skillOption(state);
   const candidates = [
     ...(skill ? [{
-      def: skill.skill as AbilityDef, choices: (skill.targets ?? [undefined]).map((target): Choice => ({ target })),
-      make: (c: Choice): Action => ({ type: 'use_skill', target: c.target }),
+      def: skill.skill as AbilityDef, choices: abilityChoices(skill),
+      make: (c: Choice): Action => ({ type: 'use_skill', ...c }),
     }] : []),
-    ...itemOptions(state).map((o) => ({ def: o.item as AbilityDef, choices: itemChoices(o), make: (c: Choice): Action => ({ type: 'use_item', slot: o.slot, ...c }) })),
+    ...itemOptions(state).map((o) => ({ def: o.item as AbilityDef, choices: abilityChoices(o), make: (c: Choice): Action => ({ type: 'use_item', slot: o.slot, ...c }) })),
   ];
   for (const c of candidates) {
     if (level === 'easy' && rng() < 0.5) continue;

@@ -72,7 +72,7 @@ export type SkillOp =
   | { op: 'shield'; turns: number }
   | { op: 'move_by'; steps: number }
   | { op: 'place_trap'; back: number }
-  | { op: 'swap' }
+  | { op: 'swap'; range: number } // chỉ đổi với quân đối thủ phía trước, cách tối đa `range` ô
   | { op: 'reverse' }
   | { op: 'sleep'; turns: number }
   | { op: 'choose_die' };
@@ -108,6 +108,7 @@ export interface AbilityDef {
 export interface CharacterDef {
   id: string;
   name: string;
+  color: string; // màu nguyên tố, dùng khi chưa có chân dung
   skill: string;
-  assets: { sprite: string; portrait: string };
+  assets: { portrait: string };
 }

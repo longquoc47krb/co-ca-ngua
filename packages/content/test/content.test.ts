@@ -37,7 +37,7 @@ describe('content pack', () => {
     const base = { asset: theme.assets.piece, color: theme.seats[2].color };
     for (const id of [undefined, '', 'khong_co']) {
       expect(findOutfit(theme, id)).toBeUndefined();
-      expect(pieceSources(theme, 2, undefined, id)).toEqual([base]);
+      expect(pieceSources(theme, 2, id)).toEqual([base]);
     }
   });
 
@@ -45,7 +45,6 @@ describe('content pack', () => {
     const theme = THEMES['san-dinh'];
     const coat = { asset: 'piece.horse.courier_yellow', color: '#FFCE00' };
     const base = { asset: theme.assets.piece, color: theme.seats[0].color };
-    expect(pieceSources(theme, 0, undefined, 'yellow')).toEqual([coat, base]);
-    expect(pieceSources(theme, 0, 'c01', 'yellow')).toEqual([{ asset: 'character.c01.sprite', color: theme.seats[0].color }, coat, base]);
+    expect(pieceSources(theme, 0, 'yellow')).toEqual([coat, base]);
   });
 });

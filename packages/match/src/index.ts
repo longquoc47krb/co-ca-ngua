@@ -164,7 +164,7 @@ export class MatchController {
     const option = this.ended ? null : skillOption(this.state);
     return {
       matchId: this.id, seat: t.seat, phase: t.phase, dice: t.dice, natural: t.natural, moves: t.moves, legal: t.legal, round: this.state.round, deadline: this.deadline,
-      skill: option && { targets: option.targets }, cooldowns: { ...this.state.cooldowns },
+      skill: option && { targets: option.targets, targets2: option.targets2 }, cooldowns: { ...this.state.cooldowns },
       shields: this.state.effects.filter((e) => e.kind === 'shield').map(({ pieceId, turns }) => ({ pieceId, turns })),
       sleeping: this.state.effects.filter((e) => e.kind === 'sleep').map((e) => e.pieceId), reverse: t.reverse,
       boxes: [...this.state.boxes],

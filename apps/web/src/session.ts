@@ -152,17 +152,17 @@ export const move = (pieceId: number) => {
   return act({ type: 'move', pieceId, die });
 };
 export const pass = () => act({ type: 'pass' });
-export const castSkill = (target?: number) => { set({ targeting: null }); return act({ type: 'use_skill', target }); };
+export const castSkill = (target?: number, target2?: number) => { set({ targeting: null, firstTarget: null }); return act({ type: 'use_skill', target, target2 }); };
 export const playItem = (slot: number, target?: number, target2?: number) => { set({ targeting: null, firstTarget: null }); return act({ type: 'use_item', slot, target, target2 }); };
 /** Chọn một quân hoặc một mặt xúc xắc cho kỹ năng / vật phẩm đang ngắm. */
 export function chooseTarget(value: number) {
   const { targeting, firstTarget, turn } = get();
-  if (targeting === 'skill') return void castSkill(value);
   if (targeting === null) return;
-  const option = turn?.itemOptions.find((o) => o.slot === targeting);
-  if (!option?.targets2) void playItem(targeting, value);
+  const option = targeting === 'skill' ? turn?.skill : turn?.itemOptions.find((o) => o.slot === targeting);
+  const use = (a: number, b?: number) => void (targeting === 'skill' ? castSkill(a, b) : playItem(targeting, a, b));
+  if (!option?.targets2) use(value);
   else if (firstTarget === null) set({ firstTarget: value });
-  else void playItem(targeting, firstTarget, value);
+  else use(firstTarget, value);
 }
 
 /** prog đích của một quân theo luật hiện tại (để hiện vòng đích trước khi xác nhận) */

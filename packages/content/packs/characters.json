@@ -1,6 +1,74 @@
 {
-  "c01": { "id": "c01", "name": "Phong", "skill": "skill.thuc_ngua", "assets": { "sprite": "character.c01.sprite", "portrait": "character.c01.portrait" } },
-  "c02": { "id": "c02", "name": "Thạch", "skill": "skill.khien_men", "assets": { "sprite": "character.c02.sprite", "portrait": "character.c02.portrait" } },
-  "c03": { "id": "c03", "name": "May", "skill": "skill.gieo_lai", "assets": { "sprite": "character.c03.sprite", "portrait": "character.c03.portrait" } },
-  "c04": { "id": "c04", "name": "Sấm", "skill": "skill.hat_lui", "assets": { "sprite": "character.c04.sprite", "portrait": "character.c04.portrait" } }
+  "c01": {
+    "id": "c01",
+    "name": "Phong",
+    "color": "#7fd6c2",
+    "skill": "skill.thuc_ngua",
+    "assets": {
+      "portrait": "character.c01.portrait"
+    }
+  },
+  "c02": {
+    "id": "c02",
+    "name": "Thạch",
+    "color": "#a89279",
+    "skill": "skill.khien_men",
+    "assets": {
+      "portrait": "character.c02.portrait"
+    }
+  },
+  "c03": {
+    "id": "c03",
+    "name": "Vân",
+    "color": "#cfd8ea",
+    "skill": "skill.gieo_lai",
+    "assets": {
+      "portrait": "character.c03.portrait"
+    }
+  },
+  "c04": {
+    "id": "c04",
+    "name": "Lôi",
+    "color": "#b58cf0",
+    "skill": "skill.hat_lui",
+    "assets": {
+      "portrait": "character.c04.portrait"
+    }
+  },
+  "c05": {
+    "id": "c05",
+    "name": "Mộc",
+    "color": "#6fbf5a",
+    "skill": "skill.re_cuon",
+    "assets": {
+      "portrait": "character.c05.portrait"
+    }
+  },
+  "c06": {
+    "id": "c06",
+    "name": "Băng",
+    "color": "#6fc4f2",
+    "skill": "skill.dong_bang",
+    "assets": {
+      "portrait": "character.c06.portrait"
+    }
+  },
+  "c07": {
+    "id": "c07",
+    "name": "Thủy",
+    "color": "#3b7fd0",
+    "skill": "skill.song_nguoc",
+    "assets": {
+      "portrait": "character.c07.portrait"
+    }
+  },
+  "c08": {
+    "id": "c08",
+    "name": "Hỏa",
+    "color": "#f0663a",
+    "skill": "skill.ao_lua",
+    "assets": {
+      "portrait": "character.c08.portrait"
+    }
+  }
 }

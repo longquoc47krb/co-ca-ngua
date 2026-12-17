@@ -1,6 +1,12 @@
 # Changelog
 
 ## [Unreleased]
+### Cân bằng và áo khoác
+- Ảo Lửa và Dây Thừng chỉ đổi với quân phía trước trong 12 ô. Rễ Cuốn hồi 3, lùi 6. Đóng Băng hồi 3.
+- 10 áo khoác ngựa của Codex đã dùng được.
+### Tám nhân vật nguyên tố
+- Phong, Thạch, Vân, Lôi, Mộc, Băng, Thủy, Hỏa; bốn kỹ năng mới (gài bẫy, đóng băng, đi lùi, đổi chỗ).
+- Chân dung trên thẻ người chơi (chưa có ảnh thì hiện vòng màu). Hủy sprite nhân vật.
 ### Bàn đồng quê tre nứa
 - Ghép asset của Codex: thân bàn, ô, bậc đích, sân chuồng, tâm bàn, vật trang trí góc, nền, xúc xắc, hộp quà, bẫy và bộ icon mới.
 - Quân đổi nét mặt khi đá, bị đá, bị đẩy, giẫm bẫy, được thêm lượt, lên chuồng và khi người chơi gửi biểu cảm.

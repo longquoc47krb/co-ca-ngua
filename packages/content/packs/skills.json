@@ -1,7 +1,7 @@
 {
   "skill.thuc_ngua": {
     "id": "skill.thuc_ngua",
-    "name": "Thúc Ngựa",
+    "name": "Thuận Gió",
     "description": "Sau khi tung: cộng 1 vào xúc xắc.",
     "activation": {
       "phase": "post_roll",
@@ -24,7 +24,7 @@
   },
   "skill.khien_men": {
     "id": "skill.khien_men",
-    "name": "Khiên Men",
+    "name": "Giáp Đá",
     "description": "Trước khi tung: một quân của bạn không bị đá trong 2 vòng.",
     "activation": {
       "phase": "pre_roll",
@@ -47,7 +47,7 @@
   },
   "skill.gieo_lai": {
     "id": "skill.gieo_lai",
-    "name": "Gieo Lại",
+    "name": "Mây Đổi",
     "description": "Sau khi tung: bỏ kết quả và tung lại.",
     "activation": {
       "phase": "post_roll",
@@ -69,7 +69,7 @@
   },
   "skill.hat_lui": {
     "id": "skill.hat_lui",
-    "name": "Hất Lùi",
+    "name": "Sấm Giật",
     "description": "Trước khi tung: đẩy một quân đối thủ lùi 4 ô.",
     "activation": {
       "phase": "pre_roll",
@@ -87,6 +87,97 @@
     },
     "presentation": {
       "icon": "push",
+      "fallback": ""
+    }
+  },
+  "skill.re_cuon": {
+    "id": "skill.re_cuon",
+    "name": "Rễ Cuốn",
+    "description": "Trước khi tung: giấu bẫy tại ô một quân của bạn. Đối thủ dừng ở đó bị lùi 6 ô.",
+    "activation": {
+      "phase": "pre_roll",
+      "cooldownTurns": 3
+    },
+    "target": "own_piece",
+    "effects": [
+      {
+        "op": "place_trap",
+        "back": 6
+      }
+    ],
+    "ai": {
+      "min": 1
+    },
+    "presentation": {
+      "icon": "roots",
+      "fallback": ""
+    }
+  },
+  "skill.dong_bang": {
+    "id": "skill.dong_bang",
+    "name": "Đóng Băng",
+    "description": "Trước khi tung: một quân đối thủ đứng yên trong lượt kế của họ.",
+    "activation": {
+      "phase": "pre_roll",
+      "cooldownTurns": 3
+    },
+    "target": "enemy_piece",
+    "effects": [
+      {
+        "op": "sleep",
+        "turns": 1
+      }
+    ],
+    "ai": {
+      "min": 10
+    },
+    "presentation": {
+      "icon": "freeze",
+      "fallback": ""
+    }
+  },
+  "skill.song_nguoc": {
+    "id": "skill.song_nguoc",
+    "name": "Sóng Ngược",
+    "description": "Sau khi tung: nước này đi lùi đúng số vừa tung, đá được quân phía sau.",
+    "activation": {
+      "phase": "post_roll",
+      "cooldownTurns": 4
+    },
+    "target": "self",
+    "effects": [
+      {
+        "op": "reverse"
+      }
+    ],
+    "ai": {
+      "min": 15
+    },
+    "presentation": {
+      "icon": "wave",
+      "fallback": ""
+    }
+  },
+  "skill.ao_lua": {
+    "id": "skill.ao_lua",
+    "name": "Ảo Lửa",
+    "description": "Trước khi tung: đổi chỗ một quân của bạn với một quân đối thủ ở phía trước, cách tối đa 12 ô.",
+    "activation": {
+      "phase": "pre_roll",
+      "cooldownTurns": 10
+    },
+    "target": "swap",
+    "effects": [
+      {
+        "op": "swap",
+        "range": 12
+      }
+    ],
+    "ai": {
+      "min": 20
+    },
+    "presentation": {
+      "icon": "mirage",
       "fallback": ""
     }
   }

@@ -96,14 +96,15 @@
     "item.day_thung": {
       "id": "item.day_thung",
       "name": "Dây Thừng",
-      "description": "Trước khi tung: đổi chỗ một quân của bạn với một quân đối thủ.",
+      "description": "Trước khi tung: đổi chỗ một quân của bạn với một quân đối thủ ở phía trước, cách tối đa 12 ô.",
       "activation": {
         "phase": "pre_roll"
       },
       "target": "swap",
       "effects": [
         {
-          "op": "swap"
+          "op": "swap",
+          "range": 12
         }
       ],
       "ai": {

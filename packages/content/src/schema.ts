@@ -77,7 +77,7 @@ export const skillSchema = z.strictObject({
     z.strictObject({ op: z.literal('shield'), turns: z.number().int().min(1) }),
     z.strictObject({ op: z.literal('move_by'), steps: z.number().int().max(-1) }),
     z.strictObject({ op: z.literal('place_trap'), back: z.number().int().min(1) }),
-    z.strictObject({ op: z.literal('swap') }),
+    z.strictObject({ op: z.literal('swap'), range: z.number().int().min(1) }),
     z.strictObject({ op: z.literal('reverse') }),
     z.strictObject({ op: z.literal('sleep'), turns: z.number().int().min(1) }),
     z.strictObject({ op: z.literal('choose_die') }),
@@ -100,6 +100,7 @@ export const itemRulesSchema = z.strictObject({
 export const characterSchema = z.strictObject({
   id: z.string(),
   name: z.string(),
+  color: z.string().regex(/^#[0-9a-f]{6}$/),
   skill: z.string(),
-  assets: z.strictObject({ sprite: assetId, portrait: z.string() }),
+  assets: z.strictObject({ portrait: assetId }),
 });

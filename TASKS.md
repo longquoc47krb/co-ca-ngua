@@ -35,7 +35,7 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 | ID | P | Task | Phụ thuộc | Status |
 |---|---|---|---|---|
 | T301 | P0 | State machine mở rộng + Effect Engine | T101 | DONE |
-| T302 | P0 | Content nhân vật/kỹ năng (bản đề xuất, chờ Owner duyệt: `docs/design/M3_CHARACTERS.md`) | T301, D1, D3 | DOING |
+| T302 | P0 | Content nhân vật/kỹ năng (bản đề xuất, chờ Owner duyệt: `docs/design/M3_CHARACTERS.md`) | T301, D1, D3 | DONE |
 | T303 | P1 | UI chọn nhân vật, dùng kỹ năng, chọn mục tiêu | T301 | DONE |
 | T304 | P1 | Bot dùng kỹ năng + mô phỏng cân bằng | T302 | DONE |
 
@@ -53,11 +53,11 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 | ID | P | Asset | Phụ thuộc | Status |
 |---|---|---|---|---|
 | A01 | P1 | `piece.horse.base` (main + tint_mask) | — | DONE |
-| A07 | P1 | `piece.horse.courier_yellow` (mẫu chuẩn, làm trước) | — | TODO |
-| A08 | P2 | 9 áo còn lại `piece.horse.courier_*` (`assets/source/COURIER_HANDOFF.md`) | A07 | TODO |
-| A02 | P2 | `character.c01`–`c04.sprite` | O1 | BLOCKED |
-| A03 | P2 | `character.c01`–`c04.portrait` | O1 | BLOCKED |
-| A04 | P2 | `ui.skill_icon_atlas` | O1 | DONE |
+| A07 | P1 | `piece.horse.courier_yellow` (mẫu chuẩn, làm trước) | — | DONE |
+| A08 | P2 | 9 áo còn lại `piece.horse.courier_*` (`assets/source/COURIER_HANDOFF.md`) | A07 | DONE |
+| A02 | P2 | `character.c01`–`c04.sprite` | O1 | CANCELLED |
+| A03 | P2 | `character.c01`–`c04.portrait` | O1 | TODO |
+| A04 | P2 | `ui.skill_icon_atlas` | O1 | TODO |
 | A05 | P2 | `ui.item_icon_atlas` | O2 | DONE |
 | A06 | P3 | `prop.trap` (GLB) | O2 | DONE |
 
@@ -66,14 +66,14 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 |---|---|---|---|---|
 | T501 | P1 | Quân ngựa chính thức đã chạy trong game; còn bỏ bản cắt tạm (`apps/web/public/placeholder`) | A01 | DONE |
 | T502 | P2 | Ghép sprite nhân vật, icon kỹ năng, icon vật phẩm, bẫy (code đã gọi sẵn theo ID) | A02, A04–A06 | BLOCKED |
-| T503 | P2 | Hiển thị chân dung nhân vật (chưa có code) | — | TODO |
+| T503 | P2 | Hiển thị chân dung nhân vật (chưa có code) | — | DONE |
 | T511 | P1 | Luật mới + chế độ 2 xúc xắc + bàn 56 ô (`docs/design/RULES.md`) | — | DONE |
 | T512 | P1 | Bốn vật phẩm mới (Dây Thừng, Móng Sắt, Chuông Ngủ, Túi Thần Tài) | — | DONE |
 | T514 | P1 | Ghép bàn đồng quê: nạp model ô, sân chuồng, tâm bàn, vật góc; ghép atlas biểu cảm | Asset của Codex | DONE |
 | T515 | P1 | Không dùng emoji của máy trong giao diện | — | DONE |
 | T513 | P2 | Biểu cảm nhân vật tự hiện theo trận; đặt asset request cho Codex | — | DONE |
 | T509 | P1 | Chọn áo khoác ngựa (offline, online), vòng màu ghế dưới chân | A01 | DONE |
-| T510 | P1 | So 10 áo ở 64 px, hai hướng, bốn ghế; đối chiếu HEX; đo draw call trên điện thoại | A07, A08 | BLOCKED |
+| T510 | P1 | So 10 áo ở 64 px, hai hướng, bốn ghế; đối chiếu HEX; đo draw call trên điện thoại | A07, A08 | TODO |
 
 ## Project Owner
 | ID | Việc | Mở khóa |

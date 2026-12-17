@@ -1,4 +1,4 @@
-import { ITEMS } from '@ccn/content';
+import { ITEMS, SKILLS } from '@ccn/content';
 import { seedState } from './rng';
 import type { GameEvent, MatchState, PlayerView, Seat } from './types';
 
@@ -23,13 +23,15 @@ export function redactFor(state: MatchState, seat: Seat): MatchState {
   return { ...conceal(state, seat), rng: seedState(0), loot: seedState(1) };
 }
 
-const isTrapItem = (id: string | null) => !!id && ITEMS[id]?.effects.some((e) => e.op === 'place_trap');
+const isTrap = (def: { effects: { op: string }[] } | undefined) => !!def?.effects.some((e) => e.op === 'place_trap');
 
 /** Lọc sự kiện theo người xem, giữ nguyên số lượng và thứ tự. */
 export function filterEvents<E extends GameEvent>(events: E[], viewer: Viewer): E[] {
   return events.map((e) => {
     if (e.type === 'item_gained' && e.seat !== viewer) return { ...e, itemId: null };
-    if (e.type === 'item_used' && e.seat !== viewer && isTrapItem(e.itemId)) return { ...e, itemId: null, target: undefined };
+    // đối thủ biết đã gài bẫy, không biết gài ở đâu
+    if (e.type === 'skill_used' && e.seat !== viewer && isTrap(SKILLS[e.skillId])) return { ...e, target: undefined };
+    if (e.type === 'item_used' && e.seat !== viewer && e.itemId && isTrap(ITEMS[e.itemId])) return { ...e, itemId: null, target: undefined };
     if (e.type === 'trap_placed' && e.seat !== viewer) return { type: 'hidden', ...('seq' in e ? { seq: e.seq } : {}) } as unknown as E;
     return e;
   });
