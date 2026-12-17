@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CHARACTERS, SKILLS, type RulePreset, type Seat } from '@ccn/engine';
+import { CHARACTERS, ITEMS, SKILLS, type RulePreset, type Seat } from '@ccn/engine';
 import { startLocal, type LocalPlayer } from '../local';
 import { useGame } from '../store';
 import { SEAT_NAME } from '../theme';
@@ -20,6 +20,7 @@ export function LocalSetup() {
   const [preset, setPreset] = useState<RulePreset>('chuan-viet');
   const [stopOnFirstWinner, setStop] = useState(false);
   const [skills, setSkills] = useState(true);
+  const [items, setItems] = useState(true);
   const [characters, setCharacters] = useState(() => SEATS.map((seat) => Object.keys(CHARACTERS)[seat]));
   const humans = choices.filter((c) => c === 'human').length;
   const players = choices.filter((c) => c !== 'none').length;
@@ -28,7 +29,7 @@ export function LocalSetup() {
   const start = () => {
     let n = 0;
     startLocal({
-      preset, stopOnFirstWinner,
+      preset, stopOnFirstWinner, items,
       players: SEATS.flatMap((seat) => {
         const player = choices[seat];
         if (player === 'none') return [];
@@ -48,6 +49,7 @@ export function LocalSetup() {
       <section className="card">
         <p className="hint">Không cần mạng. Chọn nhiều ghế "Người chơi" để chuyền tay nhau trên cùng một máy.</p>
         <label className="check"><input type="checkbox" checked={skills} onChange={(e) => setSkills(e.target.checked)} /> Nhân vật & kỹ năng</label>
+        <label className="check"><input type="checkbox" checked={items} onChange={(e) => setItems(e.target.checked)} /> Vật phẩm</label>
         <ul className="seats">
           {SEATS.map((seat) => (
             <li key={seat}>
@@ -68,6 +70,14 @@ export function LocalSetup() {
           <ul className="plain hint">
             {Object.values(CHARACTERS).map((c) => <li key={c.id}><span><b>{c.name} · {SKILLS[c.skill].name}</b> — {SKILLS[c.skill].description}</span></li>)}
           </ul>
+        )}
+        {items && (
+          <>
+            <p className="hint">Dừng đúng ô có hộp thì nhặt được một vật phẩm (giữ tối đa 2, dùng một cái mỗi lượt).</p>
+            <ul className="plain hint">
+              {Object.values(ITEMS).map((i) => <li key={i.id}><span><b>{i.presentation.fallback} {i.name}</b> — {i.description}</span></li>)}
+            </ul>
+          </>
         )}
         <label>Luật
           <select value={preset} onChange={(e) => setPreset(e.target.value as RulePreset)}>

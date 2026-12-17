@@ -109,4 +109,6 @@ label.check { display: flex; align-items: center; gap: .5rem; color: var(--ink);
 .actionbar { gap: 10px; align-items: center; flex-wrap: wrap; }
 .btn.skill { border-color: var(--accent); }
 .btn.skill.on { background: var(--accent); color: #2a1d00; }
+.btn.item { border-style: dashed; }
+.btn.item.on { background: var(--accent); color: #2a1d00; }
 .seats li select + select { margin-left: -4px; }

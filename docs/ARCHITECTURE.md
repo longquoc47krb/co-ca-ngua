@@ -53,7 +53,7 @@ content ──► engine ◄── bot
 ### 4.1 State
 `MatchState` (đã có): `characters`, `cooldowns`, `effects`, `version`, `eventSeq`, `config`, `seats`, `pieces`, `turn`, `ranking`, `rng`, `stats`.
 
-Mở rộng `[M4]`: `inventory[seat]`, `boardObjects[]`.
+Khi bật vật phẩm: `itemsOn`, `inventory[seat]`, `boxes[]`, `boxDue[]`, `traps[]`, `loot` (RNG riêng).
 
 ### 4.2 State machine
 Hiện tại:
@@ -94,10 +94,17 @@ Kỹ năng khai báo trong `packages/content/packs/skills.json`, nhân vật tro
 ### 4.4 Determinism và replay
 Replay = `engineVersion + contentHash + config + seed + actions[]`. Engine đọc bản đồ và luật từ `@ccn/content` (import tĩnh, chỉ đọc); bản ghi lưu `contentHash` và `replay()` từ chối nếu bản đồ đã đổi.
 
-**RNG của trận:** keystream ChaCha20, seed 256-bit từ `crypto`, trạng thái `{ key, counter }` nằm trong `MatchState`. `viewFor` không gửi trạng thái này. Client nhận `SHA-256(seed)` đầu trận và seed khi hết trận. `ENGINE_VERSION` phải tăng khi golden replay đổi kết quả. Khi có ô/hộp ngẫu nhiên, mỗi nguồn (dice, loot) dùng một khóa dẫn xuất riêng.
+**RNG của trận:** keystream ChaCha20, seed 256-bit từ `crypto`, trạng thái `{ key, counter }` nằm trong `MatchState`. `viewFor` không gửi trạng thái này. Client nhận `SHA-256(seed)` đầu trận và seed khi hết trận. `ENGINE_VERSION` phải tăng khi golden replay đổi kết quả. Hộp và vật phẩm dùng RNG `loot` với khóa dẫn xuất riêng, nên bật vật phẩm không đổi chuỗi xúc xắc; trận không vật phẩm phát lại như trước.
 
-### 4.5 Thông tin ẩn `[M4]`
-`viewFor(state, seat)` phải lọc bẫy ẩn và túi đồ đối thủ; **events cũng phải lọc theo người xem** (hiện server phát chung cho cả phòng). Bot chỉ được đọc `viewFor` của ghế nó, không đọc state đầy đủ.
+### 4.5 Vật phẩm và thông tin ẩn
+Vật phẩm khai báo trong `packages/content/packs/items.json`, dùng chung bộ op với kỹ năng, thêm `place_trap`. Hành động `use_item`. Khi quân dừng trên đường vòng, engine xử lý theo thứ tự cố định: đá → nhặt hộp → bẫy.
+
+Bí mật gồm bẫy, túi đồ người khác và hai RNG. Ba lớp lọc trong `view.ts`:
+- `viewFor(state, viewer)`: trạng thái gửi cho client.
+- `filterEvents(events, viewer)`: giữ nguyên số lượng và `seq`; sự kiện không được biết đổi thành `hidden`.
+- `redactFor(state, seat)`: trạng thái đưa cho bot.
+
+`MatchController.emit(event, payload, perViewer?)`: khi có `perViewer`, host phải gửi riêng từng người. Server gửi theo user; offline lấy theo ghế đang xem. Thêm dữ liệu mới vào state hoặc event phải xét nó có cần lọc không; `apps/server/test/smoke.ts` kiểm tra qua socket thật.
 
 ## 5. AI Opponent
 Easy: ưu tiên theo loại nước. Medium: cùng khung ưu tiên của quân đua, ước lượng nguy hiểm sơ sài, 10% ngẫu hứng. Hard: trừ nguy cơ bị đá ở lượt tới (tính đúng luật cho từng đối thủ × 6 mặt), chạy trong Web Worker khi chơi local. Bot không đọc trạng thái RNG. Số đo (1 bot gặp 3, công bằng = 25%; Chuẩn Việt/Nhanh): Medium gặp Easy 28%/31%, Hard gặp Medium 31%/33%. `[M3–M4]` bot chấm điểm cả `use_skill`/`use_item` qua `legalActions()`, với trọng số khai báo trong content.

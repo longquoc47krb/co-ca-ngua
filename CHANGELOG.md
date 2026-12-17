@@ -1,6 +1,12 @@
 # Changelog
 
 ## [Unreleased]
+### M4 — Vật phẩm (nội dung tạm, chờ duyệt)
+- Hộp vật phẩm trên đường đua, túi 2 món, bốn vật phẩm khai báo bằng JSON, gồm bẫy ẩn.
+- Server gửi riêng cho từng người: đối thủ và bot không nhận được bẫy hay túi đồ của người khác.
+- Bật/tắt khi chơi offline và trong phòng online. Hộp dùng model `prop.item_box` của Codex.
+- Phím I, O dùng vật phẩm.
+
 ### Hình ảnh
 - Quân cờ dùng ngựa sứ của Codex (cắt tạm từ `assets/source/horse.png`, tô màu theo ghế) cho tới khi có asset `piece.horse.base`; asset READY sẽ tự thay thế.
 - Bỏ icon SVG tạm, dùng `ui.app_icon` của Codex.

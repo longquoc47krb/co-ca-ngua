@@ -42,7 +42,7 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 ## M4 — Vật phẩm
 | ID | P | Task | Phụ thuộc | Status |
 |---|---|---|---|---|
-| T401 | P0 | Túi đồ, board object, lọc view + event theo ghế | T301 | TODO |
-| T402 | P0 | Content vật phẩm | T401, D3 | BLOCKED |
+| T401 | P0 | Túi đồ, board object, lọc view + event theo ghế | T301 | DONE |
+| T402 | P0 | Content vật phẩm (bản đề xuất, chờ Owner duyệt: `docs/design/M4_ITEMS.md`) | T401, D3 | DOING |
 
 M5 và M6 sẽ chia task khi M4 gần xong.

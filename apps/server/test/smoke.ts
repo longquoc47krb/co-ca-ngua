@@ -46,9 +46,30 @@ const emit = <T = any>(s: Socket, ev: string, data: unknown = {}) => new Promise
 const mk = (token: string) => io(base, { auth: { token }, transports: ['websocket'], forceNew: true });
 const ready = (s: Socket) => new Promise<Socket>((res, rej) => { s.on('connect', () => res(s)); s.on('connect_error', rej); });
 
+/** Mọi thứ server gửi cho một người chơi không được chứa bẫy hay túi đồ của người khác. */
+let hiddenGains = 0;
+function checkPrivacy(event: string, p: any, me: number) {
+  const view = p?.view;
+  if (view) {
+    for (const t of view.traps) assert.equal(t.owner, me, `${event}: lộ bẫy`);
+    for (const [seat, bag] of Object.entries<string[]>(view.inventory)) if (Number(seat) !== me) assert.ok(bag.every((x) => x === ''), `${event}: lộ túi đồ`);
+    assert.ok(!('loot' in view) && !('rng' in view), `${event}: lộ RNG`);
+  }
+  if (event === 'game:turn') {
+    for (const t of p.traps) assert.equal(t.owner, me, 'game:turn: lộ bẫy');
+    if (p.seat !== me) assert.deepEqual(p.itemOptions, [], 'game:turn: lộ lựa chọn vật phẩm');
+  }
+  for (const e of p?.events ?? []) {
+    if (e.type === 'trap_placed') assert.equal(e.seat, me, 'lộ sự kiện đặt bẫy');
+    if (e.type === 'item_gained' && e.seat !== me) { assert.equal(e.itemId, null, 'lộ vật phẩm nhặt được'); hiddenGains++; }
+    if (e.type === 'item_used' && e.seat !== me) assert.notEqual(e.itemId, 'item.bay_chong', 'lộ việc đặt bẫy');
+  }
+}
+
 function autoPlayer(s: Socket, label: string, stopAfterEvents = Infinity) {
   const st = { seat: -1, matchId: '', version: 0, seq: Date.now(), state: null as any, events: 0, ended: null as any, seedHash: '', stopped: false };
   const rng = makeRng(label.charCodeAt(0));
+  s.onAny((event, payload) => { if (/^(match:|game:)/.test(event)) checkPrivacy(event, payload, st.seat); });
   s.on('match:started', (m) => { st.matchId = m.matchId; st.seedHash = m.seedHash; st.version = m.view.version; st.state = m.view; });
   s.on('room:state', (r) => { const me = r.seats.find((x: any) => x.pid === (label === 'A' ? ga.json.profile.publicId : gb.json.profile.publicId)); if (me) st.seat = me.seat; });
   s.on('game:events', (m) => { st.version = m.version; st.events += m.events.length; if (st.events > stopAfterEvents && !st.stopped) { st.stopped = true; s.disconnect(); } });
@@ -56,11 +77,12 @@ function autoPlayer(s: Socket, label: string, stopAfterEvents = Infinity) {
   s.on('game:turn', async (t) => {
     if (st.stopped || t.seat !== st.seat) return;
     await new Promise((r) => setTimeout(r, 1));
-    if (t.phase === 'ROLL') await emit(s, 'game:action', { matchId: t.matchId, seq: st.seq++, expectedVersion: st.version, action: { type: 'roll' } });
-    else if (t.legal.length > 1) {
-      const pick = t.legal[Math.floor(rng() * t.legal.length)];
-      await emit(s, 'game:action', { matchId: t.matchId, seq: st.seq++, action: { type: 'move', pieceId: pick } });
-    }
+    const act = (action: object) => emit(s, 'game:action', { matchId: t.matchId, seq: st.seq++, expectedVersion: st.version, action });
+    const item = t.itemOptions[0];
+    if (item) await act({ type: 'use_item', slot: item.slot, target: item.targets?.[0] }); // server gửi lượt mới sau đó
+    else if (t.phase === 'ROLL') await act({ type: 'roll' });
+    else if (t.legal.length) await act({ type: 'move', pieceId: t.legal[Math.floor(rng() * t.legal.length)] });
+    else await act({ type: 'pass' });
   });
   return st;
 }
@@ -68,7 +90,7 @@ const A = mk(tokenA), B = mk(tokenB);
 const sa = autoPlayer(A, 'A'), sb = autoPlayer(B, 'B', 25);
 await Promise.all([ready(A), ready(B)]);
 
-const created = await emit(A, 'room:create', { rulePreset: 'nhanh', maxPlayers: 4 });
+const created = await emit(A, 'room:create', { rulePreset: 'nhanh', maxPlayers: 4, characters: true, items: true });
 assert.equal(created.ok, true, 'tạo phòng');
 const list = await emit(B, 'room:list', {});
 assert.ok(list.rooms.some((r: any) => r.inviteCode === created.inviteCode), 'thấy phòng công khai trong danh sách');
@@ -97,6 +119,7 @@ assert.ok(gotSnapshot, 'kết nối lại giữa trận nhận được snapshot
 while (!sa.ended && Date.now() - t0 < 120_000) await new Promise((r) => setTimeout(r, 100));
 assert.ok(sa.ended, 'trận kết thúc');
 assert.equal(sa.ended.ranking.length, 4);
+assert.ok(hiddenGains > 0, 'trận phải có người khác nhặt vật phẩm thì phép kiểm tra mới có nghĩa');
 
 const hist = await fetch(base + '/api/history', { headers: { authorization: `Bearer ${tokenA}` } }).then((r) => r.json() as any);
 assert.equal(hist.matches.length, 1, 'có lịch sử trận');

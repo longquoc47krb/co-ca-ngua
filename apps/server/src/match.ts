@@ -9,6 +9,7 @@ export type MatchResult = CoreResult & { roomId: string };
 
 export interface Emitter {
   toRoom(roomId: string, event: string, payload: unknown): void;
+  toUser(userId: string, event: string, payload: unknown): void;
 }
 
 export class MatchRuntime extends MatchController {
@@ -21,14 +22,19 @@ export class MatchRuntime extends MatchController {
     emitter: Emitter,
     onEnd: (r: MatchResult) => void,
     mapId?: string,
+    items?: boolean,
   ) {
     // seed 256-bit: cam kết SHA-256 gửi đầu trận không dò ngược được; seed được công bố khi hết trận
     const seed = randomBytes(32).toString('hex');
     super({
-      id, seats, preset, stopOnFirstWinner, mapId, seed,
+      id, seats, preset, stopOnFirstWinner, mapId, seed, items,
       seedHash: createHash('sha256').update(seed).digest('hex'),
       botSeed: randomInt(2 ** 31),
-      emit: (event, payload) => emitter.toRoom(roomId, event, payload),
+      emit: (event, payload, perViewer) => {
+        if (!perViewer) return emitter.toRoom(roomId, event, payload);
+        // thông tin ẩn: gửi riêng từng người, không phát chung cho phòng
+        for (const s of seats) if (s.userId) emitter.toUser(s.userId, event, perViewer(s.seat));
+      },
       onEnd: (r) => onEnd({ ...r, roomId }),
       delay: config.delay,
       graceMs: config.graceSec * 1000,

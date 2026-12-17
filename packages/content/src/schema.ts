@@ -51,6 +51,7 @@ export const themeSchema = z.strictObject({
   seats: z.array(z.strictObject({ color: hex, name: z.string(), pattern: z.string(), emblem: z.string(), patternInk: hex })).length(4),
   assets: z.strictObject({
     board: assetId, background: assetId, dice: assetId, piece: assetId, captureVfx: assetId, skillVfx: assetId, shieldVfx: assetId, skillIcons: assetId,
+    itemIcons: assetId, itemBox: assetId, trap: assetId,
     logo: assetId, icons: assetId, emblems: assetId, appIcon: assetId,
   }),
 });
@@ -66,9 +67,21 @@ export const skillSchema = z.strictObject({
     z.strictObject({ op: z.literal('reroll_die') }),
     z.strictObject({ op: z.literal('shield'), turns: z.number().int().min(1) }),
     z.strictObject({ op: z.literal('move_by'), steps: z.number().int().max(-1) }),
+    z.strictObject({ op: z.literal('place_trap'), back: z.number().int().min(1) }),
   ])).min(1),
   ai: z.strictObject({ min: z.number() }),
   presentation: z.strictObject({ icon: z.string(), fallback: z.string() }),
+});
+
+export const itemSchema = skillSchema.extend({
+  id: z.string().regex(/^item\.[a-z0-9_]+$/),
+  activation: z.strictObject({ phase: z.enum(['pre_roll', 'post_roll']) }),
+});
+
+export const itemRulesSchema = z.strictObject({
+  capacity: z.number().int().min(1).max(4),
+  boxes: z.number().int().min(1),
+  respawnTurns: z.number().int().min(1),
 });
 
 export const characterSchema = z.strictObject({

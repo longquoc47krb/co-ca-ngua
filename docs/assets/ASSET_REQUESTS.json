@@ -491,7 +491,7 @@
     {
       "id": "ui.item_icon_atlas",
       "category": "ui",
-      "description": "Icon vật phẩm. Danh sách chốt cùng bộ vật phẩm M4.",
+      "description": "Icon bốn vật phẩm. Frame: amulet (Bùa Hộ Mệnh), grass (Cỏ Non), firecracker (Pháo Tép), trap (Bẫy Chông). Đơn sắc, code tô màu. Danh sách là đề xuất, chờ Owner duyệt (docs/design/M4_ITEMS.md).",
       "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
       "format": "png + atlas JSON",
       "resolution": "1024x1024 (ô 256x256)",
@@ -506,7 +506,7 @@
       "priority": "P2",
       "milestone": "M4",
       "acceptanceCriteria": [
-        "Một frame cho mỗi vật phẩm đã duyệt"
+        "Đủ 4 frame: amulet, grass, firecracker, trap"
       ],
       "status": "DRAFT"
     },

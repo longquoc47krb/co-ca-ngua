@@ -11,11 +11,13 @@ const settings = {
   maxPlayers: z.number().int().min(2).max(4).optional(),
   stopOnFirstWinner: z.boolean().optional(),
   characters: z.boolean().optional(),
+  items: z.boolean().optional(),
 };
 const action = z.union([
   z.object({ type: z.literal('roll') }),
   z.object({ type: z.literal('move'), pieceId: z.number().int().min(0).max(15) }),
   z.object({ type: z.literal('use_skill'), target: z.number().int().min(0).max(15).optional() }),
+  z.object({ type: z.literal('use_item'), slot: z.number().int().min(0).max(3), target: z.number().int().min(0).max(15).optional() }),
   z.object({ type: z.literal('pass') }),
 ]);
 
@@ -49,6 +51,7 @@ export interface RoomSettings {
   stopOnFirstWinner: boolean;
   /** bật nhân vật và kỹ năng */
   characters: boolean;
+  items: boolean;
 }
 export interface RoomSeat {
   seat: number;
@@ -77,6 +80,7 @@ export interface MatchMeta {
   seedHash: string;
   mapId: string;
   ruleConfig: MatchState['config'];
+  items: boolean;
   seats: { seat: Seat; pid?: string; name: string; kind: 'human' | 'bot'; status: string; level?: string; character?: string }[];
 }
 export interface TurnInfo {
@@ -90,6 +94,15 @@ export interface TurnInfo {
   skill: { targets: number[] | null } | null;
   cooldowns: Record<number, number>;
   shields: { pieceId: number; turns: number }[];
+  /** ô đang có hộp vật phẩm */
+  boxes: number[];
+  /** bẫy của chính người xem */
+  traps: { tile: number; owner: Seat }[];
+  /** túi đồ của người xem (ID vật phẩm) */
+  items: string[];
+  itemCounts: Record<number, number>;
+  /** vật phẩm người xem dùng được lúc này (chỉ khi đến lượt họ) */
+  itemOptions: { slot: number; targets: number[] | null }[];
 }
 export interface MatchEnded {
   matchId: string;

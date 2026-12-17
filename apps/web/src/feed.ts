@@ -24,7 +24,7 @@ export function onMatchStarted(m: MatchMeta & { view: any }) {
 }
 
 export function onTurn(t: TurnInfo) {
-  set({ turn: t, targeting: false });
+  set({ turn: t, targeting: null });
   if (t.phase === 'ROLL' && canAct(get(), t.seat)) sfx.turn();
 }
 

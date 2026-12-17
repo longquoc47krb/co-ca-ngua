@@ -1,5 +1,5 @@
 // Truy vấn kỹ năng: khiên, điều kiện dùng, mục tiêu hợp lệ. Không biết tên nhân vật hay kỹ năng cụ thể.
-import { CHARACTERS, SKILLS, type SkillDef } from '@ccn/content';
+import { CHARACTERS, ITEMS, SKILLS, type AbilityDef, type ItemDef, type SkillDef } from '@ccn/content';
 import { getMap, tileIndex } from './map';
 import type { MatchState, Piece, Seat } from './types';
 
@@ -28,26 +28,59 @@ export interface SkillOption {
   targets: number[] | null;
 }
 
-/**
- * Kỹ năng ghế đang đi có thể dùng ngay lúc này, hoặc null.
- * `movable(dice)` do rules cung cấp để tránh phụ thuộc vòng.
- */
-export function skillOptionFor(state: MatchState, movable: (dice: number) => number[]): SkillOption | null {
-  const { seat, phase, skillUsed, dice } = state.turn;
+export interface ItemOption {
+  slot: number;
+  item: ItemDef;
+  targets: number[] | null;
+}
+
+/** `movable(dice)` do rules cung cấp để tránh phụ thuộc vòng. */
+type Movable = (dice: number) => number[];
+
+/** Mục tiêu nếu dùng được lúc này (null = không cần chọn), hoặc undefined nếu không dùng được. */
+function usable(state: MatchState, def: AbilityDef, movable: Movable): number[] | null | undefined {
+  const { seat, phase, dice } = state.turn;
+  if ((def.activation.phase === 'pre_roll') !== (phase === 'ROLL')) return undefined;
+
+  const effect = def.effects[0];
+  const map = getMap(state.mapId);
+  const L = map.loopLength;
+  let candidates: Piece[] | null = null;
+  if (def.target === 'own_piece') {
+    candidates = state.pieces.filter((p) => {
+      if (p.seat !== seat || p.prog < 0 || p.prog >= L) return false;
+      if (effect.op === 'shield') return !isShielded(state, p.id);
+      if (effect.op !== 'place_trap') return true;
+      const idx = tileIndex(map, seat, p.prog);
+      // chỉ xét bẫy của chính mình: lựa chọn không được làm lộ bẫy người khác
+      return map.tiles[idx].type !== 'spawn' && !state.traps.some((t) => t.owner === seat && t.tile === idx);
+    });
+  } else if (def.target === 'enemy_piece') {
+    candidates = state.pieces.filter((p) => p.seat !== seat && !state.left.includes(p.seat) && (effect.op !== 'move_by' || pushTarget(state, p, effect.steps) !== null));
+  }
+  if (candidates) return candidates.length ? candidates.map((p) => p.id) : undefined;
+  if (effect.op === 'modify_die' && movable((dice as number) + effect.amount).length === 0) return undefined;
+  return null;
+}
+
+/** Kỹ năng ghế đang đi có thể dùng ngay lúc này, hoặc null. */
+export function skillOptionFor(state: MatchState, movable: Movable): SkillOption | null {
+  const { seat, skillUsed } = state.turn;
   if (state.status !== 'playing' || skillUsed) return null;
   const skill = skillOf(state, seat);
   if (!skill || (state.cooldowns?.[seat] ?? 0) > 0) return null;
-  if ((skill.activation.phase === 'pre_roll') !== (phase === 'ROLL')) return null;
+  const targets = usable(state, skill, movable);
+  return targets === undefined ? null : { skill, targets };
+}
 
-  const effect = skill.effects[0];
-  const L = getMap(state.mapId).loopLength;
-  let candidates: Piece[] | null = null;
-  if (skill.target === 'own_piece') {
-    candidates = state.pieces.filter((p) => p.seat === seat && p.prog >= 0 && p.prog < L && !(effect.op === 'shield' && isShielded(state, p.id)));
-  } else if (skill.target === 'enemy_piece') {
-    candidates = state.pieces.filter((p) => p.seat !== seat && !state.left.includes(p.seat) && (effect.op !== 'move_by' || pushTarget(state, p, effect.steps) !== null));
-  }
-  if (candidates) return candidates.length ? { skill, targets: candidates.map((p) => p.id) } : null;
-  if (effect.op === 'modify_die' && movable((dice as number) + effect.amount).length === 0) return null;
-  return { skill, targets: null };
+/** Vật phẩm trong túi ghế đang đi dùng được ngay lúc này. */
+export function itemOptionsFor(state: MatchState, movable: Movable): ItemOption[] {
+  const { seat, itemUsed } = state.turn;
+  if (state.status !== 'playing' || itemUsed) return [];
+  return (state.inventory?.[seat] ?? []).flatMap((id, slot) => {
+    const item = ITEMS[id];
+    if (!item) return []; // vật phẩm bị che trong góc nhìn của người khác
+    const targets = usable(state, item, movable);
+    return targets === undefined ? [] : [{ slot, item, targets }];
+  });
 }

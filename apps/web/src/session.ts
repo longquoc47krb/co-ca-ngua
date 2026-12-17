@@ -129,7 +129,8 @@ async function act(action: Action) {
 export const roll = () => act({ type: 'roll' });
 export const move = (pieceId: number) => act({ type: 'move', pieceId });
 export const pass = () => act({ type: 'pass' });
-export const castSkill = (target?: number) => { set({ targeting: false }); return act({ type: 'use_skill', target }); };
+export const castSkill = (target?: number) => { set({ targeting: null }); return act({ type: 'use_skill', target }); };
+export const playItem = (slot: number, target?: number) => { set({ targeting: null }); return act({ type: 'use_item', slot, target }); };
 
 /** prog đích của một quân theo luật hiện tại (để hiện vòng đích trước khi xác nhận) */
 export function targetOf(pieceId: number): number | null {

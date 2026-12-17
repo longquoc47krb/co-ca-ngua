@@ -36,6 +36,7 @@ export interface HistoryRow {
   seed: string;
   engineVersion: number;
   characters?: Partial<Record<number, string>>;
+  items?: boolean;
   contentHash: string;
   config: RuleConfig;
   seats: Seat[];

@@ -47,21 +47,36 @@ export interface ThemeDef {
   id: string;
   seats: { color: string; name: string; pattern: string; emblem: string; patternInk: string }[];
   /** vai trò hiển thị → Asset ID */
-  assets: Record<'board' | 'background' | 'dice' | 'piece' | 'captureVfx' | 'skillVfx' | 'shieldVfx' | 'skillIcons' | 'logo' | 'icons' | 'emblems' | 'appIcon', string>;
+  assets: Record<'board' | 'background' | 'dice' | 'piece' | 'captureVfx' | 'skillVfx' | 'shieldVfx' | 'skillIcons' | 'itemIcons' | 'itemBox' | 'trap' | 'logo' | 'icons' | 'emblems' | 'appIcon', string>;
 }
 
 export type SkillOp =
   | { op: 'modify_die'; amount: number }
   | { op: 'reroll_die' }
   | { op: 'shield'; turns: number }
-  | { op: 'move_by'; steps: number };
+  | { op: 'move_by'; steps: number }
+  | { op: 'place_trap'; back: number };
 
 /** Kỹ năng chủ động: nhiều nhất một lần mỗi lượt, hồi theo số lượt của chính mình. */
-export interface SkillDef {
+export interface SkillDef extends AbilityDef {
+  activation: { phase: 'pre_roll' | 'post_roll'; cooldownTurns: number };
+}
+
+/** Vật phẩm dùng một lần, nhiều nhất một cái mỗi lượt. */
+export type ItemDef = AbilityDef;
+
+export interface ItemRules {
+  capacity: number; // số vật phẩm giữ tối đa
+  boxes: number; // số hộp trên bàn cùng lúc
+  respawnTurns: number; // số lượt trước khi hộp mới xuất hiện
+}
+
+/** Phần chung của kỹ năng và vật phẩm. */
+export interface AbilityDef {
   id: string;
   name: string;
   description: string;
-  activation: { phase: 'pre_roll' | 'post_roll'; cooldownTurns: number };
+  activation: { phase: 'pre_roll' | 'post_roll' };
   target: 'self' | 'own_piece' | 'enemy_piece';
   effects: SkillOp[];
   /** ngưỡng lợi ích để bot quyết định dùng */

@@ -80,3 +80,42 @@ describe('MatchController', () => {
     expect(result()!.state.status).toBe('finished');
   });
 });
+
+describe('thông tin ẩn', () => {
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('mỗi người chỉ nhận dữ liệu của mình; bản phát chung không lộ gì', async () => {
+    const sent: { event: string; shared: unknown; per?: (v: Seat | 'spectator') => unknown }[] = [];
+    const { m, result } = make([seat(0, 'bot'), seat(2, 'bot')], { items: true, emit: (event, shared, per) => sent.push({ event, shared, per }) });
+    m.start();
+    await vi.runAllTimersAsync();
+    expect(result()!.state.status).toBe('finished');
+    // phải có ít nhất một bẫy được đặt trong trận này để phép thử có nghĩa
+    const traps = m.log.filter((e) => e.type === 'trap_placed');
+    expect(traps.length).toBeGreaterThan(0);
+    const hidden = new Set(traps.map((e) => e.seq));
+    for (const { event, shared, per } of sent) {
+      expect(per).toBeDefined();
+      for (const [viewer, payload] of [['spectator', shared], [0, per!(0)], [2, per!(2)]] as const) {
+        const p = payload as any;
+        if (event === 'game:turn') {
+          for (const t of p.traps) expect(t.owner).toBe(viewer);
+          if (viewer === 'spectator') expect(p.items).toEqual([]);
+        }
+        if (event === 'game:events') {
+          for (const e of p.events) if (hidden.has(e.seq) && e.type === 'trap_placed') expect(e.seat).toBe(viewer);
+        }
+      }
+    }
+  });
+
+  it('trận không vật phẩm vẫn phát một bản chung cho cả phòng', () => {
+    const pers: unknown[] = [];
+    const { m } = make([seat(0, 'human'), seat(2, 'human')], { emit: (_e, _p, per) => pers.push(per) });
+    m.start();
+    expect(pers.length).toBeGreaterThan(0);
+    expect(pers.every((p) => p === undefined)).toBe(true);
+  });
+});
+

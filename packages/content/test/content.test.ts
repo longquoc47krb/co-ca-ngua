@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { CHARACTERS, MAPS, RULE_PRESETS, SKILLS, THEMES } from '../src';
-import { characterSchema, mapSchema, ruleSchema, skillSchema, themeSchema } from '../src/schema';
+import { ITEMS, ITEM_RULES, CHARACTERS, MAPS, RULE_PRESETS, SKILLS, THEMES } from '../src';
+import { characterSchema, itemRulesSchema, itemSchema, mapSchema, ruleSchema, skillSchema, themeSchema } from '../src/schema';
 
 describe('content pack', () => {
   it('mọi bản đồ, luật, theme đúng schema', () => {
@@ -16,6 +16,11 @@ describe('content pack', () => {
       expect(characterSchema.parse(c).id).toBe(id);
       expect(SKILLS).toHaveProperty([c.skill]);
     }
+  });
+
+  it('vật phẩm đúng schema', () => {
+    itemRulesSchema.parse(ITEM_RULES);
+    for (const [id, item] of Object.entries(ITEMS)) expect(itemSchema.parse(item).id).toBe(id);
   });
 
   it('mọi Asset ID trong theme đều đã có asset request', () => {

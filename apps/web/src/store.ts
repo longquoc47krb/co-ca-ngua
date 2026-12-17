@@ -27,8 +27,8 @@ interface GameStore {
   /** khác null = đang chơi offline; danh sách ghế do người trên máy này điều khiển */
   localSeats: Seat[] | null;
   localSetup: boolean;
-  /** đang chọn mục tiêu cho kỹ năng */
-  targeting: boolean;
+  /** đang chọn mục tiêu: cho kỹ năng, hoặc cho vật phẩm ở ô túi số mấy */
+  targeting: 'skill' | number | null;
   version: number;
   eventSeq: number;
   snap: number;
@@ -43,7 +43,7 @@ interface GameStore {
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 export const useGame = create<GameStore>((set) => ({
   booted: false, profile: null, pendingRecovery: null, connected: false, room: null, match: null, pieces: [], turn: null, busy: false,
-  diceValue: null, banner: null, log: [], chat: [], emotes: [], conn: {}, result: null, localSeats: null, localSetup: false, targeting: false, version: 0, eventSeq: 0, snap: 0, toast: null, lowQuality: false,
+  diceValue: null, banner: null, log: [], chat: [], emotes: [], conn: {}, result: null, localSeats: null, localSetup: false, targeting: null, version: 0, eventSeq: 0, snap: 0, toast: null, lowQuality: false,
   ui: { profileOpen: false, sound: true, fast: false, chatOpen: false, menuOpen: false },
   set: (p) => set(p),
   setUi: (p) => set((s) => ({ ui: { ...s.ui, ...p } })),

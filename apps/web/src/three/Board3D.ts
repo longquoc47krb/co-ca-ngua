@@ -27,6 +27,8 @@ export interface BoardOptions {
   mySeat: Seat;
   /** sprite riêng theo nhân vật của ghế; thiếu thì dùng quân mặc định */
   pieceAssets?: Partial<Record<Seat, string>>;
+  /** trận có vật phẩm: nạp model hộp và bẫy */
+  items?: boolean;
   onPick: (pieceId: number) => void;
   onQuality?: (low: boolean) => void;
 }
@@ -75,6 +77,24 @@ const MANE_GEO = (() => {
   g.translate(0, 0, -0.13);
   return g;
 })();
+
+function placeholderBox(): THREE.Object3D {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), new THREE.MeshStandardMaterial({ color: 0xd2452f, roughness: 0.5, flatShading: true }));
+  m.position.y = 0.21;
+  const g = new THREE.Group(); g.add(m);
+  return g;
+}
+/** bốn chông nhỏ ở góc ô, màu của chủ bẫy, không bị quân đứng giữa che hết */
+function placeholderTrap(color: number): THREE.Object3D {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.4, flatShading: true });
+  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+    const c = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.22, 4), mat);
+    c.position.set(x * 0.32, 0.11, z * 0.32);
+    g.add(c);
+  }
+  return g;
+}
 
 function patternMesh(seat: number): THREE.Object3D {
   const g = new THREE.Group();
@@ -153,6 +173,12 @@ export class Board3D {
   private shielded = new Set<number>();
   private shieldFx = new Map<number, { node: THREE.Sprite; map: THREE.Texture | null }>();
   private badges: (THREE.Texture | null)[] = [];
+  private boxModel: THREE.Object3D = placeholderBox();
+  private trapModel: THREE.Object3D | null = null;
+  private boxTiles: number[] = [];
+  private trapList: { tile: number; owner: Seat }[] = [];
+  private boxes = new THREE.Group();
+  private traps = new THREE.Group();
   private disposed = false;
   private diceTex: THREE.CanvasTexture[] = [];
   private diceHome = new THREE.Vector3(0, 0.55, 0);
@@ -187,6 +213,7 @@ export class Board3D {
     this.controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_ROTATE };
 
     this.scene.add(this.world);
+    this.world.add(this.boxes, this.traps);
     this.buildLights();
     this.buildBoard();
     this.dice.add(this.buildDice());
@@ -234,6 +261,10 @@ export class Board3D {
         this.world.add(model);
       }),
       apply(loadModel(ids.dice), (model) => { this.dice.clear(); this.dice.add(model); }),
+      ...(this.opts.items ? [
+        apply(loadModel(ids.itemBox), (model) => { this.boxModel = model; this.drawBoxes(); }),
+        apply(loadModel(ids.trap), (model) => { this.trapModel = model; this.drawTraps(); }),
+      ] : []),
       apply(loadTexture(ids.background), (t) => { t.mapping = THREE.EquirectangularReflectionMapping; this.scene.background = t; }),
       apply(loadSheet(ids.captureVfx), (sheet) => { this.captureSheet = sheet; }),
       apply(loadSheet(ids.skillVfx), (sheet) => { this.skillSheet = sheet; }),
@@ -471,6 +502,32 @@ export class Board3D {
     this.refreshShields();
   }
 
+  // ---------- hộp vật phẩm và bẫy ----------
+  setBoxes(tiles: number[]) {
+    this.boxTiles = tiles;
+    this.drawBoxes();
+  }
+  setTraps(list: { tile: number; owner: Seat }[]) {
+    this.trapList = list;
+    this.drawTraps();
+  }
+  private onTile(node: THREE.Object3D, tile: number): THREE.Object3D {
+    node.position.copy(worldOf(this.map.tiles[tile].pos, TILE_Y + 0.05));
+    return node;
+  }
+  private drawBoxes() {
+    this.boxes.clear();
+    for (const tile of this.boxTiles) {
+      const box = this.onTile(this.boxModel.clone(true), tile);
+      box.scale.setScalar(0.8);
+      this.boxes.add(box);
+    }
+  }
+  private drawTraps() {
+    this.traps.clear();
+    for (const { tile, owner } of this.trapList) this.traps.add(this.onTile(this.trapModel?.clone(true) ?? placeholderTrap(SEAT_HEX[owner]), tile));
+  }
+
   // ---------- kỹ năng ----------
   setShields(ids: number[]) {
     this.shielded = new Set(ids);
@@ -631,6 +688,7 @@ export class Board3D {
       const i = Math.floor(this.time * fps) % frames;
       for (const fx of this.shieldFx.values()) fx.map?.offset.set((i % cols) / cols, 1 - (Math.floor(i / cols) + 1) / rows);
     }
+    for (const box of this.boxes.children) box.rotation.y = this.time;
     // quân xoay về hướng đi, quân hợp lệ nhấp nhô
     for (const pv of this.pieces.values()) {
       const cur = pv.group.rotation.y;

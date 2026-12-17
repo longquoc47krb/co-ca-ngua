@@ -1,5 +1,6 @@
 import { getMap, tileIndex } from './map';
-import { apply, movablePieces, skillOption, targetProg } from './rules';
+import { ITEM_RULES, type AbilityDef } from '@ccn/content';
+import { apply, itemOptions, movablePieces, skillOption, targetProg } from './rules';
 import { isShielded } from './skills';
 import type { Action, MatchState, Seat } from './types';
 import type { Rng } from './rng';
@@ -58,7 +59,7 @@ export function chooseMove(state: MatchState, level: BotLevel, rng: Rng): number
 
 /** Trọng số của bot Vừa/Khó, chỉnh bằng `pnpm sim`. */
 const MEDIUM_NOISE = 0.1;
-const W = { home: 100, capture: 40, victim: 1, spawn: 40, lead: 0.3, risk: 2, keep: 10 };
+const W = { home: 100, capture: 40, victim: 1, spawn: 40, lead: 0.3, risk: 2, keep: 10, box: 15 };
 
 /**
  * Tổng giá trị kỳ vọng bị mất ở lượt tới: với từng đối thủ và từng mặt xúc xắc, quân nào của mình
@@ -117,7 +118,11 @@ function moveScore(state: MatchState, seat: Seat, pieceId: number, lossOf: Loss)
   let v = piece.prog * W.lead;
   if (to >= L) v += W.home;
   if (piece.prog === -1) v += W.spawn;
-  for (const e of res.events) if (e.type === 'captured') v += W.capture + e.fromProg * W.victim;
+  for (const e of res.events) {
+    if (e.type === 'captured') v += W.capture + e.fromProg * W.victim;
+    // nhặt được hộp; không quan tâm trong hộp có gì
+    if (e.type === 'item_gained' && state.inventory[seat].length < ITEM_RULES.capacity) v += W.box;
+  }
   if (res.events.some((e) => e.type === 'finished')) v += 10_000;
   if (res.state.status === 'playing') v -= lossOf(res.state, seat) * W.risk;
   return v;
@@ -126,48 +131,62 @@ function moveScore(state: MatchState, seat: Seat, pieceId: number, lossOf: Loss)
 const bestScore = (state: MatchState, seat: Seat, lossOf: Loss) =>
   state.turn.legal.reduce((best, id) => Math.max(best, moveScore(state, seat, id, lossOf)), -Infinity);
 
-/** Kỹ năng đáng dùng lúc này (theo ngưỡng `ai.min` trong content), hoặc null. */
-function chooseSkill(state: MatchState, level: BotLevel, rng: Rng): Action | null {
-  const option = skillOption(state);
-  if (!option || (level === 'easy' && rng() < 0.5)) return null;
+/** Kỹ năng hoặc vật phẩm đáng dùng lúc này (theo ngưỡng `ai.min` trong content), hoặc null. */
+function chooseAbility(state: MatchState, level: BotLevel, rng: Rng): Action | null {
+  const skill = skillOption(state);
+  const candidates = [
+    ...(skill ? [{ def: skill.skill as AbilityDef, targets: skill.targets, make: (target?: number): Action => ({ type: 'use_skill', target }) }] : []),
+    ...itemOptions(state).map((o) => ({ def: o.item as AbilityDef, targets: o.targets, make: (target?: number): Action => ({ type: 'use_item', slot: o.slot, target }) })),
+  ];
+  for (const c of candidates) {
+    if (level === 'easy' && rng() < 0.5) continue;
+    const action = judge(state, level, c.def, c.targets, c.make);
+    if (action) return action;
+  }
+  return null;
+}
+
+function judge(state: MatchState, level: BotLevel, def: AbilityDef, targets: number[] | null, make: (target?: number) => Action): Action | null {
   const seat = state.turn.seat;
   const lossOf = level === 'hard' ? expectedLoss : roughLoss;
-  const min = option.skill.ai.min;
-  const effect = option.skill.effects[0];
+  const min = def.ai.min;
+  const effect = def.effects[0];
 
   if (effect.op === 'reroll_die') {
-    if (state.turn.legal.length === 0) return { type: 'use_skill' };
+    if (state.turn.legal.length === 0) return make();
     // nước tốt nhất chẳng được gì hơn việc nhích quân: đổi mặt xúc xắc
     const gain = bestScore(state, seat, lossOf) - Math.max(...state.turn.legal.map((id) => state.pieces[id].prog * W.lead));
-    return (state.turn.dice as number) <= 3 && gain < min ? { type: 'use_skill' } : null;
+    return (state.turn.dice as number) <= 3 && gain < min ? make() : null;
   }
   if (effect.op === 'modify_die') {
-    const after = apply(state, { type: 'use_skill' }).state;
+    const after = apply(state, make()).state;
     const now = state.turn.legal.length ? bestScore(state, seat, lossOf) : -min;
-    return bestScore(after, seat, lossOf) - now >= min ? { type: 'use_skill' } : null;
+    return bestScore(after, seat, lossOf) - now >= min ? make() : null;
   }
 
-  // kỹ năng chọn mục tiêu: lấy mục tiêu lợi nhất
+  // có chọn mục tiêu: lấy mục tiêu lợi nhất
   let best: number | null = null, bestValue = min;
-  for (const target of option.targets ?? []) {
+  for (const target of targets ?? []) {
     let value: number;
     if (effect.op === 'shield') {
-      const after = apply(state, { type: 'use_skill', target }).state;
+      const after = apply(state, make(target)).state;
       value = lossOf(state, seat) - lossOf(after, seat);
+    } else if (effect.op === 'place_trap') {
+      value = opponentThreats(state, seat, state.pieces[target].prog); // càng nhiều quân đang bám theo càng dễ dính
     } else {
       const piece = state.pieces[target];
-      const after = apply(state, { type: 'use_skill', target }).state;
+      const after = apply(state, make(target)).state;
       value = piece.prog - after.pieces[target].prog + piece.prog / 2 + (lossOf(state, seat) - lossOf(after, seat));
     }
     if (value >= bestValue) { bestValue = value; best = target; }
   }
-  return best === null ? null : { type: 'use_skill', target: best };
+  return best === null ? null : make(best);
 }
 
-/** Hành động của bot ở bất kỳ pha nào: kỹ năng, tung, đi quân hoặc bỏ lượt. */
+/** Hành động của bot ở bất kỳ pha nào: kỹ năng, vật phẩm, tung, đi quân hoặc bỏ lượt. */
 export function chooseAction(state: MatchState, level: BotLevel, rng: Rng): Action {
-  const skill = chooseSkill(state, level, rng);
-  if (skill) return skill;
+  const ability = chooseAbility(state, level, rng);
+  if (ability) return ability;
   if (state.turn.phase === 'ROLL') return { type: 'roll' };
   if (state.turn.legal.length === 0) return { type: 'pass' };
   return { type: 'move', pieceId: chooseMove(state, level, rng) };

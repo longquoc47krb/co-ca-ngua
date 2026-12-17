@@ -127,6 +127,7 @@ export class Lobby {
         maxPlayers: Math.min(4, Math.max(2, opts.maxPlayers ?? 4)),
         stopOnFirstWinner: opts.stopOnFirstWinner ?? false,
         characters: opts.characters ?? false,
+        items: opts.items ?? false,
       },
       slots: [null, null, null, null],
       status: 'LOBBY',
@@ -215,6 +216,7 @@ export class Lobby {
     if (patch.isPrivate !== undefined) room.settings.isPrivate = patch.isPrivate;
     if (patch.stopOnFirstWinner !== undefined) room.settings.stopOnFirstWinner = patch.stopOnFirstWinner;
     if (patch.characters !== undefined) room.settings.characters = patch.characters;
+    if (patch.items !== undefined) room.settings.items = patch.items;
     for (const s of room.slots) if (s) s.ready = false;
     this.push(room);
   }
@@ -321,7 +323,8 @@ export class Lobby {
     room.rematch.clear();
     const match = new MatchRuntime(
       randomUUID(), room.id, seats, room.settings.rulePreset, room.settings.stopOnFirstWinner,
-      { toRoom: this.hooks.toRoom }, (r) => this.onMatchEnd(room, r), room.settings.mapId,
+      { toRoom: this.hooks.toRoom, toUser: (userId, event, payload) => this.hooks.toUser(userId, event, payload) },
+      (r) => this.onMatchEnd(room, r), room.settings.mapId, room.settings.items,
     );
     room.match = match;
     this.push(room);
@@ -334,7 +337,7 @@ export class Lobby {
     const players = r.seats.map((s) => ({ seat: s.seat, userId: s.userId, name: s.name, bot: s.kind === 'bot' }));
     this.store.addHistory({
       matchId: r.matchId, endedAt: Date.now(), rulePreset: r.preset, mapId: r.state.mapId, seed: r.seed,
-      engineVersion: ENGINE_VERSION, contentHash: contentHash(r.state.mapId, Object.values(r.state.characters)), characters: r.state.characters, config: r.config, seats: r.seats.map((s) => s.seat),
+      engineVersion: ENGINE_VERSION, contentHash: contentHash(r.state.mapId, Object.values(r.state.characters), r.state.itemsOn), characters: r.state.characters, items: r.state.itemsOn, config: r.config, seats: r.seats.map((s) => s.seat),
       players, ranking: r.ranking, turns: r.state.turnCount, reason: r.reason, actions: r.actions,
     });
     for (const s of r.seats) {

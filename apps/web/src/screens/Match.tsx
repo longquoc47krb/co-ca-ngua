@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { CHARACTERS, SKILLS, getMap, type Seat } from '@ccn/engine';
+import { CHARACTERS, ITEMS, SKILLS, getMap, type Seat } from '@ccn/engine';
 import { emit } from '../net';
 import { setBoard } from '../playback';
 import { pauseLocal, rematchLocal } from '../local';
-import { castSkill, leaveLocal, move, pass, roll, targetOf } from '../session';
+import { castSkill, leaveLocal, move, pass, playItem, roll, targetOf } from '../session';
 import { setSoundEnabled, sfx } from '../sound';
 import { canAct, mySeatOf, useGame } from '../store';
 import { preloadTheme } from '../assets';
@@ -17,12 +17,19 @@ const PHRASES = ['Ngựa nhà ai mà chậm thế?', 'Đá nhẹ thôi mà!', 'C
 
 /** Chạm một quân: lần đầu hiện đích, lần hai thì đi. */
 function pickPiece(board: Board3D, id: number) {
-  if (useGame.getState().targeting) { sfx.click(); void castSkill(id); return; }
+  const { targeting } = useGame.getState();
+  if (targeting !== null) { sfx.click(); void (targeting === 'skill' ? castSkill(id) : playItem(targeting, id)); return; }
   if (board.selectedPiece === id) { board.clearSelection(); sfx.click(); void move(id); return; }
   const t = targetOf(id);
   if (t === null) return;
   sfx.click();
   board.showGhost(id, t);
+}
+/** phím tắt cho từng ô trong túi */
+const ITEM_KEYS = ['KeyI', 'KeyO', 'KeyP', 'KeyL'];
+/** quân chọn được khi đang dùng kỹ năng/vật phẩm có mục tiêu */
+function targetsOf(turn: NonNullable<ReturnType<typeof useGame.getState>['turn']>, targeting: 'skill' | number): number[] {
+  return (targeting === 'skill' ? turn.skill?.targets : turn.itemOptions.find((o) => o.slot === targeting)?.targets) ?? [];
 }
 const typing = (e: KeyboardEvent) => e.target instanceof HTMLInputElement;
 
@@ -42,6 +49,7 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
       winMinStep: match.ruleConfig.winMinStep,
       mySeat,
       pieceAssets: Object.fromEntries(match.seats.flatMap((s) => (s.character ? [[s.seat, CHARACTERS[s.character].assets.sprite]] : []))),
+      items: match.items,
       onPick: (id) => pickPiece(boardRef.current!, id),
       onQuality: (low) => { useGame.setState({ lowQuality: low }); },
     });
@@ -57,14 +65,20 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
 
   useEffect(() => { boardRef.current?.setPieces(useGame.getState().pieces, activeSeats); }, [snap, activeSeats]);
   useEffect(() => { boardRef.current?.setShields(turn?.shields.map((x) => x.pieceId) ?? []); }, [turn, snap]);
+  // hộp và bẫy đổi sau khi hoạt ảnh chạy xong, để hộp không biến mất trước khi quân tới
+  useEffect(() => {
+    if (busy || !turn) return;
+    boardRef.current?.setBoxes(turn.boxes);
+    boardRef.current?.setTraps(turn.traps);
+  }, [turn, busy]);
 
   useEffect(() => {
     const b = boardRef.current; if (!b) return;
     b.setActiveSeat(turn?.seat ?? null);
     const mine = !busy && turn && canAct(useGame.getState(), turn.seat);
-    const ids = !mine ? [] : targeting ? turn!.skill?.targets ?? [] : turn!.phase === 'MOVE' ? turn!.legal : [];
+    const ids = !mine ? [] : targeting !== null ? targetsOf(turn!, targeting) : turn!.phase === 'MOVE' ? turn!.legal : [];
     b.setLegal(ids);
-    if (targeting || ids.length === 0) b.clearSelection();
+    if (targeting !== null || ids.length === 0) b.clearSelection();
   }, [turn, busy, mySeat, targeting]);
 
   // phím 1–4 chọn quân đi được (nhấn lần nữa để đi)
@@ -73,7 +87,7 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
       const st = useGame.getState();
       const t = st.turn;
       if (typing(e) || st.busy || !t || !canAct(st, t.seat)) return;
-      const list = st.targeting ? t.skill?.targets ?? [] : t.phase === 'MOVE' ? t.legal : [];
+      const list = st.targeting !== null ? targetsOf(t, st.targeting) : t.phase === 'MOVE' ? t.legal : [];
       const id = list[Number(e.key) - 1];
       if (id !== undefined && boardRef.current) pickPiece(boardRef.current, id);
     };
@@ -110,6 +124,7 @@ function PlayerCard({ seat, mySeat }: { seat: Seat; mySeat: Seat }) {
       <div className="pinfo">
         <b>{info.name}{seat === mySeat && !hotSeat ? ' (bạn)' : ''}</b>
         {character && <span className="muted" title={skill!.description}>{character.name} · {skill!.name}{cooldown ? ` (chờ ${cooldown})` : ''}</span>}
+        {match.items && !!turn?.itemCounts[seat] && <span className="muted">Túi: {turn.itemCounts[seat]} vật phẩm</span>}
         <span className="muted">{info.kind === 'bot' ? 'Máy' : status === 'offline' ? 'Mất kết nối' : status === 'bot' ? 'Máy giữ chỗ' : SEAT_NAME[seat]} · chuồng {yard} · đích {home}/4</span>
       </div>
       {secs !== null && <span className={`secs ${secs <= 5 ? 'low' : ''}`}>{secs}</span>}
@@ -134,9 +149,25 @@ function ActionBar() {
   const toggleSkill = () => {
     if (!skill) return;
     sfx.click();
-    if (turn!.skill!.targets) useGame.setState({ targeting: !targeting });
+    if (turn!.skill!.targets) useGame.setState({ targeting: targeting === 'skill' ? null : 'skill' });
     else void castSkill();
   };
+  // túi của người đang cầm máy; ẩn khi hot-seat không phải lượt người trên máy
+  const bag = turn && (mine || !hotSeat) ? turn.items : [];
+  const itemOption = (slot: number) => (mine && !busy ? turn!.itemOptions.find((o) => o.slot === slot) : undefined);
+  const toggleItem = (slot: number) => {
+    const option = itemOption(slot);
+    if (!option) return;
+    sfx.click();
+    if (option.targets) useGame.setState({ targeting: targeting === slot ? null : slot });
+    else void playItem(slot);
+  };
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { const slot = ITEM_KEYS.indexOf(e.code); if (slot >= 0 && !typing(e)) toggleItem(slot); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  });
+  const targetName = targeting === 'skill' ? skill?.name : targeting !== null ? ITEMS[bag[targeting]]?.name : '';
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.code === 'KeyK' && !typing(e)) toggleSkill(); };
     window.addEventListener('keydown', k);
@@ -150,12 +181,20 @@ function ActionBar() {
   return (
     <div className="actionbar">
       {skill && (
-        <button className={`btn skill ${targeting ? 'on' : ''}`} title={`${skill.description} (phím K)`} onClick={toggleSkill}>
-          <Icon from={THEME.assets.skillIcons} name={skill.presentation.icon} fallback={skill.presentation.fallback} /> {targeting ? 'Hủy chọn' : skill.name}
+        <button className={`btn skill ${targeting === 'skill' ? 'on' : ''}`} title={`${skill.description} (phím K)`} onClick={toggleSkill}>
+          <Icon from={THEME.assets.skillIcons} name={skill.presentation.icon} fallback={skill.presentation.fallback} /> {targeting === 'skill' ? 'Hủy chọn' : skill.name}
         </button>
       )}
-      {targeting ? (
-        <div className="hint-pill">Chạm quân đang nhấp nhô để dùng {skill?.name}</div>
+      {bag.map((id, slot) => {
+        const item = ITEMS[id];
+        return item && (
+          <button key={slot} className={`btn item ${targeting === slot ? 'on' : ''}`} disabled={!itemOption(slot)} title={`${item.description} (phím ${ITEM_KEYS[slot].slice(3)})`} onClick={() => toggleItem(slot)}>
+            <Icon from={THEME.assets.itemIcons} name={item.presentation.icon} fallback={item.presentation.fallback} /> {targeting === slot ? 'Hủy chọn' : item.name}
+          </button>
+        );
+      })}
+      {targeting !== null ? (
+        <div className="hint-pill">Chạm quân đang nhấp nhô để dùng {targetName}</div>
       ) : stuck ? (
         <button className="btn" onClick={() => pass()}>Không có nước đi — bỏ lượt</button>
       ) : canRoll ? (

@@ -58,9 +58,10 @@ export function setupSockets(io: Server, store: Store) {
 
     const room = lobby.attach(userId);
     if (room?.match && !room.match.ended) {
-      socket.emit('match:started', { ...room.match.meta(), view: room.match.snapshot().view });
-      socket.emit('match:snapshot', room.match.snapshot());
-      socket.emit('game:turn', room.match.turnInfo());
+      const me = room.match.seatOfUser(userId)?.seat ?? 'spectator';
+      socket.emit('match:started', { ...room.match.meta(), view: room.match.snapshot(me).view });
+      socket.emit('match:snapshot', room.match.snapshot(me));
+      socket.emit('game:turn', room.match.turnInfo(me));
     } else if (!room) {
       socket.emit('room:none', {});
     }
@@ -109,8 +110,9 @@ export function setupSockets(io: Server, store: Store) {
     on('match:resync', (d, ack) => {
       const room = lobby.roomOf(userId);
       if (!room?.match || room.match.id !== d.matchId) return ack({ ok: false, code: 'ROOM_NOT_FOUND', message: 'Không có trận này' });
-      ack({ ok: true, ...room.match.snapshot(), meta: room.match.meta() });
-      socket.emit('game:turn', room.match.turnInfo());
+      const me = room.match.seatOfUser(userId)?.seat ?? 'spectator';
+      ack({ ok: true, ...room.match.snapshot(me), meta: room.match.meta() });
+      socket.emit('game:turn', room.match.turnInfo(me));
     });
 
     on('chat:send', (d, ack) => {

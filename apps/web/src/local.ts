@@ -1,6 +1,6 @@
 // PvE và hot-seat không cần mạng: MatchController chạy ngay trong trình duyệt.
 import { chooseAction, makeRng, type Action, type BotLevel, type MatchState, type RulePreset, type Seat } from '@ccn/engine';
-import { MatchController, type MatchResult, type MatchSeat } from '@ccn/match';
+import { MatchController, type MatchResult, type MatchSeat, type Viewer } from '@ccn/match';
 import { onConnection, onEnded, onEvents, onMatchStarted, onTurn } from './feed';
 import { resetPlayback } from './playback';
 import { SPEED } from './speed';
@@ -11,6 +11,7 @@ export interface LocalConfig {
   players: { seat: Seat; player: LocalPlayer; name: string; character?: string }[];
   preset: RulePreset;
   stopOnFirstWinner: boolean;
+  items?: boolean;
 }
 
 let controller: MatchController | null = null;
@@ -45,8 +46,8 @@ function chooseBotAction(state: MatchState, level: BotLevel): Promise<Action> {
   return new Promise((resolve, reject) => {
     const id = ++requestNo;
     pending.set(id, { resolve, reject });
-    // không gửi trạng thái xúc xắc cho bot
-    botWorker().postMessage({ id, state: { ...state, rng: null }, level, seed: (botRng() * 2 ** 31) | 0 });
+    // `state` đã được MatchController che RNG, bẫy và túi đồ người khác
+    botWorker().postMessage({ id, state, level, seed: (botRng() * 2 ** 31) | 0 });
   });
 }
 
@@ -59,7 +60,19 @@ function toResult(r: MatchResult) {
   };
 }
 
-function receive(event: string, payload: any) {
+/**
+ * Cả máy dùng chung một màn hình: một người chơi thì theo ghế của họ; hot-seat thì theo người
+ * đang tới lượt, để bẫy và túi đồ của người khác không hiện ra.
+ */
+function localViewer(): Viewer {
+  const humans = lastConfig!.players.filter((p) => p.player === 'human').map((p) => p.seat);
+  if (humans.length === 1) return humans[0];
+  const turn = controller!.state.turn.seat;
+  return humans.includes(turn) ? turn : 'spectator';
+}
+
+function receive(event: string, shared: unknown, perViewer?: (viewer: Viewer) => unknown) {
+  const payload = (perViewer ? perViewer(localViewer()) : shared) as any;
   if (event === 'match:started') onMatchStarted(payload);
   else if (event === 'game:turn') onTurn(payload);
   else if (event === 'game:events') onEvents(payload);
@@ -80,7 +93,7 @@ export function startLocal(cfg: LocalConfig) {
     ui: { ...useGame.getState().ui, chatOpen: false, menuOpen: false },
   });
   controller = new MatchController({
-    id: `local-${++matchNo}`, seats, preset: cfg.preset, stopOnFirstWinner: cfg.stopOnFirstWinner,
+    id: `local-${++matchNo}`, seats, preset: cfg.preset, stopOnFirstWinner: cfg.stopOnFirstWinner, items: cfg.items,
     seed: randomHex(32), seedHash: '', botSeed: (Math.random() * 2 ** 31) | 0,
     emit: receive, onEnd: (r) => onEnded(toResult(r)), delay: (ms) => ms / SPEED, turnTimer: false, chooseBotAction,
   });

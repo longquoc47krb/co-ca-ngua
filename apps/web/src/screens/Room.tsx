@@ -105,6 +105,7 @@ export function Room() {
           <label className="check"><input type="checkbox" disabled={!isHost || checking} checked={room.settings.isPrivate} onChange={(e) => call('room:settings', { isPrivate: e.target.checked })} /> Phòng riêng (không hiện trong danh sách)</label>
           <label className="check"><input type="checkbox" disabled={!isHost || checking} checked={room.settings.stopOnFirstWinner} onChange={(e) => call('room:settings', { stopOnFirstWinner: e.target.checked })} /> Dừng khi có người thắng</label>
           <label className="check"><input type="checkbox" disabled={!isHost || checking} checked={room.settings.characters} onChange={(e) => call('room:settings', { characters: e.target.checked })} /> Nhân vật & kỹ năng</label>
+          <label className="check"><input type="checkbox" disabled={!isHost || checking} checked={room.settings.items} onChange={(e) => call('room:settings', { items: e.target.checked })} /> Vật phẩm</label>
           {!isHost && <p className="hint">Chỉ chủ phòng đổi được thiết lập.</p>}
 
           <h2>Trò chuyện</h2>

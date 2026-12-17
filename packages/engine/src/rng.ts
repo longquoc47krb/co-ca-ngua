@@ -55,6 +55,12 @@ export function randomInt(state: RngState, n: number): { value: number; state: R
   }
 }
 
+/** Khóa con độc lập (khối cuối của keystream, không lần tung nào dùng tới). */
+export function deriveState(state: RngState): RngState {
+  const words = chachaBlock(state.key, 0xffffffff);
+  return { key: Array.from(words.slice(0, 8), (w) => w.toString(16).padStart(8, '0')).join(''), counter: 0 };
+}
+
 export function rollDie(state: RngState): { value: number; state: RngState } {
   const r = randomInt(state, 6);
   return { value: 1 + r.value, state: r.state };

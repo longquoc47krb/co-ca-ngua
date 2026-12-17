@@ -1,7 +1,36 @@
-import type { MatchState, PlayerView, Seat } from './types';
+import { ITEMS } from '@ccn/content';
+import { seedState } from './rng';
+import type { GameEvent, MatchState, PlayerView, Seat } from './types';
 
-/** Góc nhìn công khai của một ghế. V1 không có thông tin ẩn nên chỉ bỏ trạng thái RNG. */
-export function viewFor(state: MatchState, viewer: Seat | 'spectator'): PlayerView {
-  const { rng: _rng, ...rest } = state;
-  return { ...rest, viewer };
+type Viewer = Seat | 'spectator';
+
+/** Che bẫy và túi đồ của người khác (vẫn giữ số món trong túi, là thông tin công khai). */
+function conceal<T extends Pick<MatchState, 'inventory' | 'traps'>>(state: T, viewer: Viewer): T {
+  return {
+    ...state,
+    inventory: Object.fromEntries(Object.entries(state.inventory).map(([seat, items]) => [seat, Number(seat) === viewer ? items : items.map(() => '')])),
+    traps: state.traps.filter((t) => t.owner === viewer),
+  };
+}
+
+export function viewFor(state: MatchState, viewer: Viewer): PlayerView {
+  const { rng: _rng, loot: _loot, ...rest } = state;
+  return { ...conceal(rest, viewer), viewer };
+}
+
+/** Trạng thái đưa cho bot: vẫn chạy thử được `apply`, nhưng không đoán được xúc xắc, hộp hay bẫy. */
+export function redactFor(state: MatchState, seat: Seat): MatchState {
+  return { ...conceal(state, seat), rng: seedState(0), loot: seedState(1) };
+}
+
+const isTrapItem = (id: string | null) => !!id && ITEMS[id]?.effects.some((e) => e.op === 'place_trap');
+
+/** Lọc sự kiện theo người xem, giữ nguyên số lượng và thứ tự. */
+export function filterEvents<E extends GameEvent>(events: E[], viewer: Viewer): E[] {
+  return events.map((e) => {
+    if (e.type === 'item_gained' && e.seat !== viewer) return { ...e, itemId: null };
+    if (e.type === 'item_used' && e.seat !== viewer && isTrapItem(e.itemId)) return { ...e, itemId: null, target: undefined };
+    if (e.type === 'trap_placed' && e.seat !== viewer) return { type: 'hidden', ...('seq' in e ? { seq: e.seq } : {}) } as unknown as E;
+    return e;
+  });
 }

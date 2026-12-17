@@ -1,4 +1,4 @@
-import { SKILLS, type Seat, type StampedEvent } from '@ccn/engine';
+import { ITEMS, SKILLS, type Seat, type StampedEvent } from '@ccn/engine';
 import type { Board3D } from './three/Board3D';
 import { sfx } from './sound';
 import { SPEED } from './speed';
@@ -115,6 +115,36 @@ async function handle(ev: StampedEvent, speed: number) {
       await sleep(1000 / speed);
       break;
     }
+    case 'item_gained': {
+      sfx.home();
+      const name = ev.itemId ? ITEMS[ev.itemId].name : 'một vật phẩm';
+      if (ev.itemId) banner(`${nameOf(ev.seat)} nhặt được ${name}`, 'good');
+      pushLog(`${nameOf(ev.seat)} nhặt được ${name}`);
+      await sleep(500 / speed);
+      break;
+    }
+    case 'item_used': {
+      const name = ev.itemId ? ITEMS[ev.itemId].name : 'một vật phẩm';
+      sfx.turn();
+      banner(`${nameOf(ev.seat)}: ${name}!`, 'good');
+      pushLog(`${nameOf(ev.seat)} dùng ${name}`);
+      board?.playSkill(ev.seat, ev.target, speed);
+      await sleep(600 / speed);
+      break;
+    }
+    case 'trap_placed': pushLog('Đã giấu bẫy'); break;
+    case 'trap_triggered': {
+      sfx.capture();
+      const blocked = ev.from === ev.to;
+      banner(blocked ? `${nameOf(ev.seat)} giẫm bẫy nhưng không sao` : `${nameOf(ev.seat)} giẫm bẫy!`, blocked ? 'info' : 'bad');
+      pushLog(`Quân của ${nameOf(ev.seat)} giẫm bẫy của ${nameOf(ev.owner)}${blocked ? '' : `, lùi ${ev.from - ev.to} ô`}`);
+      board?.playSkill(ev.owner, ev.pieceId, speed);
+      if (ev.path.length) { if (board) await board.animateMove(ev.pieceId, ev.path, speed); else await sleep(400 / speed); }
+      else await sleep(500 / speed);
+      if (gen === generation) setPiece(ev.pieceId, ev.to);
+      break;
+    }
+    case 'box_spawned': case 'hidden': break; // hộp vẽ theo trạng thái lượt
     case 'extra_turn': banner('Thêm lượt!', 'good'); pushLog(`${nameOf(ev.seat)} được tung tiếp`); await sleep(500 / speed); break;
     case 'triple_six': banner('Ba lần 6 — mất lượt', 'bad'); pushLog(`${nameOf(ev.seat)} tung 6 ba lần liên tiếp, mất lượt`); await sleep(900 / speed); break;
     case 'turn': {

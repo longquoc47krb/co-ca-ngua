@@ -1,0 +1,45 @@
+{
+  "rules": { "capacity": 2, "boxes": 2, "respawnTurns": 16 },
+  "items": {
+    "item.bua_ho_menh": {
+      "id": "item.bua_ho_menh",
+      "name": "Bùa Hộ Mệnh",
+      "description": "Trước khi tung: một quân của bạn không bị đá trong 1 vòng.",
+      "activation": { "phase": "pre_roll" },
+      "target": "own_piece",
+      "effects": [{ "op": "shield", "turns": 1 }],
+      "ai": { "min": 3 },
+      "presentation": { "icon": "amulet", "fallback": "🧿" }
+    },
+    "item.co_non": {
+      "id": "item.co_non",
+      "name": "Cỏ Non",
+      "description": "Sau khi tung: cộng 2 vào xúc xắc.",
+      "activation": { "phase": "post_roll" },
+      "target": "self",
+      "effects": [{ "op": "modify_die", "amount": 2 }],
+      "ai": { "min": 15 },
+      "presentation": { "icon": "grass", "fallback": "🌿" }
+    },
+    "item.phao_tep": {
+      "id": "item.phao_tep",
+      "name": "Pháo Tép",
+      "description": "Trước khi tung: đẩy một quân đối thủ lùi 3 ô.",
+      "activation": { "phase": "pre_roll" },
+      "target": "enemy_piece",
+      "effects": [{ "op": "move_by", "steps": -3 }],
+      "ai": { "min": 8 },
+      "presentation": { "icon": "firecracker", "fallback": "🧨" }
+    },
+    "item.bay_chong": {
+      "id": "item.bay_chong",
+      "name": "Bẫy Chông",
+      "description": "Trước khi tung: giấu bẫy tại ô một quân của bạn đang đứng. Đối thủ dừng ở đó bị lùi 6 ô.",
+      "activation": { "phase": "pre_roll" },
+      "target": "own_piece",
+      "effects": [{ "op": "place_trap", "back": 6 }],
+      "ai": { "min": 1 },
+      "presentation": { "icon": "trap", "fallback": "🪤" }
+    }
+  }
+}
