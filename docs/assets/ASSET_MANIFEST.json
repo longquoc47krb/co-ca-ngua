@@ -1,5 +1,5 @@
 {
-  "contractVersion": "1.1",
+  "contractVersion": "1.2",
   "updatedAt": "2026-12-17",
   "assets": [
     {
@@ -62,21 +62,21 @@
     },
     {
       "id": "ui.icon_atlas",
-      "version": 1,
+      "version": 2,
       "status": "READY",
       "type": "atlas",
       "files": [
         {
-          "path": "ui/icon_atlas/v1/icon_atlas.png",
           "role": "main",
-          "bytes": 9341,
-          "sha256": "03b18eb75620a033e44a0e4a7e8786a1b25bfe29d60d28814bddfbc3b57dd022"
+          "path": "ui/icon_atlas/v2/icon_atlas.png",
+          "bytes": 76836,
+          "sha256": "a5aef5efcf637742a13e0a6bbf5238a3329e6c93d409ee1811161362a4edb1fc"
         },
         {
-          "path": "ui/icon_atlas/v1/icon_atlas.json",
           "role": "atlas_data",
-          "bytes": 1107,
-          "sha256": "c8bc6bf58d5ab86e321fe29807a13838a561ef187fbeae46b3ce72ac81d68060"
+          "path": "ui/icon_atlas/v2/icon_atlas.json",
+          "bytes": 596,
+          "sha256": "6dd6ced44215ad0d0fa09d392b3180ab5ad7fb5ccc63aff3b225e380b5666449"
         }
       ],
       "meta": {
@@ -88,7 +88,7 @@
         ]
       },
       "updatedAt": "2026-12-17",
-      "notes": "Original procedural artwork."
+      "notes": "Original procedural artwork, bamboo series."
     },
     {
       "id": "ui.seat_emblem_atlas",
@@ -122,67 +122,73 @@
     },
     {
       "id": "board.san_dinh",
-      "version": 1,
+      "version": 2,
       "status": "READY",
       "type": "model",
       "files": [
         {
-          "path": "board/san_dinh/v1/san_dinh.glb",
           "role": "main",
-          "bytes": 70312,
-          "sha256": "e42c8ff40c54137cdc417989ab54944386bd9b03bf0ab9b815e400aecbbac51e"
+          "path": "board/san_dinh/v2/san_dinh.glb",
+          "bytes": 1377080,
+          "sha256": "7aba7cc010f08a04223524b860d6302bc4810bafffa72c2d2622f43d7f2b58fa"
         }
       ],
       "meta": {
-        "triangles": 906,
-        "origin": "tâm mặt trên tại (0,0,0)"
+        "triangles": 12740,
+        "origin": "tâm mặt trên tại (0,0,0)",
+        "materials": [
+          "natural"
+        ]
       },
       "updatedAt": "2026-12-17",
-      "notes": "Original procedural artwork."
+      "notes": "Original procedural artwork, bamboo series."
     },
     {
       "id": "prop.dice",
-      "version": 1,
+      "version": 2,
       "status": "READY",
       "type": "model",
       "files": [
         {
-          "path": "prop/dice/v1/dice.glb",
           "role": "main",
-          "bytes": 34300,
-          "sha256": "d39f9378d8ecc5ab508c7a50ddd56bf5de701e64171af82c8bdde139da685561"
+          "path": "prop/dice/v2/dice.glb",
+          "bytes": 112612,
+          "sha256": "20a0ffff54829a4b4edd2a7715e04a0b8d23b4a81cb3021bd102c45a8251c45d"
         }
       ],
       "meta": {
-        "triangles": 444,
-        "origin": "tâm khối"
+        "triangles": 1032,
+        "origin": "tâm khối",
+        "materials": [
+          "natural"
+        ]
       },
       "updatedAt": "2026-12-17",
-      "notes": "Original procedural artwork."
+      "notes": "Original procedural artwork, bamboo series."
     },
     {
       "id": "background.san_dinh",
-      "version": 1,
+      "version": 2,
       "status": "READY",
       "type": "image",
       "files": [
         {
-          "path": "background/san_dinh/v1/san_dinh.webp",
           "role": "main",
-          "bytes": 199546,
-          "sha256": "8896af60d82478d55e6a585e01176f13ec356805480c40284e1de239ee5b6846"
+          "path": "background/san_dinh/v2/san_dinh.webp",
+          "bytes": 757250,
+          "sha256": "1d8beaefb161cc7470dbe3b352042eadc39b9c08aed936c8cb22869578847e8f"
         }
       ],
       "meta": {
-        "width": 2048,
-        "height": 1024,
+        "width": 4096,
+        "height": 2048,
         "anchor": [
           0.5,
           0.5
         ]
       },
       "updatedAt": "2026-12-17",
-      "notes": "OpenAI ImageGen original panorama, blurred and seam matched."
+      "notes": "Original OpenAI ImageGen rice village, blurred and seam matched."
     },
     {
       "id": "vfx.capture",
@@ -282,23 +288,26 @@
     },
     {
       "id": "prop.item_box",
-      "version": 1,
+      "version": 2,
       "status": "READY",
       "type": "model",
       "files": [
         {
-          "path": "prop/item_box/v1/item_box.glb",
           "role": "main",
-          "bytes": 27604,
-          "sha256": "89bb284dff8a386268d33864789d68b4faee515566ed314dd7cda08405d5c39c"
+          "path": "prop/item_box/v2/item_box.glb",
+          "bytes": 51248,
+          "sha256": "ed9e633795f7453080632f6b76e28eab8cbedf39253bcd0fd5d99aeeeaf3ffb8"
         }
       ],
       "meta": {
-        "triangles": 352,
-        "origin": "tâm đáy"
+        "triangles": 464,
+        "origin": "tâm đáy",
+        "materials": [
+          "natural"
+        ]
       },
       "updatedAt": "2026-12-17",
-      "notes": "Original geometry. Idle rotation supplied by engine."
+      "notes": "Original procedural artwork, bamboo series."
     },
     {
       "id": "piece.horse.base",
@@ -329,6 +338,295 @@
       },
       "updatedAt": "2026-12-17",
       "notes": "OpenAI ImageGen adaptation of assets/source/horse.png. White mask covers scarf and pedestal enamel."
+    },
+    {
+      "id": "ui.skill_icon_atlas",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/skill_icon_atlas/v1/skill_icon_atlas.png",
+          "bytes": 45041,
+          "sha256": "ea96562fdf20b1f237483fbfef016dea8f8fbe3a22cb07e1ab0e78d1fb240bda"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/skill_icon_atlas/v1/skill_icon_atlas.json",
+          "bytes": 171,
+          "sha256": "f4423359a665b3b98c73a4eb54ba684e800ddf57b8742b9ba23ff1fa5bb398fe"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "Original procedural artwork, bamboo series."
+    },
+    {
+      "id": "ui.item_icon_atlas",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/item_icon_atlas/v1/item_icon_atlas.png",
+          "bytes": 62615,
+          "sha256": "35e902408417a725133d0cd6a4642e765be80ef28e3f8a28110fc60b477edb08"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/item_icon_atlas/v1/item_icon_atlas.json",
+          "bytes": 348,
+          "sha256": "8f923c9a9435f9908c13c6bb5cc39424efd1b03fca0dbdf2b205ce8b472af395"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "Original procedural artwork, bamboo series."
+    },
+    {
+      "id": "ui.emote_atlas",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/emote_atlas/v1/emote_atlas.png",
+          "bytes": 345678,
+          "sha256": "c9619a76b0b06050e25a5ce39783c9dfa532a2fb2c128a9d8d990b843634e3b4"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/emote_atlas/v1/emote_atlas.json",
+          "bytes": 334,
+          "sha256": "bdb0c4e036966cfda28f69af2ac6e4b70e294ff01252cd2c76f88698c4945094"
+        },
+        {
+          "role": "tint_mask",
+          "path": "ui/emote_atlas/v1/emote_atlas.mask.png",
+          "bytes": 16652,
+          "sha256": "59b61274caba5bf1a616df8ff5aede02f6656a2cd2b6d24bdf2a88edca76ea93"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "frameAnchor": [
+          0.5,
+          0.875
+        ]
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "Original OpenAI ImageGen horse emotes. Full-color frames on pawn. Optional scarf and base mask, see STYLE_GUIDE.md."
+    },
+    {
+      "id": "prop.tile_path",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/tile_path/v1/tile_path.glb",
+          "bytes": 12788,
+          "sha256": "ca2323364b81ae55524bc6f0a452ea71f662f1c256ff2af05ca2cb8a01863856"
+        }
+      ],
+      "meta": {
+        "triangles": 108,
+        "origin": "tâm đáy",
+        "materials": [
+          "natural"
+        ]
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "Original procedural artwork, bamboo series."
+    },
+    {
+      "id": "prop.tile_spawn",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/tile_spawn/v1/tile_spawn.glb",
+          "bytes": 15844,
+          "sha256": "370088c3448e565e6bd8ebe3135c6be0c2c4af810f6513cc725313f5de6aff59"
+        }
+      ],
+      "meta": {
+        "triangles": 128,
+        "origin": "tâm đáy",
+        "materials": [
+          "tint_primary",
+          "natural"
+        ]
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "Original procedural artwork, bamboo series."
+    },
+    {
+      "id": "prop.tile_gate",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/tile_gate/v1/tile_gate.glb",
+          "bytes": 15196,
+          "sha256": "9ecfd8b4e29ef61ca8440188461d169caa85fb056d38a115f833d84a64b0f53f"
+        }
+      ],
+      "meta": {
+        "triangles": 122,
+        "origin": "tâm đáy",
+        "materials": [
+          "tint_primary",
+          "natural"
+        ]
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "Original procedural artwork, bamboo series."
+    },
+    {
+      "id": "prop.tile_home",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/tile_home/v1/tile_home.glb",
+          "bytes": 12764,
+          "sha256": "dedb01fa4cdabc25e6c59e806ea68e0f6c67f39dd517f6cffa16902337884054"
+        }
+      ],
+      "meta": {
+        "triangles": 108,
+        "origin": "tâm đáy",
+        "materials": [
+          "tint_primary"
+        ]
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "Original procedural artwork, bamboo series."
+    },
+    {
+      "id": "prop.yard",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/yard/v1/yard.glb",
+          "bytes": 189496,
+          "sha256": "fe81c07911ff1c35a2022deb9a8d1bfefcd87900271aa265d99c3c9f8b57b855"
+        }
+      ],
+      "meta": {
+        "triangles": 1736,
+        "origin": "tâm đáy",
+        "materials": [
+          "natural",
+          "tint_primary"
+        ]
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "Original procedural artwork, bamboo series."
+    },
+    {
+      "id": "prop.center_emblem",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/center_emblem/v1/center_emblem.glb",
+          "bytes": 151260,
+          "sha256": "11d387153189f85cfb0767aebb36a2cbc2ca0823d6cff632618731585c6f0c13"
+        }
+      ],
+      "meta": {
+        "triangles": 1390,
+        "origin": "tâm đáy",
+        "materials": [
+          "natural"
+        ]
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "Original procedural artwork, bamboo series."
+    },
+    {
+      "id": "prop.corner_decor",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/corner_decor/v1/corner_decor.glb",
+          "bytes": 144544,
+          "sha256": "995073a75bdac9794db8ef0aedf442caa77d73d848989dc260974a854c3d462e"
+        }
+      ],
+      "meta": {
+        "triangles": 1320,
+        "origin": "tâm đáy",
+        "materials": [
+          "natural",
+          "tint_primary"
+        ]
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "Original procedural artwork, bamboo series."
+    },
+    {
+      "id": "prop.trap",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/trap/v1/trap.glb",
+          "bytes": 60748,
+          "sha256": "f225a12a822d0249d1ad7f4150de9a8eb2f591ba943407e72e417198e433fa7d"
+        }
+      ],
+      "meta": {
+        "triangles": 544,
+        "origin": "tâm đáy",
+        "materials": [
+          "natural",
+          "tint_primary"
+        ]
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "Original procedural artwork, bamboo series."
     }
   ]
 }
