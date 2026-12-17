@@ -27,14 +27,44 @@ export const ITEM_RULES: ItemRules = itemPack.rules;
 /** Mã thiếu hoặc lạ → undefined (mặc định). */
 export const findOutfit = (theme: ThemeDef, id?: string): OutfitDef | undefined => theme.outfits.find((o) => o.id === id);
 
+export interface SeatLook { color: string; name: string; ink: string; outfit?: string }
+
 /**
- * Hình quân của một ghế, theo thứ tự ưu tiên: áo khoác đã chọn, ngựa mặc định.
+ * Màu hiển thị của cả 4 ghế. Ghế đã chọn áo thì lấy màu áo; ghế còn lại giữ màu gốc,
+ * màu gốc trùng họ với một áo đã chọn thì nhường và lấy màu gốc còn trống.
+ */
+export function seatLooks(theme: ThemeDef, picks: readonly { seat: number; outfit?: string }[]): SeatLook[] {
+  const looks: SeatLook[] = [];
+  const taken = new Set<string>();
+  for (const { seat, outfit: id } of picks) {
+    const outfit = findOutfit(theme, id);
+    if (!outfit || taken.has(outfit.id)) continue;
+    taken.add(outfit.id);
+    const n = parseInt(outfit.color.slice(1), 16);
+    const light = 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 140;
+    looks[seat] = { color: outfit.color, name: outfit.name, ink: light ? '#3a2a00' : '#ffffff', outfit: outfit.id };
+  }
+  const used = new Set<number>();
+  const give = (seat: number, base: number) => {
+    const t = theme.seats[base];
+    if (looks[seat] || used.has(base) || taken.has(t.coat)) return;
+    used.add(base);
+    looks[seat] = { color: t.color, name: t.name, ink: t.patternInk };
+  };
+  // ghế đang chơi được giữ màu gốc trước, ghế trống lấy phần còn lại
+  const order = [...new Set([...picks.map((p) => p.seat), 0, 1, 2, 3])];
+  for (const seat of order) give(seat, seat);
+  for (const seat of order) for (let base = 0; base < 4; base++) give(seat, base);
+  return looks;
+}
+
+/**
+ * Hình quân của một ghế, theo thứ tự ưu tiên: áo khoác đã chọn, ngựa mặc định mang màu ghế.
  * Nơi vẽ dùng cái đầu tiên tải được. Nhân vật chỉ có chân dung, không đổi hình quân.
  */
-export function pieceSources(theme: ThemeDef, seat: number, outfitId?: string): { asset: string; color: string }[] {
-  const color = theme.seats[seat].color;
-  const outfit = findOutfit(theme, outfitId);
-  return [...(outfit ? [{ asset: outfit.asset, color: outfit.color }] : []), { asset: theme.assets.piece, color }];
+export function pieceSources(theme: ThemeDef, look: SeatLook): { asset: string; color: string }[] {
+  const outfit = findOutfit(theme, look.outfit);
+  return [...(outfit ? [{ asset: outfit.asset, color: look.color }] : []), { asset: theme.assets.piece, color: look.color }];
 }
 
 /** Dấu vân tay của dữ liệu ảnh hưởng tới luật (bản đồ; luật của trận đã nằm trong bản ghi). */

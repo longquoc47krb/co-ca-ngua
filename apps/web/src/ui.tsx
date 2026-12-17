@@ -2,7 +2,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { atlasCss } from '@ccn/assets';
 import { CHARACTERS } from '@ccn/engine';
 import { useAtlas, useImage, type Atlas } from './assets';
-import { SEAT_CSS, SEAT_NAME, SEAT_PATTERN, THEME } from './theme';
+import { useLooks } from './looks';
+import { SEAT_PATTERN, THEME } from './theme';
 
 export function Modal({ title, children, onClose, wide }: { title: string; children: ReactNode; onClose?: () => void; wide?: boolean }) {
   return (
@@ -56,18 +57,18 @@ export function Portrait({ id, size = 36 }: { id: string; size?: number }) {
 }
 
 export function SeatBadge({ seat, size = 22 }: { seat: number; size?: number }) {
-  const c = SEAT_CSS[seat];
-  const { patternInk: dark, emblem } = THEME.seats[seat];
+  const { color: c, ink: dark, name } = useLooks()[seat];
+  const { emblem } = THEME.seats[seat];
   const emblems = useAtlas(THEME.assets.emblems);
   if (emblems?.frames[emblem]) {
     return (
-      <span className="badge emblem" role="img" aria-label={`${SEAT_NAME[seat]} (${SEAT_PATTERN[seat]})`} style={{ width: size, height: size, background: c }}>
+      <span className="badge emblem" role="img" aria-label={`${name} (${SEAT_PATTERN[seat]})`} style={{ width: size, height: size, background: c }}>
         <AtlasMask sheet={emblems} frame={emblem} size={size * 0.68} color={dark} />
       </span>
     );
   }
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-label={`${SEAT_NAME[seat]} (${SEAT_PATTERN[seat]})`} className="badge">
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-label={`${name} (${SEAT_PATTERN[seat]})`} className="badge">
       <circle cx="12" cy="12" r="11" fill={c} stroke="rgba(0,0,0,.35)" />
       {seat === 0 && <path d="M6 6 L18 18 M18 6 L6 18" stroke={dark} strokeWidth="2.4" strokeLinecap="round" />}
       {seat === 1 && <g fill={dark}><circle cx="8" cy="9" r="2" /><circle cx="16" cy="9" r="2" /><circle cx="12" cy="16" r="2" /></g>}

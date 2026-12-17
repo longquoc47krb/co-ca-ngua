@@ -107,6 +107,7 @@ const outfits = () => [ga, gb].map((g) => lastRoom.seats.find((s: any) => s.pid 
 assert.equal((await emit(A, 'room:outfit', { outfitId: 'yellow' })).ok, true);
 assert.equal((await emit(B, 'room:outfit', { outfitId: 'khong_co' })).ok, true);
 assert.deepEqual(outfits(), ['yellow', undefined]);
+assert.equal((await emit(B, 'room:outfit', { outfitId: 'yellow' })).ok, false, 'hai người không trùng màu áo');
 assert.equal((await emit(B, 'room:outfit', { outfitId: 'sky' })).ok, true);
 assert.deepEqual(outfits(), ['yellow', 'sky'], 'đổi áo một người không đổi áo người khác');
 assert.equal((await emit(A, 'room:start')).ok, true);

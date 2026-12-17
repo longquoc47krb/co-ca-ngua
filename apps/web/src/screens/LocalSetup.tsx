@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { CHARACTERS, ITEMS, SKILLS, type RulePreset, type Seat } from '@ccn/engine';
+import { CHARACTERS, ITEMS, SKILLS, type RulePreset, type Seat, seatLooks } from '@ccn/engine';
 import { startLocal, type LocalPlayer } from '../local';
 import { saveOutfit, savedOutfit } from '../outfit';
 import { OutfitPicker } from '../OutfitPicker';
 import { useGame } from '../store';
-import { SEAT_NAME, THEME } from '../theme';
+import { Looks } from '../looks';
+import { THEME } from '../theme';
 import { DiceSelect, Icon, Portrait, PRESET_HELP, PRESET_LABEL, SeatBadge } from '../ui';
 
 type Choice = LocalPlayer | 'none';
@@ -27,6 +28,7 @@ export function LocalSetup() {
   const humanSeats = SEATS.filter((seat) => choices[seat] === 'human');
   const humans = choices.filter((c) => c === 'human').length;
   const players = choices.filter((c) => c !== 'none').length;
+  const looks = seatLooks(THEME, SEATS.filter((seat) => choices[seat] !== 'none').map((seat) => ({ seat, outfit: choices[seat] === 'human' ? outfits[humanSeats.indexOf(seat)] : undefined })));
   const problem = players < 2 ? 'Cần ít nhất 2 ghế có người chơi' : humans === 0 ? 'Cần ít nhất 1 người chơi' : null;
 
   const start = () => {
@@ -36,7 +38,7 @@ export function LocalSetup() {
       players: SEATS.flatMap((seat) => {
         const player = choices[seat];
         if (player === 'none') return [];
-        const name = player !== 'human' ? `${LABEL[player]} (${SEAT_NAME[seat]})`
+        const name = player !== 'human' ? `${LABEL[player]} (${looks[seat].name})`
           : humans > 1 ? `Người chơi ${++n}` : profile?.displayName ?? 'Bạn';
         const outfit = player === 'human' ? outfits[humanSeats.indexOf(seat)] : undefined;
         return [{ seat, player, name, outfit, character: skills ? characters[seat] : undefined }];
@@ -45,6 +47,7 @@ export function LocalSetup() {
   };
 
   return (
+    <Looks.Provider value={looks}>
     <div className="page narrow">
       <header className="topbar">
         <b>Chơi trên máy này</b>
@@ -58,12 +61,12 @@ export function LocalSetup() {
           {SEATS.map((seat) => (
             <li key={seat}>
               <SeatBadge seat={seat} />
-              <span className="grow">{SEAT_NAME[seat]}</span>
-              <select aria-label={`Ghế ${SEAT_NAME[seat]}`} value={choices[seat]} onChange={(e) => setChoices(choices.map((c, i) => (i === seat ? (e.target.value as Choice) : c)))}>
+              <span className="grow">{looks[seat].name}</span>
+              <select aria-label={`Ghế ${looks[seat].name}`} value={choices[seat]} onChange={(e) => setChoices(choices.map((c, i) => (i === seat ? (e.target.value as Choice) : c)))}>
                 {(Object.keys(LABEL) as Choice[]).map((k) => <option key={k} value={k}>{LABEL[k]}</option>)}
               </select>
               {skills && choices[seat] !== 'none' && (
-                <select aria-label={`Nhân vật ghế ${SEAT_NAME[seat]}`} title={SKILLS[CHARACTERS[characters[seat]].skill].description} value={characters[seat]} onChange={(e) => setCharacters(characters.map((c, i) => (i === seat ? e.target.value : c)))}>
+                <select aria-label={`Nhân vật ghế ${looks[seat].name}`} title={SKILLS[CHARACTERS[characters[seat]].skill].description} value={characters[seat]} onChange={(e) => setCharacters(characters.map((c, i) => (i === seat ? e.target.value : c)))}>
                   {Object.values(CHARACTERS).map((c) => <option key={c.id} value={c.id}>{c.name} · {SKILLS[c.skill].name}</option>)}
                 </select>
               )}
@@ -71,7 +74,7 @@ export function LocalSetup() {
           ))}
         </ul>
         {humanSeats.map((seat, i) => (
-          <OutfitPicker key={seat} seat={seat} title={humans > 1 ? `Người chơi ${i + 1}` : 'Ngựa của bạn'} value={outfits[i]}
+          <OutfitPicker key={seat} seat={seat} title={humans > 1 ? `Người chơi ${i + 1}` : 'Ngựa của bạn'} value={outfits[i]} taken={outfits.slice(0, humans).filter((_, j) => j !== i)}
             onChange={(id) => { saveOutfit(i, id); setOutfits(outfits.map((o, j) => (j === i ? id : o))); }} />
         ))}
         {skills && (
@@ -99,5 +102,6 @@ export function LocalSetup() {
         <button className="btn primary big" disabled={!!problem} onClick={start}>Bắt đầu</button>
       </section>
     </div>
+    </Looks.Provider>
   );
 }

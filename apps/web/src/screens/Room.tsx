@@ -1,3 +1,6 @@
+import { seatLooks } from '@ccn/engine';
+import { Looks } from '../looks';
+import { THEME } from '../theme';
 import { useRef, useState } from 'react';
 import { CHARACTERS, SKILLS } from '@ccn/engine';
 import { emit } from '../net';
@@ -25,9 +28,12 @@ export function Room() {
   const checking = room.status === 'READY_CHECK';
   const left = room.readyDeadline ? Math.max(0, Math.ceil((room.readyDeadline - now) / 1000)) : 0;
 
+  const looks = seatLooks(THEME, room.seats.filter((s) => s.kind));
+
   const send = async () => { const t = text.trim(); if (!t) return; setText(''); await call('chat:send', { text: t }); setTimeout(() => chatRef.current?.scrollTo(0, 1e6), 50); };
 
   return (
+    <Looks.Provider value={looks}>
     <div className="page">
       <header className="topbar">
         <div><b>{room.name}</b></div>
@@ -80,7 +86,7 @@ export function Room() {
           </ul>
 
           {mine && !checking && (
-            <OutfitPicker seat={mine.seat} title="Ngựa của bạn" value={mine.outfit ?? ''}
+            <OutfitPicker seat={mine.seat} title="Ngựa của bạn" value={mine.outfit ?? ''} taken={room.seats.filter((s) => s.seat !== mine.seat).map((s) => s.outfit)}
               onChange={(id) => { saveOutfit(0, id); void call('room:outfit', { outfitId: id }); }} />
           )}
 
@@ -129,5 +135,6 @@ export function Room() {
         </section>
       </div>
     </div>
+    </Looks.Provider>
   );
 }

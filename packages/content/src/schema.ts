@@ -55,7 +55,7 @@ const assetId = z.string().regex(/^(board|piece|character|prop|ui|vfx|background
 
 export const themeSchema = z.strictObject({
   id: z.string(),
-  seats: z.array(z.strictObject({ color: hex, name: z.string(), pattern: z.string(), emblem: z.string(), patternInk: hex })).length(4),
+  seats: z.array(z.strictObject({ color: hex, name: z.string(), pattern: z.string(), emblem: z.string(), patternInk: hex, coat: z.string() })).length(4),
   outfits: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9_]+$/).max(32), name: z.string(), color: hex, asset: assetId })),
   assets: z.strictObject({
     board: assetId, background: assetId, dice: assetId, piece: assetId, captureVfx: assetId, skillVfx: assetId, shieldVfx: assetId, skillIcons: assetId,

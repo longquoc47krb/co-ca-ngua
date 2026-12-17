@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { getMap, progPosition, tileIndex, type MapDef, type Seat } from '@ccn/engine';
-import { SEAT_CSS, THEME } from '../theme';
+import { getMap, progPosition, tileIndex, type MapDef, type Seat, type SeatLook } from '@ccn/engine';
+import { THEME } from '../theme';
 import { loadBadgeTexture, loadEmoteTextures, loadFrameTexture, loadModel, loadPieceTextures, loadSheet, loadTexture, type Sheet } from './loaders';
 
-const SEAT_HEX = SEAT_CSS.map((c) => new THREE.Color(c).getHex());
+/** màu ghế của bàn đang hiện (mỗi lúc chỉ có một bàn), đặt trong constructor */
+const SEAT_HEX = [0, 0, 0, 0];
 
 const K = 1.1; // khoảng cách giữa các ô (đơn vị thế giới)
 const BASE_SIZE = 13; // cỡ lưới mà model bàn được dựng theo
@@ -49,6 +50,8 @@ export interface BoardOptions {
   mapId: string;
   winMinStep: number;
   mySeat: Seat;
+  /** màu 4 ghế, theo áo người chơi chọn */
+  looks: SeatLook[];
   /** hình quân của mỗi ghế theo thứ tự ưu tiên; dùng cái đầu tiên tải được */
   pieceSources: Partial<Record<Seat, { asset: string; color: string }[]>>;
   /** trận có vật phẩm: nạp model hộp và bẫy */
@@ -220,6 +223,7 @@ export class Board3D {
   private shakeT = 0;
 
   constructor(private canvas: HTMLCanvasElement, private opts: BoardOptions) {
+    opts.looks.forEach((l, seat) => { SEAT_HEX[seat] = new THREE.Color(l.color).getHex(); });
     this.map = getMap(opts.mapId);
     this.grow = this.map.size / BASE_SIZE;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
@@ -287,7 +291,7 @@ export class Board3D {
     const sleep = apply(loadFrameTexture(ids.icons, 'sleep'), (t) => { this.sleepTex = t; this.refreshSleeping(); });
     // huy hiệu nạp trước để sprite quân nào cũng có
     await Promise.all(THEME.seats.map((s, seat) =>
-      apply(loadBadgeTexture(ids.emblems, s.emblem, s.color, s.patternInk), (t) => { this.badges[seat] = t; })));
+      apply(loadBadgeTexture(ids.emblems, s.emblem, this.opts.looks[seat].color, this.opts.looks[seat].ink), (t) => { this.badges[seat] = t; })));
     await Promise.all([
       ...parts, sleep,
       apply(loadModel(ids.board), (model) => {
@@ -305,7 +309,7 @@ export class Board3D {
       apply(loadSheet(ids.captureVfx), (sheet) => { this.captureSheet = sheet; }),
       apply(loadSheet(ids.skillVfx), (sheet) => { this.skillSheet = sheet; }),
       apply(loadSheet(ids.shieldVfx), (sheet) => { this.shieldSheet = sheet; this.refreshShields(); }),
-      ...SEAT_CSS.map((color, seat) =>
+      ...this.opts.looks.map((_, seat) =>
         apply((async () => {
           for (const source of this.opts.pieceSources[seat as Seat] ?? []) {
             const textures = await loadPieceTextures(source.asset, source.color);

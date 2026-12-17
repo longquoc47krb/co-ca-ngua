@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { CHARACTERS, ITEMS, SKILLS, getMap, pieceSources, type Seat } from '@ccn/engine';
+import { CHARACTERS, ITEMS, SKILLS, getMap, pieceSources, seatLooks, type Seat } from '@ccn/engine';
 import { emit } from '../net';
 import { setBoard } from '../playback';
 import { pauseLocal, rematchLocal } from '../local';
@@ -8,7 +8,8 @@ import { castSkill, chooseTarget, leaveLocal, move, pass, playItem, roll, target
 import { setSoundEnabled, sfx } from '../sound';
 import { activeDie, canAct, dieOf, movableNow, mySeatOf, useGame, type DieChoice } from '../store';
 import { preloadTheme } from '../assets';
-import { SEAT_CSS, SEAT_NAME, THEME } from '../theme';
+import { Looks, useLooks } from '../looks';
+import { THEME } from '../theme';
 import { Board3D } from '../three/Board3D';
 import { EMOTES, Emote, Icon, Modal, Portrait, SeatBadge, useNow } from '../ui';
 
@@ -53,12 +54,15 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
   }, [lastEmote]);
   const activeSeats = useMemo(() => match.seats.map((s) => s.seat), [match]);
 
+  const looks = useLooks();
+
   useEffect(() => {
     const b = new Board3D(ref.current!, {
       mapId: match.mapId,
       winMinStep: match.ruleConfig.winMinStep,
       mySeat,
-      pieceSources: Object.fromEntries(match.seats.map((s) => [s.seat, pieceSources(THEME, s.seat, s.outfit)])),
+      looks,
+      pieceSources: Object.fromEntries(match.seats.map((s) => [s.seat, pieceSources(THEME, looks[s.seat])])),
       items: match.items,
       onPick: (id) => pickPiece(boardRef.current!, id),
       onQuality: (low) => { useGame.setState({ lowQuality: low }); },
@@ -117,6 +121,7 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
 }
 
 function PlayerCard({ seat, mySeat }: { seat: Seat; mySeat: Seat }) {
+  const look = useLooks()[seat];
   const match = useGame((s) => s.match)!;
   const turn = useGame((s) => s.turn);
   const pieces = useGame((s) => s.pieces);
@@ -137,8 +142,8 @@ function PlayerCard({ seat, mySeat }: { seat: Seat; mySeat: Seat }) {
   const secs = active && turn?.deadline && !busy ? Math.max(0, Math.ceil((turn.deadline - now) / 1000)) : null;
   const status = conn ?? info.status;
   return (
-    <div className={`pcard ${active ? 'active' : ''} ${seat === mySeat && !hotSeat ? 'me' : ''}`} style={{ ['--c' as any]: SEAT_CSS[seat] }}>
-      <div className="ring" style={{ background: `conic-gradient(${SEAT_CSS[seat]} ${frac * 360}deg, rgba(255,255,255,.12) 0)` }}><div className="ring-in">{character ? <Portrait id={character.id} size={34} /> : <SeatBadge seat={seat} size={26} />}</div>
+    <div className={`pcard ${active ? 'active' : ''} ${seat === mySeat && !hotSeat ? 'me' : ''}`} style={{ ['--c' as any]: look.color }}>
+      <div className="ring" style={{ background: `conic-gradient(${look.color} ${frac * 360}deg, rgba(255,255,255,.12) 0)` }}><div className="ring-in">{character ? <Portrait id={character.id} size={34} /> : <SeatBadge seat={seat} size={26} />}</div>
         {/* có chân dung thì huy hiệu ghế thu nhỏ ở góc, vẫn nhận ra ghế bằng họa tiết */}
         {character && <span className="ring-badge"><SeatBadge seat={seat} size={18} /></span>}
       </div>
@@ -146,7 +151,7 @@ function PlayerCard({ seat, mySeat }: { seat: Seat; mySeat: Seat }) {
         <b>{info.name}{seat === mySeat && !hotSeat ? ' (bạn)' : ''}</b>
         {character && <span className="muted" title={skill!.description}>{character.name} · {skill!.name}{cooldown ? ` (chờ ${cooldown})` : ''}</span>}
         {match.items && !!turn?.itemCounts[seat] && <span className="muted">Túi: {turn.itemCounts[seat]} vật phẩm</span>}
-        <span className="muted">{info.kind === 'bot' ? 'Máy' : status === 'offline' ? 'Mất kết nối' : status === 'bot' ? 'Máy giữ chỗ' : SEAT_NAME[seat]} · chuồng {yard} · đích {home}/4</span>
+        <span className="muted">{info.kind === 'bot' ? 'Máy' : status === 'offline' ? 'Mất kết nối' : status === 'bot' ? 'Máy giữ chỗ' : look.name} · chuồng {yard} · đích {home}/4</span>
       </div>
       {secs !== null && <span className={`secs ${secs <= 5 ? 'low' : ''}`}>{secs}</span>}
       {emotes.map((e) => <div className="bubble" key={e.id}>{e.emoteId < 8 ? <Emote id={e.emoteId} /> : PHRASES[e.emoteId - 8]}</div>)}
@@ -263,13 +268,14 @@ function ActionBar() {
 }
 
 function Result({ mySeat }: { mySeat: Seat }) {
+  const looks = useLooks();
   const result = useGame((s) => s.result)!;
   const match = useGame((s) => s.match)!;
   const now = useNow(500);
   const [voted, setVoted] = useState(false);
   const local = useGame((s) => !!s.localSeats);
   const hotSeat = useGame((s) => (s.localSeats?.length ?? 0) > 1);
-  const nameOf = (seat: number) => match.seats.find((s) => s.seat === seat)?.name ?? SEAT_NAME[seat];
+  const nameOf = (seat: number) => match.seats.find((s) => s.seat === seat)?.name ?? looks[seat].name;
   const myRank = result.ranking.indexOf(mySeat) + 1;
   useEffect(() => { if (myRank === 1 || hotSeat) sfx.win(); }, [myRank, hotSeat]);
   const secs = Math.max(0, Math.ceil((result.closesAt - now) / 1000));
@@ -321,6 +327,7 @@ export function Match() {
   const low = useGame((s) => s.lowQuality);
   const [text, setText] = useState('');
   const mySeat = mySeatOf({ profile, match, room, localSeats });
+  const looks = useMemo(() => seatLooks(THEME, match?.seats ?? []), [match]);
   useEffect(() => setSoundEnabled(ui.sound), [ui.sound]);
   useEffect(() => { void preloadTheme(); }, []);
   // mở menu khi chơi offline thì trận dừng lại
@@ -331,6 +338,7 @@ export function Match() {
   const order = [...match.seats.map((s) => s.seat)].sort((a, b) => ((a - mySeat + 4) % 4) - ((b - mySeat + 4) % 4));
 
   return (
+    <Looks.Provider value={looks}>
     <div className="match">
       <BoardCanvas key={match.matchId} mySeat={mySeat} />
       <div className="players">{order.map((s) => <PlayerCard key={s} seat={s} mySeat={mySeat} />)}</div>
@@ -353,7 +361,7 @@ export function Match() {
         <aside className="chatdrawer">
           <div className="emotes">{EMOTES.map(([frame, label], i) => <button key={frame} title={label} onClick={() => emit('emote:send', { emoteId: i })}><Emote id={i} /></button>)}</div>
           <div className="phrases">{PHRASES.map((p, i) => <button key={i} onClick={() => emit('emote:send', { emoteId: 8 + i })}>{p}</button>)}</div>
-          <div className="chatlog">{chat.map((m, i) => <div key={i}><b style={{ color: m.seat !== null ? SEAT_CSS[m.seat] : undefined }}>{m.name}:</b> {m.text}</div>)}</div>
+          <div className="chatlog">{chat.map((m, i) => <div key={i}><b style={{ color: m.seat !== null ? looks[m.seat].color : undefined }}>{m.name}:</b> {m.text}</div>)}</div>
           <div className="row"><input value={text} maxLength={120} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="Nhắn gì đó…" /><button className="btn" onClick={send}>Gửi</button></div>
         </aside>
       )}
@@ -370,5 +378,6 @@ export function Match() {
       {result && <Result mySeat={mySeat} />}
       {!local && room?.status === 'CLOSED' && !result && <div className="hint-pill endhint">Trận đã kết thúc…</div>}
     </div>
+    </Looks.Provider>
   );
 }

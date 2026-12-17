@@ -1,10 +1,10 @@
 {
   "id": "san-dinh",
   "seats": [
-    { "color": "#e0453a", "name": "Đỏ", "pattern": "vạch chéo", "emblem": "stripes", "patternInk": "#ffffff" },
-    { "color": "#3b7de0", "name": "Xanh dương", "pattern": "chấm", "emblem": "dots", "patternInk": "#ffffff" },
-    { "color": "#f2b632", "name": "Vàng", "pattern": "sao", "emblem": "star", "patternInk": "#3a2a00" },
-    { "color": "#3fae5a", "name": "Xanh lá", "pattern": "lá", "emblem": "leaf", "patternInk": "#ffffff" }
+    { "color": "#e0453a", "name": "Đỏ", "pattern": "vạch chéo", "emblem": "stripes", "patternInk": "#ffffff", "coat": "red" },
+    { "color": "#3b7de0", "name": "Xanh dương", "pattern": "chấm", "emblem": "dots", "patternInk": "#ffffff", "coat": "sky" },
+    { "color": "#f2b632", "name": "Vàng", "pattern": "sao", "emblem": "star", "patternInk": "#3a2a00", "coat": "yellow" },
+    { "color": "#3fae5a", "name": "Xanh lá", "pattern": "lá", "emblem": "leaf", "patternInk": "#ffffff", "coat": "green" }
   ],
   "outfits": [
     { "id": "teal", "name": "Xanh ngọc", "color": "#12CDBA", "asset": "piece.horse.courier_teal" },

@@ -242,7 +242,10 @@ export class Lobby {
     if (room.status !== 'LOBBY') throw new LobbyError('ROOM_BUSY', 'Chỉ làm được khi phòng ở sảnh chờ');
     const slot = room.slots.find((s) => s?.userId === userId);
     if (!slot) return;
-    slot.outfit = findOutfit(THEMES['san-dinh'], outfitId)?.id;
+    const outfit = findOutfit(THEMES['san-dinh'], outfitId)?.id;
+    // áo quyết định màu người chơi nên không cho trùng
+    if (outfit && room.slots.some((s) => s && s !== slot && s.outfit === outfit)) throw new LobbyError('ILLEGAL_ACTION', 'Màu áo này đã có người chọn');
+    slot.outfit = outfit;
     this.push(room);
   }
 
