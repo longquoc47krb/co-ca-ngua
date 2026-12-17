@@ -51,8 +51,13 @@ export interface MapDef {
 }
 
 /** Áo khoác của ngựa cơ bản: chỉ đổi hình, không đổi luật. `color` tô vùng mask (thân áo + men đế). */
+/** Đặt lớp nét mặt dùng chung lên sprite 512: điểm (px, py) rơi vào (x + px·scale, y + py·scale). */
+export interface FaceFit { x: number; y: number; scale: number }
+
 export interface OutfitDef {
   id: string;
+  /** đầu ngựa lệch so với đầu chuẩn; bỏ trống = đúng chuẩn */
+  face?: FaceFit;
   name: string;
   color: string;
   asset: string;
@@ -62,8 +67,10 @@ export interface ThemeDef {
   id: string;
   seats: { color: string; name: string; pattern: string; emblem: string; patternInk: string; coat: string }[];
   outfits: OutfitDef[];
+  /** vị trí đầu của ngựa mặc định */
+  baseFace: FaceFit;
   /** vai trò hiển thị → Asset ID */
-  assets: Record<'board' | 'background' | 'dice' | 'piece' | 'captureVfx' | 'skillVfx' | 'shieldVfx' | 'skillIcons' | 'itemIcons' | 'emotes' | 'itemBox' | 'trap' | 'tilePath' | 'tileSpawn' | 'tileGate' | 'tileHome' | 'yard' | 'centerEmblem' | 'cornerDecor' | 'logo' | 'icons' | 'emblems' | 'appIcon', string>;
+  assets: Record<'board' | 'background' | 'dice' | 'piece' | 'captureVfx' | 'skillVfx' | 'shieldVfx' | 'skillIcons' | 'itemIcons' | 'emotes' | 'emoteOverlay' | 'itemBox' | 'trap' | 'tilePath' | 'tileSpawn' | 'tileGate' | 'tileHome' | 'yard' | 'centerEmblem' | 'cornerDecor' | 'logo' | 'icons' | 'emblems' | 'appIcon', string>;
 }
 
 export type SkillOp =

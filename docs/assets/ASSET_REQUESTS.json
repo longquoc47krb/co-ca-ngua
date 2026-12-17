@@ -1,6 +1,6 @@
 {
   "contractVersion": "1.2",
-  "updatedAt": "2026-12-17",
+  "updatedAt": "2026-12-18",
   "requests": [
     {
       "id": "ui.app_icon",
@@ -1129,6 +1129,32 @@
         "Phân biệt được cả tám người ở 36px"
       ],
       "status": "INTEGRATED"
+    },
+    {
+      "id": "piece.horse.emote_overlay",
+      "category": "piece",
+      "description": "Một bộ lớp nét mặt dùng chung cho mọi ngựa (mặc định và 10 áo khoác): laugh, joy, cool, angry, cry, thumbs_up, fire, horse. Chỉ vẽ đầu, tay và hiệu ứng; game ghép lên sprite quân đang dùng.",
+      "visualReference": "Đầu chuẩn là đầu của piece.horse.courier_teal v1; nét diễn theo ui.emote_atlas v1. Xem docs/assets/CODEX_PROMPT_EMOTES.md.",
+      "format": "png + atlas JSON",
+      "resolution": "1024x1024 (ô 256x256, lưới 4x4)",
+      "aspectRatio": "n/a",
+      "cameraAngle": "cùng hướng 3/4 quay phải với sprite quân",
+      "anchor": "[0.5, 0.875] trong mỗi ô (tâm đế, như sprite quân)",
+      "animation": "không",
+      "colorCustomization": "không: lớp này không chứa áo hay đế",
+      "budget": {
+        "maxBytes": 1048576
+      },
+      "priority": "P2",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Frame trước: laugh, joy, cool, angry, cry, thumbs_up, fire, horse; frame sau (tùy chọn) cùng tên thêm _back",
+        "Ô 256 ứng đúng sprite courier 512 thu một nửa; đầu khớp vị trí, phủ kín mặt cũ",
+        "Không vẽ thân, áo, đế; đầu và cổ không xuống dưới y = 112 của ô, mép cổ làm mờ 2–4 px",
+        "Ghép lên teal, yellow và horse.base đều không lộ mắt, mõm hay tai cũ",
+        "Nền trong suốt; đọc được ở 64px; lật ngang vẫn đúng"
+      ],
+      "status": "REQUESTED"
     }
   ]
 }

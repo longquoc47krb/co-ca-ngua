@@ -6,7 +6,7 @@ import characters from '../packs/characters.json';
 import rulesets from '../packs/rulesets.json';
 import sanDinhTheme from '../packs/theme.san-dinh.json';
 import skills from '../packs/skills.json';
-import type { CharacterDef, ItemDef, ItemRules, MapDef, OutfitDef, RuleConfig, RulePreset, SkillDef, ThemeDef } from './types';
+import type { CharacterDef, ItemDef, ItemRules, MapDef, OutfitDef, RuleConfig, RulePreset, SkillDef, ThemeDef, FaceFit } from './types';
 
 export * from './types';
 
@@ -62,9 +62,9 @@ export function seatLooks(theme: ThemeDef, picks: readonly { seat: number; outfi
  * Hình quân của một ghế, theo thứ tự ưu tiên: áo khoác đã chọn, ngựa mặc định mang màu ghế.
  * Nơi vẽ dùng cái đầu tiên tải được. Nhân vật chỉ có chân dung, không đổi hình quân.
  */
-export function pieceSources(theme: ThemeDef, look: SeatLook): { asset: string; color: string }[] {
+export function pieceSources(theme: ThemeDef, look: SeatLook): { asset: string; color: string; face: FaceFit }[] {
   const outfit = findOutfit(theme, look.outfit);
-  return [...(outfit ? [{ asset: outfit.asset, color: look.color }] : []), { asset: theme.assets.piece, color: look.color }];
+  return [...(outfit ? [{ asset: outfit.asset, color: look.color, face: outfit.face ?? { x: 0, y: 0, scale: 1 } }] : []), { asset: theme.assets.piece, color: look.color, face: theme.baseFace }];
 }
 
 /** Dấu vân tay của dữ liệu ảnh hưởng tới luật (bản đồ; luật của trận đã nằm trong bản ghi). */

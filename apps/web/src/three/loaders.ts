@@ -1,5 +1,6 @@
 // Giải mã asset thành đối tượng three.js. Trả null khi chưa có asset → Board3D giữ placeholder.
 import type { LoadedFiles } from '@ccn/assets';
+import type { FaceFit } from '@ccn/engine';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { assets, assetsReady, atlas, imageUrl } from '../assets';
@@ -72,6 +73,34 @@ export async function loadEmoteTextures(id: string, color: string): Promise<Part
     }
     return out;
   }, `emote:${color}`);
+}
+
+/**
+ * Lớp nét mặt dùng chung ghép lên sprite của bất kỳ con ngựa nào đã tô màu.
+ * Mỗi nét: khung `<tên>_back` (tùy chọn) nằm sau sprite, khung `<tên>` nằm trước.
+ */
+export async function loadSharedEmoteTextures(overlayId: string, pieceId: string, color: string, face: FaceFit): Promise<Partial<Record<string, [THREE.Texture, THREE.Texture]>> | null> {
+  const sheet = await atlas(overlayId);
+  if (!sheet) return null;
+  const overlay = await assets.load(overlayId, (f: LoadedFiles) => createImageBitmap(new Blob([f.bytes('main')])), 'bitmap');
+  if (!overlay) return null;
+  return assets.load(pieceId, async (f: LoadedFiles) => {
+    const piece = await tintedCanvas(f.bytes('main'), f.bytes('tint_mask'), color);
+    const out: Partial<Record<string, [THREE.Texture, THREE.Texture]>> = {};
+    for (const name of EMOTE_FRAMES) {
+      if (!sheet.frames[name]) continue;
+      const canvas = document.createElement('canvas'); canvas.width = piece.width; canvas.height = piece.height;
+      const g = canvas.getContext('2d')!;
+      const layer = (r: (typeof sheet.frames)[string] | undefined) => {
+        if (r) g.drawImage(overlay, r.x, r.y, r.w, r.h, face.x, face.y, piece.width * face.scale, piece.height * face.scale);
+      };
+      layer(sheet.frames[`${name}_back`]);
+      g.drawImage(piece, 0, 0);
+      layer(sheet.frames[name]);
+      out[name] = mirrored(canvas);
+    }
+    return out;
+  }, `shared-emote:${color}`);
 }
 
 /** Một khung của atlas đơn sắc (trắng) làm texture. */

@@ -38,7 +38,7 @@ describe('content pack', () => {
     for (const outfit of [undefined, '', 'khong_co']) {
       const look = seatLooks(theme, [{ seat: 2, outfit }])[2];
       expect(look).toEqual({ color: theme.seats[2].color, name: theme.seats[2].name, ink: theme.seats[2].patternInk });
-      expect(pieceSources(theme, look)).toEqual([{ asset: theme.assets.piece, color: theme.seats[2].color }]);
+      expect(pieceSources(theme, look)).toEqual([{ asset: theme.assets.piece, color: theme.seats[2].color, face: theme.baseFace }]);
     }
   });
 

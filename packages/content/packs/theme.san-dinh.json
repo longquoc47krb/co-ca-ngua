@@ -10,7 +10,7 @@
     { "id": "teal", "name": "Xanh ngọc", "color": "#12CDBA", "asset": "piece.horse.courier_teal" },
     { "id": "green", "name": "Xanh lá", "color": "#009447", "asset": "piece.horse.courier_green" },
     { "id": "orange", "name": "Cam đỏ", "color": "#FF531D", "asset": "piece.horse.courier_orange" },
-    { "id": "yellow", "name": "Vàng", "color": "#FFCE00", "asset": "piece.horse.courier_yellow" },
+    { "id": "yellow", "name": "Vàng", "color": "#FFCE00", "asset": "piece.horse.courier_yellow", "face": { "x": 25, "y": 9, "scale": 0.89 } },
     { "id": "violet", "name": "Tím", "color": "#AD58F5", "asset": "piece.horse.courier_violet" },
     { "id": "pink", "name": "Hồng", "color": "#FF72B0", "asset": "piece.horse.courier_pink" },
     { "id": "red", "name": "Đỏ ruby", "color": "#DF1538", "asset": "piece.horse.courier_red" },
@@ -18,6 +18,7 @@
     { "id": "lime", "name": "Xanh chanh", "color": "#BAE800", "asset": "piece.horse.courier_lime" },
     { "id": "graphite", "name": "Đen than", "color": "#303139", "asset": "piece.horse.courier_graphite" }
   ],
+  "baseFace": { "x": 6, "y": 5, "scale": 1.02 },
   "assets": {
     "board": "board.san_dinh",
     "background": "background.san_dinh",
@@ -29,6 +30,7 @@
     "skillIcons": "ui.skill_icon_atlas",
     "itemIcons": "ui.item_icon_atlas",
     "emotes": "ui.emote_atlas",
+    "emoteOverlay": "piece.horse.emote_overlay",
     "itemBox": "prop.item_box",
     "trap": "prop.trap",
     "tilePath": "prop.tile_path",

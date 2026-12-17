@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { getMap, progPosition, tileIndex, type MapDef, type Seat, type SeatLook } from '@ccn/engine';
+import { getMap, progPosition, tileIndex, type FaceFit, type MapDef, type Seat, type SeatLook } from '@ccn/engine';
 import { THEME } from '../theme';
-import { loadBadgeTexture, loadEmoteTextures, loadFrameTexture, loadModel, loadPieceTextures, loadSheet, loadTexture, type Sheet } from './loaders';
+import { loadBadgeTexture, loadEmoteTextures, loadFrameTexture, loadModel, loadPieceTextures, loadSharedEmoteTextures, loadSheet, loadTexture, type Sheet } from './loaders';
 
 /** màu ghế của bàn đang hiện (mỗi lúc chỉ có một bàn), đặt trong constructor */
 const SEAT_HEX = [0, 0, 0, 0];
@@ -23,7 +23,6 @@ interface PieceView {
   mood?: { textures: [THREE.Texture, THREE.Texture]; until: number };
 }
 const SPRITE_SIZE = 1.25; // canvas 512 cho quân cao ~1 đơn vị
-const BASE_PIECE = 'piece.horse.base'; // bộ biểu cảm vẽ cho quân này
 export type Mood = 'laugh' | 'joy' | 'cool' | 'angry' | 'cry' | 'thumbs_up' | 'fire' | 'horse';
 /** Phần bàn cờ có model riêng; chưa có model thì giữ hình dựng sẵn. */
 type Part = 'path' | 'spawn' | 'gate' | 'home' | 'yard' | 'center' | 'corner';
@@ -53,7 +52,7 @@ export interface BoardOptions {
   /** màu 4 ghế, theo áo người chơi chọn */
   looks: SeatLook[];
   /** hình quân của mỗi ghế theo thứ tự ưu tiên; dùng cái đầu tiên tải được */
-  pieceSources: Partial<Record<Seat, { asset: string; color: string }[]>>;
+  pieceSources: Partial<Record<Seat, { asset: string; color: string; face: FaceFit }[]>>;
   /** trận có vật phẩm: nạp model hộp và bẫy */
   items?: boolean;
   onPick: (pieceId: number) => void;
@@ -314,7 +313,9 @@ export class Board3D {
           for (const source of this.opts.pieceSources[seat as Seat] ?? []) {
             const textures = await loadPieceTextures(source.asset, source.color);
             if (!textures) continue;
-            if (source.asset === BASE_PIECE) this.emotes[seat] = await loadEmoteTextures(ids.emotes, source.color);
+            // lớp nét mặt dùng chung cho mọi ngựa; chưa có ảnh thì chỉ ngựa mặc định còn đổi nét theo atlas cũ
+            this.emotes[seat] = await loadSharedEmoteTextures(ids.emoteOverlay, source.asset, source.color, source.face)
+              ?? (source.asset === ids.piece ? await loadEmoteTextures(ids.emotes, source.color) : null);
             return textures;
           }
           return null;

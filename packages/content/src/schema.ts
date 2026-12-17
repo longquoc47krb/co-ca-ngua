@@ -53,13 +53,16 @@ export const mapSchema = z
 const hex = z.string().regex(/^#[0-9a-f]{6}$/i);
 const assetId = z.string().regex(/^(board|piece|character|prop|ui|vfx|background|audio)(\.[a-z0-9_]+)+$/);
 
+const faceFit = z.strictObject({ x: z.number(), y: z.number(), scale: z.number().positive() });
+
 export const themeSchema = z.strictObject({
   id: z.string(),
   seats: z.array(z.strictObject({ color: hex, name: z.string(), pattern: z.string(), emblem: z.string(), patternInk: hex, coat: z.string() })).length(4),
-  outfits: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9_]+$/).max(32), name: z.string(), color: hex, asset: assetId })),
+  outfits: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9_]+$/).max(32), name: z.string(), color: hex, asset: assetId, face: faceFit.optional() })),
+  baseFace: faceFit,
   assets: z.strictObject({
     board: assetId, background: assetId, dice: assetId, piece: assetId, captureVfx: assetId, skillVfx: assetId, shieldVfx: assetId, skillIcons: assetId,
-    itemIcons: assetId, emotes: assetId, itemBox: assetId, trap: assetId,
+    itemIcons: assetId, emotes: assetId, emoteOverlay: assetId, itemBox: assetId, trap: assetId,
     tilePath: assetId, tileSpawn: assetId, tileGate: assetId, tileHome: assetId, yard: assetId, centerEmblem: assetId, cornerDecor: assetId,
     logo: assetId, icons: assetId, emblems: assetId, appIcon: assetId,
   }),

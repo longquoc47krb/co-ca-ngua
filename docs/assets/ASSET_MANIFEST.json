@@ -1139,6 +1139,38 @@
       },
       "updatedAt": "2026-12-18",
       "notes": "Original OpenAI ImageGen elemental portrait. Circular crop preview in assets/source/elements_preview.png."
+    },
+    {
+      "id": "piece.horse.emote_overlay",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "piece/horse_emote_overlay/v1/emote_overlay.png",
+          "bytes": 170062,
+          "sha256": "30267cf46591b2bc02bc34c4ce7a260a289448bc021c3381819f33f27e5d54ee"
+        },
+        {
+          "role": "atlas_data",
+          "path": "piece/horse_emote_overlay/v1/emote_overlay.json",
+          "bytes": 863,
+          "sha256": "e0b0077bdba09bd323fc153fb9f4200d99f11f608e3493af7df0851661e29f5e"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "anchor": [
+          0.5,
+          0.875
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "OpenAI ImageGen edit of original courier_teal with original vector expressions. Composite optional _back, tinted piece, then front. Lower muzzle rim below y=112 remains from original sprite on all three fits. No doubled eyes or ears seen in assets/source/overlay_preview.png."
     }
   ]
 }
