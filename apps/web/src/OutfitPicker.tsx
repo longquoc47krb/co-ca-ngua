@@ -5,7 +5,7 @@ import { useLooks } from './looks';
 import { piecePreview } from './pieceArt';
 import { THEME } from './theme';
 
-/** Chọn màu áo cho ngựa: hàng ô màu luôn hiện, kèm hình con ngựa đang chọn (chỉ tải một ảnh; `compact` thì không hiện hình). */
+/** Chọn màu áo cho ngựa: hàng ô màu luôn hiện, kèm hình con ngựa đang chọn (chỉ tải một ảnh; `compact` thì chỉ là một ô chọn). */
 export function OutfitPicker({ title, seat, value, taken = [], compact, onChange }: { title: string; seat: number; value: string; taken?: (string | undefined)[]; compact?: boolean; onChange: (id: string) => void }) {
   const look = useLooks()[seat];
   const [loaded, setLoaded] = useState(false);
@@ -21,10 +21,22 @@ export function OutfitPicker({ title, seat, value, taken = [], compact, onChange
     return () => { live = false; };
   }, [asset, color, loaded, compact]);
   const name = outfit?.name ?? 'Mặc định';
+  // máy: một ô chọn gọn để không đẩy nút chơi khỏi màn hình
+  if (compact) {
+    return (
+      <label className="bot-color">
+        <span><i style={{ background: color }} />{title}</span>
+        <select aria-label={`Màu áo · ${title}`} value={value} onChange={(e) => onChange(e.target.value)}>
+          <option value="">Mặc định</option>
+          {THEME.outfits.map((o) => <option key={o.id} value={o.id} disabled={!loaded || !assets.get(o.asset) || taken.includes(o.id)}>{o.name}</option>)}
+        </select>
+      </label>
+    );
+  }
   return (
     <div className="outfits">
       <div className="outfit-head">
-        {!compact && (url ? <img src={url} alt="" /> : <span className="swatch" style={{ background: color }} />)}
+        {url ? <img src={url} alt="" /> : <span className="swatch" style={{ background: color }} />}
         <span>Màu áo · {title}: <b>{name}</b></span>
       </div>
       <div className="outfit-grid" role="radiogroup" aria-label={`Màu áo · ${title}`}>

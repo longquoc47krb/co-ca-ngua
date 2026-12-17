@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { getMap, progPosition, tileIndex, type FaceFit, type MapDef, type Seat, type SeatLook } from '@ccn/engine';
 import { THEME } from '../theme';
+import { createFx, shapeTexture } from './fx';
 import { loadBadgeTexture, loadEmoteTextures, loadFrameTexture, loadModel, loadPieceTextures, loadSharedEmoteTextures, loadSheet, loadTexture, type Sheet } from './loaders';
 
 /** màu ghế của bàn đang hiện (mỗi lúc chỉ có một bàn), đặt trong constructor */
@@ -202,6 +203,12 @@ export class Board3D {
   private world = new THREE.Group();
   private pieces = new Map<number, PieceView>();
   private tweens: Tween[] = [];
+  /** quân sắp bị đá: không xếp chung ô với quân vừa tới, để không quân nào bị thu nhỏ trước khi đá */
+  private leaving = new Set<number>();
+  /** quân ngủ vì Đóng Băng: hiện tinh thể thay cho Zz */
+  private frozen = new Set<number>();
+  /** quân đang được đi lùi: vòng nước xoay dưới chân */
+  private reversing = new Map<number, THREE.Group>();
   private raf = 0;
   private last = performance.now();
   private resizeObs: ResizeObserver;
@@ -599,6 +606,7 @@ export class Board3D {
     const loop = this.map.loopLength;
     const tiles = new Map<number, PieceView[]>();
     for (const pv of this.pieces.values()) {
+      if (this.leaving.has(pv.id)) continue;
       pv.group.position.copy(this.pieceWorld(pv.seat, pv.prog, pv.id % 4));
       pv.group.scale.setScalar(1);
       if (pv.prog < 0 || pv.prog >= loop) continue;
@@ -620,6 +628,7 @@ export class Board3D {
     this.flushTweens();
     for (const pv of this.pieces.values()) this.world.remove(pv.group);
     this.pieces.clear();
+    this.leaving.clear();
     for (const p of list) {
       if (!activeSeats.includes(p.seat)) continue;
       const { group, base } = buildPiece(p.seat);
@@ -647,6 +656,7 @@ export class Board3D {
     this.clearSelection();
     this.shieldFx.clear();
     this.refreshShields();
+    this.reversing.clear();
     this.sleepMarks.clear();
     this.refreshSleeping();
   }
@@ -680,6 +690,7 @@ export class Board3D {
   // ---------- quân ngủ ----------
   setSleeping(ids: number[]) {
     this.sleeping = new Set(ids);
+    for (const id of this.frozen) if (!this.sleeping.has(id)) this.frozen.delete(id);
     this.refreshSleeping();
   }
   private refreshSleeping() {
@@ -693,8 +704,10 @@ export class Board3D {
         g.font = 'bold 34px sans-serif'; g.fillStyle = '#ffffff'; g.strokeStyle = '#1d2b3a'; g.lineWidth = 5; g.textAlign = 'center'; g.textBaseline = 'middle'; g.strokeText('Zz', 32, 32); g.fillText('Zz', 32, 32);
         this.sleepTex = new THREE.CanvasTexture(c); this.sleepTex.colorSpace = THREE.SRGBColorSpace;
       }
-      const mark = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.sleepTex, transparent: true, depthTest: false }));
-      mark.position.y = 1.15; mark.scale.setScalar(0.45); mark.renderOrder = 2;
+      const ice = this.frozen.has(id);
+      const mark = new THREE.Sprite(new THREE.SpriteMaterial({ map: ice ? shapeTexture('flake') : this.sleepTex, color: ice ? 0xbfeaff : 0xffffff, transparent: true, depthTest: false }));
+      mark.position.y = ice ? 0.6 : 1.15; mark.scale.setScalar(ice ? 1.2 : 0.45); mark.renderOrder = 2;
+      if (ice) mark.material.opacity = 0.75;
       mark.userData = { fx: true, pieceId: id };
       pv.group.add(mark);
       this.sleepMarks.set(id, mark);
@@ -702,6 +715,30 @@ export class Board3D {
   }
 
   // ---------- kỹ năng ----------
+  markFrozen(pieceId: number) {
+    this.frozen.add(pieceId);
+    this.refreshSleeping();
+  }
+
+  setReversing(ids: number[]) {
+    for (const node of this.reversing.values()) { node.removeFromParent(); node.traverse((o) => (o as THREE.Sprite).material?.dispose()); }
+    this.reversing.clear();
+    for (const id of ids) {
+      const pv = this.pieces.get(id); if (!pv) continue;
+      const node = new THREE.Group();
+      node.userData = { fx: true };
+      for (let i = 0; i < 6; i++) {
+        const drop = new THREE.Sprite(new THREE.SpriteMaterial({ map: shapeTexture('drop'), color: 0x6fc0ff, transparent: true, depthWrite: false }));
+        const a = (i / 6) * Math.PI * 2;
+        drop.position.set(Math.cos(a) * 0.55, 0.15, Math.sin(a) * 0.55); drop.scale.setScalar(0.2);
+        drop.userData = { fx: true };
+        node.add(drop);
+      }
+      pv.group.add(node);
+      this.reversing.set(id, node);
+    }
+  }
+
   setShields(ids: number[]) {
     this.shielded = new Set(ids);
     this.refreshShields();
@@ -729,10 +766,31 @@ export class Board3D {
     }
   }
 
-  /** Hiệu ứng dùng kỹ năng tại một quân, hoặc tại chuồng của ghế nếu kỹ năng không có mục tiêu. */
-  playSkill(seat: Seat, pieceId: number | undefined, speed = 1) {
+  /** Hiệu ứng của kỹ năng / vật phẩm tại một quân, hoặc tại chuồng của ghế nếu không nhắm quân nào. */
+  async playFx(name: string, seat: Seat, pieceId: number | undefined, speed = 1): Promise<void> {
     const pv = pieceId === undefined ? undefined : this.pieces.get(pieceId);
-    this.playEffect(this.skillSheet, pv ? pv.group.position : this.yardCenter(seat), seat, speed);
+    const at = pv ? pv.group.position : this.yardCenter(seat);
+    this.playEffect(this.skillSheet, at, seat, speed);
+    await this.runFx(name, at, speed);
+  }
+
+  /** Hiệu ứng nối hai quân (đổi chỗ); không chờ để quân bay cùng lúc. */
+  playLink(name: string, fromId: number, toId: number, speed = 1) {
+    const a = this.pieces.get(fromId), b = this.pieces.get(toId);
+    if (!a || !b) return;
+    const d = b.group.position.clone().sub(a.group.position);
+    void this.runFx('rope', a.group.position, speed, d);
+    void this.runFx(name, a.group.position, speed);
+    void this.runFx(name, b.group.position, speed);
+  }
+
+  private async runFx(name: string, at: THREE.Vector3, speed: number, to?: THREE.Vector3): Promise<void> {
+    const fx = createFx(name, to);
+    if (!fx) return;
+    fx.node.position.copy(at);
+    this.world.add(fx.node);
+    await this.tween(fx.seconds / speed, fx.update, (k) => k);
+    fx.dispose();
   }
 
   private face(pv: PieceView, to: THREE.Vector3) {
@@ -757,8 +815,10 @@ export class Board3D {
     });
   }
 
-  async animateMove(pieceId: number, path: number[], speed = 1): Promise<void> {
+  /** `victims`: quân sẽ bị đá ngay sau nước đi này. */
+  async animateMove(pieceId: number, path: number[], speed = 1, victims: number[] = []): Promise<void> {
     const pv = this.pieces.get(pieceId); if (!pv) return;
+    for (const id of victims) this.leaving.add(id);
     pv.group.scale.setScalar(1);
     const per = Math.min(0.14, 1.1 / Math.max(1, path.length)) / speed;
     for (const prog of path) {
@@ -772,6 +832,7 @@ export class Board3D {
   async animateCapture(pieceId: number, speed = 1, attacker?: Seat): Promise<void> {
     const pv = this.pieces.get(pieceId); if (!pv) return;
     this.shakeT = 0.28;
+    void this.runFx('capture', pv.group.position.clone(), speed);
     this.playEffect(this.captureSheet, pv.group.position, attacker ?? pv.seat, speed);
     const to = this.pieceWorld(pv.seat, -1, pieceId % 4);
     const from = pv.group.position.clone();
@@ -785,6 +846,7 @@ export class Board3D {
     pv.group.rotation.z = 0;
     if (pv.sprite) pv.sprite.node.material.rotation = 0;
     pv.prog = -1;
+    this.leaving.delete(pieceId);
     this.arrange();
   }
 
@@ -885,6 +947,8 @@ export class Board3D {
       m.emissive.set(isLegal ? 0xffffff : 0x000000);
       m.emissiveIntensity = isLegal ? 0.18 + Math.sin(this.time * 6) * 0.1 + (sel ? 0.25 : 0) : 0;
       pv.ring.visible = isLegal;
+      const swirl = this.reversing.get(pv.id);
+      if (swirl) swirl.rotation.y = -this.time * 3;
       pv.arrow.visible = isLegal && this.tweens.length === 0;
       if (pv.arrow.visible) pv.arrow.position.y = ARROW_Y + Math.sin(this.time * 6) * 0.08 + (sel ? 0.12 : 0);
       if (isLegal) pv.ring.scale.setScalar((sel ? 1.15 : 1) + Math.sin(this.time * 6) * 0.08);

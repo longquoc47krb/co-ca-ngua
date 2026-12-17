@@ -109,7 +109,7 @@ export interface AbilityDef {
   effects: SkillOp[];
   /** ngưỡng lợi ích để bot quyết định dùng */
   ai: { min: number };
-  presentation: { icon: string; fallback: string };
+  presentation: { fx: string; icon: string; fallback: string };
 }
 
 export interface CharacterDef {

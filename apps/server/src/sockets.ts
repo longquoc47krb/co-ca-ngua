@@ -89,7 +89,8 @@ export function setupSockets(io: Server, store: Store) {
       const r = lobby.join(playerOf(userId), d);
       ack({ ok: true, roomId: r.id, inviteCode: r.inviteCode });
     });
-    on('room:leave', (_d, ack) => { lobby.leave(userId); ack({ ok: true }); });
+    // người rời không còn trong kênh phòng nên phải báo riêng, không thì màn hình đứng lại ở phòng / bàn cờ
+    on('room:leave', (_d, ack) => { lobby.leave(userId); forEachSocket(userId, (s) => void s.emit('room:none')); ack({ ok: true }); });
     on('room:list', (d, ack) =>
       ack({ ok: true, ...lobby.list(d.mode, d.page ?? 0) }));
     on('room:settings', (d, ack) => { lobby.settings(userId, d); ack({ ok: true }); });

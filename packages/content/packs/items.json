@@ -23,6 +23,7 @@
         "min": 3
       },
       "presentation": {
+        "fx": "talisman",
         "icon": "amulet",
         "fallback": ""
       }
@@ -45,6 +46,7 @@
         "min": 15
       },
       "presentation": {
+        "fx": "grass",
         "icon": "grass",
         "fallback": ""
       }
@@ -67,6 +69,7 @@
         "min": 8
       },
       "presentation": {
+        "fx": "firecracker",
         "icon": "firecracker",
         "fallback": ""
       }
@@ -89,6 +92,7 @@
         "min": 1
       },
       "presentation": {
+        "fx": "spikes",
         "icon": "trap",
         "fallback": ""
       }
@@ -111,6 +115,7 @@
         "min": 20
       },
       "presentation": {
+        "fx": "rope",
         "icon": "rope",
         "fallback": ""
       }
@@ -132,6 +137,7 @@
         "min": 25
       },
       "presentation": {
+        "fx": "horseshoe",
         "icon": "horseshoe",
         "fallback": ""
       }
@@ -154,6 +160,7 @@
         "min": 10
       },
       "presentation": {
+        "fx": "bell",
         "icon": "bell",
         "fallback": ""
       }
@@ -175,6 +182,7 @@
         "min": 45
       },
       "presentation": {
+        "fx": "fortune",
         "icon": "lucky_bag",
         "fallback": ""
       }

@@ -18,6 +18,7 @@
       "min": 20
     },
     "presentation": {
+      "fx": "wind",
       "icon": "boost",
       "fallback": ""
     }
@@ -41,6 +42,7 @@
       "min": 3
     },
     "presentation": {
+      "fx": "stone",
       "icon": "shield",
       "fallback": ""
     }
@@ -63,6 +65,7 @@
       "min": 10
     },
     "presentation": {
+      "fx": "cloud",
       "icon": "reroll",
       "fallback": ""
     }
@@ -86,6 +89,7 @@
       "min": 12
     },
     "presentation": {
+      "fx": "lightning",
       "icon": "push",
       "fallback": ""
     }
@@ -109,6 +113,7 @@
       "min": 1
     },
     "presentation": {
+      "fx": "roots",
       "icon": "roots",
       "fallback": ""
     }
@@ -132,6 +137,7 @@
       "min": 10
     },
     "presentation": {
+      "fx": "ice",
       "icon": "freeze",
       "fallback": ""
     }
@@ -154,6 +160,7 @@
       "min": 15
     },
     "presentation": {
+      "fx": "wave",
       "icon": "wave",
       "fallback": ""
     }
@@ -177,6 +184,7 @@
       "min": 20
     },
     "presentation": {
+      "fx": "fire",
       "icon": "mirage",
       "fallback": ""
     }

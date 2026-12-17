@@ -93,7 +93,12 @@ export function startSession() {
     offerOutfit(r);
     if (!get().localSeats && r.status === 'LOBBY' && (prev?.status === 'CLOSED' || prev?.status === 'PLAYING')) set({ match: null, result: null, turn: null, pieces: [] });
   });
-  s.on('room:none', () => { set({ room: null }); if (!get().localSeats) set({ match: null, result: null, turn: null }); });
+  s.on('room:none', () => {
+    set({ room: null });
+    if (get().localSeats) return;
+    resetPlayback(); // bỏ hoạt ảnh còn dở của trận vừa rời
+    set({ match: null, result: null, turn: null, pieces: [] });
+  });
   s.on('room:kicked', (m: { reason?: string }) => {
     set({ room: null });
     if (!get().localSeats) set({ match: null, result: null });

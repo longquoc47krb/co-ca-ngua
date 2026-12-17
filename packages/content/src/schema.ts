@@ -86,7 +86,7 @@ export const skillSchema = z.strictObject({
     z.strictObject({ op: z.literal('choose_die') }),
   ])).min(1),
   ai: z.strictObject({ min: z.number() }),
-  presentation: z.strictObject({ icon: z.string(), fallback: z.string() }),
+  presentation: z.strictObject({ fx: z.string(), icon: z.string(), fallback: z.string() }),
 });
 
 export const itemSchema = skillSchema.extend({

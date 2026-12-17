@@ -52,6 +52,8 @@ interface GameStore {
   snap: number;
   toast: string | null;
   lowQuality: boolean;
+  /** băng giới thiệu khi ai đó dùng kỹ năng / vật phẩm; `itemId` null = vật phẩm giấu */
+  cutin: { kind: 'skill' | 'item'; defId: string | null; seat: number; id: number } | null;
   ui: { profileOpen: boolean; sound: boolean; fast: boolean; chatOpen: boolean; menuOpen: boolean };
   set: (p: Partial<GameStore>) => void;
   setUi: (p: Partial<GameStore['ui']>) => void;
@@ -61,7 +63,7 @@ interface GameStore {
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 export const useGame = create<GameStore>((set) => ({
   booted: false, profile: null, pendingRecovery: null, connected: false, room: null, match: null, pieces: [], turn: null, busy: false,
-  diceValue: null, dieChoice: null, banner: null, log: [], chat: [], emotes: [], conn: {}, result: null, localSeats: null, localSetup: false, targeting: null, firstTarget: null, version: 0, eventSeq: 0, snap: 0, toast: null, lowQuality: false,
+  diceValue: null, dieChoice: null, banner: null, log: [], chat: [], emotes: [], conn: {}, result: null, localSeats: null, localSetup: false, targeting: null, firstTarget: null, cutin: null, version: 0, eventSeq: 0, snap: 0, toast: null, lowQuality: false,
   ui: { profileOpen: false, sound: true, fast: false, chatOpen: false, menuOpen: false },
   set: (p) => set(p),
   setUi: (p) => set((s) => ({ ui: { ...s.ui, ...p } })),

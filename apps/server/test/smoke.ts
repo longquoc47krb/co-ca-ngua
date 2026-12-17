@@ -149,6 +149,12 @@ const full = await fetch(base + `/api/history/${sa.ended.matchId}`, { headers: {
 assert.deepEqual(replay(full.match as ReplayRecord).ranking, sa.ended.ranking, 'phát lại đúng thứ hạng');
 
 console.log(`OK: trận ${sa.ended.matchId.slice(0, 8)} kết thúc, ${sa.events} sự kiện, hạng`, sa.ended.ranking.join('>'), `(${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+// rời phòng giữa chừng hay sau trận đều phải được báo, để màn hình về sảnh
+let left = false;
+A.on('room:none', () => { left = true; });
+assert.equal((await emit(A, 'room:leave')).ok, true);
+await new Promise((r) => setTimeout(r, 100));
+assert.ok(left, 'người rời phòng nhận được room:none');
 A.close(); B.close(); B2.close(); void sb2;
 await srv.close();
 process.exit(0);

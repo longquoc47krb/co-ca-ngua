@@ -89,10 +89,12 @@ export function Room() {
             <OutfitPicker seat={mine.seat} title="Ngựa của bạn" value={mine.outfit ?? ''} taken={room.seats.filter((s) => s.seat !== mine.seat).map((s) => s.outfit)}
               onChange={(id) => { saveOutfit(0, id); void call('room:outfit', { outfitId: id }); }} />
           )}
+          <div className="bot-colors">
           {isHost && !checking && room.seats.filter((s) => s.kind === 'bot').map((bot) => (
             <OutfitPicker key={bot.seat} compact seat={bot.seat} title={bot.name ?? 'Máy'} value={bot.outfit ?? ''} taken={room.seats.filter((s) => s.seat !== bot.seat).map((s) => s.outfit)}
               onChange={(id) => { void call('room:outfit', { outfitId: id, seat: bot.seat }); }} />
           ))}
+          </div>
 
           {checking ? (
             <div className="readycheck">

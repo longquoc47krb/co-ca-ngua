@@ -80,6 +80,9 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
   useEffect(() => { boardRef.current?.setPieces(useGame.getState().pieces, activeSeats); }, [snap, activeSeats]);
   useEffect(() => { boardRef.current?.setShields(turn?.shields.map((x) => x.pieceId) ?? []); }, [turn, snap]);
   useEffect(() => { boardRef.current?.setSleeping(turn?.sleeping ?? []); }, [turn, snap]);
+  useEffect(() => {
+    boardRef.current?.setReversing(turn?.reverse ? useGame.getState().pieces.filter((p) => p.seat === turn.seat && p.prog >= 0).map((p) => p.id) : []);
+  }, [turn, snap]);
   // hộp và bẫy đổi sau khi hoạt ảnh chạy xong, để hộp không biến mất trước khi quân tới
   useEffect(() => {
     if (busy || !turn) return;
@@ -312,6 +315,28 @@ function Result({ mySeat }: { mySeat: Seat }) {
   );
 }
 
+/** Băng giới thiệu kỹ năng / vật phẩm lướt ngang màn hình. */
+function CutIn() {
+  const cutin = useGame((s) => s.cutin);
+  const match = useGame((s) => s.match);
+  const looks = useLooks();
+  if (!cutin || !match) return null;
+  const owner = match.seats.find((s) => s.seat === cutin.seat);
+  const skill = cutin.kind === 'skill' ? SKILLS[cutin.defId!] : null;
+  const item = cutin.kind === 'item' && cutin.defId ? ITEMS[cutin.defId] : null;
+  return (
+    <div key={cutin.id} className="cutin" role="status" style={{ ['--c' as any]: looks[cutin.seat].color }}>
+      {skill && owner?.character
+        ? <Portrait id={owner.character} size={96} />
+        : <span className="cutin-icon">{item ? <Icon from={THEME.assets.itemIcons} name={item.presentation.icon} fallback={item.presentation.fallback} /> : <SeatBadge seat={cutin.seat as Seat} size={56} />}</span>}
+      <span>
+        <b>{skill?.name ?? item?.name ?? 'Vật phẩm bí mật'}</b>
+        <span>{owner?.name}</span>
+      </span>
+    </div>
+  );
+}
+
 export function Match() {
   const profile = useGame((s) => s.profile);
   const localSeats = useGame((s) => s.localSeats);
@@ -352,6 +377,7 @@ export function Match() {
       </div>
 
       <div className="log" aria-live="polite">{log.slice(-5).map((l, i) => <div key={i}>{l}</div>)}</div>
+      <CutIn />
       {banner && <div key={banner.id} className={`banner ${banner.kind}`}>{banner.text}</div>}
       {!result && <ActionBar />}
       {!local && !connected && <div className="offline">Mất kết nối — đang thử lại… (máy sẽ chơi thay bạn nếu bạn vắng quá lâu)</div>}

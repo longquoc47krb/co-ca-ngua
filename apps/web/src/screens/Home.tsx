@@ -81,10 +81,12 @@ export function Home() {
           <Looks.Provider value={looks}>
             <OutfitPicker seat={0} title="Ngựa của bạn" value={outfit} taken={BOTS.map(({ seat }) => botOutfits[seat])}
               onChange={(id) => { saveOutfit(0, id); setOutfit(id); }} />
+            <div className="bot-colors">
             {BOTS.map(({ seat }, i) => (
               <OutfitPicker key={seat} compact seat={seat} title={`Máy ${i + 1}`} value={botOutfits[seat]} taken={[outfit, ...botOutfits.filter((_, s) => s !== seat)]}
                 onChange={(id) => { saveBotOutfit(seat, id); setBotOutfits(botOutfits.map((o, s) => (s === seat ? id : o))); }} />
             ))}
+            </div>
           </Looks.Provider>
           <button className="btn primary big" disabled={busy} onClick={quickPlay}>Chơi với 3 máy</button>
           <button className="btn" onClick={() => useGame.getState().set({ localSetup: true })}>Chơi trên máy này (offline, chung máy)</button>

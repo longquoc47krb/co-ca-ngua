@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 ### Cân bằng và áo khoác
+- Dùng kỹ năng / vật phẩm: băng lớn lướt qua màn hình và hiệu ứng riêng tại quân; đóng băng, đi lùi, sập bẫy, đá quân có dấu hiệu riêng.
+- Sửa lỗi bấm "Rời trận" online mà vẫn kẹt ở bàn cờ.
+- Quân bị đá không còn làm hai quân thu nhỏ trước khi đá.
 - Chọn được màu áo cho quân máy (chơi nhanh, chơi trên máy, phòng online do chủ phòng chọn).
 - Quân đi được có mũi tên trên đầu. Chọn màu áo bằng hàng ô màu luôn hiện.
 - Biểu cảm dùng chung một lớp nét mặt cho mọi ngựa (`piece.horse.emote_overlay` của Codex).

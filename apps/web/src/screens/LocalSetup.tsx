@@ -81,10 +81,12 @@ export function LocalSetup() {
           <OutfitPicker key={seat} seat={seat} title={humans > 1 ? `Người chơi ${i + 1}` : 'Ngựa của bạn'} value={outfits[i]} taken={takenBy(seat)}
             onChange={(id) => { saveOutfit(i, id); setOutfits(outfits.map((o, j) => (j === i ? id : o))); }} />
         ))}
+        <div className="bot-colors">
         {active.filter((seat) => choices[seat] !== 'human').map((seat) => (
           <OutfitPicker key={seat} compact seat={seat} title={`${LABEL[choices[seat]]} (${looks[seat].name})`} value={botOutfits[seat]} taken={takenBy(seat)}
             onChange={(id) => { saveBotOutfit(seat, id); setBotOutfits(botOutfits.map((o, s) => (s === seat ? id : o))); }} />
         ))}
+        </div>
         {skills && (
           <ul className="plain hint">
             {Object.values(CHARACTERS).map((c) => <li key={c.id}><Portrait id={c.id} size={28} /><span><b>{c.name} · {SKILLS[c.skill].name}</b> — {SKILLS[c.skill].description}</span></li>)}
