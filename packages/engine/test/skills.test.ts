@@ -1,15 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import {
-  apply, chooseAction, createMatch, legalActions, makeRng, movablePieces, replay, contentHash, ENGINE_VERSION, RULE_PRESETS,
+  apply, chooseAction, createMatch, legalActions, makeRng, movesFor, replay, contentHash, ENGINE_VERSION, RULE_PRESETS,
   skillOption, SKILLS, type Action, type MatchState, type Seat,
 } from '../src';
+
+function setRoll(s: MatchState, seat: Seat, d: number) {
+  const roll = { dice: [d], natural: [d] };
+  const moves = movesFor(s, seat, roll);
+  s.turn = { ...s.turn, seat, phase: 'MOVE', ...roll, chain: 0, moves, legal: [...new Set(moves.map((m) => m.pieceId))] };
+}
 
 /** Trận 2 người, đặt sẵn quân và lượt của ghế 0. */
 function setup(characters: Partial<Record<Seat, string>>, progs: Record<number, number>, dice?: number): MatchState {
   const s = createMatch({ seats: [0, 1], config: RULE_PRESETS['chuan-viet'], seed: 1, characters });
   for (const [id, prog] of Object.entries(progs)) s.pieces[Number(id)].prog = prog;
   s.turn.seat = 0;
-  if (dice !== undefined) s.turn = { ...s.turn, phase: 'MOVE', dice, natural: dice, legal: movablePieces(s, 0, dice) };
+  if (dice !== undefined) setRoll(s, 0, dice);
   return s;
 }
 const types = (events: { type: string }[]) => events.map((e) => e.type);
@@ -22,7 +28,7 @@ describe('khiên', () => {
     s = apply(s, { type: 'use_skill', target: 0 }).state;
     // tới lượt ghế 1: quân đứng ở prog 9 của ghế 0 không đáp được lên quân có khiên
     s.pieces[5].prog = 45; // prog 45 của ghế 1 = ô 9 vòng, tức prog 9 của ghế 0
-    s.turn = { ...s.turn, seat: 1, phase: 'MOVE', dice: 1, natural: 1, legal: movablePieces(s, 1, 1) };
+    setRoll(s, 1, 1);
     expect(s.turn.legal).not.toContain(5);
     // khiên kéo dài đúng số lượt khai trong content, tính theo lượt của chủ quân
     const turns = (SKILLS['skill.khien_men'].effects[0] as { turns: number }).turns;
@@ -30,7 +36,7 @@ describe('khiên', () => {
     for (let back = 1; back < turns; back++) {
       expect(types(r.events)).not.toContain('shield_ended');
       let next = apply(r.state, { type: 'roll' }).state; // lượt của ghế 0
-      next = { ...next, turn: { ...next.turn, seat: 1, phase: 'MOVE', dice: 1, natural: 1, legal: movablePieces(next, 1, 1) } };
+      setRoll(next, 1, 1);
       r = apply(next, { type: 'move', pieceId: next.turn.legal[0] });
     }
     expect(types(r.events)).toContain('shield_ended');
@@ -51,7 +57,7 @@ describe('xúc xắc', () => {
     const s = setup({ 0: 'c01' }, {}, 5);
     expect(s.turn.legal).toEqual([]);
     const boosted = apply(s, { type: 'use_skill' }).state;
-    expect(boosted.turn).toMatchObject({ dice: 6, natural: 5 });
+    expect(boosted.turn).toMatchObject({ dice: [6], natural: [5] });
     expect(boosted.turn.legal).toHaveLength(4);
     const moved = apply(boosted, { type: 'move', pieceId: 0 });
     expect(types(moved.events)).not.toContain('extra_turn');
@@ -62,7 +68,7 @@ describe('xúc xắc', () => {
     let s = setup({ 0: 'c03' }, {});
     for (let i = 0; i < 50 && s.turn.seat === 0; i++) {
       s = apply(s, { type: 'roll' }).state;
-      if (s.turn.phase === 'MOVE' && s.turn.legal.length === 0) break;
+      if (s.turn.phase === 'MOVE' && s.turn.moves.length === 0) break;
       s = setup({ 0: 'c03' }, {});
       s.rng = { ...s.rng, counter: i + 1 };
     }
@@ -89,8 +95,15 @@ describe('đẩy lùi', () => {
   });
 });
 
+describe('cặp quân với kỹ năng', () => {
+  it('không đẩy lùi được quân đứng thành cặp', () => {
+    const s = setup({ 0: 'c04' }, { 4: 10, 5: 10, 6: 26 });
+    expect(skillOption(s)!.targets).toEqual([6]);
+  });
+});
+
 describe('trận có nhân vật', () => {
-  it('bot chơi hết trận, không hai quân chung ô, phát lại đúng kết quả', () => {
+  it('bot chơi hết trận, mỗi ô không quá hai quân một màu, phát lại đúng kết quả', () => {
     const characters = { 0: 'c01', 1: 'c02', 2: 'c03', 3: 'c04' } as const;
     const config = RULE_PRESETS['chuan-viet'];
     let s = createMatch({ seats: [0, 1, 2, 3], config, seed: 7, characters });
@@ -103,8 +116,7 @@ describe('trận có nhân vật', () => {
       for (const e of r.events) if (e.type === 'skill_used') used.add(e.skillId);
       actions.push({ action });
       s = r.state;
-      const spots = s.pieces.filter((p) => p.prog >= 0 && p.prog < 48).map((p) => (p.seat * 12 + p.prog) % 48);
-      expect(new Set(spots).size).toBe(spots.length);
+      for (const p of s.pieces) if (p.prog >= 0) expect(s.pieces.filter((o) => o.seat === p.seat && o.prog === p.prog).length).toBeLessThanOrEqual(2);
     }
     expect(s.status).toBe('finished');
     expect(used.size).toBe(4);

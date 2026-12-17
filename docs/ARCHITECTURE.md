@@ -94,6 +94,8 @@ Kỹ năng khai báo trong `packages/content/packs/skills.json`, nhân vật tro
 ### 4.4 Determinism và replay
 Replay = `engineVersion + contentHash + config + seed + actions[]`. Engine đọc bản đồ và luật từ `@ccn/content` (import tĩnh, chỉ đọc); bản ghi lưu `contentHash` và `replay()` từ chối nếu bản đồ đã đổi.
 
+**Xúc xắc:** `RuleConfig.dice` (1 hoặc 2) do `ruleConfig(preset, dice)` ghép từ `rulesets.json` và `two-dice.json`; bản đồ đi theo luật (`mapId`). Nước đi là `{ pieceId, die? }`, bỏ `die` nghĩa là dùng tổng.
+
 **RNG của trận:** keystream ChaCha20, seed 256-bit từ `crypto`, trạng thái `{ key, counter }` nằm trong `MatchState`. `viewFor` không gửi trạng thái này. Client nhận `SHA-256(seed)` đầu trận và seed khi hết trận. `ENGINE_VERSION` phải tăng khi golden replay đổi kết quả. Hộp và vật phẩm dùng RNG `loot` với khóa dẫn xuất riêng, nên bật vật phẩm không đổi chuỗi xúc xắc; trận không vật phẩm phát lại như trước.
 
 ### 4.5 Vật phẩm và thông tin ẩn

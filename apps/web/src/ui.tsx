@@ -32,6 +32,19 @@ export function Icon({ name, fallback, from = THEME.assets.icons }: { name: stri
 }
 
 /** Chấm màu + họa tiết riêng để người mù màu phân biệt */
+/** Biểu cảm gửi trong phòng: hình màu từ atlas, chưa có asset thì hiện chữ. */
+export const EMOTES = [
+  ['laugh', 'Cười'], ['joy', 'Cười ra nước mắt'], ['cool', 'Ngầu'], ['angry', 'Giận'],
+  ['cry', 'Khóc'], ['thumbs_up', 'Hay'], ['fire', 'Cháy'], ['horse', 'Ngựa'],
+] as const;
+export function Emote({ id }: { id: number }) {
+  const sheet = useAtlas(THEME.assets.emotes);
+  const [frame, label] = EMOTES[id];
+  if (!sheet?.frames[frame]) return <span>{label}</span>;
+  const css = atlasCss(sheet.frames[frame], sheet);
+  return <span className="emote-img" role="img" aria-label={label} style={{ backgroundImage: `url(${sheet.url})`, backgroundSize: css.size, backgroundPosition: css.position }} />;
+}
+
 export function SeatBadge({ seat, size = 22 }: { seat: number; size?: number }) {
   const c = SEAT_CSS[seat];
   const { patternInk: dark, emblem } = THEME.seats[seat];
@@ -73,7 +86,25 @@ export function useCopy() {
 }
 
 export const PRESET_LABEL = { 'chuan-viet': 'Chuẩn Việt', nhanh: 'Nhanh' } as const;
+export const DICE_LABEL = { 1: '1 xúc xắc', 2: '2 xúc xắc' } as const;
 export const PRESET_HELP = {
-  'chuan-viet': 'Ra quân bằng 6, có luật chặn, lên chuồng đúng bậc, 20 giây/lượt',
-  nhanh: 'Ra quân bằng 1 hoặc 6, không luật chặn, 15 giây/lượt, tối đa 15 phút',
+  'chuan-viet': {
+    1: 'Ra quân bằng 1 hoặc 6 (được thêm lượt), không cản, hai quân mình đứng chung thì không bị đá, lên chuồng đúng bậc, đá quân được tung tiếp, 20 giây/lượt',
+    2: 'Đi từng viên hoặc cộng tổng, ra quân bằng đôi hoặc 1-6, ra đôi được thêm lượt, lên chuồng bằng tổng, bàn 56 ô, đá quân được tung tiếp, 20 giây/lượt',
+  },
+  nhanh: {
+    1: 'Ra quân bằng 1 hoặc 6, tung 6 được thêm lượt, mỗi ô một quân, đá quân được tung tiếp, 15 giây/lượt, tối đa 15 phút',
+    2: 'Đi từng viên hoặc cộng tổng, ra quân bằng đôi hoặc 1-6, ra đôi được thêm lượt, bàn 56 ô, đá quân được tung tiếp, 15 giây/lượt, tối đa 15 phút',
+  },
 } as const;
+
+export function DiceSelect({ value, onChange, disabled }: { value: 1 | 2; onChange: (dice: 1 | 2) => void; disabled?: boolean }) {
+  return (
+    <label>Xúc xắc
+      <select disabled={disabled} value={value} onChange={(e) => onChange(Number(e.target.value) as 1 | 2)}>
+        <option value={1}>{DICE_LABEL[1]}</option>
+        <option value={2}>{DICE_LABEL[2]}</option>
+      </select>
+    </label>
+  );
+}

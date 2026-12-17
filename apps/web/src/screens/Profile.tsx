@@ -54,7 +54,7 @@ export function Profile() {
           {newCode && (
             <div className="newcode">
               <div className="code-box">{newCode}</div>
-              <div className="row"><button className="btn" onClick={() => copy(newCode)}>{copied ? 'Đã chép ✓' : 'Sao chép'}</button><button className="btn primary" onClick={confirmSaved}>Tôi đã lưu mã này</button></div>
+              <div className="row"><button className="btn" onClick={() => copy(newCode)}>{copied ? 'Đã chép' : 'Sao chép'}</button><button className="btn primary" onClick={confirmSaved}>Tôi đã lưu mã này</button></div>
               <p className="hint">Mã cũ đã bị vô hiệu.</p>
             </div>
           )}

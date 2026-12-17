@@ -1,6 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import type { RoomSettings, RoomStatus, RoomView } from '@ccn/protocol';
-import { CHARACTERS, DEFAULT_MAP_ID, ENGINE_VERSION, RULE_PRESETS, contentHash, type BotLevel, type RulePreset, type Seat } from '@ccn/engine';
+import { CHARACTERS, ENGINE_VERSION, RULE_PRESETS, THEMES, contentHash, findOutfit, ruleConfig, type BotLevel, type RulePreset, type Seat } from '@ccn/engine';
 import { config } from './config.js';
 import { MatchRuntime, type Emitter, type MatchResult, type MatchSeat } from './match.js';
 import type { Store } from './store.js';
@@ -16,6 +16,7 @@ export interface Slot {
   name: string;
   level: BotLevel;
   character?: string;
+  outfit?: string;
   ready: boolean;
   online: boolean;
   offlineSince?: number;
@@ -86,7 +87,7 @@ export class Lobby {
       matchId: room.match?.id ?? null,
       seats: room.slots.map((s, seat) =>
         s
-          ? { seat, kind: s.kind, pid: s.pid, name: s.name, level: s.kind === 'bot' ? s.level : undefined, character: room.settings.characters ? s.character : undefined, ready: s.ready, online: s.online }
+          ? { seat, kind: s.kind, pid: s.pid, name: s.name, level: s.kind === 'bot' ? s.level : undefined, character: room.settings.characters ? s.character : undefined, outfit: s.outfit, ready: s.ready, online: s.online }
           : { seat, empty: this.allowedSeats(room).includes(seat as Seat) ? 'open' : 'closed' },
       ),
     };
@@ -122,7 +123,8 @@ export class Lobby {
       hostUserId: p.userId,
       settings: {
         rulePreset: opts.rulePreset ?? 'chuan-viet',
-        mapId: DEFAULT_MAP_ID,
+        dice: opts.dice ?? 1,
+        mapId: ruleConfig(opts.rulePreset ?? 'chuan-viet', opts.dice).mapId,
         isPrivate: opts.isPrivate ?? false,
         maxPlayers: Math.min(4, Math.max(2, opts.maxPlayers ?? 4)),
         stopOnFirstWinner: opts.stopOnFirstWinner ?? false,
@@ -213,6 +215,8 @@ export class Lobby {
       room.settings.maxPlayers = mp;
     }
     if (patch.rulePreset && RULE_PRESETS[patch.rulePreset]) room.settings.rulePreset = patch.rulePreset;
+    if (patch.dice !== undefined) room.settings.dice = patch.dice;
+    room.settings.mapId = ruleConfig(room.settings.rulePreset, room.settings.dice).mapId;
     if (patch.isPrivate !== undefined) room.settings.isPrivate = patch.isPrivate;
     if (patch.stopOnFirstWinner !== undefined) room.settings.stopOnFirstWinner = patch.stopOnFirstWinner;
     if (patch.characters !== undefined) room.settings.characters = patch.characters;
@@ -228,6 +232,17 @@ export class Lobby {
     const slot = room.slots.find((s) => s?.userId === userId);
     if (!slot || !Object.hasOwn(CHARACTERS, characterId)) throw new LobbyError('ILLEGAL_ACTION', 'Không có nhân vật này');
     slot.character = characterId;
+    this.push(room);
+  }
+
+  /** Mã không có trong danh sách của theme → dùng mặc định. */
+  setOutfit(userId: string, outfitId: string) {
+    const room = this.roomOf(userId);
+    if (!room) throw new LobbyError('ROOM_NOT_FOUND', 'Bạn chưa ở trong phòng');
+    if (room.status !== 'LOBBY') throw new LobbyError('ROOM_BUSY', 'Chỉ làm được khi phòng ở sảnh chờ');
+    const slot = room.slots.find((s) => s?.userId === userId);
+    if (!slot) return;
+    slot.outfit = findOutfit(THEMES['san-dinh'], outfitId)?.id;
     this.push(room);
   }
 
@@ -315,6 +330,7 @@ export class Lobby {
     const characterOf = (s: Slot) => (room.settings.characters ? s.character ?? ids[randomInt(ids.length)] : undefined);
     const seats: MatchSeat[] = room.slots.filter((s): s is Slot => !!s).map((s) => ({
       character: characterOf(s),
+      outfit: s.outfit,
       seat: s.seat, userId: s.userId, pid: s.pid, name: s.name, kind: s.kind, level: s.level,
       status: s.kind === 'bot' ? 'bot' : s.online ? 'online' : 'offline', graceUntil: s.online ? undefined : Date.now() + config.graceSec * 1000,
       timeouts: 0, lastSeq: 0,
@@ -324,7 +340,7 @@ export class Lobby {
     const match = new MatchRuntime(
       randomUUID(), room.id, seats, room.settings.rulePreset, room.settings.stopOnFirstWinner,
       { toRoom: this.hooks.toRoom, toUser: (userId, event, payload) => this.hooks.toUser(userId, event, payload) },
-      (r) => this.onMatchEnd(room, r), room.settings.mapId, room.settings.items,
+      (r) => this.onMatchEnd(room, r), room.settings.mapId, room.settings.items, room.settings.dice,
     );
     room.match = match;
     this.push(room);

@@ -1,8 +1,8 @@
 // Điều phối một trận: lượt, bot, timeout, reconnect. Thuần TypeScript (không Node, không DOM):
 // server dùng cho PvP online, trình duyệt dùng cho PvE/hot-seat offline.
 import {
-  RULE_PRESETS, apply, chooseAction, chooseMove, createMatch, filterEvents, itemOptions, makeRng, redactFor, skillOption, validateAction, viewFor,
-  IllegalActionError, DEFAULT_MAP_ID, type Action, type BotLevel, type GameEvent, type MatchState, type Rng, type Seat,
+  ruleConfig, apply, chooseAction, chooseMove, createMatch, filterEvents, itemOptions, makeRng, redactFor, skillOption, validateAction, viewFor,
+  IllegalActionError, type Action, type BotLevel, type GameEvent, type MatchState, type Rng, type Seat,
   type StampedEvent, type RulePreset, type RuleConfig,
 } from '@ccn/engine';
 import type { MatchMeta } from '@ccn/protocol';
@@ -17,6 +17,8 @@ export interface MatchSeat {
   kind: 'human' | 'bot';
   level: BotLevel;
   character?: string;
+  /** áo khoác: chỉ để vẽ, không vào engine */
+  outfit?: string;
   status: ConnStatus;
   graceUntil?: number;
   timeouts: number;
@@ -51,6 +53,8 @@ export interface MatchOptions {
   preset: RulePreset;
   stopOnFirstWinner: boolean;
   items?: boolean;
+  /** số viên xúc xắc, mặc định 1 */
+  dice?: 1 | 2;
   mapId?: string;
   /** hex 64 ký tự, sinh bởi host bằng nguồn ngẫu nhiên an toàn */
   seed: string;
@@ -111,8 +115,8 @@ export class MatchController {
     this.delay = opts.delay ?? ((ms) => ms);
     this.graceMs = opts.graceMs ?? 60_000;
     this.turnTimer = opts.turnTimer ?? true;
-    const cfg = { ...RULE_PRESETS[opts.preset], stopOnFirstWinner: opts.stopOnFirstWinner };
-    this.state = createMatch({ seats: this.seats.map((s) => s.seat), config: cfg, seed: this.seed, mapId: opts.mapId ?? DEFAULT_MAP_ID,
+    const cfg = { ...ruleConfig(opts.preset, opts.dice), stopOnFirstWinner: opts.stopOnFirstWinner };
+    this.state = createMatch({ seats: this.seats.map((s) => s.seat), config: cfg, seed: this.seed, mapId: opts.mapId,
       characters: Object.fromEntries(this.seats.map((s) => [s.seat, s.character])),
       items: opts.items,
     });
@@ -139,7 +143,7 @@ export class MatchController {
       mapId: this.state.mapId,
       ruleConfig: this.state.config,
       items: this.state.itemsOn,
-      seats: this.seats.map((s) => ({ seat: s.seat, pid: s.pid, name: s.name, kind: s.kind, status: s.status, level: s.kind === 'bot' ? s.level : undefined, character: s.character })),
+      seats: this.seats.map((s) => ({ seat: s.seat, pid: s.pid, name: s.name, kind: s.kind, status: s.status, level: s.kind === 'bot' ? s.level : undefined, character: s.character, outfit: s.outfit })),
     };
   }
 
@@ -159,14 +163,15 @@ export class MatchController {
     const view = viewFor(this.state, viewer);
     const option = this.ended ? null : skillOption(this.state);
     return {
-      matchId: this.id, seat: t.seat, phase: t.phase, dice: t.dice, legal: t.legal, round: this.state.round, deadline: this.deadline,
+      matchId: this.id, seat: t.seat, phase: t.phase, dice: t.dice, natural: t.natural, moves: t.moves, legal: t.legal, round: this.state.round, deadline: this.deadline,
       skill: option && { targets: option.targets }, cooldowns: { ...this.state.cooldowns },
-      shields: this.state.effects.map(({ pieceId, turns }) => ({ pieceId, turns })),
+      shields: this.state.effects.filter((e) => e.kind === 'shield').map(({ pieceId, turns }) => ({ pieceId, turns })),
+      sleeping: this.state.effects.filter((e) => e.kind === 'sleep').map((e) => e.pieceId), reverse: t.reverse,
       boxes: [...this.state.boxes],
       traps: view.traps.map(({ tile, owner }) => ({ tile, owner })),
       items: viewer === 'spectator' ? [] : [...view.inventory[viewer]],
       itemCounts: Object.fromEntries(Object.entries(this.state.inventory).map(([seat, bag]) => [seat, bag.length])),
-      itemOptions: this.ended || viewer !== t.seat ? [] : itemOptions(this.state).map(({ slot, targets }) => ({ slot, targets })),
+      itemOptions: this.ended || viewer !== t.seat ? [] : itemOptions(this.state).map(({ slot, targets, targets2 }) => ({ slot, targets, targets2 })),
     };
   }
 
@@ -277,12 +282,13 @@ export class MatchController {
       if (e.type === 'rolled') ms += 800;
       else if (e.type === 'skill_used') ms += 700;
       else if (e.type === 'die_changed') ms += 400;
+      else if (e.type === 'swapped') ms += 800;
       else if (e.type === 'pushed' || e.type === 'trap_triggered') ms += 700;
       else if (e.type === 'item_used' || e.type === 'item_gained') ms += 500;
       else if (e.type === 'moved') ms += Math.min(1200, 120 * e.path.length) + 150;
       else if (e.type === 'captured') ms += 900;
       else if (e.type === 'no_moves') ms += 1000;
-      else if (e.type === 'triple_six') ms += 900;
+      else if (e.type === 'triple_extra') ms += 900;
       else if (e.type === 'finished') ms += 1500;
     }
     return this.delay(Math.min(ms, 3500));
@@ -329,7 +335,7 @@ export class MatchController {
   /** Chỉ còn đúng một việc có thể làm: tự đi giúp. Còn kỹ năng thì để người chơi quyết định. */
   private onlyMove(): boolean {
     const t = this.state.turn;
-    return t.phase === 'MOVE' && t.legal.length === 1 && !this.hasChoice();
+    return t.phase === 'MOVE' && t.moves.length === 1 && !this.hasChoice();
   }
 
   /** còn kỹ năng hoặc vật phẩm để cân nhắc */
@@ -342,15 +348,15 @@ export class MatchController {
     // người bị hết giờ hoặc vắng mặt: máy chỉ tung/đi giúp, không tiêu kỹ năng hay vật phẩm của họ
     if (info.kind === 'human') {
       if (t.phase === 'ROLL') this.step({ type: 'roll' }, info.seat);
-      else if (t.legal.length === 0) this.step({ type: 'pass' }, info.seat);
-      else this.step({ type: 'move', pieceId: chooseMove(redactFor(this.state, info.seat), 'easy', this.botRng) }, info.seat);
+      else if (t.moves.length === 0) this.step({ type: 'pass' }, info.seat);
+      else this.step(chooseMove(redactFor(this.state, info.seat), 'easy', this.botRng), info.seat);
       return;
     }
     // bot chỉ được biết những gì người ngồi ghế đó biết
     const seen = () => redactFor(this.state, info.seat);
     const sync = () => this.step(chooseAction(seen(), info.level, this.botRng), info.seat);
     // không có gì để cân nhắc thì không cần hỏi bộ chọn bất đồng bộ
-    const trivial = !this.hasChoice() && (t.phase === 'ROLL' || t.legal.length === 1);
+    const trivial = !this.hasChoice() && (t.phase === 'ROLL' || t.moves.length === 1);
     if (!this.opts.chooseBotAction || trivial) { sync(); return; }
     const version = this.state.version;
     const stale = () => this.ended || this.paused || this.state.version !== version;

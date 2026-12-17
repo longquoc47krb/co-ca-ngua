@@ -23,11 +23,12 @@ export class MatchRuntime extends MatchController {
     onEnd: (r: MatchResult) => void,
     mapId?: string,
     items?: boolean,
+    dice?: 1 | 2,
   ) {
     // seed 256-bit: cam kết SHA-256 gửi đầu trận không dò ngược được; seed được công bố khi hết trận
     const seed = randomBytes(32).toString('hex');
     super({
-      id, seats, preset, stopOnFirstWinner, mapId, seed, items,
+      id, seats, preset, stopOnFirstWinner, mapId, seed, items, dice,
       seedHash: createHash('sha256').update(seed).digest('hex'),
       botSeed: randomInt(2 ** 31),
       emit: (event, payload, perViewer) => {

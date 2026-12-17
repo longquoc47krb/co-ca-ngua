@@ -58,7 +58,8 @@ Vật phẩm đã xem trên trình duyệt ở chế độ offline. Hình bẫy 
 ## Asset
 
 - **Đang dùng của Codex:** bàn cờ, xúc xắc, hộp vật phẩm, nền, ba hiệu ứng, logo, icon HUD, huy hiệu ghế, icon ứng dụng.
-- **Quân ngựa:** bản tạm cắt từ ảnh nguồn của Codex. Asset chính thức `piece.horse.base` đã ở `REQUESTED`, chưa được giao.
+- **Quân ngựa:** asset `piece.horse.base` v1 đã giao (READY); trong game đã dùng thay bản tạm.
+- **Áo khoác:** asset chưa có (10 request `piece.horse.courier_*` ở `REQUESTED`); trong game tính năng chọn áo đã chạy, các màu đang tắt tới khi có sprite.
 - **Còn `DRAFT`, chờ duyệt tên rồi mới giao:** hình và chân dung 4 nhân vật, icon kỹ năng, icon vật phẩm, bẫy. Game đang dùng emoji và hình dựng tạm.
 
 ## Giới hạn đã biết
@@ -82,5 +83,5 @@ Vật phẩm đã xem trên trình duyệt ở chế độ offline. Hình bẫy 
 ## Bước tiếp theo đề xuất
 
 1. Chơi thử 2–3 trận, gồm một trận trên điện thoại, và duyệt mục 1, 2.
-2. Giao Codex `piece.horse.base` và các asset được duyệt.
+2. Giao Codex 10 áo khoác (vàng trước) và các asset được duyệt.
 3. Quyết D4, D5 rồi bắt đầu M5.

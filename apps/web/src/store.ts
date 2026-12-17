@@ -5,6 +5,20 @@ import type { Profile } from './net';
 
 export type { MatchEnded, MatchMeta, RoomView, TurnInfo };
 
+export type DieChoice = 0 | 1 | 'sum';
+const DIE_ORDER: DieChoice[] = ['sum', 0, 1];
+export const dieOf = (move: { die?: number }): DieChoice => (move.die ?? 'sum') as DieChoice;
+/** Lựa chọn đang có hiệu lực: cái người chơi bấm nếu còn đi được, không thì cái đầu tiên đi được. */
+export const activeDie = (turn: TurnInfo, choice: DieChoice | null): DieChoice => {
+  const usable = DIE_ORDER.filter((d) => turn.moves.some((m) => dieOf(m) === d));
+  return choice !== null && usable.includes(choice) ? choice : usable[0] ?? 'sum';
+};
+/** Quân đi được bằng lựa chọn đang có hiệu lực. */
+export const movableNow = (turn: TurnInfo, choice: DieChoice | null): number[] => {
+  const die = activeDie(turn, choice);
+  return turn.moves.filter((m) => dieOf(m) === die).map((m) => m.pieceId);
+};
+
 export interface PieceLite { id: number; seat: Seat; prog: number }
 export interface ChatMsg { seat: number | null; name: string; text: string; at: number }
 interface GameStore {
@@ -17,7 +31,9 @@ interface GameStore {
   pieces: PieceLite[];
   turn: TurnInfo | null;
   busy: boolean;
-  diceValue: number | null;
+  diceValue: number[] | null;
+  /** 2 xúc xắc: người chơi đang chọn đi bằng viên nào */
+  dieChoice: DieChoice | null;
   banner: { text: string; kind: 'info' | 'good' | 'bad'; id: number } | null;
   log: string[];
   chat: ChatMsg[];
@@ -29,6 +45,8 @@ interface GameStore {
   localSetup: boolean;
   /** đang chọn mục tiêu: cho kỹ năng, hoặc cho vật phẩm ở ô túi số mấy */
   targeting: 'skill' | number | null;
+  /** lựa chọn thứ nhất, khi vật phẩm cần hai lựa chọn */
+  firstTarget: number | null;
   version: number;
   eventSeq: number;
   snap: number;
@@ -43,7 +61,7 @@ interface GameStore {
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 export const useGame = create<GameStore>((set) => ({
   booted: false, profile: null, pendingRecovery: null, connected: false, room: null, match: null, pieces: [], turn: null, busy: false,
-  diceValue: null, banner: null, log: [], chat: [], emotes: [], conn: {}, result: null, localSeats: null, localSetup: false, targeting: null, version: 0, eventSeq: 0, snap: 0, toast: null, lowQuality: false,
+  diceValue: null, dieChoice: null, banner: null, log: [], chat: [], emotes: [], conn: {}, result: null, localSeats: null, localSetup: false, targeting: null, firstTarget: null, version: 0, eventSeq: 0, snap: 0, toast: null, lowQuality: false,
   ui: { profileOpen: false, sound: true, fast: false, chatOpen: false, menuOpen: false },
   set: (p) => set(p),
   setUi: (p) => set((s) => ({ ui: { ...s.ui, ...p } })),

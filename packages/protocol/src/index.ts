@@ -7,6 +7,7 @@ const seat = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]);
 const preset = z.enum(['chuan-viet', 'nhanh']);
 const settings = {
   rulePreset: preset.optional(),
+  dice: z.union([z.literal(1), z.literal(2)]).optional(),
   isPrivate: z.boolean().optional(),
   maxPlayers: z.number().int().min(2).max(4).optional(),
   stopOnFirstWinner: z.boolean().optional(),
@@ -15,9 +16,12 @@ const settings = {
 };
 const action = z.union([
   z.object({ type: z.literal('roll') }),
-  z.object({ type: z.literal('move'), pieceId: z.number().int().min(0).max(15) }),
+  z.object({ type: z.literal('move'), pieceId: z.number().int().min(0).max(15), die: z.number().int().min(0).max(1).optional() }),
   z.object({ type: z.literal('use_skill'), target: z.number().int().min(0).max(15).optional() }),
-  z.object({ type: z.literal('use_item'), slot: z.number().int().min(0).max(3), target: z.number().int().min(0).max(15).optional() }),
+  z.object({
+    type: z.literal('use_item'), slot: z.number().int().min(0).max(3),
+    target: z.number().int().min(0).max(15).optional(), target2: z.number().int().min(0).max(15).optional(),
+  }),
   z.object({ type: z.literal('pass') }),
 ]);
 
@@ -30,6 +34,7 @@ export const clientMessages = {
   'room:addBot': z.object({ difficulty: z.enum(['easy', 'medium']).optional(), seat: seat.optional() }),
   'room:kick': z.object({ seat }),
   'room:character': z.object({ characterId: z.string().max(16) }),
+  'room:outfit': z.object({ outfitId: z.string().max(32) }),
   'room:ready': z.object({ ready: z.boolean() }),
   'room:start': z.object({}),
   'room:rematch': z.object({}),
@@ -45,6 +50,7 @@ export type RoomStatus = 'LOBBY' | 'READY_CHECK' | 'PLAYING' | 'CLOSED';
 
 export interface RoomSettings {
   rulePreset: RulePreset;
+  dice: 1 | 2;
   mapId: string;
   isPrivate: boolean;
   maxPlayers: number;
@@ -60,6 +66,7 @@ export interface RoomSeat {
   name?: string;
   level?: string;
   character?: string;
+  outfit?: string;
   ready?: boolean;
   online?: boolean;
   empty?: 'open' | 'closed';
@@ -81,12 +88,14 @@ export interface MatchMeta {
   mapId: string;
   ruleConfig: MatchState['config'];
   items: boolean;
-  seats: { seat: Seat; pid?: string; name: string; kind: 'human' | 'bot'; status: string; level?: string; character?: string }[];
+  seats: { seat: Seat; pid?: string; name: string; kind: 'human' | 'bot'; status: string; level?: string; character?: string; outfit?: string }[];
 }
 export interface TurnInfo {
   seat: Seat;
   phase: 'ROLL' | 'MOVE';
-  dice: number | null;
+  dice: number[] | null;
+  natural: number[] | null;
+  moves: { pieceId: number; die?: number }[];
   legal: number[];
   deadline: number | null;
   round: number;
@@ -94,6 +103,10 @@ export interface TurnInfo {
   skill: { targets: number[] | null } | null;
   cooldowns: Record<number, number>;
   shields: { pieceId: number; turns: number }[];
+  /** quân đang ngủ */
+  sleeping: number[];
+  /** nước sắp đi là đi lùi */
+  reverse: boolean;
   /** ô đang có hộp vật phẩm */
   boxes: number[];
   /** bẫy của chính người xem */
@@ -102,7 +115,7 @@ export interface TurnInfo {
   items: string[];
   itemCounts: Record<number, number>;
   /** vật phẩm người xem dùng được lúc này (chỉ khi đến lượt họ) */
-  itemOptions: { slot: number; targets: number[] | null }[];
+  itemOptions: { slot: number; targets: number[] | null; targets2?: Record<number, number[]> }[];
 }
 export interface MatchEnded {
   matchId: string;

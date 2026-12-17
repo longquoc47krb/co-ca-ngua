@@ -1,5 +1,5 @@
 {
-  "contractVersion": "1.1",
+  "contractVersion": "1.2",
   "updatedAt": "2026-12-17",
   "requests": [
     {
@@ -24,7 +24,7 @@
         "Nhận ra được ở 48px",
         "Đúng bytes/sha256"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "ui.logo",
@@ -48,29 +48,30 @@
         "Đọc rõ trên nền tối #15202b",
         "Nền trong suốt"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "ui.icon_atlas",
       "category": "ui",
-      "description": "Icon HUD thay emoji. Frame: dice, camera, fast_forward, sound_on, sound_off, chat, menu, trophy, bot, offline, copy, close.",
-      "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
+      "description": "Bản v2: vẽ lại toàn bộ icon HUD và thêm check (đã chép), sleep (quân ngủ).",
+      "visualReference": "Bộ icon riêng của game theo đồng quê tre nứa: nét đậm, bo tròn, cùng một độ dày. Không sao chép emoji hay bộ icon có sẵn.",
       "format": "png + atlas JSON",
-      "resolution": "1024x1024 (ô 128x128)",
-      "aspectRatio": "1:1",
+      "resolution": "1024x1024 (ô 256x256, lưới 4x4)",
+      "aspectRatio": "n/a",
       "cameraAngle": "chính diện 2D",
       "anchor": "[0.5, 0.5]",
       "animation": "không",
-      "colorCustomization": "không",
+      "colorCustomization": "trắng, code tô màu",
       "budget": {
-        "maxBytes": 204800
+        "maxBytes": 256000
       },
       "priority": "P1",
       "milestone": "M1",
       "acceptanceCriteria": [
-        "Đủ 12 frame đúng tên",
-        "Đơn sắc trắng để tô bằng code",
-        "Rõ ở 24px"
+        "Đủ 14 frame: dice, camera, fast_forward, sound_on, sound_off, chat, menu, trophy, bot, offline, copy, close, check, sleep",
+        "Đọc được ở 20px",
+        "Nền trong suốt",
+        "Hình đặc một màu trắng (dùng làm mask)"
       ],
       "status": "REQUESTED"
     },
@@ -95,38 +96,39 @@
         "Đủ 4 frame",
         "Phân biệt được ở 16px khi in đen trắng"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "board.san_dinh",
       "category": "board",
-      "description": "Bàn gỗ, nỉ, viền và trang trí tâm bàn. Chỉ phần nền: ô cờ, cột đích, chuồng do code đặt theo dữ liệu bản đồ.",
-      "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
+      "description": "Bản v2: thân bàn đồng quê (khung tre, mặt chiếu cói hoặc vải thô). Chỉ phần nền; ô, cột đích, chuồng, tâm bàn, vật góc là asset riêng.",
+      "visualReference": "Đồng quê tre nứa (Owner chọn 2026-12-17): tre đan, chiếu cói, gỗ mộc, đất nung, rơm, lá chuối; nắng sớm ấm. Quân ngựa men sứ hiện có phải nổi bật trên nền này. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Owner ưu tiên đẹp.",
       "format": "glb",
-      "resolution": "mặt bàn rộng ~17.5 đơn vị, texture ≤ 1024x1024",
+      "resolution": "mặt bàn rộng ~17.5 đơn vị, texture ≤ 2048x2048",
       "aspectRatio": "n/a",
       "cameraAngle": "3/4 từ trên xuống, camera xoay được 360° (góc cực 15°–73°)",
       "anchor": "tâm mặt trên tại (0,0,0)",
       "animation": "không",
       "colorCustomization": "không",
       "budget": {
-        "maxBytes": 921600,
-        "maxTriangles": 12000
+        "maxBytes": 1572864,
+        "maxTriangles": 30000
       },
-      "priority": "P2",
+      "priority": "P1",
       "milestone": "M1",
       "acceptanceCriteria": [
         "Mặt bàn phẳng tại y=0, không vật nào cao hơn 0 trong vùng 14.3x14.3 ở giữa",
         "Không vẽ sẵn ô cờ",
-        "Trong budget"
+        "Vẫn đẹp khi code phóng x/z lên 15/13 cho bàn 56 ô",
+        "Ô cờ màu sáng đặt trên mặt bàn vẫn tương phản rõ"
       ],
       "status": "REQUESTED"
     },
     {
       "id": "prop.dice",
       "category": "prop",
-      "description": "Xúc xắc 6 mặt. Mặt: +Y=1, -Y=6, +X=3, -X=4, +Z=2, -Z=5.",
-      "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
+      "description": "Bản v2: xúc xắc gỗ tre hoặc đất nung. Mặt: +Y=1, -Y=6, +X=3, -X=4, +Z=2, -Z=5.",
+      "visualReference": "Đồng quê tre nứa (Owner chọn 2026-12-17): tre đan, chiếu cói, gỗ mộc, đất nung, rơm, lá chuối; nắng sớm ấm. Quân ngựa men sứ hiện có phải nổi bật trên nền này. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Owner ưu tiên đẹp.",
       "format": "glb",
       "resolution": "cạnh 0.9 đơn vị, texture ≤ 512x512",
       "aspectRatio": "n/a",
@@ -135,10 +137,10 @@
       "animation": "không",
       "colorCustomization": "không",
       "budget": {
-        "maxBytes": 153600,
-        "maxTriangles": 800
+        "maxBytes": 262144,
+        "maxTriangles": 1200
       },
-      "priority": "P2",
+      "priority": "P1",
       "milestone": "M1",
       "acceptanceCriteria": [
         "Đúng hướng từng mặt",
@@ -150,19 +152,19 @@
     {
       "id": "background.san_dinh",
       "category": "background",
-      "description": "Nền phía sau bàn cờ (sân đình lúc chiều), mờ để không át bàn cờ.",
-      "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
+      "description": "Bản v2: panorama làng quê buổi sớm: ruộng lúa, lũy tre, mái rạ, trời ấm. Làm mờ để không át bàn cờ.",
+      "visualReference": "Đồng quê tre nứa (Owner chọn 2026-12-17): tre đan, chiếu cói, gỗ mộc, đất nung, rơm, lá chuối; nắng sớm ấm. Quân ngựa men sứ hiện có phải nổi bật trên nền này. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Owner ưu tiên đẹp.",
       "format": "webp",
-      "resolution": "2048x1024",
+      "resolution": "4096x2048",
       "aspectRatio": "2:1",
       "cameraAngle": "panorama equirectangular",
       "anchor": "[0.5, 0.5]",
       "animation": "không",
       "colorCustomization": "không",
       "budget": {
-        "maxBytes": 358400
+        "maxBytes": 921600
       },
-      "priority": "P3",
+      "priority": "P1",
       "milestone": "M1",
       "acceptanceCriteria": [
         "Nối mép trái-phải liền mạch",
@@ -194,7 +196,7 @@
         "Lật ngang vẫn đúng",
         "Silhouette đọc được ở 64px"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "character.c01.sprite",
@@ -241,7 +243,7 @@
       "priority": "P2",
       "milestone": "M3",
       "acceptanceCriteria": [
-        "Khớp model cùng nhân vật",
+        "Khớp sprite cùng nhân vật",
         "Nhận ra ở 48px"
       ],
       "status": "DRAFT"
@@ -291,7 +293,7 @@
       "priority": "P2",
       "milestone": "M3",
       "acceptanceCriteria": [
-        "Khớp model cùng nhân vật",
+        "Khớp sprite cùng nhân vật",
         "Nhận ra ở 48px"
       ],
       "status": "DRAFT"
@@ -341,7 +343,7 @@
       "priority": "P2",
       "milestone": "M3",
       "acceptanceCriteria": [
-        "Khớp model cùng nhân vật",
+        "Khớp sprite cùng nhân vật",
         "Nhận ra ở 48px"
       ],
       "status": "DRAFT"
@@ -391,7 +393,7 @@
       "priority": "P2",
       "milestone": "M3",
       "acceptanceCriteria": [
-        "Khớp model cùng nhân vật",
+        "Khớp sprite cùng nhân vật",
         "Nhận ra ở 48px"
       ],
       "status": "DRAFT"
@@ -399,26 +401,27 @@
     {
       "id": "ui.skill_icon_atlas",
       "category": "ui",
-      "description": "Icon bốn kỹ năng. Frame: boost (Thúc Ngựa), shield (Khiên Men), reroll (Gieo Lại), push (Hất Lùi). Đơn sắc, code tô màu.",
-      "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
+      "description": "Icon bốn kỹ năng: boost (Thúc Ngựa), shield (Khiên Men), reroll (Gieo Lại), push (Hất Lùi).",
+      "visualReference": "Bộ icon riêng của game theo đồng quê tre nứa: nét đậm, bo tròn, cùng một độ dày. Không sao chép emoji hay bộ icon có sẵn.",
       "format": "png + atlas JSON",
       "resolution": "1024x1024 (ô 256x256)",
-      "aspectRatio": "1:1",
+      "aspectRatio": "n/a",
       "cameraAngle": "chính diện 2D",
       "anchor": "[0.5, 0.5]",
       "animation": "không",
-      "colorCustomization": "không",
+      "colorCustomization": "trắng, code tô màu",
       "budget": {
-        "maxBytes": 358400
+        "maxBytes": 204800
       },
-      "priority": "P2",
+      "priority": "P1",
       "milestone": "M3",
       "acceptanceCriteria": [
         "Đủ 4 frame: boost, shield, reroll, push",
         "Đọc được ở 20px",
-        "Nền trong suốt, hình đặc một màu (dùng làm mask)"
+        "Nền trong suốt",
+        "Hình đặc một màu trắng (dùng làm mask)"
       ],
-      "status": "DRAFT"
+      "status": "REQUESTED"
     },
     {
       "id": "vfx.capture",
@@ -441,7 +444,7 @@
         "Frame cuối trong suốt hoàn toàn",
         "Không che quân quá 0.5 giây"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "vfx.skill_cast",
@@ -463,7 +466,7 @@
       "acceptanceCriteria": [
         "Frame cuối trong suốt hoàn toàn"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "vfx.shield",
@@ -486,47 +489,50 @@
         "Lặp liền mạch",
         "Vẫn nhìn rõ quân bên trong"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "ui.item_icon_atlas",
       "category": "ui",
-      "description": "Icon bốn vật phẩm. Frame: amulet (Bùa Hộ Mệnh), grass (Cỏ Non), firecracker (Pháo Tép), trap (Bẫy Chông). Đơn sắc, code tô màu. Danh sách là đề xuất, chờ Owner duyệt (docs/design/M4_ITEMS.md).",
-      "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
+      "description": "Icon tám vật phẩm: amulet (Bùa Hộ Mệnh), grass (Cỏ Non), firecracker (Pháo Tép), trap (Bẫy Chông), rope (Dây Thừng), horseshoe (Móng Sắt), bell (Chuông Ngủ), lucky_bag (Túi Thần Tài).",
+      "visualReference": "Bộ icon riêng của game theo đồng quê tre nứa: nét đậm, bo tròn, cùng một độ dày. Không sao chép emoji hay bộ icon có sẵn.",
       "format": "png + atlas JSON",
       "resolution": "1024x1024 (ô 256x256)",
-      "aspectRatio": "1:1",
+      "aspectRatio": "n/a",
       "cameraAngle": "chính diện 2D",
       "anchor": "[0.5, 0.5]",
       "animation": "không",
-      "colorCustomization": "không",
+      "colorCustomization": "trắng, code tô màu",
       "budget": {
         "maxBytes": 358400
       },
-      "priority": "P2",
+      "priority": "P1",
       "milestone": "M4",
       "acceptanceCriteria": [
-        "Đủ 4 frame: amulet, grass, firecracker, trap"
+        "Đủ 8 frame: amulet, grass, firecracker, trap, rope, horseshoe, bell, lucky_bag",
+        "Đọc được ở 20px",
+        "Nền trong suốt",
+        "Hình đặc một màu trắng (dùng làm mask)"
       ],
-      "status": "DRAFT"
+      "status": "REQUESTED"
     },
     {
       "id": "prop.item_box",
       "category": "prop",
-      "description": "Hộp vật phẩm đặt trên ô cờ.",
-      "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
+      "description": "Bản v2: hộp quà đồng quê (giỏ tre hoặc gói lá buộc lạt).",
+      "visualReference": "Đồng quê tre nứa (Owner chọn 2026-12-17): tre đan, chiếu cói, gỗ mộc, đất nung, rơm, lá chuối; nắng sớm ấm. Quân ngựa men sứ hiện có phải nổi bật trên nền này. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Owner ưu tiên đẹp.",
       "format": "glb",
-      "resolution": "texture ≤ 1024x1024",
+      "resolution": "texture ≤ 512x512",
       "aspectRatio": "n/a",
       "cameraAngle": "3/4 từ trên xuống, camera xoay được 360° (góc cực 15°–73°)",
       "anchor": "tâm đáy",
       "animation": "idle (xoay do code)",
       "colorCustomization": "không",
       "budget": {
-        "maxBytes": 102400,
-        "maxTriangles": 600
+        "maxBytes": 204800,
+        "maxTriangles": 1200
       },
-      "priority": "P3",
+      "priority": "P1",
       "milestone": "M4",
       "acceptanceCriteria": [
         "Lọt trong ô 0.94x0.94, cao ≤ 0.6",
@@ -537,10 +543,10 @@
     {
       "id": "prop.trap",
       "category": "prop",
-      "description": "Bẫy đã lộ trên ô cờ.",
-      "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
+      "description": "Bẫy đã lộ trên ô cờ: bẫy chông tre.",
+      "visualReference": "Đồng quê tre nứa (Owner chọn 2026-12-17): tre đan, chiếu cói, gỗ mộc, đất nung, rơm, lá chuối; nắng sớm ấm. Quân ngựa men sứ hiện có phải nổi bật trên nền này. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Owner ưu tiên đẹp.",
       "format": "glb",
-      "resolution": "texture ≤ 1024x1024",
+      "resolution": "texture ≤ 512x512",
       "aspectRatio": "n/a",
       "cameraAngle": "3/4 từ trên xuống, camera xoay được 360° (góc cực 15°–73°)",
       "anchor": "tâm đáy",
@@ -550,12 +556,479 @@
         "maxBytes": 102400,
         "maxTriangles": 600
       },
-      "priority": "P3",
+      "priority": "P1",
       "milestone": "M4",
       "acceptanceCriteria": [
         "Cao ≤ 0.25, quân đứng cùng ô không bị che"
       ],
-      "status": "DRAFT"
+      "status": "REQUESTED"
+    },
+    {
+      "id": "piece.horse.courier_teal",
+      "category": "piece",
+      "description": "Áo khoác \"Xanh ngọc\" cho ngựa cơ bản. Thân áo và men đế: màu chính #12CDBA (game tô qua tint_mask). Phần giữ trong ảnh main: màu phụ #006B70, sọc chữ V bạc. Ngựa chibi men sứ ngà, bờm nâu, khóa kéo ngôi sao, hai viền đế vàng kim.",
+      "visualReference": "assets/source/COURIER_HANDOFF.md (thiết kế đã chốt, Owner 2026-12-17). Áo theo assets/source/horse_courier_concept.png và horse_courier_colors.png (bỏ đế xanh trong hai bảng); tỉ lệ và đế theo horse_courier_yellow_base.png. Cùng dáng, khung hình và vị trí đế với piece.horse.base v1.",
+      "format": "png (main + tint_mask)",
+      "resolution": "512x512",
+      "aspectRatio": "1:1",
+      "cameraAngle": "một hướng 3/4, mặt quay sang phải; nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.875] (tâm đế)",
+      "animation": "không cần frame; code tạo chuyển động",
+      "colorCustomization": "file tint_mask phủ thân áo màu chính và men đế; game nhân RGB với #12CDBA, không theo màu ghế",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P2",
+      "milestone": "M4",
+      "acceptanceCriteria": [
+        "Vùng tint trong main là xám sáng trung tính; nhân với màu chính ra đúng màu áo",
+        "tint_mask cùng kích thước, trắng = thân áo và men đế; chừa viền kim loại, sọc, khóa kéo, mặt, bờm và phần màu phụ",
+        "Nền trong suốt, không bake bóng đổ",
+        "Lật ngang vẫn đúng",
+        "Silhouette đọc được ở 64px",
+        "Không logo, chữ hay tên hãng"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "piece.horse.courier_green",
+      "category": "piece",
+      "description": "Áo khoác \"Xanh lá\" cho ngựa cơ bản. Thân áo và men đế: màu chính #009447 (game tô qua tint_mask). Phần giữ trong ảnh main: màu phụ #00522D, hai sọc trắng trên vai. Ngựa chibi men sứ ngà, bờm nâu, khóa kéo ngôi sao, hai viền đế vàng kim.",
+      "visualReference": "assets/source/COURIER_HANDOFF.md (thiết kế đã chốt, Owner 2026-12-17). Áo theo assets/source/horse_courier_concept.png và horse_courier_colors.png (bỏ đế xanh trong hai bảng); tỉ lệ và đế theo horse_courier_yellow_base.png. Cùng dáng, khung hình và vị trí đế với piece.horse.base v1.",
+      "format": "png (main + tint_mask)",
+      "resolution": "512x512",
+      "aspectRatio": "1:1",
+      "cameraAngle": "một hướng 3/4, mặt quay sang phải; nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.875] (tâm đế)",
+      "animation": "không cần frame; code tạo chuyển động",
+      "colorCustomization": "file tint_mask phủ thân áo màu chính và men đế; game nhân RGB với #009447, không theo màu ghế",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P2",
+      "milestone": "M4",
+      "acceptanceCriteria": [
+        "Vùng tint trong main là xám sáng trung tính; nhân với màu chính ra đúng màu áo",
+        "tint_mask cùng kích thước, trắng = thân áo và men đế; chừa viền kim loại, sọc, khóa kéo, mặt, bờm và phần màu phụ",
+        "Nền trong suốt, không bake bóng đổ",
+        "Lật ngang vẫn đúng",
+        "Silhouette đọc được ở 64px",
+        "Không logo, chữ hay tên hãng"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "piece.horse.courier_orange",
+      "category": "piece",
+      "description": "Áo khoác \"Cam đỏ\" cho ngựa cơ bản. Thân áo và men đế: màu chính #FF531D (game tô qua tint_mask). Phần giữ trong ảnh main: màu phụ #35343C, vai than, sọc ngang, túi ngực. Ngựa chibi men sứ ngà, bờm nâu, khóa kéo ngôi sao, hai viền đế vàng kim.",
+      "visualReference": "assets/source/COURIER_HANDOFF.md (thiết kế đã chốt, Owner 2026-12-17). Áo theo assets/source/horse_courier_concept.png và horse_courier_colors.png (bỏ đế xanh trong hai bảng); tỉ lệ và đế theo horse_courier_yellow_base.png. Cùng dáng, khung hình và vị trí đế với piece.horse.base v1.",
+      "format": "png (main + tint_mask)",
+      "resolution": "512x512",
+      "aspectRatio": "1:1",
+      "cameraAngle": "một hướng 3/4, mặt quay sang phải; nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.875] (tâm đế)",
+      "animation": "không cần frame; code tạo chuyển động",
+      "colorCustomization": "file tint_mask phủ thân áo màu chính và men đế; game nhân RGB với #FF531D, không theo màu ghế",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P2",
+      "milestone": "M4",
+      "acceptanceCriteria": [
+        "Vùng tint trong main là xám sáng trung tính; nhân với màu chính ra đúng màu áo",
+        "tint_mask cùng kích thước, trắng = thân áo và men đế; chừa viền kim loại, sọc, khóa kéo, mặt, bờm và phần màu phụ",
+        "Nền trong suốt, không bake bóng đổ",
+        "Lật ngang vẫn đúng",
+        "Silhouette đọc được ở 64px",
+        "Không logo, chữ hay tên hãng"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "piece.horse.courier_yellow",
+      "category": "piece",
+      "description": "Áo khoác \"Vàng\" cho ngựa cơ bản. Thân áo và men đế: màu chính #FFCE00 (game tô qua tint_mask). Phần giữ trong ảnh main: màu phụ #1427A4, theo mẫu vàng chuẩn: cổ và ngực xanh đậm, sọc bạc ngang, hai túi viền xanh. Ngựa chibi men sứ ngà, bờm nâu, khóa kéo ngôi sao, hai viền đế vàng kim.",
+      "visualReference": "assets/source/COURIER_HANDOFF.md (thiết kế đã chốt, Owner 2026-12-17). Mẫu chuẩn: assets/source/horse_courier_yellow_base.png. Cùng dáng, khung hình và vị trí đế với piece.horse.base v1.",
+      "format": "png (main + tint_mask)",
+      "resolution": "512x512",
+      "aspectRatio": "1:1",
+      "cameraAngle": "một hướng 3/4, mặt quay sang phải; nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.875] (tâm đế)",
+      "animation": "không cần frame; code tạo chuyển động",
+      "colorCustomization": "file tint_mask phủ thân áo màu chính và men đế; game nhân RGB với #FFCE00, không theo màu ghế",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P1",
+      "milestone": "M4",
+      "acceptanceCriteria": [
+        "Vùng tint trong main là xám sáng trung tính; nhân với màu chính ra đúng màu áo",
+        "tint_mask cùng kích thước, trắng = thân áo và men đế; chừa viền kim loại, sọc, khóa kéo, mặt, bờm và phần màu phụ",
+        "Nền trong suốt, không bake bóng đổ",
+        "Lật ngang vẫn đúng",
+        "Silhouette đọc được ở 64px",
+        "Không logo, chữ hay tên hãng"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "piece.horse.courier_violet",
+      "category": "piece",
+      "description": "Áo khoác \"Tím\" cho ngựa cơ bản. Thân áo và men đế: màu chính #AD58F5 (game tô qua tint_mask). Phần giữ trong ảnh main: màu phụ #63216F, sọc chữ V bạc. Ngựa chibi men sứ ngà, bờm nâu, khóa kéo ngôi sao, hai viền đế vàng kim.",
+      "visualReference": "assets/source/COURIER_HANDOFF.md (thiết kế đã chốt, Owner 2026-12-17). Áo theo assets/source/horse_courier_concept.png và horse_courier_colors.png (bỏ đế xanh trong hai bảng); tỉ lệ và đế theo horse_courier_yellow_base.png. Cùng dáng, khung hình và vị trí đế với piece.horse.base v1.",
+      "format": "png (main + tint_mask)",
+      "resolution": "512x512",
+      "aspectRatio": "1:1",
+      "cameraAngle": "một hướng 3/4, mặt quay sang phải; nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.875] (tâm đế)",
+      "animation": "không cần frame; code tạo chuyển động",
+      "colorCustomization": "file tint_mask phủ thân áo màu chính và men đế; game nhân RGB với #AD58F5, không theo màu ghế",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P2",
+      "milestone": "M4",
+      "acceptanceCriteria": [
+        "Vùng tint trong main là xám sáng trung tính; nhân với màu chính ra đúng màu áo",
+        "tint_mask cùng kích thước, trắng = thân áo và men đế; chừa viền kim loại, sọc, khóa kéo, mặt, bờm và phần màu phụ",
+        "Nền trong suốt, không bake bóng đổ",
+        "Lật ngang vẫn đúng",
+        "Silhouette đọc được ở 64px",
+        "Không logo, chữ hay tên hãng"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "piece.horse.courier_pink",
+      "category": "piece",
+      "description": "Áo khoác \"Hồng\" cho ngựa cơ bản. Thân áo và men đế: màu chính #FF72B0 (game tô qua tint_mask). Phần giữ trong ảnh main: màu phụ #C41561, sọc chữ V bạc. Ngựa chibi men sứ ngà, bờm nâu, khóa kéo ngôi sao, hai viền đế vàng kim.",
+      "visualReference": "assets/source/COURIER_HANDOFF.md (thiết kế đã chốt, Owner 2026-12-17). Áo theo assets/source/horse_courier_concept.png và horse_courier_colors.png (bỏ đế xanh trong hai bảng); tỉ lệ và đế theo horse_courier_yellow_base.png. Cùng dáng, khung hình và vị trí đế với piece.horse.base v1.",
+      "format": "png (main + tint_mask)",
+      "resolution": "512x512",
+      "aspectRatio": "1:1",
+      "cameraAngle": "một hướng 3/4, mặt quay sang phải; nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.875] (tâm đế)",
+      "animation": "không cần frame; code tạo chuyển động",
+      "colorCustomization": "file tint_mask phủ thân áo màu chính và men đế; game nhân RGB với #FF72B0, không theo màu ghế",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P2",
+      "milestone": "M4",
+      "acceptanceCriteria": [
+        "Vùng tint trong main là xám sáng trung tính; nhân với màu chính ra đúng màu áo",
+        "tint_mask cùng kích thước, trắng = thân áo và men đế; chừa viền kim loại, sọc, khóa kéo, mặt, bờm và phần màu phụ",
+        "Nền trong suốt, không bake bóng đổ",
+        "Lật ngang vẫn đúng",
+        "Silhouette đọc được ở 64px",
+        "Không logo, chữ hay tên hãng"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "piece.horse.courier_red",
+      "category": "piece",
+      "description": "Áo khoác \"Đỏ ruby\" cho ngựa cơ bản. Thân áo và men đế: màu chính #DF1538 (game tô qua tint_mask). Phần giữ trong ảnh main: màu phụ #830F2E, sọc chữ V bạc. Ngựa chibi men sứ ngà, bờm nâu, khóa kéo ngôi sao, hai viền đế vàng kim.",
+      "visualReference": "assets/source/COURIER_HANDOFF.md (thiết kế đã chốt, Owner 2026-12-17). Áo theo assets/source/horse_courier_concept.png và horse_courier_colors.png (bỏ đế xanh trong hai bảng); tỉ lệ và đế theo horse_courier_yellow_base.png. Cùng dáng, khung hình và vị trí đế với piece.horse.base v1.",
+      "format": "png (main + tint_mask)",
+      "resolution": "512x512",
+      "aspectRatio": "1:1",
+      "cameraAngle": "một hướng 3/4, mặt quay sang phải; nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.875] (tâm đế)",
+      "animation": "không cần frame; code tạo chuyển động",
+      "colorCustomization": "file tint_mask phủ thân áo màu chính và men đế; game nhân RGB với #DF1538, không theo màu ghế",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P2",
+      "milestone": "M4",
+      "acceptanceCriteria": [
+        "Vùng tint trong main là xám sáng trung tính; nhân với màu chính ra đúng màu áo",
+        "tint_mask cùng kích thước, trắng = thân áo và men đế; chừa viền kim loại, sọc, khóa kéo, mặt, bờm và phần màu phụ",
+        "Nền trong suốt, không bake bóng đổ",
+        "Lật ngang vẫn đúng",
+        "Silhouette đọc được ở 64px",
+        "Không logo, chữ hay tên hãng"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "piece.horse.courier_sky",
+      "category": "piece",
+      "description": "Áo khoác \"Xanh biển\" cho ngựa cơ bản. Thân áo và men đế: màu chính #079FF5 (game tô qua tint_mask). Phần giữ trong ảnh main: màu phụ #103883, sọc chữ V bạc. Ngựa chibi men sứ ngà, bờm nâu, khóa kéo ngôi sao, hai viền đế vàng kim.",
+      "visualReference": "assets/source/COURIER_HANDOFF.md (thiết kế đã chốt, Owner 2026-12-17). Áo theo assets/source/horse_courier_concept.png và horse_courier_colors.png (bỏ đế xanh trong hai bảng); tỉ lệ và đế theo horse_courier_yellow_base.png. Cùng dáng, khung hình và vị trí đế với piece.horse.base v1.",
+      "format": "png (main + tint_mask)",
+      "resolution": "512x512",
+      "aspectRatio": "1:1",
+      "cameraAngle": "một hướng 3/4, mặt quay sang phải; nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.875] (tâm đế)",
+      "animation": "không cần frame; code tạo chuyển động",
+      "colorCustomization": "file tint_mask phủ thân áo màu chính và men đế; game nhân RGB với #079FF5, không theo màu ghế",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P2",
+      "milestone": "M4",
+      "acceptanceCriteria": [
+        "Vùng tint trong main là xám sáng trung tính; nhân với màu chính ra đúng màu áo",
+        "tint_mask cùng kích thước, trắng = thân áo và men đế; chừa viền kim loại, sọc, khóa kéo, mặt, bờm và phần màu phụ",
+        "Nền trong suốt, không bake bóng đổ",
+        "Lật ngang vẫn đúng",
+        "Silhouette đọc được ở 64px",
+        "Không logo, chữ hay tên hãng"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "piece.horse.courier_lime",
+      "category": "piece",
+      "description": "Áo khoác \"Xanh chanh\" cho ngựa cơ bản. Thân áo và men đế: màu chính #BAE800 (game tô qua tint_mask). Phần giữ trong ảnh main: màu phụ #607D08, sọc chữ V bạc. Ngựa chibi men sứ ngà, bờm nâu, khóa kéo ngôi sao, hai viền đế vàng kim.",
+      "visualReference": "assets/source/COURIER_HANDOFF.md (thiết kế đã chốt, Owner 2026-12-17). Áo theo assets/source/horse_courier_concept.png và horse_courier_colors.png (bỏ đế xanh trong hai bảng); tỉ lệ và đế theo horse_courier_yellow_base.png. Cùng dáng, khung hình và vị trí đế với piece.horse.base v1.",
+      "format": "png (main + tint_mask)",
+      "resolution": "512x512",
+      "aspectRatio": "1:1",
+      "cameraAngle": "một hướng 3/4, mặt quay sang phải; nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.875] (tâm đế)",
+      "animation": "không cần frame; code tạo chuyển động",
+      "colorCustomization": "file tint_mask phủ thân áo màu chính và men đế; game nhân RGB với #BAE800, không theo màu ghế",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P2",
+      "milestone": "M4",
+      "acceptanceCriteria": [
+        "Vùng tint trong main là xám sáng trung tính; nhân với màu chính ra đúng màu áo",
+        "tint_mask cùng kích thước, trắng = thân áo và men đế; chừa viền kim loại, sọc, khóa kéo, mặt, bờm và phần màu phụ",
+        "Nền trong suốt, không bake bóng đổ",
+        "Lật ngang vẫn đúng",
+        "Silhouette đọc được ở 64px",
+        "Không logo, chữ hay tên hãng"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "piece.horse.courier_graphite",
+      "category": "piece",
+      "description": "Áo khoác \"Đen than\" cho ngựa cơ bản. Thân áo và men đế: màu chính #303139 (game tô qua tint_mask). Phần giữ trong ảnh main: màu phụ #BEC1C7, sọc chữ V bạc. Ngựa chibi men sứ ngà, bờm nâu, khóa kéo ngôi sao, hai viền đế vàng kim.",
+      "visualReference": "assets/source/COURIER_HANDOFF.md (thiết kế đã chốt, Owner 2026-12-17). Áo theo assets/source/horse_courier_concept.png và horse_courier_colors.png (bỏ đế xanh trong hai bảng); tỉ lệ và đế theo horse_courier_yellow_base.png. Cùng dáng, khung hình và vị trí đế với piece.horse.base v1.",
+      "format": "png (main + tint_mask)",
+      "resolution": "512x512",
+      "aspectRatio": "1:1",
+      "cameraAngle": "một hướng 3/4, mặt quay sang phải; nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.875] (tâm đế)",
+      "animation": "không cần frame; code tạo chuyển động",
+      "colorCustomization": "file tint_mask phủ thân áo màu chính và men đế; game nhân RGB với #303139, không theo màu ghế",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P2",
+      "milestone": "M4",
+      "acceptanceCriteria": [
+        "Vùng tint trong main là xám sáng trung tính; nhân với màu chính ra đúng màu áo",
+        "tint_mask cùng kích thước, trắng = thân áo và men đế; chừa viền kim loại, sọc, khóa kéo, mặt, bờm và phần màu phụ",
+        "Nền trong suốt, không bake bóng đổ",
+        "Lật ngang vẫn đúng",
+        "Silhouette đọc được ở 64px",
+        "Không logo, chữ hay tên hãng",
+        "Sau khi nhân #303139 vẫn thấy rõ khối áo (có thể làm nhạt mask ở điểm bắt sáng)"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "prop.tile_path",
+      "category": "prop",
+      "description": "Ô đường đua thường (đặt 48–56 bản).",
+      "visualReference": "Đồng quê tre nứa (Owner chọn 2026-12-17): tre đan, chiếu cói, gỗ mộc, đất nung, rơm, lá chuối; nắng sớm ấm. Quân ngựa men sứ hiện có phải nổi bật trên nền này. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Owner ưu tiên đẹp.",
+      "format": "glb",
+      "resolution": "0.94 x 0.14 x 0.94, texture ≤ 512x512",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên xuống, camera xoay được 360° (góc cực 15°–73°)",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 81920,
+        "maxTriangles": 300
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Đáy tại y=0, mặt trên phẳng đúng y=0.14, không chi tiết nào nhô cao hơn",
+        "Ghép liền hàng không chồng nhau",
+        "Nhìn rõ trên điện thoại"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "prop.tile_spawn",
+      "category": "prop",
+      "description": "Ô xuất quân, tô theo màu ghế.",
+      "visualReference": "Đồng quê tre nứa (Owner chọn 2026-12-17): tre đan, chiếu cói, gỗ mộc, đất nung, rơm, lá chuối; nắng sớm ấm. Quân ngựa men sứ hiện có phải nổi bật trên nền này. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Owner ưu tiên đẹp.",
+      "format": "glb",
+      "resolution": "0.94 x 0.14 x 0.94, texture ≤ 512x512",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên xuống, camera xoay được 360° (góc cực 15°–73°)",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "material tint_primary (màu ghế)",
+      "budget": {
+        "maxBytes": 81920,
+        "maxTriangles": 300
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Đáy tại y=0, mặt trên phẳng đúng y=0.14, không chi tiết nào nhô cao hơn",
+        "Ghép liền hàng không chồng nhau",
+        "Nhìn rõ trên điện thoại"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "prop.tile_gate",
+      "category": "prop",
+      "description": "Ô cửa chuồng, có mũi tên chỉ về +X (code xoay mũi tên vào tâm bàn).",
+      "visualReference": "Đồng quê tre nứa (Owner chọn 2026-12-17): tre đan, chiếu cói, gỗ mộc, đất nung, rơm, lá chuối; nắng sớm ấm. Quân ngựa men sứ hiện có phải nổi bật trên nền này. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Owner ưu tiên đẹp.",
+      "format": "glb",
+      "resolution": "0.94 x 0.14 x 0.94, texture ≤ 512x512",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên xuống, camera xoay được 360° (góc cực 15°–73°)",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "material tint_primary (màu ghế)",
+      "budget": {
+        "maxBytes": 81920,
+        "maxTriangles": 400
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Đáy tại y=0, mặt trên phẳng đúng y=0.14, không chi tiết nào nhô cao hơn",
+        "Ghép liền hàng không chồng nhau",
+        "Nhìn rõ trên điện thoại"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "prop.tile_home",
+      "category": "prop",
+      "description": "Bậc đích trong cột về chuồng.",
+      "visualReference": "Đồng quê tre nứa (Owner chọn 2026-12-17): tre đan, chiếu cói, gỗ mộc, đất nung, rơm, lá chuối; nắng sớm ấm. Quân ngựa men sứ hiện có phải nổi bật trên nền này. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Owner ưu tiên đẹp.",
+      "format": "glb",
+      "resolution": "0.80 x 0.14 x 0.80, texture ≤ 512x512",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên xuống, camera xoay được 360° (góc cực 15°–73°)",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "material tint_primary (màu ghế)",
+      "budget": {
+        "maxBytes": 81920,
+        "maxTriangles": 300
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Đáy tại y=0, mặt trên phẳng đúng y=0.14",
+        "Code đặt thêm chấm vàng cho bậc thắng, không vẽ sẵn số"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "prop.yard",
+      "category": "prop",
+      "description": "Sân chuồng ngựa hình tròn: nền rơm, rào tre thấp ở mép.",
+      "visualReference": "Đồng quê tre nứa (Owner chọn 2026-12-17): tre đan, chiếu cói, gỗ mộc, đất nung, rơm, lá chuối; nắng sớm ấm. Quân ngựa men sứ hiện có phải nổi bật trên nền này. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Owner ưu tiên đẹp.",
+      "format": "glb",
+      "resolution": "đường kính 3.6, texture ≤ 1024x1024",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên xuống, camera xoay được 360° (góc cực 15°–73°)",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "material tint_primary (màu ghế)",
+      "budget": {
+        "maxBytes": 225280,
+        "maxTriangles": 2500
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Mặt trong phẳng tại y=0.12 cho 4 quân đứng (cách tâm tới 1.2 đơn vị)",
+        "Đường kính ≤ 3.7, rào cao ≤ 0.25",
+        "Không vẽ sẵn vòng chỗ đứng"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "prop.center_emblem",
+      "category": "prop",
+      "description": "Biểu tượng giữa bàn: mặt trống đồng hoặc mâm tre khảm đầu ngựa.",
+      "visualReference": "Đồng quê tre nứa (Owner chọn 2026-12-17): tre đan, chiếu cói, gỗ mộc, đất nung, rơm, lá chuối; nắng sớm ấm. Quân ngựa men sứ hiện có phải nổi bật trên nền này. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Owner ưu tiên đẹp.",
+      "format": "glb",
+      "resolution": "đường kính 1.4, texture ≤ 1024x1024",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên xuống, camera xoay được 360° (góc cực 15°–73°)",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 204800,
+        "maxTriangles": 1500
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Đường kính ≤ 1.4",
+        "Cao ≤ 0.1 để xúc xắc lăn qua không xuyên"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "prop.corner_decor",
+      "category": "prop",
+      "description": "Vật trang trí đặt ở bốn góc bàn (code đặt 4 bản, tô theo ghế): cụm tre, đèn lồng, cờ hội nhỏ.",
+      "visualReference": "Đồng quê tre nứa (Owner chọn 2026-12-17): tre đan, chiếu cói, gỗ mộc, đất nung, rơm, lá chuối; nắng sớm ấm. Quân ngựa men sứ hiện có phải nổi bật trên nền này. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Owner ưu tiên đẹp.",
+      "format": "glb",
+      "resolution": "texture ≤ 1024x1024",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên xuống, camera xoay được 360° (góc cực 15°–73°)",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "material tint_primary (màu ghế)",
+      "budget": {
+        "maxBytes": 524288,
+        "maxTriangles": 4000
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Đáy lọt trong 1.4 x 1.4, cao ≤ 1.2",
+        "Không che quân ở góc nhìn mặc định"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.emote_atlas",
+      "category": "ui",
+      "description": "Tám biểu cảm người chơi gửi trong phòng, do ngựa chibi của game diễn: laugh, joy (cười ra nước mắt), cool, angry, cry, thumbs_up, fire, horse (ngựa phi).",
+      "visualReference": "Bộ icon riêng của game theo đồng quê tre nứa: nét đậm, bo tròn, cùng một độ dày. Không sao chép emoji hay bộ icon có sẵn. Màu đầy đủ, cùng chất liệu với quân ngựa men sứ.",
+      "format": "png + atlas JSON",
+      "resolution": "1024x512 (ô 256x256, lưới 4x2)",
+      "aspectRatio": "n/a",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 512000
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Đủ 8 frame: laugh, joy, cool, angry, cry, thumbs_up, fire, horse",
+        "Đọc được ở 20px",
+        "Nền trong suốt"
+      ],
+      "status": "REQUESTED"
     }
   ]
 }

@@ -1,27 +1,30 @@
 import { useState } from 'react';
 import { CHARACTERS, ITEMS, SKILLS, type RulePreset, type Seat } from '@ccn/engine';
 import { startLocal, type LocalPlayer } from '../local';
+import { saveOutfit, savedOutfit } from '../outfit';
+import { OutfitPicker } from '../OutfitPicker';
 import { useGame } from '../store';
-import { SEAT_NAME } from '../theme';
-import { PRESET_HELP, PRESET_LABEL, SeatBadge } from '../ui';
+import { SEAT_NAME, THEME } from '../theme';
+import { DiceSelect, Icon, PRESET_HELP, PRESET_LABEL, SeatBadge } from '../ui';
 
 type Choice = LocalPlayer | 'none';
 const LABEL: Record<Choice, string> = { human: 'Người chơi', easy: 'Máy Dễ', medium: 'Máy Vừa', hard: 'Máy Khó', none: 'Để trống' };
 const SEATS: Seat[] = [0, 1, 2, 3];
 // trận offline không có đồng hồ lượt
-const HELP = {
-  'chuan-viet': PRESET_HELP['chuan-viet'].replace(', 20 giây/lượt', ''),
-  nhanh: PRESET_HELP.nhanh.replace(', 15 giây/lượt', ''),
-};
+const helpText = (preset: RulePreset, dice: 1 | 2) => PRESET_HELP[preset][dice].replace(/, (15|20) giây\/lượt/, '');
 
 export function LocalSetup() {
   const profile = useGame((s) => s.profile);
   const [choices, setChoices] = useState<Choice[]>(['human', 'medium', 'medium', 'medium']);
   const [preset, setPreset] = useState<RulePreset>('chuan-viet');
+  const [dice, setDice] = useState<1 | 2>(1);
   const [stopOnFirstWinner, setStop] = useState(false);
   const [skills, setSkills] = useState(true);
   const [items, setItems] = useState(true);
   const [characters, setCharacters] = useState(() => SEATS.map((seat) => Object.keys(CHARACTERS)[seat]));
+  // áo khoác nhớ theo người (người thứ mấy trên máy), không theo ghế
+  const [outfits, setOutfits] = useState(() => SEATS.map((_, i) => savedOutfit(i)));
+  const humanSeats = SEATS.filter((seat) => choices[seat] === 'human');
   const humans = choices.filter((c) => c === 'human').length;
   const players = choices.filter((c) => c !== 'none').length;
   const problem = players < 2 ? 'Cần ít nhất 2 ghế có người chơi' : humans === 0 ? 'Cần ít nhất 1 người chơi' : null;
@@ -29,13 +32,14 @@ export function LocalSetup() {
   const start = () => {
     let n = 0;
     startLocal({
-      preset, stopOnFirstWinner, items,
+      preset, dice, stopOnFirstWinner, items,
       players: SEATS.flatMap((seat) => {
         const player = choices[seat];
         if (player === 'none') return [];
         const name = player !== 'human' ? `${LABEL[player]} (${SEAT_NAME[seat]})`
           : humans > 1 ? `Người chơi ${++n}` : profile?.displayName ?? 'Bạn';
-        return [{ seat, player, name, character: skills ? characters[seat] : undefined }];
+        const outfit = player === 'human' ? outfits[humanSeats.indexOf(seat)] : undefined;
+        return [{ seat, player, name, outfit, character: skills ? characters[seat] : undefined }];
       }),
     });
   };
@@ -66,6 +70,10 @@ export function LocalSetup() {
             </li>
           ))}
         </ul>
+        {humanSeats.map((seat, i) => (
+          <OutfitPicker key={seat} seat={seat} title={humans > 1 ? `Người chơi ${i + 1}` : 'Ngựa của bạn'} value={outfits[i]}
+            onChange={(id) => { saveOutfit(i, id); setOutfits(outfits.map((o, j) => (j === i ? id : o))); }} />
+        ))}
         {skills && (
           <ul className="plain hint">
             {Object.values(CHARACTERS).map((c) => <li key={c.id}><span><b>{c.name} · {SKILLS[c.skill].name}</b> — {SKILLS[c.skill].description}</span></li>)}
@@ -75,7 +83,7 @@ export function LocalSetup() {
           <>
             <p className="hint">Dừng đúng ô có hộp thì nhặt được một vật phẩm (giữ tối đa 2, dùng một cái mỗi lượt).</p>
             <ul className="plain hint">
-              {Object.values(ITEMS).map((i) => <li key={i.id}><span><b>{i.presentation.fallback} {i.name}</b> — {i.description}</span></li>)}
+              {Object.values(ITEMS).map((i) => <li key={i.id}><span><b><Icon from={THEME.assets.itemIcons} name={i.presentation.icon} fallback="" /> {i.name}</b> — {i.description}</span></li>)}
             </ul>
           </>
         )}
@@ -84,7 +92,8 @@ export function LocalSetup() {
             {(Object.keys(PRESET_LABEL) as RulePreset[]).map((k) => <option key={k} value={k}>{PRESET_LABEL[k]}</option>)}
           </select>
         </label>
-        <p className="hint">{HELP[preset]}</p>
+        <DiceSelect value={dice} onChange={setDice} />
+        <p className="hint">{helpText(preset, dice)}</p>
         <label className="check"><input type="checkbox" checked={stopOnFirstWinner} onChange={(e) => setStop(e.target.checked)} /> Kết thúc khi có người thắng đầu tiên</label>
         {problem && <p className="err">{problem}</p>}
         <button className="btn primary big" disabled={!!problem} onClick={start}>Bắt đầu</button>

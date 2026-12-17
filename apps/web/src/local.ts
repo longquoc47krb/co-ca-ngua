@@ -8,8 +8,9 @@ import { useGame } from './store';
 
 export type LocalPlayer = 'human' | BotLevel;
 export interface LocalConfig {
-  players: { seat: Seat; player: LocalPlayer; name: string; character?: string }[];
+  players: { seat: Seat; player: LocalPlayer; name: string; character?: string; outfit?: string }[];
   preset: RulePreset;
+  dice?: 1 | 2;
   stopOnFirstWinner: boolean;
   items?: boolean;
 }
@@ -83,8 +84,8 @@ export function startLocal(cfg: LocalConfig) {
   controller?.destroy();
   resetPlayback();
   lastConfig = cfg;
-  const seats: MatchSeat[] = cfg.players.map(({ seat, player, name, character }) => ({
-    seat, name, character, kind: player === 'human' ? 'human' : 'bot', level: player === 'human' ? 'easy' : player,
+  const seats: MatchSeat[] = cfg.players.map(({ seat, player, name, character, outfit }) => ({
+    seat, name, character, outfit, kind: player === 'human' ? 'human' : 'bot', level: player === 'human' ? 'easy' : player,
     userId: player === 'human' ? `local-${seat}` : undefined, status: player === 'human' ? 'online' : 'bot', timeouts: 0, lastSeq: 0,
   }));
   useGame.setState({
@@ -93,7 +94,7 @@ export function startLocal(cfg: LocalConfig) {
     ui: { ...useGame.getState().ui, chatOpen: false, menuOpen: false },
   });
   controller = new MatchController({
-    id: `local-${++matchNo}`, seats, preset: cfg.preset, stopOnFirstWinner: cfg.stopOnFirstWinner, items: cfg.items,
+    id: `local-${++matchNo}`, seats, preset: cfg.preset, stopOnFirstWinner: cfg.stopOnFirstWinner, items: cfg.items, dice: cfg.dice,
     seed: randomHex(32), seedHash: '', botSeed: (Math.random() * 2 ** 31) | 0,
     emit: receive, onEnd: (r) => onEnded(toResult(r)), delay: (ms) => ms / SPEED, turnTimer: false, chooseBotAction,
   });

@@ -1,8 +1,9 @@
 // Giải mã asset thành đối tượng three.js. Trả null khi chưa có asset → Board3D giữ placeholder.
-import { hexToRgb, tintPixels, type LoadedFiles } from '@ccn/assets';
+import type { LoadedFiles } from '@ccn/assets';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { assets, assetsReady, atlas, imageUrl } from '../assets';
+import { tintedCanvas } from '../pieceArt';
 
 export async function loadModel(id: string): Promise<THREE.Object3D | null> {
   await assetsReady();
@@ -21,16 +22,7 @@ export async function loadTexture(id: string): Promise<THREE.Texture | null> {
   return t;
 }
 
-async function pixels(buf: ArrayBuffer): Promise<{ canvas: HTMLCanvasElement; data: ImageData }> {
-  const bmp = await createImageBitmap(new Blob([buf]));
-  const canvas = document.createElement('canvas');
-  canvas.width = bmp.width; canvas.height = bmp.height;
-  const g = canvas.getContext('2d', { willReadFrequently: true })!;
-  g.drawImage(bmp, 0, 0);
-  return { canvas, data: g.getImageData(0, 0, bmp.width, bmp.height) };
-}
-
-/** Sprite quân cờ đã tô màu ghế: [quay phải, quay trái]. */
+/** Sprite quân cờ đã tô màu (ghế hoặc áo khoác): [quay phải, quay trái]. */
 export async function loadPieceTextures(id: string, color: string): Promise<[THREE.Texture, THREE.Texture] | null> {
   await assetsReady();
   return assets.load(id, (f: LoadedFiles) => pieceTextures(f.bytes('main'), f.bytes('tint_mask'), color), `piece:${color}`);
@@ -51,11 +43,7 @@ export async function loadPlaceholderPiece(color: string): Promise<[THREE.Textur
 }
 
 async function pieceTextures(mainBytes: ArrayBuffer, maskBytes: ArrayBuffer, color: string): Promise<[THREE.Texture, THREE.Texture]> {
-  const main = await pixels(mainBytes);
-  const mask = await pixels(maskBytes);
-  tintPixels(main.data.data, mask.data.data, hexToRgb(color));
-  main.canvas.getContext('2d')!.putImageData(main.data, 0, 0);
-  const right = new THREE.CanvasTexture(main.canvas);
+  const right = new THREE.CanvasTexture(await tintedCanvas(mainBytes, maskBytes, color));
   right.colorSpace = THREE.SRGBColorSpace;
   const left = right.clone();
   left.repeat.x = -1; left.offset.x = 1; left.needsUpdate = true;

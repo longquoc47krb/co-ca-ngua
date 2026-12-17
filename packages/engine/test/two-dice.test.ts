@@ -1,0 +1,120 @@
+import { describe, expect, it } from 'vitest';
+import {
+  apply, chooseAction, createMatch, getMap, makeRng, movesFor, replay, ruleConfig, seedState, tileIndex, ENGINE_VERSION,
+  type Action, type MatchState, type RulePreset, type Seat,
+} from '../src';
+
+const fresh = (preset: RulePreset = 'chuan-viet'): MatchState => {
+  const s = createMatch({ seats: [0, 1], config: ruleConfig(preset, 2), seed: 3 });
+  s.turn.seat = 0;
+  return s;
+};
+function setRoll(s: MatchState, a: number, b: number) {
+  const roll = { dice: [a, b], natural: [a, b] };
+  const moves = movesFor(s, 0, roll);
+  s.turn = { ...s.turn, seat: 0, phase: 'MOVE', ...roll, moves, chain: a === b ? 1 : 0, legal: [...new Set(moves.map((m) => m.pieceId))] };
+}
+
+describe('2 xúc xắc', () => {
+  it('bàn 56 ô: cửa chuồng cách ô xuất quân 55 bước', () => {
+    const s = fresh();
+    const map = getMap(s.mapId);
+    expect(map.tiles).toHaveLength(56);
+    for (const seat of [0, 1, 2, 3] as Seat[]) expect(tileIndex(map, seat, 55)).toBe(map.tiles.findIndex((t) => t.id === map.players[seat].gate));
+  });
+
+  it('ra quân bằng đôi hoặc 1-6, tốn cả hai viên; đôi mới thêm lượt', () => {
+    for (const [a, b, spawn] of [[3, 3, true], [1, 6, true], [6, 1, true], [1, 5, false], [6, 5, false]] as const) {
+      const s = fresh();
+      setRoll(s, a, b);
+      expect(s.turn.moves.length > 0).toBe(spawn);
+      if (!spawn) continue;
+      expect(s.turn.moves.every((m) => m.die === undefined)).toBe(true);
+      const r = apply(s, { type: 'move', pieceId: 0 });
+      expect(r.state.pieces[0].prog).toBe(0);
+      expect(r.state.turn.seat).toBe(a === b ? 0 : 1);
+    }
+  });
+
+  it('đi tách từng viên, hoặc cộng tổng', () => {
+    const s = fresh();
+    s.pieces[0].prog = 10;
+    setRoll(s, 3, 5);
+    expect(s.turn.moves).toEqual([{ pieceId: 0, die: 0 }, { pieceId: 0, die: 1 }, { pieceId: 0 }]);
+    expect(apply(s, { type: 'move', pieceId: 0 }).state.pieces[0].prog).toBe(18);
+    const first = apply(s, { type: 'move', pieceId: 0, die: 1 }).state;
+    expect(first.turn).toMatchObject({ seat: 0, phase: 'MOVE', dice: [3] });
+    const second = apply(first, { type: 'move', pieceId: 0 }).state;
+    expect(second.pieces[0].prog).toBe(18);
+    expect(second.turn.seat).toBe(1);
+  });
+
+  it('điểm dừng giữa đường đá được quân đối thủ', () => {
+    const s = fresh();
+    const map = getMap(s.mapId);
+    s.pieces[0].prog = 10;
+    s.pieces[4].prog = (tileIndex(map, 0, 13) - tileIndex(map, 1, 0) + 56) % 56;
+    setRoll(s, 3, 5);
+    expect(apply(s, { type: 'move', pieceId: 0, die: 0 }).state.pieces[4].prog).toBe(-1);
+    expect(apply(s, { type: 'move', pieceId: 0 }).state.pieces[4].prog).toBeGreaterThanOrEqual(0);
+  });
+
+  it('chuồng chỉ tính tổng ở Chuẩn Việt; Nhanh giữ luật cũ', () => {
+    const s = fresh();
+    s.pieces[0].prog = 55;
+    setRoll(s, 2, 3);
+    expect(s.turn.moves).toEqual([{ pieceId: 0 }]); // bậc 5
+    s.pieces[0].prog = 57; // bậc 2: cần tổng 3
+    setRoll(s, 3, 1);
+    expect(s.turn.moves).toEqual([]);
+    setRoll(s, 2, 1);
+    expect(s.turn.moves).toEqual([{ pieceId: 0 }]);
+
+    const fast = fresh('nhanh');
+    fast.pieces[0].prog = 55;
+    setRoll(fast, 2, 3);
+    expect(fast.turn.moves).toHaveLength(3);
+  });
+
+  it('chỉ dùng được một số thì đi số đó rồi bỏ số còn lại', () => {
+    const s = fresh();
+    s.pieces[0].prog = 52; // cách cửa chuồng 3 ô
+    setRoll(s, 3, 5);
+    expect(s.turn.moves).toEqual([{ pieceId: 0, die: 0 }]);
+    const r = apply(s, { type: 'move', pieceId: 0, die: 0 });
+    expect(r.state.pieces[0].prog).toBe(55);
+  });
+
+  it('ra đôi ba lần liên tiếp thì mất lượt', () => {
+    const s = fresh();
+    s.turn.chain = 2;
+    for (let seed = 1; seed < 500; seed++) {
+      s.rng = seedState(seed);
+      const res = apply(s, { type: 'roll' });
+      const rolled = res.events.find((e) => e.type === 'rolled') as { values: number[] };
+      if (rolled.values[0] !== rolled.values[1]) continue;
+      expect(res.events.map((e) => e.type)).toContain('triple_extra');
+      expect(res.state.turn.seat).toBe(1);
+      return;
+    }
+    throw new Error('không tìm thấy seed ra đôi');
+  });
+
+  it('trận bot có nhân vật và vật phẩm chạy hết và phát lại đúng', () => {
+    const characters = { 0: 'c01', 1: 'c02', 2: 'c03', 3: 'c04' } as const;
+    const seats: Seat[] = [0, 1, 2, 3];
+    for (const preset of ['chuan-viet', 'nhanh'] as const) {
+      const config = ruleConfig(preset, 2);
+      let s = createMatch({ seats, config, seed: 11, characters, items: true });
+      const rng = makeRng(2);
+      const actions: { action: Action }[] = [];
+      for (let i = 0; s.status === 'playing' && i < 30_000; i++) {
+        const action = chooseAction(s, 'medium', rng);
+        actions.push({ action });
+        s = apply(s, action).state;
+      }
+      expect(s.status).toBe('finished');
+      expect(replay({ engineVersion: ENGINE_VERSION, seed: 11, config, seats, mapId: s.mapId, characters, items: true, actions })).toEqual(s);
+    }
+  });
+});

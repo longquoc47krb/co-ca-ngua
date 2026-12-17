@@ -1,24 +1,23 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { CHARACTERS, ITEMS, SKILLS, getMap, type Seat } from '@ccn/engine';
+import { CHARACTERS, ITEMS, SKILLS, getMap, pieceSources, type Seat } from '@ccn/engine';
 import { emit } from '../net';
 import { setBoard } from '../playback';
 import { pauseLocal, rematchLocal } from '../local';
-import { castSkill, leaveLocal, move, pass, playItem, roll, targetOf } from '../session';
+import { castSkill, chooseTarget, leaveLocal, move, pass, playItem, roll, targetOf } from '../session';
 import { setSoundEnabled, sfx } from '../sound';
-import { canAct, mySeatOf, useGame } from '../store';
+import { activeDie, canAct, dieOf, movableNow, mySeatOf, useGame, type DieChoice } from '../store';
 import { preloadTheme } from '../assets';
 import { SEAT_CSS, SEAT_NAME, THEME } from '../theme';
 import { Board3D } from '../three/Board3D';
-import { Icon, Modal, SeatBadge, useNow } from '../ui';
+import { EMOTES, Emote, Icon, Modal, SeatBadge, useNow } from '../ui';
 
-const EMOTES = ['😄', '😂', '😎', '😡', '😭', '👍', '🔥', '🐴'];
 const PHRASES = ['Ngựa nhà ai mà chậm thế?', 'Đá nhẹ thôi mà!', 'Cho tôi xin số 6!', 'Hên xui thôi!', 'Tới công chuyện rồi!', 'Chơi hay lắm!', 'Đợi tôi với!', 'Hẹn trận sau nhé!'];
 
 /** Chạm một quân: lần đầu hiện đích, lần hai thì đi. */
 function pickPiece(board: Board3D, id: number) {
   const { targeting } = useGame.getState();
-  if (targeting !== null) { sfx.click(); void (targeting === 'skill' ? castSkill(id) : playItem(targeting, id)); return; }
+  if (targeting !== null) { sfx.click(); chooseTarget(id); return; }
   if (board.selectedPiece === id) { board.clearSelection(); sfx.click(); void move(id); return; }
   const t = targetOf(id);
   if (t === null) return;
@@ -27,10 +26,15 @@ function pickPiece(board: Board3D, id: number) {
 }
 /** phím tắt cho từng ô trong túi */
 const ITEM_KEYS = ['KeyI', 'KeyO', 'KeyP', 'KeyL'];
-/** quân chọn được khi đang dùng kỹ năng/vật phẩm có mục tiêu */
-function targetsOf(turn: NonNullable<ReturnType<typeof useGame.getState>['turn']>, targeting: 'skill' | number): number[] {
-  return (targeting === 'skill' ? turn.skill?.targets : turn.itemOptions.find((o) => o.slot === targeting)?.targets) ?? [];
+/** lựa chọn hiện có khi đang dùng kỹ năng/vật phẩm có mục tiêu */
+function targetsOf(turn: NonNullable<ReturnType<typeof useGame.getState>['turn']>, targeting: 'skill' | number, first: number | null): number[] {
+  if (targeting === 'skill') return turn.skill?.targets ?? [];
+  const option = turn.itemOptions.find((o) => o.slot === targeting);
+  return (first === null ? option?.targets : option?.targets2?.[first]) ?? [];
 }
+/** vật phẩm đang ngắm chọn mặt xúc xắc chứ không chọn quân */
+const picksFace = (turn: NonNullable<ReturnType<typeof useGame.getState>['turn']>, targeting: 'skill' | number | null) =>
+  typeof targeting === 'number' && ITEMS[turn.items[targeting]]?.target === 'face';
 const typing = (e: KeyboardEvent) => e.target instanceof HTMLInputElement;
 
 function BoardCanvas({ mySeat }: { mySeat: Seat }) {
@@ -41,6 +45,8 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
   const turn = useGame((s) => s.turn);
   const busy = useGame((s) => s.busy);
   const targeting = useGame((s) => s.targeting);
+  const dieChoice = useGame((s) => s.dieChoice);
+  const firstTarget = useGame((s) => s.firstTarget);
   const activeSeats = useMemo(() => match.seats.map((s) => s.seat), [match]);
 
   useEffect(() => {
@@ -48,7 +54,7 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
       mapId: match.mapId,
       winMinStep: match.ruleConfig.winMinStep,
       mySeat,
-      pieceAssets: Object.fromEntries(match.seats.flatMap((s) => (s.character ? [[s.seat, CHARACTERS[s.character].assets.sprite]] : []))),
+      pieceSources: Object.fromEntries(match.seats.map((s) => [s.seat, pieceSources(THEME, s.seat, s.character, s.outfit)])),
       items: match.items,
       onPick: (id) => pickPiece(boardRef.current!, id),
       onQuality: (low) => { useGame.setState({ lowQuality: low }); },
@@ -65,6 +71,7 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
 
   useEffect(() => { boardRef.current?.setPieces(useGame.getState().pieces, activeSeats); }, [snap, activeSeats]);
   useEffect(() => { boardRef.current?.setShields(turn?.shields.map((x) => x.pieceId) ?? []); }, [turn, snap]);
+  useEffect(() => { boardRef.current?.setSleeping(turn?.sleeping ?? []); }, [turn, snap]);
   // hộp và bẫy đổi sau khi hoạt ảnh chạy xong, để hộp không biến mất trước khi quân tới
   useEffect(() => {
     if (busy || !turn) return;
@@ -76,10 +83,17 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
     const b = boardRef.current; if (!b) return;
     b.setActiveSeat(turn?.seat ?? null);
     const mine = !busy && turn && canAct(useGame.getState(), turn.seat);
-    const ids = !mine ? [] : targeting !== null ? targetsOf(turn!, targeting) : turn!.phase === 'MOVE' ? turn!.legal : [];
+    const ids = !mine ? [] : targeting !== null ? (picksFace(turn!, targeting) ? [] : targetsOf(turn!, targeting, firstTarget)) : turn!.phase === 'MOVE' ? movableNow(turn!, dieChoice) : [];
     b.setLegal(ids);
     if (targeting !== null || ids.length === 0) b.clearSelection();
-  }, [turn, busy, mySeat, targeting]);
+  }, [turn, busy, mySeat, targeting, firstTarget]);
+  // đổi viên đang chọn thì quân đi được và vòng đích đổi theo
+  useEffect(() => {
+    const b = boardRef.current;
+    if (!b || !turn || busy || targeting !== null || turn.phase !== 'MOVE' || !canAct(useGame.getState(), turn.seat)) return;
+    b.clearSelection();
+    b.setLegal(movableNow(turn, dieChoice));
+  }, [dieChoice]);
 
   // phím 1–4 chọn quân đi được (nhấn lần nữa để đi)
   useEffect(() => {
@@ -87,7 +101,7 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
       const st = useGame.getState();
       const t = st.turn;
       if (typing(e) || st.busy || !t || !canAct(st, t.seat)) return;
-      const list = st.targeting !== null ? targetsOf(t, st.targeting) : t.phase === 'MOVE' ? t.legal : [];
+      const list = st.targeting !== null ? (picksFace(t, st.targeting) ? [] : targetsOf(t, st.targeting, st.firstTarget)) : t.phase === 'MOVE' ? movableNow(t, st.dieChoice) : [];
       const id = list[Number(e.key) - 1];
       if (id !== undefined && boardRef.current) pickPiece(boardRef.current, id);
     };
@@ -128,7 +142,7 @@ function PlayerCard({ seat, mySeat }: { seat: Seat; mySeat: Seat }) {
         <span className="muted">{info.kind === 'bot' ? 'Máy' : status === 'offline' ? 'Mất kết nối' : status === 'bot' ? 'Máy giữ chỗ' : SEAT_NAME[seat]} · chuồng {yard} · đích {home}/4</span>
       </div>
       {secs !== null && <span className={`secs ${secs <= 5 ? 'low' : ''}`}>{secs}</span>}
-      {emotes.map((e) => <div className="bubble" key={e.id}>{e.emoteId < 8 ? EMOTES[e.emoteId] : PHRASES[e.emoteId - 8]}</div>)}
+      {emotes.map((e) => <div className="bubble" key={e.id}>{e.emoteId < 8 ? <Emote id={e.emoteId} /> : PHRASES[e.emoteId - 8]}</div>)}
     </div>
   );
 }
@@ -137,6 +151,7 @@ function ActionBar() {
   const turn = useGame((s) => s.turn);
   const busy = useGame((s) => s.busy);
   const dice = useGame((s) => s.diceValue);
+  const dieChoice = useGame((s) => s.dieChoice);
   const match = useGame((s) => s.match)!;
   const mine = useGame((s) => !!turn && canAct(s, turn.seat));
   const hotSeat = useGame((s) => (s.localSeats?.length ?? 0) > 1);
@@ -145,11 +160,28 @@ function ActionBar() {
   const name = info?.name ?? '';
   const targeting = useGame((s) => s.targeting);
   const skill = mine && !busy && turn?.skill && info?.character ? SKILLS[CHARACTERS[info.character].skill] : null;
-  const stuck = mine && !busy && turn?.phase === 'MOVE' && turn.legal.length === 0;
+  const stuck = mine && !busy && turn?.phase === 'MOVE' && turn.moves.length === 0;
+  // 2 xúc xắc: chọn đi bằng viên nào hoặc bằng tổng
+  const values = turn?.dice ?? [];
+  const choices: { die: DieChoice; label: string }[] = mine && !busy && turn?.phase === 'MOVE' && values.length === 2
+    ? [
+      { die: 0, label: `${values[0]}` },
+      ...(values[0] === values[1] ? [] : [{ die: 1 as const, label: `${values[1]}` }]),
+      { die: 'sum' as const, label: `Tổng ${values[0] + values[1]}` },
+    ]
+    : [];
+  const firstTarget = useGame((s) => s.firstTarget);
+  const facing = !!turn && picksFace(turn, targeting);
+  const faces = facing && mine && !busy ? targetsOf(turn!, targeting!, firstTarget) : [];
+  const prompt = facing
+    ? values.length === 0 && match.ruleConfig.dice === 2 ? `Chọn số cho viên thứ ${firstTarget === null ? 'nhất' : 'hai'}` : 'Chọn số muốn tung'
+    : ITEMS[turn && typeof targeting === 'number' ? turn.items[targeting] : '']?.target === 'swap'
+      ? firstTarget === null ? 'Chạm quân của bạn muốn đổi chỗ' : 'Chạm quân đối thủ muốn đổi chỗ'
+      : null;
   const toggleSkill = () => {
     if (!skill) return;
     sfx.click();
-    if (turn!.skill!.targets) useGame.setState({ targeting: targeting === 'skill' ? null : 'skill' });
+    if (turn!.skill!.targets) useGame.setState({ targeting: targeting === 'skill' ? null : 'skill', firstTarget: null });
     else void castSkill();
   };
   // túi của người đang cầm máy; ẩn khi hot-seat không phải lượt người trên máy
@@ -159,7 +191,7 @@ function ActionBar() {
     const option = itemOption(slot);
     if (!option) return;
     sfx.click();
-    if (option.targets) useGame.setState({ targeting: targeting === slot ? null : slot });
+    if (option.targets) useGame.setState({ targeting: targeting === slot ? null : slot, firstTarget: null });
     else void playItem(slot);
   };
   useEffect(() => {
@@ -193,16 +225,31 @@ function ActionBar() {
           </button>
         );
       })}
+      {targeting === null && choices.length > 0 && !stuck && (
+        <div className="dice-choice" role="group" aria-label="Chọn số để đi">
+          {choices.map(({ die, label }) => (
+            <button key={die} className={`btn die ${activeDie(turn!, dieChoice) === die ? 'on' : ''}`} disabled={!turn!.moves.some((m) => dieOf(m) === die)}
+              aria-pressed={activeDie(turn!, dieChoice) === die} onClick={() => { sfx.click(); useGame.setState({ dieChoice: die }); }}>{label}</button>
+          ))}
+        </div>
+      )}
       {targeting !== null ? (
-        <div className="hint-pill">Chạm quân đang nhấp nhô để dùng {targetName}</div>
+        <>
+          {faces.length > 0 && (
+            <div className="dice-choice" role="group" aria-label="Chọn mặt xúc xắc">
+              {faces.map((f) => <button key={f} className="btn die" onClick={() => { sfx.click(); chooseTarget(f); }}>{f}</button>)}
+            </div>
+          )}
+          <div className="hint-pill">{prompt ?? `Chạm quân đang nhấp nhô để dùng ${targetName}`}</div>
+        </>
       ) : stuck ? (
         <button className="btn" onClick={() => pass()}>Không có nước đi — bỏ lượt</button>
       ) : canRoll ? (
-        <button className="btn primary huge pulse" onClick={() => roll()}><Icon name="dice" fallback="🎲" /> {hotSeat ? `${name}: ` : ''}Tung xúc xắc</button>
+        <button className="btn primary huge pulse" onClick={() => roll()}><Icon name="dice" fallback="" /> {hotSeat ? `${name}: ` : ''}Tung xúc xắc</button>
       ) : mine && !busy && turn?.phase === 'MOVE' ? (
-        <div className="hint-pill">{hotSeat ? `${name}: ` : ''}Chạm quân đang nhấp nhô để xem đích, chạm lần nữa để đi{dice ? ` (${dice} ô)` : ''}</div>
+        <div className="hint-pill">{hotSeat ? `${name}: ` : ''}Chạm quân đang nhấp nhô để xem đích, chạm lần nữa để đi{turn.reverse ? ' · đi lùi' : ''}{values.length === 1 ? ` (${values[0]} ô)` : ''}</div>
       ) : (
-        <div className="hint-pill">{busy ? 'Đang diễn…' : turn ? `Đến lượt ${name}` : 'Đang chờ…'}{dice && !busy ? ` · vừa tung ${dice}` : ''}</div>
+        <div className="hint-pill">{busy ? 'Đang diễn…' : turn ? `Đến lượt ${name}` : 'Đang chờ…'}{dice && !busy ? ` · vừa tung ${dice.join(' + ')}` : ''}</div>
       )}
     </div>
   );
@@ -221,8 +268,8 @@ function Result({ mySeat }: { mySeat: Seat }) {
   const secs = Math.max(0, Math.ceil((result.closesAt - now) / 1000));
   const reasons: Record<string, string> = { 'all-done': 'Mọi người đã về đích', 'first-winner': 'Có người thắng', time: 'Hết giờ', 'last-standing': 'Những người khác đã rời trận' };
   return (
-    <Modal title={hotSeat ? `🏆 ${nameOf(result.ranking[0])} thắng!` : myRank === 1 ? '🏆 Bạn thắng!' : `Bạn về hạng ${myRank}`}>
-      <p className="muted">{reasons[result.reason] ?? ''}</p>
+    <Modal title={hotSeat ? `${nameOf(result.ranking[0])} thắng!` : myRank === 1 ? 'Bạn thắng!' : `Bạn về hạng ${myRank}`}>
+      <p className="muted"><Icon name="trophy" fallback="" /> {reasons[result.reason] ?? ''}</p>
       <ol className="ranking">
         {result.ranking.map((seat, i) => {
           const sc = result.scores.find((x) => x.seat === seat);
@@ -282,11 +329,11 @@ export function Match() {
       <div className="players">{order.map((s) => <PlayerCard key={s} seat={s} mySeat={mySeat} />)}</div>
 
       <div className="tools">
-        <button className="icon" title="Về góc nhìn mặc định" onClick={() => window.dispatchEvent(new Event('ccn:reset-camera'))}><Icon name="camera" fallback="🎥" /></button>
-        <button className={`icon ${ui.fast ? 'on' : ''}`} title="Tua nhanh hoạt ảnh ×2" onClick={() => useGame.getState().setUi({ fast: !ui.fast })}><Icon name="fast_forward" fallback="⏩" /></button>
-        <button className="icon" title={ui.sound ? 'Tắt âm thanh' : 'Bật âm thanh'} onClick={() => useGame.getState().setUi({ sound: !ui.sound })}><Icon key={String(ui.sound)} name={ui.sound ? 'sound_on' : 'sound_off'} fallback={ui.sound ? '🔊' : '🔇'} /></button>
-        {!local && <button className={`icon ${ui.chatOpen ? 'on' : ''}`} title="Trò chuyện & biểu cảm" onClick={() => useGame.getState().setUi({ chatOpen: !ui.chatOpen })}><Icon name="chat" fallback="💬" /></button>}
-        <button className="icon" title="Menu" onClick={() => useGame.getState().setUi({ menuOpen: true })}><Icon name="menu" fallback="☰" /></button>
+        <button className="icon" title="Về góc nhìn mặc định" onClick={() => window.dispatchEvent(new Event('ccn:reset-camera'))}><Icon name="camera" fallback="Góc" /></button>
+        <button className={`icon ${ui.fast ? 'on' : ''}`} title="Tua nhanh hoạt ảnh ×2" onClick={() => useGame.getState().setUi({ fast: !ui.fast })}><Icon name="fast_forward" fallback="x2" /></button>
+        <button className="icon" title={ui.sound ? 'Tắt âm thanh' : 'Bật âm thanh'} onClick={() => useGame.getState().setUi({ sound: !ui.sound })}><Icon key={String(ui.sound)} name={ui.sound ? 'sound_on' : 'sound_off'} fallback={ui.sound ? 'Âm' : 'Tắt'} /></button>
+        {!local && <button className={`icon ${ui.chatOpen ? 'on' : ''}`} title="Trò chuyện & biểu cảm" onClick={() => useGame.getState().setUi({ chatOpen: !ui.chatOpen })}><Icon name="chat" fallback="Chat" /></button>}
+        <button className="icon" title="Menu" onClick={() => useGame.getState().setUi({ menuOpen: true })}><Icon name="menu" fallback="Menu" /></button>
       </div>
 
       <div className="log" aria-live="polite">{log.slice(-5).map((l, i) => <div key={i}>{l}</div>)}</div>
@@ -297,7 +344,7 @@ export function Match() {
 
       {ui.chatOpen && (
         <aside className="chatdrawer">
-          <div className="emotes">{EMOTES.map((e, i) => <button key={i} onClick={() => emit('emote:send', { emoteId: i })}>{e}</button>)}</div>
+          <div className="emotes">{EMOTES.map(([frame, label], i) => <button key={frame} title={label} onClick={() => emit('emote:send', { emoteId: i })}><Emote id={i} /></button>)}</div>
           <div className="phrases">{PHRASES.map((p, i) => <button key={i} onClick={() => emit('emote:send', { emoteId: 8 + i })}>{p}</button>)}</div>
           <div className="chatlog">{chat.map((m, i) => <div key={i}><b style={{ color: m.seat !== null ? SEAT_CSS[m.seat] : undefined }}>{m.name}:</b> {m.text}</div>)}</div>
           <div className="row"><input value={text} maxLength={120} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="Nhắn gì đó…" /><button className="btn" onClick={send}>Gửi</button></div>

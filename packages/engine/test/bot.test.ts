@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { apply, chooseMove, createMatch, makeRng, movablePieces, RULE_PRESETS, seedState, type MatchState, type Seat } from '../src';
+import { apply, chooseMove, createMatch, makeRng, movesFor, RULE_PRESETS, seedState, type MatchState, type Seat } from '../src';
 
 const at = (progs: Record<number, number>, seat: Seat, dice: number): MatchState => {
   const s = createMatch({ seats: [0, 1], config: RULE_PRESETS.nhanh, seed: 1 });
   for (const [id, prog] of Object.entries(progs)) s.pieces[Number(id)].prog = prog;
-  s.turn = { ...s.turn, seat, phase: 'MOVE', dice, natural: dice, legal: movablePieces(s, seat, dice) };
+  const roll = { dice: [dice], natural: [dice] };
+  const moves = movesFor(s, seat, roll);
+  s.turn = { ...s.turn, seat, phase: 'MOVE', ...roll, moves, legal: [...new Set(moves.map((m) => m.pieceId))] };
   return s;
 };
 
@@ -12,13 +14,13 @@ describe('bot Khó', () => {
   it('đá được thì đá', () => {
     // ghế 1 xuất quân ở ô 12 của ghế 0: quân 4 (prog 0) nằm ngay trước mặt quân 0 (prog 9)
     const s = at({ 0: 9, 1: 30, 4: 0 }, 0, 3);
-    expect(chooseMove(s, 'hard', makeRng(1))).toBe(0);
+    expect(chooseMove(s, 'hard', makeRng(1)).pieceId).toBe(0);
   });
 
   it('cùng quãng đường thì tránh đứng trước mũi quân đối thủ', () => {
     // quân 0 đi 4 ô sẽ vào tầm đá của quân 4 (đang ở ô 12); quân 1 đã đi qua xa
     const s = at({ 0: 11, 1: 30, 4: 0 }, 0, 4);
-    expect(chooseMove(s, 'hard', makeRng(1))).toBe(1);
+    expect(chooseMove(s, 'hard', makeRng(1)).pieceId).toBe(1);
   });
 
   it('không nhìn trộm trạng thái xúc xắc', () => {
@@ -27,9 +29,9 @@ describe('bot Khó', () => {
     for (let i = 0; i < 300; i++) {
       if (s.turn.phase === 'MOVE') {
         const other = { ...s, rng: seedState(123456) };
-        expect(chooseMove(other, 'hard', rng)).toBe(chooseMove(s, 'hard', rng));
+        expect(chooseMove(other, 'hard', rng)).toEqual(chooseMove(s, 'hard', rng));
       }
-      s = apply(s, s.turn.phase === 'ROLL' ? { type: 'roll' } : { type: 'move', pieceId: chooseMove(s, 'easy', rng) }).state;
+      s = apply(s, s.turn.phase === 'ROLL' ? { type: 'roll' } : chooseMove(s, 'easy', rng)).state;
     }
   });
 });

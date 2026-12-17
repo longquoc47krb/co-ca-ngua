@@ -56,12 +56,12 @@ async function handle(ev: StampedEvent, speed: number) {
   const gen = generation;
   switch (ev.type) {
     case 'rolled': {
-      useGame.setState({ diceValue: null });
+      useGame.setState({ diceValue: null, dieChoice: null });
       sfx.roll();
-      if (board) await board.animateDice(ev.value, ev.seat, speed); else await sleep(300 / speed);
+      if (board) await board.animateDice(ev.values, ev.seat, speed); else await sleep(300 / speed);
       if (gen !== generation) break;
-      useGame.setState({ diceValue: ev.value });
-      pushLog(`${nameOf(ev.seat)} tung ${ev.value}`);
+      useGame.setState({ diceValue: ev.values });
+      pushLog(`${nameOf(ev.seat)} tung ${ev.values.join(' và ')}`);
       await sleep(180 / speed);
       break;
     }
@@ -97,7 +97,7 @@ async function handle(ev: StampedEvent, speed: number) {
     }
     case 'die_changed': {
       useGame.setState({ diceValue: ev.to });
-      pushLog(`Xúc xắc ${ev.from} → ${ev.to}`);
+      pushLog(`Xúc xắc ${ev.from.join(', ')} → ${ev.to.join(', ')}`);
       await sleep(400 / speed);
       break;
     }
@@ -110,8 +110,9 @@ async function handle(ev: StampedEvent, speed: number) {
     }
     case 'shielded': case 'shield_ended': break; // khiên vẽ theo trạng thái lượt
     case 'no_moves': {
-      banner('Không có nước đi', 'info');
-      pushLog(`${nameOf(ev.seat)} không có nước đi`);
+      const text = ev.partial ? `Bỏ số ${ev.values.join(', ')}` : 'Không có nước đi';
+      banner(text, 'info');
+      pushLog(`${nameOf(ev.seat)}: ${text.toLowerCase()}`);
       await sleep(1000 / speed);
       break;
     }
@@ -132,6 +133,16 @@ async function handle(ev: StampedEvent, speed: number) {
       await sleep(600 / speed);
       break;
     }
+    case 'swapped': {
+      sfx.capture();
+      banner(`${nameOf(ev.seat)} đổi chỗ quân!`, 'bad');
+      if (board) await Promise.all([board.animateMove(ev.pieceId, [ev.to], speed), board.animateMove(ev.otherId, [ev.otherTo], speed)]);
+      else await sleep(500 / speed);
+      if (gen === generation) { setPiece(ev.pieceId, ev.to); setPiece(ev.otherId, ev.otherTo); }
+      break;
+    }
+    case 'slept': pushLog(`Một quân của ${nameOf(ev.seat)} ngủ mất lượt tới`); break;
+    case 'woke': break; // dấu ngủ vẽ theo trạng thái lượt
     case 'trap_placed': pushLog('Đã giấu bẫy'); break;
     case 'trap_triggered': {
       sfx.capture();
@@ -146,7 +157,7 @@ async function handle(ev: StampedEvent, speed: number) {
     }
     case 'box_spawned': case 'hidden': break; // hộp vẽ theo trạng thái lượt
     case 'extra_turn': banner('Thêm lượt!', 'good'); pushLog(`${nameOf(ev.seat)} được tung tiếp`); await sleep(500 / speed); break;
-    case 'triple_six': banner('Ba lần 6 — mất lượt', 'bad'); pushLog(`${nameOf(ev.seat)} tung 6 ba lần liên tiếp, mất lượt`); await sleep(900 / speed); break;
+    case 'triple_extra': banner('Thêm lượt lần thứ 3 — mất lượt', 'bad'); pushLog(`${nameOf(ev.seat)} được thêm lượt ba lần liên tiếp, mất lượt`); await sleep(900 / speed); break;
     case 'turn': {
       board?.setActiveSeat(ev.seat as Seat);
       if (ev.phase === 'ROLL' && ev.seat === st.turn?.seat) { /* giữ nguyên */ }

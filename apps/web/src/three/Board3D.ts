@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { getMap, progPosition, type MapDef, type Seat } from '@ccn/engine';
+import { getMap, progPosition, tileIndex, type MapDef, type Seat } from '@ccn/engine';
 import { SEAT_CSS, THEME } from '../theme';
 import { loadBadgeTexture, loadModel, loadPieceTextures, loadPlaceholderPiece, loadSheet, loadTexture, type Sheet } from './loaders';
 
 const SEAT_HEX = SEAT_CSS.map((c) => new THREE.Color(c).getHex());
 
 const K = 1.1; // khoảng cách giữa các ô (đơn vị thế giới)
-const HALF = 6;
+const BASE_SIZE = 13; // cỡ lưới mà model bàn được dựng theo
 const TILE_Y = 0.16;
 
 interface Tween { t: number; dur: number; update: (k: number) => void; done: () => void; ease?: (k: number) => number }
@@ -25,16 +25,12 @@ export interface BoardOptions {
   mapId: string;
   winMinStep: number;
   mySeat: Seat;
-  /** sprite riêng theo nhân vật của ghế; thiếu thì dùng quân mặc định */
-  pieceAssets?: Partial<Record<Seat, string>>;
+  /** hình quân của mỗi ghế theo thứ tự ưu tiên; dùng cái đầu tiên tải được */
+  pieceSources: Partial<Record<Seat, { asset: string; color: string }[]>>;
   /** trận có vật phẩm: nạp model hộp và bẫy */
   items?: boolean;
   onPick: (pieceId: number) => void;
   onQuality?: (low: boolean) => void;
-}
-
-function worldOf(grid: [number, number], y = 0): THREE.Vector3 {
-  return new THREE.Vector3((grid[0] - HALF) * K, y, (grid[1] - HALF) * K);
 }
 
 function shade(hex: number, f: number): THREE.Color {
@@ -149,6 +145,8 @@ function buildPiece(seat: Seat): { group: THREE.Group; base: THREE.Mesh } {
 
 export class Board3D {
   readonly map: MapDef;
+  /** bàn lớn hơn lưới gốc bao nhiêu lần */
+  private grow = 1;
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
   private camera: THREE.PerspectiveCamera;
@@ -164,13 +162,16 @@ export class Board3D {
   private ghostRing: THREE.Mesh;
   private selected: number | null = null;
   private yardGlow: THREE.Mesh[] = [];
-  private dice = new THREE.Group();
+  private dice = [new THREE.Group(), new THREE.Group()];
   private tableMeshes: THREE.Object3D[] = [];
   private pieceTextures: ([THREE.Texture, THREE.Texture] | null)[] = [];
   private captureSheet: Sheet | null = null;
   private skillSheet: Sheet | null = null;
   private shieldSheet: Sheet | null = null;
   private shielded = new Set<number>();
+  private sleeping = new Set<number>();
+  private sleepMarks = new Map<number, THREE.Sprite>();
+  private sleepTex: THREE.CanvasTexture | null = null;
   private shieldFx = new Map<number, { node: THREE.Sprite; map: THREE.Texture | null }>();
   private badges: (THREE.Texture | null)[] = [];
   private boxModel: THREE.Object3D = placeholderBox();
@@ -193,20 +194,21 @@ export class Board3D {
 
   constructor(private canvas: HTMLCanvasElement, private opts: BoardOptions) {
     this.map = getMap(opts.mapId);
+    this.grow = this.map.size / BASE_SIZE;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.scene.background = new THREE.Color(0x15202b);
-    this.scene.fog = new THREE.Fog(0x15202b, 28, 60);
+    this.scene.fog = new THREE.Fog(0x15202b, 28 * this.grow, 60 * this.grow);
     this.camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enablePan = false;
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.08;
     this.controls.minDistance = 9;
-    this.controls.maxDistance = 26;
+    this.controls.maxDistance = 26 * this.grow;
     this.controls.minPolarAngle = 0.25;
     this.controls.maxPolarAngle = 1.28;
     this.controls.rotateSpeed = 0.7;
@@ -216,10 +218,12 @@ export class Board3D {
     this.world.add(this.boxes, this.traps);
     this.buildLights();
     this.buildBoard();
-    this.dice.add(this.buildDice());
-    this.dice.position.copy(this.diceHome);
-    this.world.add(this.dice);
-    this.dice.visible = false;
+    for (const die of this.dice) {
+      die.add(this.buildDice());
+      die.position.copy(this.diceHome);
+      die.visible = false;
+      this.world.add(die);
+    }
     this.ghostRing = new THREE.Mesh(
       new THREE.RingGeometry(0.34, 0.5, 28),
       new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, side: THREE.DoubleSide }),
@@ -258,9 +262,10 @@ export class Board3D {
       apply(loadModel(ids.board), (model) => {
         this.world.remove(...this.tableMeshes);
         this.tableMeshes = [model];
+        model.scale.x *= this.grow; model.scale.z *= this.grow;
         this.world.add(model);
       }),
-      apply(loadModel(ids.dice), (model) => { this.dice.clear(); this.dice.add(model); }),
+      apply(loadModel(ids.dice), (model) => { for (const die of this.dice) { die.clear(); die.add(model.clone(true)); } }),
       ...(this.opts.items ? [
         apply(loadModel(ids.itemBox), (model) => { this.boxModel = model; this.drawBoxes(); }),
         apply(loadModel(ids.trap), (model) => { this.trapModel = model; this.drawTraps(); }),
@@ -271,10 +276,11 @@ export class Board3D {
       apply(loadSheet(ids.shieldVfx), (sheet) => { this.shieldSheet = sheet; this.refreshShields(); }),
       ...SEAT_CSS.map((color, seat) =>
         apply((async () => {
-          const own = this.opts.pieceAssets?.[seat as Seat];
-          return (own ? await loadPieceTextures(own, color) : null)
-            ?? (await loadPieceTextures(ids.piece, color))
-            ?? loadPlaceholderPiece(color);
+          for (const source of this.opts.pieceSources[seat as Seat] ?? []) {
+            const textures = await loadPieceTextures(source.asset, source.color);
+            if (textures) return textures;
+          }
+          return loadPlaceholderPiece(color);
         })(), (textures) => {
           this.pieceTextures[seat] = textures;
           for (const pv of this.pieces.values()) if (pv.seat === seat) this.useSprite(pv);
@@ -292,6 +298,14 @@ export class Board3D {
     node.position.y = 0.05;
     node.userData.pieceId = pv.id;
     pv.group.add(node);
+    // vòng màu ghế dưới chân: men đế theo màu áo nên không dùng nó để nhận ghế được
+    const seatRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.43, 0.54, 32),
+      new THREE.MeshBasicMaterial({ color: SEAT_HEX[pv.seat], side: THREE.DoubleSide, depthWrite: false }),
+    );
+    seatRing.rotation.x = -Math.PI / 2; seatRing.position.y = 0.02;
+    seatRing.userData.pieceId = pv.id;
+    pv.group.add(seatRing);
     const badge = this.badges[pv.seat];
     if (badge) {
       const mark = new THREE.Sprite(new THREE.SpriteMaterial({ map: badge, alphaTest: 0.35, depthTest: false }));
@@ -311,14 +325,15 @@ export class Board3D {
     sun.position.set(7, 15, 6);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1536, 1536);
-    sun.shadow.camera.left = -11; sun.shadow.camera.right = 11; sun.shadow.camera.top = 11; sun.shadow.camera.bottom = -11;
+    const reach = 11 * this.grow;
+    sun.shadow.camera.left = -reach; sun.shadow.camera.right = reach; sun.shadow.camera.top = reach; sun.shadow.camera.bottom = -reach;
     sun.shadow.camera.near = 1; sun.shadow.camera.far = 40;
     sun.shadow.bias = -0.0004;
     this.scene.add(sun);
   }
 
   private buildBoard() {
-    const size = 13 * K + 3.2;
+    const size = this.map.size * K + 3.2;
     const wood = new THREE.MeshStandardMaterial({ color: 0x6b4a2f, roughness: 0.85, flatShading: true });
     const base = new THREE.Mesh(new THREE.BoxGeometry(size, 0.5, size), wood);
     base.position.y = -0.27; base.receiveShadow = true; base.castShadow = true;
@@ -336,7 +351,7 @@ export class Board3D {
       if (t.type === 'spawn') color = SEAT_HEX[t.owner!];
       else if (t.type === 'gate') color = shade(SEAT_HEX[t.owner!], 0.55);
       const m = new THREE.Mesh(tileGeo, new THREE.MeshStandardMaterial({ color, roughness: 0.6, flatShading: true }));
-      const p = worldOf(t.pos, TILE_Y / 2 + 0.05);
+      const p = this.worldOf(t.pos, TILE_Y / 2 + 0.05);
       m.position.copy(p); m.receiveShadow = true; this.world.add(m);
       if (t.type === 'gate') {
         const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.34, 3), new THREE.MeshStandardMaterial({ color: SEAT_HEX[t.owner!], flatShading: true }));
@@ -357,10 +372,10 @@ export class Board3D {
           new THREE.BoxGeometry(0.8, 0.14, 0.8),
           new THREE.MeshStandardMaterial({ color: shade(SEAT_HEX[seat], win ? 0.3 : 0.62), roughness: 0.6, flatShading: true }),
         );
-        m.position.copy(worldOf(g, TILE_Y / 2 + 0.05)); m.receiveShadow = true; this.world.add(m);
+        m.position.copy(this.worldOf(g, TILE_Y / 2 + 0.05)); m.receiveShadow = true; this.world.add(m);
         if (win) {
           const dot = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.03, 10), new THREE.MeshStandardMaterial({ color: 0xffd45e, metalness: 0.4, roughness: 0.4 }));
-          dot.position.copy(worldOf(g, TILE_Y + 0.07)); this.world.add(dot);
+          dot.position.copy(this.worldOf(g, TILE_Y + 0.07)); this.world.add(dot);
         }
       });
       const yc = this.yardCenter(seat);
@@ -377,7 +392,7 @@ export class Board3D {
       this.world.add(glow); this.yardGlow[seat] = glow;
       for (const g of pm.yardPos) {
         const ring = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.42, 20), new THREE.MeshBasicMaterial({ color: shade(SEAT_HEX[seat], -0.35), side: THREE.DoubleSide }));
-        ring.rotation.x = -Math.PI / 2; ring.position.copy(worldOf(g, 0.16)); this.world.add(ring);
+        ring.rotation.x = -Math.PI / 2; ring.position.copy(this.worldOf(g, 0.16)); this.world.add(ring);
       }
     }
     // Tâm bàn: 4 múi màu + vòng vàng
@@ -392,10 +407,15 @@ export class Board3D {
     ring.rotation.x = Math.PI / 2; ring.position.y = 0.16; this.world.add(ring);
   }
 
+  private worldOf(grid: [number, number], y = 0): THREE.Vector3 {
+    const half = (this.map.size - 1) / 2;
+    return new THREE.Vector3((grid[0] - half) * K, y, (grid[1] - half) * K);
+  }
+
   private yardCenter(seat: Seat): THREE.Vector3 {
     const ys = this.map.players[seat].yardPos;
     const cx = ys.reduce((a, p) => a + p[0], 0) / ys.length, cy = ys.reduce((a, p) => a + p[1], 0) / ys.length;
-    return worldOf([cx, cy]);
+    return this.worldOf([cx, cy]);
   }
 
   private pipTexture(n: number): THREE.CanvasTexture {
@@ -427,7 +447,7 @@ export class Board3D {
   resetCamera(seat: Seat) {
     const theta = [Math.PI, Math.PI / 2, 0, (3 * Math.PI) / 2][seat];
     const aspect = this.canvas.clientWidth / Math.max(1, this.canvas.clientHeight);
-    const dist = aspect < 1 ? 15 / Math.max(0.55, aspect) + 3 : 21;
+    const dist = (aspect < 1 ? 15 / Math.max(0.55, aspect) + 3 : 21) * this.grow;
     const polar = 0.82;
     this.camera.position.set(Math.sin(polar) * Math.sin(theta) * dist, Math.cos(polar) * dist, Math.sin(polar) * Math.cos(theta) * dist);
     this.controls.target.set(0, 0, 0);
@@ -455,7 +475,7 @@ export class Board3D {
     const pv = this.pieces.get(pieceId); if (!pv) return;
     this.selected = pieceId;
     const g = progPosition(this.map, pv.seat, targetProg, pieceId % 4);
-    this.ghost.position.copy(worldOf(g, 0.2));
+    this.ghost.position.copy(this.worldOf(g, 0.2));
     (this.ghostRing.material as THREE.MeshBasicMaterial).color.set(SEAT_HEX[pv.seat]);
     ((this.ghost.children[1] as THREE.Mesh).material as THREE.MeshBasicMaterial).color.set(SEAT_HEX[pv.seat]);
     this.ghost.visible = true;
@@ -464,7 +484,7 @@ export class Board3D {
 
   // ---------- quân ----------
   private pieceWorld(seat: Seat, prog: number, k: number): THREE.Vector3 {
-    return worldOf(progPosition(this.map, seat, prog, k), prog < 0 ? 0.16 : TILE_Y + 0.05);
+    return this.worldOf(progPosition(this.map, seat, prog, k), prog < 0 ? 0.16 : TILE_Y + 0.05);
   }
 
   /** Kết thúc ngay mọi hoạt ảnh để hàng đợi đang chờ chúng không bị treo. */
@@ -472,6 +492,28 @@ export class Board3D {
     const running = this.tweens;
     this.tweens = [];
     running.forEach((t) => t.done());
+  }
+
+  /** Vị trí và cỡ của mọi quân đứng yên: quân chung ô được xếp quanh tâm ô. */
+  private arrange() {
+    const loop = this.map.loopLength;
+    const tiles = new Map<number, PieceView[]>();
+    for (const pv of this.pieces.values()) {
+      pv.group.position.copy(this.pieceWorld(pv.seat, pv.prog, pv.id % 4));
+      pv.group.scale.setScalar(1);
+      if (pv.prog < 0 || pv.prog >= loop) continue;
+      const tile = tileIndex(this.map, pv.seat, pv.prog);
+      tiles.set(tile, [...(tiles.get(tile) ?? []), pv]);
+    }
+    for (const group of tiles.values()) {
+      if (group.length < 2) continue;
+      group.forEach((pv, i) => {
+        const a = (Math.PI * 2 * i) / group.length + Math.PI / 4;
+        pv.group.position.x += Math.cos(a) * 0.27;
+        pv.group.position.z += Math.sin(a) * 0.27;
+        pv.group.scale.setScalar(0.72);
+      });
+    }
   }
 
   setPieces(list: { id: number; seat: Seat; prog: number }[], activeSeats: Seat[]) {
@@ -497,9 +539,12 @@ export class Board3D {
       this.pieces.set(p.id, pv);
       this.useSprite(pv);
     }
+    this.arrange();
     this.clearSelection();
     this.shieldFx.clear();
     this.refreshShields();
+    this.sleepMarks.clear();
+    this.refreshSleeping();
   }
 
   // ---------- hộp vật phẩm và bẫy ----------
@@ -512,7 +557,7 @@ export class Board3D {
     this.drawTraps();
   }
   private onTile(node: THREE.Object3D, tile: number): THREE.Object3D {
-    node.position.copy(worldOf(this.map.tiles[tile].pos, TILE_Y + 0.05));
+    node.position.copy(this.worldOf(this.map.tiles[tile].pos, TILE_Y + 0.05));
     return node;
   }
   private drawBoxes() {
@@ -526,6 +571,30 @@ export class Board3D {
   private drawTraps() {
     this.traps.clear();
     for (const { tile, owner } of this.trapList) this.traps.add(this.onTile(this.trapModel?.clone(true) ?? placeholderTrap(SEAT_HEX[owner]), tile));
+  }
+
+  // ---------- quân ngủ ----------
+  setSleeping(ids: number[]) {
+    this.sleeping = new Set(ids);
+    this.refreshSleeping();
+  }
+  private refreshSleeping() {
+    for (const mark of this.sleepMarks.values()) { mark.removeFromParent(); mark.material.dispose(); }
+    this.sleepMarks.clear();
+    for (const id of this.sleeping) {
+      const pv = this.pieces.get(id); if (!pv) continue;
+      if (!this.sleepTex) {
+        const c = document.createElement('canvas'); c.width = c.height = 64;
+        const g = c.getContext('2d')!;
+        g.font = 'bold 34px sans-serif'; g.fillStyle = '#ffffff'; g.strokeStyle = '#1d2b3a'; g.lineWidth = 5; g.textAlign = 'center'; g.textBaseline = 'middle'; g.strokeText('Zz', 32, 32); g.fillText('Zz', 32, 32);
+        this.sleepTex = new THREE.CanvasTexture(c); this.sleepTex.colorSpace = THREE.SRGBColorSpace;
+      }
+      const mark = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.sleepTex, transparent: true, depthTest: false }));
+      mark.position.y = 1.15; mark.scale.setScalar(0.45); mark.renderOrder = 2;
+      mark.userData = { fx: true, pieceId: id };
+      pv.group.add(mark);
+      this.sleepMarks.set(id, mark);
+    }
   }
 
   // ---------- kỹ năng ----------
@@ -586,13 +655,14 @@ export class Board3D {
 
   async animateMove(pieceId: number, path: number[], speed = 1): Promise<void> {
     const pv = this.pieces.get(pieceId); if (!pv) return;
+    pv.group.scale.setScalar(1);
     const per = Math.min(0.14, 1.1 / Math.max(1, path.length)) / speed;
     for (const prog of path) {
       const to = this.pieceWorld(pv.seat, prog, pieceId % 4);
       await this.hop(pv, to, pv.prog === -1 ? 0.45 / speed : per, pv.prog === -1 ? 1.1 : 0.4);
       pv.prog = prog;
     }
-    pv.group.position.copy(this.pieceWorld(pv.seat, pv.prog, pieceId % 4));
+    this.arrange();
   }
 
   async animateCapture(pieceId: number, speed = 1, attacker?: Seat): Promise<void> {
@@ -611,12 +681,14 @@ export class Board3D {
     pv.group.rotation.z = 0;
     if (pv.sprite) pv.sprite.node.material.rotation = 0;
     pv.prog = -1;
+    this.arrange();
   }
 
   async pop(pieceId: number): Promise<void> {
     const pv = this.pieces.get(pieceId); if (!pv) return;
-    await this.tween(0.3, (k) => pv.group.scale.setScalar(1 + Math.sin(k * Math.PI) * 0.35));
-    pv.group.scale.setScalar(1);
+    const base = pv.group.scale.x;
+    await this.tween(0.3, (k) => pv.group.scale.setScalar(base * (1 + Math.sin(k * Math.PI) * 0.35)));
+    pv.group.scale.setScalar(base);
   }
 
   /** Chạy một spritesheet hướng camera tại vị trí cho trước, tô theo màu ghế. */
@@ -648,27 +720,32 @@ export class Board3D {
     return q.setFromEuler(e);
   }
 
-  async animateDice(value: number, seat: Seat, speed = 1): Promise<void> {
-    this.dice.visible = true;
-    // đặt xúc xắc trước mặt người đang tung (phía ghế của họ)
+  async animateDice(values: number[], seat: Seat, speed = 1): Promise<void> {
+    // đặt xúc xắc trước mặt người đang tung (phía ghế của họ), hai viên nằm cạnh nhau
     const side = this.yardCenter(seat).clone().multiplyScalar(0.35);
-    const start = this.diceHome.clone().add(new THREE.Vector3(side.x, 3.2, side.z));
-    const end = this.diceHome.clone().add(new THREE.Vector3(side.x * 0.5, 0, side.z * 0.5));
-    const spin = new THREE.Vector3(Math.random() * 6 + 6, Math.random() * 6 + 6, Math.random() * 6 + 6);
-    const q0 = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random() * 6, Math.random() * 6, Math.random() * 6));
-    const yaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (Math.random() - 0.5) * 1.2);
-    const qEnd = yaw.multiply(Board3D.faceQuat(value));
-    await this.tween(0.75 / speed, (k) => {
-      this.dice.position.lerpVectors(start, end, k);
-      this.dice.position.y = end.y + (1 - k) * (start.y - end.y) + Math.abs(Math.sin(k * Math.PI * 3)) * (1 - k) * 0.9;
-      const e = new THREE.Euler(spin.x * (1 - k), spin.y * (1 - k), spin.z * (1 - k));
-      const qs = new THREE.Quaternion().setFromEuler(e).multiply(q0);
-      this.dice.quaternion.copy(qs).slerp(qEnd, k * k);
-    }, (k) => k);
-    this.dice.quaternion.copy(qEnd);
-    this.dice.position.copy(end);
+    const across = new THREE.Vector3(-side.z, 0, side.x).normalize().multiplyScalar(1.15);
+    for (const die of this.dice) die.visible = false;
+    await Promise.all(values.map((value, i) => {
+      const die = this.dice[i];
+      die.visible = true;
+      const shift = across.clone().multiplyScalar(values.length > 1 ? i - 0.5 : 0);
+      const start = this.diceHome.clone().add(shift).add(new THREE.Vector3(side.x, 3.2, side.z));
+      const end = this.diceHome.clone().add(shift).add(new THREE.Vector3(side.x * 0.5, 0, side.z * 0.5));
+      const spin = new THREE.Vector3(Math.random() * 6 + 6, Math.random() * 6 + 6, Math.random() * 6 + 6);
+      const q0 = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random() * 6, Math.random() * 6, Math.random() * 6));
+      const yaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (Math.random() - 0.5) * 1.2);
+      const qEnd = yaw.multiply(Board3D.faceQuat(value));
+      return this.tween(0.75 / speed, (k) => {
+        die.position.lerpVectors(start, end, k);
+        die.position.y = end.y + (1 - k) * (start.y - end.y) + Math.abs(Math.sin(k * Math.PI * 3)) * (1 - k) * 0.9;
+        const e = new THREE.Euler(spin.x * (1 - k), spin.y * (1 - k), spin.z * (1 - k));
+        const qs = new THREE.Quaternion().setFromEuler(e).multiply(q0);
+        die.quaternion.copy(qs).slerp(qEnd, k * k);
+        if (k >= 1) { die.quaternion.copy(qEnd); die.position.copy(end); }
+      }, (k) => k);
+    }));
   }
-  hideDice() { this.dice.visible = false; }
+  hideDice() { for (const die of this.dice) die.visible = false; }
 
   // ---------- vòng lặp ----------
   private loop = (now: number) => {
@@ -800,6 +877,7 @@ export class Board3D {
       (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach((x) => x.dispose());
     });
     this.diceTex.forEach((t) => t.dispose());
+    this.sleepTex?.dispose();
     this.renderer.dispose();
   }
 }

@@ -27,7 +27,6 @@ export function Welcome() {
       <div className="hero">
         {logo ? <h1><img className="wordmark" src={logo} alt="Cờ Cá Ngựa Online" /></h1> : (
           <>
-            <div className="logo" aria-hidden>🐴</div>
             <h1>Cờ Cá Ngựa Online</h1>
           </>
         )}

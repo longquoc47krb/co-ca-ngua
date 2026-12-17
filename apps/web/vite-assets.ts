@@ -27,6 +27,13 @@ function appIcons(usable: Entry[]): Record<string, string> {
   return Object.fromEntries((icon?.meta?.sizes ?? []).flatMap((size, i) => (mains[i] ? [[`icons/app-${size}.webp`, mains[i].path]] : [])));
 }
 
+/** Áo khoác chỉ tải khi mở bảng chọn hoặc khi có người mặc (rồi được cache): tải sẵn cả bộ sẽ vượt ngân sách nạp ban đầu. */
+function onDemand(usable: Entry[]): Set<string> {
+  const theme = JSON.parse(readFileSync(resolve(root, 'packages/content/packs/theme.san-dinh.json'), 'utf8')) as { outfits: { asset: string }[] };
+  const ids = new Set(theme.outfits.map((o) => o.asset));
+  return new Set(usable.filter((a) => ids.has(a.id)).flatMap((a) => a.files.map((f) => `game-assets/${f.path}`)));
+}
+
 /** Danh sách file để service worker tải sẵn: nhờ đó chơi offline được ngay từ lần mở đầu tiên. */
 export function precacheList(): Plugin {
   return {
@@ -34,7 +41,8 @@ export function precacheList(): Plugin {
     enforce: 'post',
     generateBundle(_options, bundle) {
       const hashes = new Map<string, string>(readAssets().usable.flatMap((a) => a.files.map((f) => [`game-assets/${f.path}`, f.sha256.slice(0, 12)] as const)));
-      const files = Object.keys(bundle).map((name) => (hashes.has(name) ? `/${name}?v=${hashes.get(name)}` : `/${name}`));
+      const skip = onDemand(readAssets().usable);
+      const files = Object.keys(bundle).filter((name) => !skip.has(name)).map((name) => (hashes.has(name) ? `/${name}?v=${hashes.get(name)}` : `/${name}`));
       this.emitFile({ type: 'asset', fileName: 'precache.json', source: JSON.stringify(['/', '/manifest.webmanifest', '/placeholder/piece.main.webp', '/placeholder/piece.mask.png', ...files]) });
     },
   };

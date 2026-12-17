@@ -19,7 +19,7 @@
     },
     "presentation": {
       "icon": "boost",
-      "fallback": "💨"
+      "fallback": ""
     }
   },
   "skill.khien_men": {
@@ -42,7 +42,7 @@
     },
     "presentation": {
       "icon": "shield",
-      "fallback": "🛡️"
+      "fallback": ""
     }
   },
   "skill.gieo_lai": {
@@ -64,7 +64,7 @@
     },
     "presentation": {
       "icon": "reroll",
-      "fallback": "🔁"
+      "fallback": ""
     }
   },
   "skill.hat_lui": {
@@ -87,7 +87,7 @@
     },
     "presentation": {
       "icon": "push",
-      "fallback": "💥"
+      "fallback": ""
     }
   }
 }

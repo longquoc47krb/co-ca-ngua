@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  apply, createMatch, getMap, legalActions, movablePieces, RULE_PRESETS, targetProg, tileIndex,
+  apply, createMatch, getMap, legalActions, movablePieces, movesFor, RULE_PRESETS, targetFor, tileIndex,
   seedState, type MatchState, type Seat,
 } from '../src';
 
@@ -11,7 +11,9 @@ function fresh(preset: 'chuan-viet' | 'nhanh' = 'chuan-viet', seats: Seat[] = [0
 }
 function put(s: MatchState, seat: Seat, k: number, prog: number) { s.pieces[seat * 4 + k].prog = prog; }
 function setMove(s: MatchState, seat: Seat, dice: number) {
-  s.turn = { ...s.turn, seat, phase: 'MOVE', dice, natural: dice, sixes: dice === 6 ? 1 : 0, legal: movablePieces(s, seat, dice) };
+  const roll = { dice: [dice], natural: [dice] };
+  const moves = movesFor(s, seat, roll);
+  s.turn = { ...s.turn, seat, phase: 'MOVE', ...roll, moves, chain: s.config.extraRolls.includes(dice) ? 1 : 0, legal: movablePieces(s, seat, dice) };
 }
 
 describe('bản đồ', () => {
@@ -26,11 +28,13 @@ describe('bản đồ', () => {
   });
 });
 
+const to = (s: MatchState, k: number, d: number) => targetFor(s, s.pieces[k], { dice: [d], natural: [d] });
+
 describe('luật Chuẩn Việt', () => {
-  it('chỉ ra quân khi tung 6', () => {
+  it('ra quân khi tung 1 hoặc 6', () => {
     const s = fresh();
-    for (let d = 1; d <= 5; d++) expect(movablePieces(s, 0, d)).toEqual([]);
-    expect(movablePieces(s, 0, 6)).toHaveLength(4);
+    for (let d = 2; d <= 5; d++) expect(movablePieces(s, 0, d)).toEqual([]);
+    for (const d of [1, 6]) expect(movablePieces(s, 0, d)).toHaveLength(4);
   });
 
   it('ra quân đá quân đối thủ đang ở ô xuất quân', () => {
@@ -45,20 +49,14 @@ describe('luật Chuẩn Việt', () => {
     expect(r.state.pieces[0].prog).toBe(0);
   });
 
-  it('không ra quân khi quân mình đang đứng ô xuất quân', () => {
-    const s = fresh();
-    put(s, 0, 0, 0);
-    expect(movablePieces(s, 0, 6)).not.toContain(1);
-    expect(movablePieces(s, 0, 6)).toContain(0 + 0 === 0 ? 0 : 0); // quân đã ra vẫn đi được
-  });
-
-  it('luật chặn: không vượt qua quân nào, kể cả quân mình', () => {
+  it('không cản; hai quân mình được đứng chung, quân thứ ba thì không', () => {
     const s = fresh();
     put(s, 0, 0, 5);
     put(s, 0, 1, 8);
-    expect(targetProg(s, s.pieces[0], 4)).toBeNull(); // vượt qua quân ở 8
-    expect(targetProg(s, s.pieces[0], 3)).toBeNull(); // dừng trên quân mình
-    expect(targetProg(s, s.pieces[0], 2)).toBe(7);
+    expect(to(s, 0, 4)).toBe(9); // đi ngang qua
+    expect(to(s, 0, 3)).toBe(8); // ghép cặp
+    put(s, 0, 2, 8);
+    expect(to(s, 0, 3)).toBeNull();
   });
 
   it('đá quân khi dừng đúng ô đối thủ', () => {
@@ -75,15 +73,15 @@ describe('luật Chuẩn Việt', () => {
   it('phải dừng đúng cửa chuồng; từ cửa tung k lên bậc k; từ bậc n cần đúng n+1', () => {
     const s = fresh();
     put(s, 0, 0, 45);
-    expect(targetProg(s, s.pieces[0], 3)).toBeNull(); // vượt cửa
-    expect(targetProg(s, s.pieces[0], 2)).toBe(47);
+    expect(to(s, 0, 3)).toBeNull(); // vượt cửa
+    expect(to(s, 0, 2)).toBe(47);
     put(s, 0, 0, 47);
-    expect(targetProg(s, s.pieces[0], 4)).toBe(51); // bậc 4
+    expect(to(s, 0, 4)).toBe(51); // bậc 4
     put(s, 0, 0, 49); // bậc 2
-    expect(targetProg(s, s.pieces[0], 3)).toBe(50);
-    expect(targetProg(s, s.pieces[0], 2)).toBeNull();
+    expect(to(s, 0, 3)).toBe(50);
+    expect(to(s, 0, 2)).toBeNull();
     put(s, 0, 0, 53); // bậc 6 là cuối
-    expect(targetProg(s, s.pieces[0], 6)).toBeNull();
+    expect(to(s, 0, 6)).toBeNull();
   });
 
   it('thắng khi 4 quân ở bậc 3–6', () => {
@@ -106,13 +104,13 @@ describe('luật Chuẩn Việt', () => {
     expect(r.state.turn.phase).toBe('ROLL');
     // ép sixes = 2 rồi tung ra 6 → mất lượt
     s = fresh();
-    s.turn.sixes = 2;
+    s.turn.chain = 2;
     for (let seed = 1; seed < 400; seed++) {
       s.rng = seedState(seed);
       const res = apply(s, { type: 'roll' });
       const rolled = res.events.find((e) => e.type === 'rolled') as any;
-      if (rolled.value === 6) {
-        expect(res.events.some((e) => e.type === 'triple_six')).toBe(true);
+      if (rolled.values[0] === 6) {
+        expect(res.events.some((e) => e.type === 'triple_extra')).toBe(true);
         expect(res.state.turn.seat).toBe(1);
         return;
       }
@@ -126,7 +124,7 @@ describe('luật Chuẩn Việt', () => {
       s.rng = seedState(seed);
       const res = apply(s, { type: 'roll' });
       const rolled = res.events.find((e) => e.type === 'rolled') as any;
-      if (rolled.value !== 6) {
+      if (![1, 6].includes(rolled.values[0])) {
         expect(res.events.some((e) => e.type === 'no_moves')).toBe(true);
         expect(res.state.turn.seat).toBe(1);
         return;
@@ -144,20 +142,20 @@ describe('luật Chuẩn Việt', () => {
 });
 
 describe('luật Nhanh', () => {
-  it('ra quân bằng 1 hoặc 6; không có luật chặn; vẫn không dừng trên quân mình', () => {
+  it('ra quân bằng 1 hoặc 6; không có luật chặn; vẫn không ghép cặp', () => {
     const s = fresh('nhanh');
     expect(movablePieces(s, 0, 1)).toHaveLength(4);
     put(s, 0, 0, 5); put(s, 0, 1, 8);
-    expect(targetProg(s, s.pieces[0], 4)).toBe(9); // nhảy qua quân ở 8
-    expect(targetProg(s, s.pieces[0], 3)).toBeNull();
+    expect(to(s, 0, 4)).toBe(9); // nhảy qua quân ở 8
+    expect(to(s, 0, 3)).toBeNull();
   });
   it('vào cột đích theo số xúc xắc, không vượt bậc 6', () => {
     const s = fresh('nhanh');
     put(s, 0, 0, 45);
-    expect(targetProg(s, s.pieces[0], 5)).toBe(50);
-    expect(targetProg(s, s.pieces[0], 6)).toBe(51);
+    expect(to(s, 0, 5)).toBe(50);
+    expect(to(s, 0, 6)).toBe(51);
     put(s, 0, 0, 52);
-    expect(targetProg(s, s.pieces[0], 2)).toBeNull();
+    expect(to(s, 0, 2)).toBeNull();
   });
 });
 

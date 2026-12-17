@@ -1,11 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import {
   apply, chooseAction, contentHash, createMatch, ENGINE_VERSION, filterEvents, getMap, itemOptions, ITEM_RULES, ITEMS,
-  legalActions, makeRng, movablePieces, redactFor, replay, RULE_PRESETS, tileIndex, viewFor,
+  legalActions, makeRng, movesFor, redactFor, replay, RULE_PRESETS, tileIndex, viewFor,
   type Action, type MatchState, type Seat,
 } from '../src';
 
 const MAP = getMap('san-dinh');
+
+function setRoll(s: MatchState, seat: Seat, d: number) {
+  const roll = { dice: [d], natural: [d] };
+  const moves = movesFor(s, seat, roll);
+  s.turn = { ...s.turn, seat, phase: 'MOVE', ...roll, chain: 0, moves, legal: [...new Set(moves.map((m) => m.pieceId))] };
+}
 
 /** Trận 2 người có vật phẩm, đặt sẵn quân, ghế 0 đang đi; bàn dọn sạch hộp. */
 function setup(progs: Record<number, number>, dice?: number): MatchState {
@@ -13,7 +19,7 @@ function setup(progs: Record<number, number>, dice?: number): MatchState {
   s.boxes = [];
   for (const [id, prog] of Object.entries(progs)) s.pieces[Number(id)].prog = prog;
   s.turn.seat = 0;
-  if (dice !== undefined) s.turn = { ...s.turn, phase: 'MOVE', dice, natural: dice, legal: movablePieces(s, 0, dice) };
+  if (dice !== undefined) setRoll(s, 0, dice);
   return s;
 }
 /** quân 4 (ghế 1) đặt ở vị trí còn cách ô `prog` của ghế 0 đúng `gap` bước */
@@ -71,7 +77,7 @@ describe('dùng vật phẩm', () => {
   it('cộng xúc xắc cứu được lượt bí', () => {
     const s = setup({});
     s.inventory[0] = ['item.co_non'];
-    s.turn = { ...s.turn, phase: 'MOVE', dice: 4, natural: 4, legal: [] };
+    s.turn = { ...s.turn, phase: 'MOVE', dice: [4], natural: [4], moves: [], legal: [] };
     const r = apply(s, { type: 'use_item', slot: 0 }); // 4 + 2 = 6: ra quân được
     expect(r.state.turn.legal.length).toBeGreaterThan(0);
   });
@@ -84,7 +90,7 @@ describe('bẫy', () => {
     s.inventory[0] = ['item.bay_chong'];
     s = apply(s, { type: 'use_item', slot: 0, target: 0 }).state;
     s.pieces[0].prog = 30; // quân chủ bẫy đã đi khỏi
-    s.turn = { ...s.turn, seat: 1, phase: 'MOVE', dice: 3, natural: 3, legal: movablePieces(s, 1, 3) };
+    setRoll(s, 1, 3);
     return s;
   };
 
@@ -135,7 +141,7 @@ describe('bẫy', () => {
   });
 });
 
-it('trận bot có vật phẩm kết thúc được, không chồng quân, và phát lại đúng', () => {
+it('trận bot có vật phẩm kết thúc được, không quá hai quân một ô, và phát lại đúng', () => {
   const characters = { 0: 'c01', 1: 'c02', 2: 'c03', 3: 'c04' } as const;
   const config = RULE_PRESETS['chuan-viet'];
   const seats: Seat[] = [0, 1, 2, 3];
@@ -152,8 +158,7 @@ it('trận bot có vật phẩm kết thúc được, không chồng quân, và 
       actions.push({ action });
       used += r.events.filter((e) => e.type === 'item_used').length;
       triggered += r.events.filter((e) => e.type === 'trap_triggered').length;
-      const on = s.pieces.filter((p) => p.prog >= 0 && p.prog < 48).map((p) => tileIndex(MAP, p.seat, p.prog));
-      expect(new Set(on).size).toBe(on.length);
+      for (const p of s.pieces) if (p.prog >= 0) expect(s.pieces.filter((o) => o.seat === p.seat && o.prog === p.prog).length).toBeLessThanOrEqual(2);
     }
     expect(s.status).toBe('finished');
     if (game === 0) {

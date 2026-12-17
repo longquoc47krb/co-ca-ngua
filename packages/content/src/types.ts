@@ -6,7 +6,14 @@ export type RulePreset = 'chuan-viet' | 'nhanh';
 /** Mọi biến thể luật đi qua RuleConfig — không rẽ nhánh theo chế độ trong mã. */
 export interface RuleConfig {
   preset: RulePreset;
-  spawnRolls: number[]; // số xúc xắc cho phép ra quân
+  dice: 1 | 2; // số viên xúc xắc
+  mapId: string;
+  spawnRolls: number[]; // 1 viên: số cho phép ra quân
+  extraRolls: number[]; // 1 viên: số được thêm lượt (2 viên: ra đôi)
+  spawnPairs: [number, number][]; // 2 viên: cặp ra quân được, ngoài việc ra đôi
+  pairs: boolean; // hai quân cùng màu được đứng chung ô và không bị đá
+  homeBySum: boolean; // 2 viên: vào chuồng và leo bậc chỉ bằng tổng
+  extraOnCapture: boolean; // đá được quân thì được tung thêm
   blocking: boolean; // luật chặn (không nhảy qua quân)
   exactHome: boolean; // lên chuồng đúng bậc n+1
   winMinStep: number; // bậc nhỏ nhất được tính khi thắng
@@ -43,11 +50,20 @@ export interface MapDef {
   loopLength: number;
 }
 
+/** Áo khoác của ngựa cơ bản: chỉ đổi hình, không đổi luật. `color` tô vùng mask (thân áo + men đế). */
+export interface OutfitDef {
+  id: string;
+  name: string;
+  color: string;
+  asset: string;
+}
+
 export interface ThemeDef {
   id: string;
   seats: { color: string; name: string; pattern: string; emblem: string; patternInk: string }[];
+  outfits: OutfitDef[];
   /** vai trò hiển thị → Asset ID */
-  assets: Record<'board' | 'background' | 'dice' | 'piece' | 'captureVfx' | 'skillVfx' | 'shieldVfx' | 'skillIcons' | 'itemIcons' | 'itemBox' | 'trap' | 'logo' | 'icons' | 'emblems' | 'appIcon', string>;
+  assets: Record<'board' | 'background' | 'dice' | 'piece' | 'captureVfx' | 'skillVfx' | 'shieldVfx' | 'skillIcons' | 'itemIcons' | 'emotes' | 'itemBox' | 'trap' | 'logo' | 'icons' | 'emblems' | 'appIcon', string>;
 }
 
 export type SkillOp =
@@ -55,7 +71,11 @@ export type SkillOp =
   | { op: 'reroll_die' }
   | { op: 'shield'; turns: number }
   | { op: 'move_by'; steps: number }
-  | { op: 'place_trap'; back: number };
+  | { op: 'place_trap'; back: number }
+  | { op: 'swap' }
+  | { op: 'reverse' }
+  | { op: 'sleep'; turns: number }
+  | { op: 'choose_die' };
 
 /** Kỹ năng chủ động: nhiều nhất một lần mỗi lượt, hồi theo số lượt của chính mình. */
 export interface SkillDef extends AbilityDef {
@@ -77,7 +97,8 @@ export interface AbilityDef {
   name: string;
   description: string;
   activation: { phase: 'pre_roll' | 'post_roll' };
-  target: 'self' | 'own_piece' | 'enemy_piece';
+  /** `swap`: chọn quân mình rồi quân đối thủ; `face`: chọn mặt cho từng viên xúc xắc */
+  target: 'self' | 'own_piece' | 'enemy_piece' | 'swap' | 'face';
   effects: SkillOp[];
   /** ngưỡng lợi ích để bot quyết định dùng */
   ai: { min: number };

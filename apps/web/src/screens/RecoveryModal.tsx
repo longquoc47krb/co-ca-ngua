@@ -27,7 +27,7 @@ export function RecoveryModal() {
       <p>Đây là chìa khóa duy nhất để lấy lại hồ sơ khi đổi máy hoặc xóa dữ liệu trình duyệt. Mã chỉ hiện <b>một lần</b>.</p>
       <div className="code-box" aria-label="Mã khôi phục">{code}</div>
       <div className="row">
-        <button className="btn" onClick={() => copy(code)}>{copied ? 'Đã chép ✓' : 'Sao chép'}</button>
+        <button className="btn" onClick={() => copy(code)}>{copied ? 'Đã chép' : 'Sao chép'}</button>
         <button className="btn" onClick={download}>Tải về (.txt)</button>
       </div>
       <label>Gõ 4 ký tự cuối để xác nhận đã lưu<input value={last4} maxLength={4} onChange={(e) => setLast4(e.target.value)} autoCapitalize="characters" spellCheck={false} /></label>

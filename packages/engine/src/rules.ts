@@ -1,10 +1,10 @@
 import { CHARACTERS, DEFAULT_MAP_ID, ITEMS, ITEM_RULES, type AbilityDef } from '@ccn/content';
 import { getMap, tileIndex } from './map';
 import { deriveState, randomInt, rollDie, seedState } from './rng';
-import { isShielded, itemOptionsFor, pushTarget, skillOf, skillOptionFor, type ItemOption, type SkillOption } from './skills';
+import { isAsleep, isPaired, swapProgs, isShielded, itemOptionsFor, pushTarget, skillOf, skillOptionFor, type ItemOption, type SkillOption } from './skills';
 import {
   type Action, type ApplyResult, type GameEvent, type MapDef, type MatchState, type Piece, type RuleConfig,
-  type Seat, SEATS, COLORS, IllegalActionError,
+  type Seat, type MoveOption, SEATS, COLORS, IllegalActionError,
 } from './types';
 
 export interface CreateMatchOptions {
@@ -28,7 +28,7 @@ export function createMatch(opts: CreateMatchOptions): MatchState {
   const state: MatchState = {
     version: 0,
     eventSeq: 0,
-    mapId: opts.mapId ?? DEFAULT_MAP_ID,
+    mapId: opts.mapId ?? opts.config.mapId ?? DEFAULT_MAP_ID,
     config: opts.config,
     seats: SEATS.map((seat) => ({ seat, color: COLORS[seat], active: active.includes(seat) })),
     pieces,
@@ -77,12 +77,27 @@ function spawnBox(state: MatchState, events?: GameEvent[]) {
 }
 
 const freshTurn = (seat: Seat): MatchState['turn'] =>
-  ({ seat, phase: 'ROLL', dice: null, sixes: 0, legal: [], natural: null, priorSixes: 0, skillUsed: false, itemUsed: false });
+  ({ seat, phase: 'ROLL', dice: null, chain: 0, moves: [], legal: [], natural: null, priorChain: 0, bonus: false, reverse: false, skillUsed: false, itemUsed: false });
 
 const gateProg = (loop: number) => loop - 1;
+const hasMove = (s: MatchState, pieceId: number, die?: number) => s.turn.moves.some((m) => m.pieceId === pieceId && m.die === die);
 
-/** prog đích của một quân với số xúc xắc d, hoặc null nếu không hợp lệ */
-export function targetProg(state: MatchState, piece: Piece, d: number): number | null {
+const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
+
+/** Một lần tung: `dice` là số còn dùng được, `natural` là mặt thật của cả lần tung. */
+export interface Roll { dice: number[]; natural: number[]; reverse?: boolean }
+
+const canSpawn = (state: MatchState, roll: Roll, die: number | undefined) => {
+  const cfg = state.config;
+  if (roll.natural.length === 1) return cfg.spawnRolls.includes(roll.dice[0]);
+  // 2 viên: tốn cả hai, xét theo mặt thật
+  if (die !== undefined || roll.dice.length !== 2) return false;
+  const [a, b] = roll.natural;
+  return a === b || cfg.spawnPairs.some(([x, y]) => (a === x && b === y) || (a === y && b === x));
+};
+
+/** Đích của một quân khi dùng viên `die` (bỏ trống = tổng số còn lại), hoặc null nếu không hợp lệ. */
+export function targetFor(state: MatchState, piece: Piece, roll: Roll, die?: number): number | null {
   const cfg = state.config;
   const map = getMap(state.mapId);
   const L = map.loopLength;
@@ -90,10 +105,17 @@ export function targetProg(state: MatchState, piece: Piece, d: number): number |
   const homeSteps = map.players[piece.seat].home.length;
   const last = L + homeSteps - 1;
   const p = piece.prog;
+  const d = die === undefined ? sum(roll.dice) : roll.dice[die];
+  if (d === undefined || isAsleep(state, piece.id)) return null;
+  if (roll.reverse) {
+    // đi lùi chỉ trên đường vòng và không lùi quá ô xuất quân
+    const back = p - d;
+    return p >= 0 && p < L && back >= 0 && canStop(state, piece, back) ? back : null;
+  }
   let t: number;
 
   if (p === -1) {
-    if (!cfg.spawnRolls.includes(d)) return null;
+    if (!canSpawn(state, roll, die)) return null;
     t = 0;
   } else if (p < GATE) {
     t = p + d;
@@ -111,64 +133,101 @@ export function targetProg(state: MatchState, piece: Piece, d: number): number |
       if (t > last) return null;
     }
   }
-
-  // Quân đang đứng trên các ô
-  const occ = occupancy(state, map);
+  // chuồng chỉ tính tổng hai viên
+  if (cfg.homeBySum && roll.natural.length === 2 && t > GATE && (die !== undefined || roll.dice.length !== 2)) return null;
 
   // Luật chặn: không vượt qua bất kỳ quân nào (kể cả quân mình)
   if (cfg.blocking && p >= 0) {
     for (let q = p + 1; q < t; q++) {
-      if (occupantAt(occ, map, piece.seat, q)) return null;
+      if (piecesAt(state, piece.seat, q, piece.id).length) return null;
     }
   }
-  // Điểm dừng: không dừng trên quân mình
-  const at = occupantAt(occ, map, piece.seat, t);
-  if (at && at.seat === piece.seat) return null;
-  if (at && isShielded(state, at.id)) return null; // quân có khiên không bị đá
-  return t;
+  return canStop(state, piece, t) ? t : null;
 }
 
-type Occ = { track: Map<number, Piece>; home: Map<string, Piece> };
-function occupancy(state: MatchState, map: MapDef): Occ {
+/** Dừng được ở `t`: một quân mình mỗi ô (hai nếu được ghép cặp, trong chuồng không chung bậc), không đè quân có khiên. */
+function canStop(state: MatchState, piece: Piece, t: number): boolean {
+  const L = getMap(state.mapId).loopLength;
+  const own = piecesAt(state, piece.seat, t, piece.id).filter((x) => x.seat === piece.seat).length;
+  if (own >= (state.config.pairs && t < L ? 2 : 1)) return false;
+  return !victimsAt(state, piece.seat, t).some((x) => isShielded(state, x.id));
+}
+
+/** prog đích theo lần tung hiện tại của lượt. */
+export function targetProg(state: MatchState, piece: Piece, die?: number): number | null {
+  const { dice, natural, reverse } = state.turn;
+  return dice && natural ? targetFor(state, piece, { dice, natural, reverse }, die) : null;
+}
+
+/** Quân đang đứng ở vị trí `prog` tính theo ghế `seat` (trên đường vòng: mọi màu cùng ô). */
+function piecesAt(state: MatchState, seat: Seat, prog: number, except?: number): Piece[] {
+  const map = getMap(state.mapId);
   const L = map.loopLength;
-  const track = new Map<number, Piece>();
-  const home = new Map<string, Piece>();
-  for (const pc of state.pieces) {
-    if (pc.prog < 0) continue;
-    if (pc.prog < L) track.set(tileIndex(map, pc.seat, pc.prog), pc);
-    else home.set(`${pc.seat}:${pc.prog}`, pc);
+  if (prog < L) {
+    const tile = tileIndex(map, seat, prog);
+    return state.pieces.filter((p) => p.id !== except && p.prog >= 0 && p.prog < L && tileIndex(map, p.seat, p.prog) === tile);
   }
-  return { track, home };
-}
-function occupantAt(occ: Occ, map: MapDef, seat: Seat, prog: number): Piece | undefined {
-  if (prog < map.loopLength) return occ.track.get(tileIndex(map, seat, prog));
-  return occ.home.get(`${seat}:${prog}`);
+  return state.pieces.filter((p) => p.id !== except && p.seat === seat && p.prog === prog);
 }
 
-export function movablePieces(state: MatchState, seat: Seat, d: number): number[] {
-  const out: number[] = [];
-  for (const pc of state.pieces) if (pc.seat === seat && targetProg(state, pc, d) !== null) out.push(pc.id);
+/** Quân đối thủ bị đá nếu ghế `seat` dừng ở `prog`: mọi quân đứng lẻ; cặp thì an toàn. */
+export function victimsAt(state: MatchState, seat: Seat, prog: number): Piece[] {
+  if (prog >= getMap(state.mapId).loopLength) return [];
+  const enemies = piecesAt(state, seat, prog).filter((p) => p.seat !== seat);
+  return enemies.filter((p) => enemies.filter((o) => o.seat === p.seat).length === 1);
+}
+
+/** Mọi nước đi được với một lần tung. */
+export function movesFor(state: MatchState, seat: Seat, roll: Roll): MoveOption[] {
+  const out: MoveOption[] = [];
+  const dies = roll.dice.length === 2 ? [0, ...(roll.dice[0] === roll.dice[1] ? [] : [1]), undefined] : [undefined];
+  for (const pc of state.pieces) {
+    if (pc.seat !== seat) continue;
+    for (const die of dies) if (targetFor(state, pc, roll, die) !== null) out.push(die === undefined ? { pieceId: pc.id } : { pieceId: pc.id, die });
+  }
   return out;
 }
 
+const piecesOf = (moves: MoveOption[]) => [...new Set(moves.map((m) => m.pieceId))];
+
+/** Quân đi được nếu tung một viên ra `d` (dùng cho thử nghiệm). */
+export const movablePieces = (state: MatchState, seat: Seat, d: number): number[] =>
+  piecesOf(movesFor(state, seat, { dice: [d], natural: [d] }));
+
+/** Thử trước xem cộng điểm hay đi lùi thì có nước nào không. */
+const probe = (state: MatchState) => {
+  const movesWith = (change: (roll: Roll) => Roll) => {
+    const { seat, dice, natural } = state.turn;
+    return !!dice && !!natural && movesFor(state, seat, change({ dice, natural })).length > 0;
+  };
+  return {
+    movable: (amount: number) => movesWith((roll) => ({ ...roll, dice: roll.dice.map((d) => d + amount) })),
+    reversible: () => movesWith((roll) => ({ ...roll, reverse: true })),
+  };
+};
+
 /** Kỹ năng ghế đang đi dùng được lúc này (kèm mục tiêu), hoặc null. */
-export const skillOption = (state: MatchState): SkillOption | null =>
-  skillOptionFor(state, (dice) => movablePieces(state, state.turn.seat, dice));
+export const skillOption = (state: MatchState): SkillOption | null => skillOptionFor(state, probe(state));
 
 /** Vật phẩm ghế đang đi dùng được lúc này. */
-export const itemOptions = (state: MatchState): ItemOption[] =>
-  itemOptionsFor(state, (dice) => movablePieces(state, state.turn.seat, dice));
+export const itemOptions = (state: MatchState): ItemOption[] => itemOptionsFor(state, probe(state));
+
+/** Mọi cách dùng một vật phẩm. */
+export function itemChoices(o: ItemOption): { target?: number; target2?: number }[] {
+  if (!o.targets) return [{}];
+  if (!o.targets2) return o.targets.map((target) => ({ target }));
+  return o.targets.flatMap((target) => o.targets2![target].map((target2) => ({ target, target2 })));
+}
 
 export function legalActions(state: MatchState, seat: Seat): Action[] {
   if (state.status !== 'playing' || state.turn.seat !== seat) return [];
   const option = skillOption(state);
   const skills: Action[] = !option ? [] : option.targets ? option.targets.map((target) => ({ type: 'use_skill', target })) : [{ type: 'use_skill' }];
   for (const o of itemOptions(state)) {
-    if (o.targets) skills.push(...o.targets.map((target): Action => ({ type: 'use_item', slot: o.slot, target })));
-    else skills.push({ type: 'use_item', slot: o.slot });
+    for (const choice of itemChoices(o)) skills.push({ type: 'use_item', slot: o.slot, ...choice });
   }
   if (state.turn.phase === 'ROLL') return [{ type: 'roll' }, ...skills];
-  const moves: Action[] = state.turn.legal.map((pieceId) => ({ type: 'move', pieceId }));
+  const moves: Action[] = state.turn.moves.map((m) => ({ type: 'move', ...m }));
   return [...(moves.length ? moves : [{ type: 'pass' } as Action]), ...skills];
 }
 
@@ -177,7 +236,7 @@ function clone(state: MatchState): MatchState {
     ...state,
     seats: state.seats.map((s) => ({ ...s })),
     pieces: state.pieces.map((p) => ({ ...p })),
-    turn: { ...state.turn, legal: [...state.turn.legal] },
+    turn: { ...state.turn, legal: [...state.turn.legal], moves: [...state.turn.moves], dice: state.turn.dice && [...state.turn.dice] },
     ranking: [...state.ranking],
     left: [...state.left],
     cooldowns: { ...state.cooldowns },
@@ -212,13 +271,19 @@ function nextSeat(state: MatchState, from: Seat): Seat {
 function advanceTurn(state: MatchState, events: GameEvent[]) {
   const prev = state.turn.seat;
   const nxt = nextSeat(state, prev);
+  // quân ngủ tỉnh dậy khi chủ của nó đi xong lượt
+  state.effects = state.effects.filter((e) => {
+    if (e.kind !== 'sleep' || state.pieces[e.pieceId].seat !== prev || --e.turns > 0) return true;
+    events.push({ type: 'woke', pieceId: e.pieceId });
+    return false;
+  });
   if (nxt <= prev) state.round += 1;
   state.turn = freshTurn(nxt);
   state.turnCount += 1;
   // đầu lượt của một ghế: hồi kỹ năng và trừ hạn khiên của ghế đó
   if (state.cooldowns[nxt] > 0) state.cooldowns[nxt] -= 1;
   state.effects = state.effects.filter((e) => {
-    if (state.pieces[e.pieceId].seat !== nxt || --e.turns > 0) return true;
+    if (e.kind !== 'shield' || state.pieces[e.pieceId].seat !== nxt || --e.turns > 0) return true;
     events.push({ type: 'shield_ended', pieceId: e.pieceId });
     return false;
   });
@@ -267,25 +332,53 @@ function checkEnd(state: MatchState, events: GameEvent[]): boolean {
   return false;
 }
 
+function rollDice(s: MatchState): number[] {
+  return Array.from({ length: s.config.dice }, () => {
+    const r = rollDie(s.rng);
+    s.rng = r.state;
+    return r.value;
+  });
+}
+
+const isExtra = (cfg: MatchState['config'], natural: number[]) =>
+  natural.length === 2 ? natural[0] === natural[1] : cfg.extraRolls.includes(natural[0]);
+
+function setDice(s: MatchState, seat: Seat, dice: number[]) {
+  const moves = movesFor(s, seat, { dice, natural: s.turn.natural as number[], reverse: s.turn.reverse });
+  s.turn = { ...s.turn, phase: 'MOVE', dice, moves, legal: piecesOf(moves) };
+}
+
 /** Xử lý sau khi biết mặt xúc xắc (tung lần đầu hoặc tung lại). */
-function resolveRoll(s: MatchState, seat: Seat, d: number, events: GameEvent[]) {
-  const sixes = d === 6 ? s.turn.priorSixes + 1 : 0;
-  s.stats[seat].sixes += d === 6 ? 1 : 0;
-  events.push({ type: 'rolled', seat, value: d, sixes });
-  if (sixes >= 3) {
-    events.push({ type: 'triple_six', seat });
+function resolveRoll(s: MatchState, seat: Seat, values: number[], events: GameEvent[]) {
+  const chain = isExtra(s.config, values) ? s.turn.priorChain + 1 : 0;
+  s.stats[seat].sixes += values.filter((v) => v === 6).length;
+  events.push({ type: 'rolled', seat, values, chain });
+  if (chain >= 3) {
+    events.push({ type: 'triple_extra', seat });
     advanceTurn(s, events);
     return;
   }
-  const legal = movablePieces(s, seat, d);
-  s.turn = { ...s.turn, phase: 'MOVE', dice: d, natural: d, sixes, legal };
+  s.turn = { ...s.turn, natural: values, chain, reverse: false, bonus: false };
+  setDice(s, seat, values);
   // không có nước đi nhưng còn kỹ năng cứu được thì để người chơi quyết định
-  if (legal.length === 0 && !skillOption(s) && !itemOptions(s).length) {
-    events.push({ type: 'no_moves', seat, value: d });
+  if (s.turn.moves.length === 0 && !skillOption(s) && !itemOptions(s).length) {
+    events.push({ type: 'no_moves', seat, values });
     advanceTurn(s, events);
     return;
   }
   events.push({ type: 'turn', seat, phase: 'MOVE', round: s.round });
+}
+
+/** Đã xong lần tung: tung tiếp nếu được thêm lượt, không thì sang người sau. */
+function endRoll(s: MatchState, events: GameEvent[], finished: boolean) {
+  const { seat, chain, bonus, skillUsed, itemUsed } = s.turn;
+  if ((chain > 0 || bonus) && !finished) {
+    // lượt thêm vẫn là lượt này: chuỗi thêm lượt và việc đã dùng kỹ năng được giữ nguyên
+    s.turn = { ...freshTurn(seat), chain, skillUsed, itemUsed };
+    s.turnCount += 1;
+    events.push({ type: 'extra_turn', seat });
+    events.push({ type: 'turn', seat, phase: 'ROLL', round: s.round });
+  } else advanceTurn(s, events);
 }
 
 function checkTarget(targets: number[] | null, target: number | undefined) {
@@ -306,18 +399,23 @@ function applySkill(s: MatchState, target: number | undefined, events: GameEvent
   applyEffects(s, skill, target, events);
 }
 
-function applyItem(s: MatchState, slot: number, target: number | undefined, events: GameEvent[]) {
+function itemAllows(o: ItemOption | undefined, target: number | undefined, target2: number | undefined): o is ItemOption {
+  return !!o && itemChoices(o).some((c) => c.target === target && c.target2 === target2);
+}
+
+function applyItem(s: MatchState, slot: number, target: number | undefined, target2: number | undefined, events: GameEvent[]) {
   const option = itemOptions(s).find((o) => o.slot === slot);
   if (!option) throw new IllegalActionError('ILLEGAL_ACTION', 'Chưa dùng được vật phẩm');
-  checkTarget(option.targets, target);
+  if (!itemAllows(option, target, target2)) throw new IllegalActionError('ILLEGAL_ACTION', 'Mục tiêu không hợp lệ');
   const seat = s.turn.seat;
   s.inventory[seat].splice(slot, 1);
   s.turn.itemUsed = true;
-  events.push({ type: 'item_used', seat, itemId: option.item.id, target });
-  applyEffects(s, option.item, target, events);
+  // mặt xúc xắc tự chọn hiện ra ở sự kiện `rolled`
+  events.push({ type: 'item_used', seat, itemId: option.item.id, target: option.item.target === 'face' ? undefined : target });
+  applyEffects(s, option.item, target, events, target2);
 }
 
-function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined, events: GameEvent[]) {
+function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined, events: GameEvent[], target2?: number) {
   const seat = s.turn.seat;
   for (const effect of def.effects) {
     if (effect.op === 'shield') {
@@ -333,15 +431,28 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
       const to = pushTarget(s, piece, effect.steps)!;
       piece.prog = to;
       events.push({ type: 'pushed', seat: piece.seat, pieceId: piece.id, from, to, path: backPath(from, to) });
+    } else if (effect.op === 'swap') {
+      const own = s.pieces[target!], other = s.pieces[target2!];
+      const [to, otherTo] = swapProgs(s, own, other)!;
+      events.push({ type: 'swapped', seat, pieceId: own.id, from: own.prog, to, otherId: other.id, otherFrom: other.prog, otherTo });
+      own.prog = to;
+      other.prog = otherTo;
+    } else if (effect.op === 'sleep') {
+      s.effects.push({ kind: 'sleep', pieceId: target!, turns: effect.turns });
+      events.push({ type: 'slept', seat: s.pieces[target!].seat, pieceId: target! });
+    } else if (effect.op === 'choose_die') {
+      s.turn.priorChain = s.turn.chain;
+      resolveRoll(s, seat, s.config.dice === 2 ? [target!, target2!] : [target!], events);
+    } else if (effect.op === 'reverse') {
+      s.turn.reverse = true;
+      setDice(s, seat, s.turn.dice as number[]);
     } else if (effect.op === 'modify_die') {
-      const from = s.turn.dice as number;
-      s.turn.dice = from + effect.amount;
-      s.turn.legal = movablePieces(s, seat, s.turn.dice);
-      events.push({ type: 'die_changed', seat, from, to: s.turn.dice });
+      const from = s.turn.dice as number[];
+      const to = from.map((d) => d + effect.amount);
+      setDice(s, seat, to);
+      events.push({ type: 'die_changed', seat, from, to });
     } else {
-      const r = rollDie(s.rng);
-      s.rng = r.state;
-      resolveRoll(s, seat, r.value, events);
+      resolveRoll(s, seat, rollDice(s), events);
     }
   }
 }
@@ -367,7 +478,7 @@ function landOn(s: MatchState, piece: Piece, events: GameEvent[]) {
   const { owner, back } = s.traps.splice(trap, 1)[0];
   const from = piece.prog;
   let to = from;
-  if (!isShielded(s, piece.id)) {
+  if (!isShielded(s, piece.id) && !isPaired(s, piece)) {
     const occupied = (prog: number) => s.pieces.some((p) => p.id !== piece.id && p.prog >= 0 && p.prog < map.loopLength && tileIndex(map, p.seat, p.prog) === tileIndex(map, piece.seat, prog));
     let t = Math.max(0, from - back);
     while (t > 0 && occupied(t)) t--;
@@ -394,46 +505,42 @@ export function apply(state: MatchState, action: Action): ApplyResult {
     if (!checkEnd(s, events) && s.turn.seat === action.seat) advanceTurn(s, events);
   } else if (action.type === 'roll') {
     if (s.turn.phase !== 'ROLL') throw new IllegalActionError('WRONG_PHASE');
-    const r = rollDie(s.rng);
-    s.rng = r.state;
-    s.turn.priorSixes = s.turn.sixes;
-    resolveRoll(s, s.turn.seat, r.value, events);
+    s.turn.priorChain = s.turn.chain;
+    resolveRoll(s, s.turn.seat, rollDice(s), events);
   } else if (action.type === 'use_skill') {
     applySkill(s, action.target, events);
   } else if (action.type === 'use_item') {
-    applyItem(s, action.slot, action.target, events);
+    applyItem(s, action.slot, action.target, action.target2, events);
   } else if (action.type === 'pass') {
-    if (s.turn.phase !== 'MOVE' || s.turn.legal.length > 0) throw new IllegalActionError('ILLEGAL_ACTION', 'Vẫn còn nước đi');
-    events.push({ type: 'no_moves', seat: s.turn.seat, value: s.turn.natural as number });
+    if (s.turn.phase !== 'MOVE' || s.turn.moves.length > 0) throw new IllegalActionError('ILLEGAL_ACTION', 'Vẫn còn nước đi');
+    events.push({ type: 'no_moves', seat: s.turn.seat, values: s.turn.natural as number[] });
     advanceTurn(s, events);
   } else if (action.type === 'move') {
     if (s.turn.phase !== 'MOVE') throw new IllegalActionError('WRONG_PHASE');
-    if (!s.turn.legal.includes(action.pieceId)) throw new IllegalActionError('ILLEGAL_ACTION', 'Quân không đi được');
+    if (!hasMove(s, action.pieceId, action.die)) throw new IllegalActionError('ILLEGAL_ACTION', 'Quân không đi được');
     const seat = s.turn.seat;
-    const d = s.turn.dice as number;
     const map = getMap(s.mapId);
     const L = map.loopLength;
     const piece = s.pieces[action.pieceId];
-    const to = targetProg(state, state.pieces[action.pieceId], d) as number;
+    const to = targetProg(state, state.pieces[action.pieceId], action.die) as number;
     const from = piece.prog;
     const path: number[] = [];
     if (from === -1) path.push(0);
+    else if (to < from) path.push(...backPath(from, to));
     else for (let q = from + 1; q <= to; q++) path.push(q);
     piece.prog = to;
-    s.stats[seat].distance += from === -1 ? 0 : to - from;
+    s.stats[seat].distance += from === -1 ? 0 : Math.max(0, to - from);
     s.moveCount += 1;
+    s.turn.reverse = false; // đi lùi chỉ tính cho một nước
     events.push({ type: 'moved', seat, pieceId: piece.id, from, to, spawn: from === -1 || undefined, path });
     if (to < L) {
-      const idx = tileIndex(map, seat, to);
-      const victim = s.pieces.find(
-        (p) => p.id !== piece.id && p.seat !== seat && p.prog >= 0 && p.prog < L && tileIndex(map, p.seat, p.prog) === idx,
-      );
-      if (victim) {
+      for (const victim of victimsAt(s, seat, to)) {
         events.push({ type: 'captured', seat, victimSeat: victim.seat, pieceId: victim.id, fromProg: victim.prog });
         victim.prog = -1;
         s.effects = s.effects.filter((e) => e.pieceId !== victim.id);
         s.stats[seat].captures += 1;
         s.stats[victim.seat].captured += 1;
+        if (s.config.extraOnCapture) s.turn.bonus = true;
       }
       landOn(s, piece, events);
     } else {
@@ -446,15 +553,18 @@ export function apply(state: MatchState, action: Action): ApplyResult {
       events.push({ type: 'finished', seat, rank: s.ranking.length });
       finished = true;
     }
-    const ended = checkEnd(s, events);
-    if (!ended) {
-      if (s.turn.natural === 6 && !finished) {
-        // lượt thêm vẫn là lượt này: chuỗi số 6 và việc đã dùng kỹ năng được giữ nguyên
-        s.turn = { ...freshTurn(seat), sixes: s.turn.sixes, skillUsed: s.turn.skillUsed, itemUsed: s.turn.itemUsed };
-        s.turnCount += 1;
-        events.push({ type: 'extra_turn', seat });
-        events.push({ type: 'turn', seat, phase: 'ROLL', round: s.round });
-      } else advanceTurn(s, events);
+    if (!checkEnd(s, events)) {
+      // còn một viên chưa dùng (chế độ 2 xúc xắc)
+      const rest = action.die === undefined || finished ? [] : (s.turn.dice as number[]).filter((_, i) => i !== action.die);
+      if (!rest.length) endRoll(s, events, finished);
+      else {
+        setDice(s, seat, rest);
+        if (s.turn.moves.length) events.push({ type: 'turn', seat, phase: 'MOVE', round: s.round });
+        else {
+          events.push({ type: 'no_moves', seat, values: rest, partial: true });
+          endRoll(s, events, false);
+        }
+      }
     }
   } else {
     throw new IllegalActionError('ILLEGAL_ACTION');
@@ -473,15 +583,14 @@ export function validateAction(state: MatchState, seat: Seat, action: Action): v
   if (action.type === 'roll' && state.turn.phase !== 'ROLL') throw new IllegalActionError('WRONG_PHASE');
   if (action.type === 'move') {
     if (state.turn.phase !== 'MOVE') throw new IllegalActionError('WRONG_PHASE');
-    if (!state.turn.legal.includes(action.pieceId)) throw new IllegalActionError('ILLEGAL_ACTION');
+    if (!hasMove(state, action.pieceId, action.die)) throw new IllegalActionError('ILLEGAL_ACTION');
   }
   if (action.type === 'use_skill') {
     const option = skillOption(state);
     if (!option || (option.targets ? !option.targets.includes(action.target as number) : action.target !== undefined)) throw new IllegalActionError('ILLEGAL_ACTION');
   }
   if (action.type === 'use_item') {
-    const option = itemOptions(state).find((o) => o.slot === action.slot);
-    if (!option || (option.targets ? !option.targets.includes(action.target as number) : action.target !== undefined)) throw new IllegalActionError('ILLEGAL_ACTION');
+    if (!itemAllows(itemOptions(state).find((o) => o.slot === action.slot), action.target, action.target2)) throw new IllegalActionError('ILLEGAL_ACTION');
   }
-  if (action.type === 'pass' && (state.turn.phase !== 'MOVE' || state.turn.legal.length > 0)) throw new IllegalActionError('ILLEGAL_ACTION');
+  if (action.type === 'pass' && (state.turn.phase !== 'MOVE' || state.turn.moves.length > 0)) throw new IllegalActionError('ILLEGAL_ACTION');
 }

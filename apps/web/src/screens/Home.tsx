@@ -1,20 +1,24 @@
 import { useCallback, useEffect, useState } from 'react';
 import { emit } from '../net';
+import { saveOutfit, savedOutfit } from '../outfit';
+import { OutfitPicker } from '../OutfitPicker';
 import { useGame } from '../store';
-import { PRESET_HELP, PRESET_LABEL } from '../ui';
+import { DICE_LABEL, DiceSelect, PRESET_HELP, PRESET_LABEL } from '../ui';
 
 type Preset = 'chuan-viet' | 'nhanh';
-interface RoomRow { roomId: string; inviteCode: string; name: string; players: number; maxPlayers: number; rulePreset: Preset }
+interface RoomRow { roomId: string; inviteCode: string; name: string; players: number; maxPlayers: number; rulePreset: Preset; dice: 1 | 2 }
 
 export function Home() {
   const profile = useGame((s) => s.profile)!;
   const say = useGame((s) => s.say);
   const [preset, setPreset] = useState<Preset>('chuan-viet');
+  const [dice, setDice] = useState<1 | 2>(1);
   const [isPrivate, setIsPrivate] = useState(false);
   const [maxPlayers, setMaxPlayers] = useState(4);
   const [code, setCode] = useState('');
   const [rooms, setRooms] = useState<RoomRow[]>([]);
   const [busy, setBusy] = useState(false);
+  const [outfit, setOutfit] = useState(() => savedOutfit(0));
 
   const load = useCallback(async () => {
     const r = await emit('room:list', {});
@@ -31,12 +35,12 @@ export function Home() {
   };
 
   const quickPlay = () => guard(async () => {
-    const c = await emit('room:create', { rulePreset: preset, isPrivate: true, maxPlayers: 4 });
+    const c = await emit('room:create', { rulePreset: preset, dice, isPrivate: true, maxPlayers: 4 });
     if (!c.ok) return c;
     for (const d of ['easy', 'medium', 'medium']) { const b = await emit('room:addBot', { difficulty: d }); if (!b.ok) return b; }
     return emit('room:start', {});
   });
-  const create = () => guard(() => emit('room:create', { rulePreset: preset, isPrivate, maxPlayers }));
+  const create = () => guard(() => emit('room:create', { rulePreset: preset, dice, isPrivate, maxPlayers }));
   const join = (payload: object) => guard(() => emit('room:join', payload));
 
   return (
@@ -59,7 +63,9 @@ export function Home() {
               {(Object.keys(PRESET_LABEL) as Preset[]).map((k) => <option key={k} value={k}>{PRESET_LABEL[k]}</option>)}
             </select>
           </label>
-          <p className="hint">{PRESET_HELP[preset]}</p>
+          <DiceSelect value={dice} onChange={setDice} />
+          <p className="hint">{PRESET_HELP[preset][dice]}</p>
+          <OutfitPicker seat={0} title="Ngựa của bạn" value={outfit} onChange={(id) => { saveOutfit(0, id); setOutfit(id); }} />
           <button className="btn primary big" disabled={busy} onClick={quickPlay}>Chơi với 3 máy</button>
           <button className="btn" onClick={() => useGame.getState().set({ localSetup: true })}>Chơi trên máy này (offline, chung máy)</button>
           <hr />
@@ -83,7 +89,7 @@ export function Home() {
           <ul className="rooms">
             {rooms.map((r) => (
               <li key={r.roomId}>
-                <div><b>{r.name}</b><div className="muted">{PRESET_LABEL[r.rulePreset]} · {r.players}/{r.maxPlayers} người</div></div>
+                <div><b>{r.name}</b><div className="muted">{PRESET_LABEL[r.rulePreset]} · {DICE_LABEL[r.dice]} · {r.players}/{r.maxPlayers} người</div></div>
                 <button className="btn" disabled={busy} onClick={() => join({ roomId: r.roomId })}>Vào</button>
               </li>
             ))}

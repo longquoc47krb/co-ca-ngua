@@ -72,7 +72,7 @@ describe('MatchController', () => {
   it('bộ chọn nước bất đồng bộ: dùng kết quả, lỗi thì dùng bot thường', async () => {
     let calls = 0;
     const { m, result } = make([seat(0, 'bot'), seat(2, 'bot')], {
-      chooseBotAction: async (state) => { if (++calls % 2) throw new Error('worker chết'); return { type: 'move', pieceId: state.turn.legal[0] }; },
+      chooseBotAction: async (state) => { if (++calls % 2) throw new Error('worker chết'); return { type: 'move', ...state.turn.moves[0] }; },
     });
     m.start();
     await vi.runAllTimersAsync();
@@ -81,13 +81,16 @@ describe('MatchController', () => {
   });
 });
 
+// seed cho ra một trận có bot đặt bẫy
+const TRAP_SEED = 'de'.repeat(32);
+
 describe('thông tin ẩn', () => {
   beforeEach(() => { vi.useFakeTimers(); });
   afterEach(() => { vi.useRealTimers(); });
 
   it('mỗi người chỉ nhận dữ liệu của mình; bản phát chung không lộ gì', async () => {
     const sent: { event: string; shared: unknown; per?: (v: Seat | 'spectator') => unknown }[] = [];
-    const { m, result } = make([seat(0, 'bot'), seat(2, 'bot')], { items: true, emit: (event, shared, per) => sent.push({ event, shared, per }) });
+    const { m, result } = make([seat(0, 'bot'), seat(2, 'bot')], { items: true, seed: TRAP_SEED, emit: (event, shared, per) => sent.push({ event, shared, per }) });
     m.start();
     await vi.runAllTimersAsync();
     expect(result()!.state.status).toBe('finished');

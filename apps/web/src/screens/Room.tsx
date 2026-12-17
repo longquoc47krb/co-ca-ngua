@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react';
 import { CHARACTERS, SKILLS } from '@ccn/engine';
 import { emit } from '../net';
+import { saveOutfit } from '../outfit';
+import { OutfitPicker } from '../OutfitPicker';
 import { mySeatOf, useGame } from '../store';
-import { SeatBadge, PRESET_HELP, PRESET_LABEL, useCopy, useNow } from '../ui';
+import { DiceSelect, SeatBadge, PRESET_HELP, PRESET_LABEL, useCopy, useNow } from '../ui';
 
 export function Room() {
   const room = useGame((s) => s.room)!;
@@ -16,7 +18,8 @@ export function Room() {
   const now = useNow(500);
   const chatRef = useRef<HTMLDivElement>(null);
   const call = async (ev: string, data: object = {}) => { const r = await emit(ev, data); if (!r.ok) say(r.message ?? 'Không thực hiện được'); return r; };
-  const myReady = room.seats.find((s) => s.pid === profile.publicId)?.ready ?? false;
+  const mine = room.seats.find((s) => s.pid === profile.publicId);
+  const myReady = mine?.ready ?? false;
   const humans = room.seats.filter((s) => s.kind === 'human').length;
   const filled = room.seats.filter((s) => s.kind).length;
   const checking = room.status === 'READY_CHECK';
@@ -30,7 +33,7 @@ export function Room() {
         <div><b>{room.name}</b></div>
         <div className="row">
           <span className="code-chip" title="Mã mời">{room.inviteCode}</span>
-          <button className="btn" onClick={() => copy(room.inviteCode)}>{copied ? 'Đã chép ✓' : 'Chép mã'}</button>
+          <button className="btn" onClick={() => copy(room.inviteCode)}>{copied ? 'Đã chép' : 'Chép mã'}</button>
         </div>
         <button className="btn" onClick={() => call('room:leave')}>Rời phòng</button>
       </header>
@@ -76,6 +79,11 @@ export function Room() {
             ))}
           </ul>
 
+          {mine && !checking && (
+            <OutfitPicker seat={mine.seat} title="Ngựa của bạn" value={mine.outfit ?? ''}
+              onChange={(id) => { saveOutfit(0, id); void call('room:outfit', { outfitId: id }); }} />
+          )}
+
           {checking ? (
             <div className="readycheck">
               <p>Mọi người bấm <b>Sẵn sàng</b> trong {left} giây, ai không bấm sẽ bị mời ra.</p>
@@ -96,7 +104,8 @@ export function Room() {
               {Object.entries(PRESET_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
           </label>
-          <p className="hint">{PRESET_HELP[room.settings.rulePreset]}</p>
+          <DiceSelect disabled={!isHost || checking} value={room.settings.dice} onChange={(dice) => call('room:settings', { dice })} />
+          <p className="hint">{PRESET_HELP[room.settings.rulePreset][room.settings.dice]}</p>
           <label>Số người tối đa
             <select disabled={!isHost || checking} value={room.settings.maxPlayers} onChange={(e) => call('room:settings', { maxPlayers: Number(e.target.value) })}>
               <option value={2}>2</option><option value={3}>3</option><option value={4}>4</option>

@@ -1,6 +1,28 @@
 # Changelog
 
 ## [Unreleased]
+### Vật phẩm mới (engine v4)
+- Đá được quân đối thủ thì tung tiếp (`extraOnCapture` trong luật).
+- Dây Thừng, Móng Sắt, Chuông Ngủ, Túi Thần Tài; khai báo trong `items.json`, bot biết dùng.
+
+### Đồ họa
+- Bỏ emoji của máy trong giao diện; chưa có atlas thì hiện chữ.
+- Asset Contract 1.2: thân bàn dùng texture tới 2048². Yêu cầu Codex làm bàn đồng quê tre nứa và vẽ lại bộ icon.
+### Luật mới và chế độ 2 xúc xắc (engine v3)
+- "Chuẩn Việt" theo `docs/design/RULES.md`: ra quân bằng 1 hoặc 6 (được thêm lượt), không cản, cặp quân cùng màu không bị đá.
+- Chế độ 2 xúc xắc cho cả hai preset: đi từng viên hoặc cộng tổng, ra quân bằng đôi hoặc 1-6, ra đôi được thêm lượt, "Chuẩn Việt" lên chuồng bằng tổng; bản đồ 56 ô.
+- Chọn số xúc xắc ở màn chính, chơi trên máy và phòng online; nút chọn viên/tổng khi đi; quân chung ô được xếp lệch.
+- Bản ghi trận của engine v2 không phát lại được; golden replay đã tạo lại.
+### Áo khoác ngựa
+- Chọn 10 màu áo cho ngựa cơ bản ở màn chính, màn chơi trên máy và phòng online; nhớ theo máy, server chỉ nhận mã có trong theme.
+- Vòng màu ghế dưới chân quân để hai người cùng màu áo vẫn phân biệt được.
+- Sprite áo chỉ tải khi cần (không tải sẵn). Chưa có sprite nào nên mọi lựa chọn ngoài "Mặc định" đang tắt.
+- Thêm 10 asset request `piece.horse.courier_*`; `piece.horse.base` đã ghép (`INTEGRATED`).
+
+### Quy trình
+- `TASKS.md`: phân công Claude Code / Codex / Owner và chia task M5, M6.
+- Đánh dấu `INTEGRATED` cho các asset request đã ghép.
+
 ### M4 — Vật phẩm (nội dung tạm, chờ duyệt)
 - Hộp vật phẩm trên đường đua, túi 2 món, bốn vật phẩm khai báo bằng JSON, gồm bẫy ẩn.
 - Server gửi riêng cho từng người: đối thủ và bot không nhận được bẫy hay túi đồ của người khác.
