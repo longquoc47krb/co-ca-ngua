@@ -8,10 +8,11 @@ Ngựa men sứ ngà và bờm nâu là điểm nhấn. Màu ghế theo thứ t�
 
 ## Biểu cảm trực tiếp trên quân cờ
 
-Claude Code dùng ui.emote_atlas để thay tạm hình billboard của quân được chọn khi nhận biểu cảm. Giữ vị trí, tỉ lệ, chiều lật và chuyển động hiện có, khôi phục sprite ban đầu khi hết hiệu ứng. Không cần vẽ thêm bong bóng hoặc emoji hệ thống. Bộ này thể hiện ngựa cơ bản đeo khăn. Nếu cần giữ áo khoác riêng, cần thêm hình tương ứng.
+Trên bàn, dùng `piece.horse.emote_overlay` v1 cho ngựa mặc định và áo khoác. Ghép frame sau nếu có, quân đã tô màu, rồi frame trước. Lật ngang cả kết quả. Giữ `ui.emote_atlas` v1 cho chat.
 
-- Atlas 1024×512, đọc frames theo JSON. Hàng trên gồm laugh, joy, cool, angry. Hàng dưới gồm cry, thumbs_up, fire, horse. Mỗi khung 256×256, neo trên quân [0.5, 0.875] tính từ trên trái, tương ứng Sprite.center [0.5, 0.125] trong Three.js. Trong UI dùng neo giữa và ảnh màu gốc.
-- Ảnh chính đã có màu. Muốn giữ màu ghế trên bàn, lấy cùng vùng của tint_mask. Với RGB và alpha chuẩn hóa 0–1, cách dựng mẫu dùng mix(rgb, seatRGB × min(1, 135/255 + 0.5 × rgb.b), mask.a) và giữ alpha gốc. Không nhân trực tiếp màu ghế lên khăn xanh. Nếu thiếu atlas hoặc mask, giữ sprite đang dùng.
+- Atlas 1024×1024, mỗi ô 256×256. Hai hàng đầu gồm laugh, joy, cool, angry, cry, thumbs_up, fire, horse. Hàng ba có fire_back và horse_back. Đọc vị trí theo JSON. Không tô màu lớp biểu cảm.
+- Trên canvas 512×512, dùng (x, y, tỉ lệ) lần lượt là (0, 0, 1) cho áo theo mẫu xanh ngọc, (25, 9, 0.89) cho vàng và (6, 5, 1.02) cho mặc định. Đầu dừng ở y=112 trong ô, giữ viền dưới mõm của quân gốc.
+- Chạy `node assets/source/overlay.cjs` để dựng [24 bản ghép và mẫu lật ở 64 px](overlay_preview.png). Nếu thiếu lớp biểu cảm, giữ sprite hiện tại.
 - ui.icon_atlas, ui.skill_icon_atlas và ui.item_icon_atlas dùng RGB trắng, alpha thẳng. Tô bằng màu UI và giữ độ trong suốt. Xem [bộ icon](bamboo_icons.png) và [biểu cảm](bamboo_emotes.png).
 
 ## Dựng mẫu và kiểm tra
