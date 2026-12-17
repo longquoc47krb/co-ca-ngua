@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { createGuest, recoverWithCode, recoverWithPassword } from '../session';
 import { useImage } from '../assets';
 import { THEME } from '../theme';
+import { useGame } from '../store';
 import { Modal } from '../ui';
 
 export function Welcome() {
@@ -32,6 +33,7 @@ export function Welcome() {
         )}
         <p>Xúc xắc quen thuộc, bàn cờ 3D, chơi với bạn bè hoặc với máy. Không cần đăng ký.</p>
         <button className="btn primary big" onClick={guest} disabled={busy}>{busy ? 'Đang tạo hồ sơ…' : 'Chơi ngay'}</button>
+        <button className="btn" onClick={() => useGame.getState().set({ localSetup: true })}>Chơi offline (với máy hoặc chung máy)</button>
         <button className="btn link" onClick={() => { setRecover(true); setErr(''); }}>Tôi đã có hồ sơ — khôi phục</button>
         {err && !recover && <p className="err">{err}</p>}
       </div>

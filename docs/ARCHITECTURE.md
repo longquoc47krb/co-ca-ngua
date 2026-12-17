@@ -46,7 +46,7 @@ content ──► engine ◄── bot
                           └── Renderer ── AssetManager ── assets/runtime
 ```
 
-**MatchController** `[M2]` là điểm mấu chốt cho PvE/Local/Online: UI chỉ nhận `PlayerView + events` và gửi `Action`. `LocalController` chạy engine ngay trong trình duyệt; `RemoteController` bọc Socket.IO. Màn trận đấu không cần biết đang ở chế độ nào. Phần điều phối lượt/bot/timeout đang nằm trong `apps/server/src/match.ts` sẽ được tách phần thuần để hai bên dùng chung.
+**MatchController** (`packages/match`) điều phối lượt, bot, timeout và phát cùng một bộ thông điệp ở mọi chế độ. Online: server bọc nó (`apps/server/src/match.ts`, thêm seed + cam kết SHA-256) và gửi qua Socket.IO. PvE/hot-seat: `apps/web/src/local.ts` chạy nó ngay trong trình duyệt (không đồng hồ lượt, tạm dừng được). Cả hai đổ vào `apps/web/src/feed.ts`, nên màn trận đấu dùng chung. Service worker tải sẵn file theo `precache.json` để chơi được khi mất mạng.
 
 ## 4. Game Engine
 
@@ -101,7 +101,7 @@ Replay = `engineVersion + contentHash + config + seed + actions[]`. Engine đọ
 `viewFor(state, seat)` phải lọc bẫy ẩn và túi đồ đối thủ; **events cũng phải lọc theo người xem** (hiện server phát chung cho cả phòng). Bot chỉ được đọc `viewFor` của ghế nó, không đọc state đầy đủ.
 
 ## 5. AI Opponent
-Hiện có Easy (ưu tiên theo loại nước) và Medium (tham lam 1 bước). `[M2]` thêm Hard (expectimax nông trên phân phối xúc xắc), chạy trong Web Worker khi chơi local. `[M3–M4]` bot chấm điểm cả `use_skill`/`use_item` qua `legalActions()`, với trọng số khai báo trong content.
+Easy: ưu tiên theo loại nước. Medium: tham lam 1 bước theo V(s). Hard: thứ tự ưu tiên của quân đua trừ nguy cơ bị đá ở lượt tới (tính đúng luật cho từng đối thủ × 6 mặt), chạy trong Web Worker khi chơi local, không đọc trạng thái RNG. Số đo (1 bot gặp 3, công bằng = 25%): Hard gặp Easy 35%/38% (Chuẩn Việt/Nhanh); **Medium gặp Easy chỉ 18% — cần chỉnh lại**. `[M3–M4]` bot chấm điểm cả `use_skill`/`use_item` qua `legalActions()`, với trọng số khai báo trong content.
 
 ## 6. Networking
 

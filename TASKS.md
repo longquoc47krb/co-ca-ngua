@@ -25,11 +25,11 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 ## M2 — PvE và Local
 | ID | P | Task | Phụ thuộc | Status |
 |---|---|---|---|---|
-| T201 | P0 | `MatchController` + tách phần điều phối thuần khỏi server | T106 | TODO |
-| T202 | P0 | `LocalController`: PvE offline | T201 | TODO |
-| T203 | P1 | Hot-seat 2–4 người | T202 | TODO |
-| T204 | P2 | Bot Hard trong Web Worker | T202 | TODO |
-| T205 | P1 | Playwright E2E một trận PvE | T202 | TODO |
+| T201 | P0 | `MatchController` + tách phần điều phối thuần khỏi server | T106 | DONE |
+| T202 | P0 | `LocalController`: PvE offline | T201 | DONE |
+| T203 | P1 | Hot-seat 2–4 người | T202 | DONE |
+| T204 | P2 | Bot Hard trong Web Worker | T202 | DONE |
+| T205 | P1 | Playwright E2E một trận PvE | T202 | DONE |
 
 ## M3 — Nhân vật và kỹ năng
 | ID | P | Task | Phụ thuộc | Status |

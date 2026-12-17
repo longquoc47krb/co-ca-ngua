@@ -15,7 +15,8 @@ export async function api<T = any>(method: string, path: string, body?: unknown,
     credentials: 'same-origin',
     headers: { 'content-type': 'application/json', ...(accessToken ? { authorization: `Bearer ${accessToken}` } : {}) },
     body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  }).catch(() => null);
+  if (!r) return { ok: false, code: 'NETWORK', message: 'Không kết nối được máy chủ. Bạn vẫn chơi offline được.' } as T;
   if (r.status === 401 && retry && accessToken && !path.startsWith('/api/auth/refresh')) {
     if (await refreshToken()) return api<T>(method, path, body, false);
   }

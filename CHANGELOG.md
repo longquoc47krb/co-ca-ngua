@@ -1,6 +1,14 @@
 # Changelog
 
 ## [Unreleased]
+### M2 — PvE và Local
+- Chơi offline: đấu máy và hot-seat 2–4 người, không cần hồ sơ hay server; cài PWA xong tắt mạng vẫn chơi được.
+- Bot Khó (Web Worker).
+- Gói mới `@ccn/match` (`MatchController`) dùng chung cho server và trình duyệt.
+- Phím 1–4 chọn quân.
+- Playwright E2E (`pnpm e2e`), thêm vào CI.
+- Sửa lỗi: hoạt ảnh dở dang bị bỏ có thể làm hàng đợi treo (rời trận, resync); phím Space trong ô chat bị chặn; mất mạng làm nút đăng ký đứng.
+
 ### M1 — Data-driven + asset pipeline
 - Gói mới: `@ccn/content` (bản đồ, luật, theme dạng JSON), `@ccn/assets` (AssetManager), `@ccn/protocol` (message).
 - Client dùng asset của Codex: bàn, xúc xắc, nền, hiệu ứng đá quân, logo, icon HUD, huy hiệu, icon PWA; hỗ trợ quân sprite tô màu khi `piece.horse.base` sẵn sàng.

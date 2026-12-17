@@ -9,7 +9,7 @@ const runtime = resolve(root, 'assets/runtime');
 const manifestFile = resolve(root, 'docs/assets/ASSET_MANIFEST.json');
 const MIME: Record<string, string> = { '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg' };
 
-interface Entry { id: string; status: string; files: { role: string; path: string }[]; meta?: { sizes?: number[] } }
+interface Entry { id: string; status: string; files: { role: string; path: string; sha256: string }[]; meta?: { sizes?: number[] } }
 function readAssets(): { text: string; usable: Entry[] } {
   const text = existsSync(manifestFile) ? readFileSync(manifestFile, 'utf8') : '{"contractVersion":"1.1","assets":[]}';
   const usable = (JSON.parse(text).assets as Entry[]).filter((a) => a.status === 'READY' || a.status === 'APPROVED');
@@ -25,6 +25,19 @@ function appIcons(usable: Entry[]): Record<string, string> {
   const icon = usable.find((a) => a.id === 'ui.app_icon');
   const mains = icon?.files.filter((f) => f.role === 'main') ?? [];
   return Object.fromEntries((icon?.meta?.sizes ?? []).flatMap((size, i) => (mains[i] ? [[`icons/app-${size}.webp`, mains[i].path]] : [])));
+}
+
+/** Danh sách file để service worker tải sẵn: nhờ đó chơi offline được ngay từ lần mở đầu tiên. */
+export function precacheList(): Plugin {
+  return {
+    name: 'ccn-precache',
+    enforce: 'post',
+    generateBundle(_options, bundle) {
+      const hashes = new Map<string, string>(readAssets().usable.flatMap((a) => a.files.map((f) => [`game-assets/${f.path}`, f.sha256.slice(0, 12)] as const)));
+      const files = Object.keys(bundle).map((name) => (hashes.has(name) ? `/${name}?v=${hashes.get(name)}` : `/${name}`));
+      this.emitFile({ type: 'asset', fileName: 'precache.json', source: JSON.stringify(['/', '/icon.svg', '/manifest.webmanifest', ...files]) });
+    },
+  };
 }
 
 export function gameAssets(): Plugin {

@@ -61,6 +61,7 @@ export function Home() {
           </label>
           <p className="hint">{PRESET_HELP[preset]}</p>
           <button className="btn primary big" disabled={busy} onClick={quickPlay}>Chơi với 3 máy</button>
+          <button className="btn" onClick={() => useGame.getState().set({ localSetup: true })}>Chơi trên máy này (offline, chung máy)</button>
           <hr />
           <div className="row">
             <label className="grow">Số người<select value={maxPlayers} onChange={(e) => setMaxPlayers(Number(e.target.value))}><option value={2}>2</option><option value={3}>3</option><option value={4}>4</option></select></label>

@@ -423,8 +423,15 @@ export class Board3D {
     return worldOf(progPosition(this.map, seat, prog, k), prog < 0 ? 0.16 : TILE_Y + 0.05);
   }
 
-  setPieces(list: { id: number; seat: Seat; prog: number }[], activeSeats: Seat[]) {
+  /** Kết thúc ngay mọi hoạt ảnh để hàng đợi đang chờ chúng không bị treo. */
+  private flushTweens() {
+    const running = this.tweens;
     this.tweens = [];
+    running.forEach((t) => t.done());
+  }
+
+  setPieces(list: { id: number; seat: Seat; prog: number }[], activeSeats: Seat[]) {
+    this.flushTweens();
     for (const pv of this.pieces.values()) this.world.remove(pv.group);
     this.pieces.clear();
     for (const p of list) {
@@ -457,7 +464,7 @@ export class Board3D {
 
   private tween(dur: number, update: (k: number) => void, ease = easeInOut): Promise<void> {
     return new Promise((res) => {
-      if (dur <= 0) { update(1); return res(); }
+      if (dur < 0.016 || this.disposed) { update(1); return res(); } // ngắn hơn một khung hình
       this.tweens.push({ t: 0, dur, update, done: res, ease });
     });
   }
@@ -666,6 +673,7 @@ export class Board3D {
 
   dispose() {
     this.disposed = true;
+    this.flushTweens();
     cancelAnimationFrame(this.raf);
     this.resizeObs.disconnect();
     this.canvas.removeEventListener('pointerdown', this.onDown);

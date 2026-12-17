@@ -8,7 +8,7 @@ export function Room() {
   const profile = useGame((s) => s.profile)!;
   const chat = useGame((s) => s.chat);
   const say = useGame((s) => s.say);
-  const me = mySeatOf({ profile, match: null, room });
+  const me = mySeatOf({ profile, match: null, room, localSeats: null });
   const isHost = room.hostPid === profile.publicId;
   const [copied, copy] = useCopy();
   const [text, setText] = useState('');

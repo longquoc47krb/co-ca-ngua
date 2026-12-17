@@ -22,4 +22,5 @@ Vai trò của Claude Code: Lead Game Developer & System Architect (gameplay, AI
 ```
 pnpm dev · pnpm test · pnpm typecheck · pnpm build · pnpm sim · pnpm assets:validate
 pnpm --filter @ccn/server smoke
+pnpm e2e          # build rồi chạy Playwright (không cần server game)
 ```

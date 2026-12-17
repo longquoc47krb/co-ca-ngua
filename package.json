@@ -11,7 +11,11 @@
     "typecheck": "pnpm -r typecheck",
     "build": "pnpm --filter @ccn/web build",
     "sim": "pnpm --filter @ccn/engine sim",
-    "assets:validate": "node scripts/validate-assets.mjs"
+    "assets:validate": "node scripts/validate-assets.mjs",
+    "e2e": "pnpm build && playwright test"
   },
-  "packageManager": "pnpm@10.28.0"
+  "packageManager": "pnpm@10.28.0",
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
+  }
 }

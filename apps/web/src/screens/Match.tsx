@@ -3,9 +3,10 @@ import { useShallow } from 'zustand/react/shallow';
 import { getMap, type Seat } from '@ccn/engine';
 import { emit } from '../net';
 import { setBoard } from '../playback';
-import { move, roll, targetOf } from '../session';
+import { pauseLocal, rematchLocal } from '../local';
+import { leaveLocal, move, roll, targetOf } from '../session';
 import { setSoundEnabled, sfx } from '../sound';
-import { mySeatOf, useGame } from '../store';
+import { canAct, mySeatOf, useGame } from '../store';
 import { preloadTheme } from '../assets';
 import { SEAT_CSS, SEAT_NAME } from '../theme';
 import { Board3D } from '../three/Board3D';
@@ -13,6 +14,16 @@ import { Icon, Modal, SeatBadge, useNow } from '../ui';
 
 const EMOTES = ['😄', '😂', '😎', '😡', '😭', '👍', '🔥', '🐴'];
 const PHRASES = ['Ngựa nhà ai mà chậm thế?', 'Đá nhẹ thôi mà!', 'Cho tôi xin số 6!', 'Hên xui thôi!', 'Tới công chuyện rồi!', 'Chơi hay lắm!', 'Đợi tôi với!', 'Hẹn trận sau nhé!'];
+
+/** Chạm một quân: lần đầu hiện đích, lần hai thì đi. */
+function pickPiece(board: Board3D, id: number) {
+  if (board.selectedPiece === id) { board.clearSelection(); sfx.click(); void move(id); return; }
+  const t = targetOf(id);
+  if (t === null) return;
+  sfx.click();
+  board.showGhost(id, t);
+}
+const typing = (e: KeyboardEvent) => e.target instanceof HTMLInputElement;
 
 function BoardCanvas({ mySeat }: { mySeat: Seat }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -28,14 +39,7 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
       mapId: match.mapId,
       winMinStep: match.ruleConfig.winMinStep,
       mySeat,
-      onPick: (id) => {
-        const bd = boardRef.current!;
-        if (bd.selectedPiece === id) { bd.clearSelection(); sfx.click(); void move(id); return; }
-        const t = targetOf(id);
-        if (t === null) return;
-        sfx.click();
-        bd.showGhost(id, t);
-      },
+      onPick: (id) => pickPiece(boardRef.current!, id),
       onQuality: (low) => { useGame.setState({ lowQuality: low }); },
     });
     boardRef.current = b;
@@ -53,10 +57,23 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
   useEffect(() => {
     const b = boardRef.current; if (!b) return;
     b.setActiveSeat(turn?.seat ?? null);
-    const canMove = !busy && turn && turn.seat === mySeat && turn.phase === 'MOVE';
+    const canMove = !busy && turn && canAct(useGame.getState(), turn.seat) && turn.phase === 'MOVE';
     b.setLegal(canMove ? turn!.legal : []);
     if (!canMove) b.clearSelection();
   }, [turn, busy, mySeat]);
+
+  // phím 1–4 chọn quân đi được (nhấn lần nữa để đi)
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      const st = useGame.getState();
+      const t = st.turn;
+      if (typing(e) || st.busy || !t || t.phase !== 'MOVE' || !canAct(st, t.seat)) return;
+      const id = t.legal[Number(e.key) - 1];
+      if (id !== undefined && boardRef.current) pickPiece(boardRef.current, id);
+    };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, []);
 
   return <canvas ref={ref} className="board-canvas" aria-label="Bàn cờ 3D" />;
 }
@@ -68,6 +85,7 @@ function PlayerCard({ seat, mySeat }: { seat: Seat; mySeat: Seat }) {
   const conn = useGame((s) => s.conn[seat]);
   const emotes = useGame(useShallow((s) => s.emotes.filter((e) => e.seat === seat)));
   const busy = useGame((s) => s.busy);
+  const hotSeat = useGame((s) => (s.localSeats?.length ?? 0) > 1);
   const now = useNow(250);
   const info = match.seats.find((s) => s.seat === seat)!;
   const active = turn?.seat === seat;
@@ -78,10 +96,10 @@ function PlayerCard({ seat, mySeat }: { seat: Seat; mySeat: Seat }) {
   const secs = active && turn?.deadline && !busy ? Math.max(0, Math.ceil((turn.deadline - now) / 1000)) : null;
   const status = conn ?? info.status;
   return (
-    <div className={`pcard ${active ? 'active' : ''} ${seat === mySeat ? 'me' : ''}`} style={{ ['--c' as any]: SEAT_CSS[seat] }}>
+    <div className={`pcard ${active ? 'active' : ''} ${seat === mySeat && !hotSeat ? 'me' : ''}`} style={{ ['--c' as any]: SEAT_CSS[seat] }}>
       <div className="ring" style={{ background: `conic-gradient(${SEAT_CSS[seat]} ${frac * 360}deg, rgba(255,255,255,.12) 0)` }}><div className="ring-in"><SeatBadge seat={seat} size={26} /></div></div>
       <div className="pinfo">
-        <b>{info.name}{seat === mySeat ? ' (bạn)' : ''}</b>
+        <b>{info.name}{seat === mySeat && !hotSeat ? ' (bạn)' : ''}</b>
         <span className="muted">{info.kind === 'bot' ? 'Máy' : status === 'offline' ? 'Mất kết nối' : status === 'bot' ? 'Máy giữ chỗ' : SEAT_NAME[seat]} · chuồng {yard} · đích {home}/4</span>
       </div>
       {secs !== null && <span className={`secs ${secs <= 5 ? 'low' : ''}`}>{secs}</span>}
@@ -90,25 +108,26 @@ function PlayerCard({ seat, mySeat }: { seat: Seat; mySeat: Seat }) {
   );
 }
 
-function ActionBar({ mySeat }: { mySeat: Seat }) {
+function ActionBar() {
   const turn = useGame((s) => s.turn);
   const busy = useGame((s) => s.busy);
   const dice = useGame((s) => s.diceValue);
   const match = useGame((s) => s.match)!;
-  const mine = turn?.seat === mySeat;
+  const mine = useGame((s) => !!turn && canAct(s, turn.seat));
+  const hotSeat = useGame((s) => (s.localSeats?.length ?? 0) > 1);
   const canRoll = mine && !busy && turn?.phase === 'ROLL';
   const name = turn ? match.seats.find((s) => s.seat === turn.seat)?.name : '';
   useEffect(() => {
-    const k = (e: KeyboardEvent) => { if (e.code === 'Space' && canRoll) { e.preventDefault(); void roll(); } };
+    const k = (e: KeyboardEvent) => { if (e.code === 'Space' && canRoll && !typing(e)) { e.preventDefault(); void roll(); } };
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, [canRoll]);
   return (
     <div className="actionbar">
       {canRoll ? (
-        <button className="btn primary huge pulse" onClick={() => roll()}><Icon name="dice" fallback="🎲" /> Tung xúc xắc</button>
+        <button className="btn primary huge pulse" onClick={() => roll()}><Icon name="dice" fallback="🎲" /> {hotSeat ? `${name}: ` : ''}Tung xúc xắc</button>
       ) : mine && !busy && turn?.phase === 'MOVE' ? (
-        <div className="hint-pill">Chạm quân đang nhấp nhô để xem đích, chạm lần nữa để đi{dice ? ` (${dice} ô)` : ''}</div>
+        <div className="hint-pill">{hotSeat ? `${name}: ` : ''}Chạm quân đang nhấp nhô để xem đích, chạm lần nữa để đi{dice ? ` (${dice} ô)` : ''}</div>
       ) : (
         <div className="hint-pill">{busy ? 'Đang diễn…' : turn ? `Đến lượt ${name}` : 'Đang chờ…'}{dice && !busy ? ` · vừa tung ${dice}` : ''}</div>
       )}
@@ -121,36 +140,49 @@ function Result({ mySeat }: { mySeat: Seat }) {
   const match = useGame((s) => s.match)!;
   const now = useNow(500);
   const [voted, setVoted] = useState(false);
+  const local = useGame((s) => !!s.localSeats);
+  const hotSeat = useGame((s) => (s.localSeats?.length ?? 0) > 1);
   const nameOf = (seat: number) => match.seats.find((s) => s.seat === seat)?.name ?? SEAT_NAME[seat];
   const myRank = result.ranking.indexOf(mySeat) + 1;
-  useEffect(() => { if (myRank === 1) sfx.win(); }, [myRank]);
+  useEffect(() => { if (myRank === 1 || hotSeat) sfx.win(); }, [myRank, hotSeat]);
   const secs = Math.max(0, Math.ceil((result.closesAt - now) / 1000));
   const reasons: Record<string, string> = { 'all-done': 'Mọi người đã về đích', 'first-winner': 'Có người thắng', time: 'Hết giờ', 'last-standing': 'Những người khác đã rời trận' };
   return (
-    <Modal title={myRank === 1 ? '🏆 Bạn thắng!' : `Bạn về hạng ${myRank}`}>
+    <Modal title={hotSeat ? `🏆 ${nameOf(result.ranking[0])} thắng!` : myRank === 1 ? '🏆 Bạn thắng!' : `Bạn về hạng ${myRank}`}>
       <p className="muted">{reasons[result.reason] ?? ''}</p>
       <ol className="ranking">
         {result.ranking.map((seat, i) => {
           const sc = result.scores.find((x) => x.seat === seat);
           return (
-            <li key={seat} className={seat === mySeat ? 'me' : ''}>
+            <li key={seat} className={seat === mySeat && !hotSeat ? 'me' : ''}>
               <span className="rk">{i + 1}</span><SeatBadge seat={seat} /> <b>{nameOf(seat)}</b>
               <span className="muted">đá {sc?.captures ?? 0} · bị đá {sc?.captured ?? 0} · {sc?.sixes ?? 0} lần 6</span>
             </li>
           );
         })}
       </ol>
-      <p className="muted small">Seed trận (đối chiếu xúc xắc): <span style={{ wordBreak: 'break-all' }}>{result.seed}</span></p>
+      {!local && <p className="muted small">Seed trận (đối chiếu xúc xắc): <span style={{ wordBreak: 'break-all' }}>{result.seed}</span></p>}
       <div className="row">
-        <button className="btn primary" disabled={voted} onClick={() => { setVoted(true); void emit('room:rematch'); }}>{voted ? 'Đang chờ người khác…' : `Đấu lại (${secs}s)`}</button>
-        <button className="btn" onClick={() => emit('room:leave')}>Về sảnh</button>
+        {local ? (
+          <>
+            <button className="btn primary" onClick={rematchLocal}>Đấu lại</button>
+            <button className="btn" onClick={leaveLocal}>Thoát</button>
+          </>
+        ) : (
+          <>
+            <button className="btn primary" disabled={voted} onClick={() => { setVoted(true); void emit('room:rematch'); }}>{voted ? 'Đang chờ người khác…' : `Đấu lại (${secs}s)`}</button>
+            <button className="btn" onClick={() => emit('room:leave')}>Về sảnh</button>
+          </>
+        )}
       </div>
     </Modal>
   );
 }
 
 export function Match() {
-  const profile = useGame((s) => s.profile)!;
+  const profile = useGame((s) => s.profile);
+  const localSeats = useGame((s) => s.localSeats);
+  const local = !!localSeats;
   const match = useGame((s) => s.match);
   const room = useGame((s) => s.room);
   const result = useGame((s) => s.result);
@@ -161,9 +193,11 @@ export function Match() {
   const connected = useGame((s) => s.connected);
   const low = useGame((s) => s.lowQuality);
   const [text, setText] = useState('');
-  const mySeat = mySeatOf({ profile, match, room });
+  const mySeat = mySeatOf({ profile, match, room, localSeats });
   useEffect(() => setSoundEnabled(ui.sound), [ui.sound]);
   useEffect(() => { void preloadTheme(); }, []);
+  // mở menu khi chơi offline thì trận dừng lại
+  useEffect(() => { if (local) pauseLocal(ui.menuOpen); }, [local, ui.menuOpen]);
   if (!match || mySeat === null) return <div className="center">Đang vào trận…</div>;
 
   const send = async () => { const t = text.trim(); if (!t) return; setText(''); await emit('chat:send', { text: t }); };
@@ -171,21 +205,21 @@ export function Match() {
 
   return (
     <div className="match">
-      <BoardCanvas mySeat={mySeat} />
+      <BoardCanvas key={match.matchId} mySeat={mySeat} />
       <div className="players">{order.map((s) => <PlayerCard key={s} seat={s} mySeat={mySeat} />)}</div>
 
       <div className="tools">
         <button className="icon" title="Về góc nhìn mặc định" onClick={() => window.dispatchEvent(new Event('ccn:reset-camera'))}><Icon name="camera" fallback="🎥" /></button>
         <button className={`icon ${ui.fast ? 'on' : ''}`} title="Tua nhanh hoạt ảnh ×2" onClick={() => useGame.getState().setUi({ fast: !ui.fast })}><Icon name="fast_forward" fallback="⏩" /></button>
         <button className="icon" title={ui.sound ? 'Tắt âm thanh' : 'Bật âm thanh'} onClick={() => useGame.getState().setUi({ sound: !ui.sound })}><Icon key={String(ui.sound)} name={ui.sound ? 'sound_on' : 'sound_off'} fallback={ui.sound ? '🔊' : '🔇'} /></button>
-        <button className={`icon ${ui.chatOpen ? 'on' : ''}`} title="Trò chuyện & biểu cảm" onClick={() => useGame.getState().setUi({ chatOpen: !ui.chatOpen })}><Icon name="chat" fallback="💬" /></button>
+        {!local && <button className={`icon ${ui.chatOpen ? 'on' : ''}`} title="Trò chuyện & biểu cảm" onClick={() => useGame.getState().setUi({ chatOpen: !ui.chatOpen })}><Icon name="chat" fallback="💬" /></button>}
         <button className="icon" title="Menu" onClick={() => useGame.getState().setUi({ menuOpen: true })}><Icon name="menu" fallback="☰" /></button>
       </div>
 
       <div className="log" aria-live="polite">{log.slice(-5).map((l, i) => <div key={i}>{l}</div>)}</div>
       {banner && <div key={banner.id} className={`banner ${banner.kind}`}>{banner.text}</div>}
-      {!result && <ActionBar mySeat={mySeat} />}
-      {!connected && <div className="offline">Mất kết nối — đang thử lại… (máy sẽ chơi thay bạn nếu bạn vắng quá lâu)</div>}
+      {!result && <ActionBar />}
+      {!local && !connected && <div className="offline">Mất kết nối — đang thử lại… (máy sẽ chơi thay bạn nếu bạn vắng quá lâu)</div>}
       {low && <div className="lowq">Đã giảm chất lượng đồ họa để mượt hơn</div>}
 
       {ui.chatOpen && (
@@ -199,15 +233,15 @@ export function Match() {
 
       {ui.menuOpen && (
         <Modal title="Tạm dừng" onClose={() => useGame.getState().setUi({ menuOpen: false })}>
-          <p>Rời trận giữa chừng sẽ bị tính thua, quân của bạn bị loại khỏi bàn.</p>
+          <p>{local ? 'Trận đang tạm dừng. Thoát sẽ mất trận này (trận offline không được lưu).' : 'Rời trận giữa chừng sẽ bị tính thua, quân của bạn bị loại khỏi bàn.'}</p>
           <div className="row">
             <button className="btn" onClick={() => useGame.getState().setUi({ menuOpen: false })}>Tiếp tục chơi</button>
-            <button className="btn danger" onClick={() => { useGame.getState().setUi({ menuOpen: false }); void emit('room:leave'); }}>Rời trận</button>
+            <button className="btn danger" onClick={() => { if (local) { leaveLocal(); return; } useGame.getState().setUi({ menuOpen: false }); void emit('room:leave'); }}>Rời trận</button>
           </div>
         </Modal>
       )}
       {result && <Result mySeat={mySeat} />}
-      {room?.status === 'CLOSED' && !result && <div className="hint-pill endhint">Trận đã kết thúc…</div>}
+      {!local && room?.status === 'CLOSED' && !result && <div className="hint-pill endhint">Trận đã kết thúc…</div>}
     </div>
   );
 }

@@ -22,3 +22,5 @@ jobs:
       - run: pnpm sim 500 chuan-viet
       - run: pnpm sim 500 nhanh
       - run: pnpm assets:validate
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test

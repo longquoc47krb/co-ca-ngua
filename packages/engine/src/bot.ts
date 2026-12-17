@@ -1,9 +1,9 @@
 import { getMap, tileIndex } from './map';
-import { apply, targetProg } from './rules';
+import { apply, movablePieces, targetProg } from './rules';
 import type { MatchState, Seat } from './types';
 import type { Rng } from './rng';
 
-export type BotLevel = 'easy' | 'medium';
+export type BotLevel = 'easy' | 'medium' | 'hard';
 
 function opponentThreats(state: MatchState, seat: Seat, prog: number): number {
   const map = getMap(state.mapId);
@@ -65,6 +65,8 @@ export function chooseMove(state: MatchState, level: BotLevel, rng: Rng): number
     return scored[0].id;
   }
 
+  if (level === 'hard') return chooseHard(state, seat, legal);
+
   // medium: tham lam 1 bước theo V(s) + nhiễu 10%
   if (rng() < 0.1) return pick(legal, rng);
   let best = legal[0], bestV = -Infinity;
@@ -76,6 +78,56 @@ export function chooseMove(state: MatchState, level: BotLevel, rng: Rng): number
     // ưu tiên không để tụt hậu khi không có gì đặc biệt
     v += rng() * 0.01;
     if (v > bestV) { bestV = v; best = id; }
+  }
+  return best;
+}
+
+/** Trọng số của bot Khó, chỉnh bằng `pnpm sim`. */
+const HARD = { home: 100, capture: 40, victim: 1, spawn: 40, lead: 0.3, risk: 2, keep: 10 };
+
+/**
+ * Tổng giá trị kỳ vọng bị mất ở lượt tới: với từng đối thủ và từng mặt xúc xắc, quân nào của mình
+ * đang đá được (theo đúng luật, gồm luật chặn). Chỉ dùng thông tin công khai, không đọc `state.rng`.
+ */
+function expectedLoss(state: MatchState, seat: Seat): number {
+  const chance = new Map<number, number>(); // pieceId → xác suất bị đá
+  for (const s of state.seats) {
+    if (!s.active || s.seat === seat || state.left.includes(s.seat) || state.ranking.includes(s.seat)) continue;
+    const hits = new Map<number, number>();
+    for (let dice = 1; dice <= 6; dice++) {
+      const legal = movablePieces(state, s.seat, dice);
+      const asked: MatchState = { ...state, turn: { seat: s.seat, phase: 'MOVE', dice, sixes: 0, legal } };
+      const threatened = new Set<number>();
+      for (const pieceId of legal) {
+        for (const e of apply(asked, { type: 'move', pieceId }).events) {
+          if (e.type === 'captured' && e.victimSeat === seat) threatened.add(e.pieceId);
+        }
+      }
+      for (const id of threatened) hits.set(id, (hits.get(id) ?? 0) + 1 / 6);
+    }
+    for (const [id, p] of hits) chance.set(id, 1 - (1 - (chance.get(id) ?? 0)) * (1 - p));
+  }
+  let loss = 0;
+  for (const [id, p] of chance) loss += p * (state.pieces[id].prog + HARD.keep);
+  return loss;
+}
+
+/** Thứ tự ưu tiên của một quân đua (lên chuồng, đá, ra quân, quân dẫn đầu) trừ đi nguy cơ bị đá. */
+function chooseHard(state: MatchState, seat: Seat, legal: number[]): number {
+  const L = getMap(state.mapId).loopLength;
+  const d = state.turn.dice as number;
+  let best = legal[0], bestV = -Infinity;
+  for (const pieceId of legal) {
+    const piece = state.pieces[pieceId];
+    const to = targetProg(state, piece, d) as number;
+    const res = apply(state, { type: 'move', pieceId });
+    let v = piece.prog * HARD.lead;
+    if (to >= L) v += HARD.home;
+    if (piece.prog === -1) v += HARD.spawn;
+    for (const e of res.events) if (e.type === 'captured') v += HARD.capture + e.fromProg * HARD.victim;
+    if (res.events.some((e) => e.type === 'finished')) v += 10_000;
+    if (res.state.status === 'playing') v -= expectedLoss(res.state, seat) * HARD.risk;
+    if (v > bestV) { bestV = v; best = pieceId; }
   }
   return best;
 }

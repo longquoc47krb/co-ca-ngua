@@ -3,7 +3,10 @@ import { apply, chooseMove, createMatch, getMap, makeRng, RULE_PRESETS, tileInde
 
 const games = Number(process.argv[2] ?? 2000);
 const presetName = (process.argv[3] ?? 'chuan-viet') as 'chuan-viet' | 'nhanh';
-const levels: BotLevel[] = ['easy', 'easy', 'easy', 'easy'];
+// đối đầu: `pnpm sim 2000 chuan-viet hard medium` = một bot khó (đổi ghế luân phiên) gặp ba bot vừa
+const challenger = process.argv[4] as BotLevel | undefined;
+const field = (process.argv[5] ?? 'easy') as BotLevel;
+let challengerWins = 0;
 
 function invariant(s: MatchState) {
   const seen = new Map<number, number>();
@@ -21,6 +24,7 @@ for (let g = 0; g < games; g++) {
   const seats: Seat[] = [0, 1, 2, 3];
   let s = createMatch({ seats, config: RULE_PRESETS[presetName], seed: g + 1 });
   const rng = makeRng(g * 7919 + 13);
+  const levels = seats.map((seat): BotLevel => (challenger && seat === g % 4 ? challenger : field));
   let guard = 0;
   while (s.status === 'playing' && guard++ < 20000) {
     const seat = s.turn.seat;
@@ -32,9 +36,11 @@ for (let g = 0; g < games; g++) {
   }
   if (s.status === 'playing') { stuck++; continue; }
   wins[s.ranking[0]]++;
+  if (challenger && s.ranking[0] === g % 4) challengerWins++;
   totalTurns += s.turnCount;
   maxTurns = Math.max(maxTurns, s.turnCount);
 }
 console.log(`preset=${presetName} games=${games} stuck=${stuck} avgTurns=${(totalTurns / games).toFixed(0)} maxTurns=${maxTurns}`);
 console.log('thắng theo ghế:', wins.map((w) => ((w / games) * 100).toFixed(1) + '%').join(' / '));
+if (challenger) console.log(`bot ${challenger} thắng ${((challengerWins / games) * 100).toFixed(1)}% khi gặp ba bot ${field} (công bằng = 25%)`);
 if (stuck > 0) process.exit(1);

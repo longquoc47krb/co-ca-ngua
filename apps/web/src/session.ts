@@ -1,8 +1,10 @@
-import { targetProg, type Seat, type StampedEvent } from '@ccn/engine';
+import { targetProg, type StampedEvent } from '@ccn/engine';
 import { api, connectSocket, deviceLabel, emit, getSocket, nextSeq, refreshToken, setToken, type Profile } from './net';
-import { enqueue, resetPlayback } from './playback';
+import { applySnapshot, onConnection, onEnded, onEvents, onMatchStarted, onTurn } from './feed';
+import { localAction, stopLocal } from './local';
+import { resetPlayback } from './playback';
 import { sfx } from './sound';
-import { mySeatOf, useGame, type MatchEnded, type MatchMeta, type PieceLite, type RoomView, type TurnInfo } from './store';
+import { useGame, type RoomView } from './store';
 
 const set = useGame.setState;
 const get = useGame.getState;
@@ -59,15 +61,6 @@ export async function logout(all = false) {
   set({ profile: null, room: null, match: null, result: null, pieces: [], turn: null, ui: { ...get().ui, profileOpen: false } });
 }
 
-function applySnapshot(view: any, meta?: MatchMeta, conn?: { seat: number; status: string }[]) {
-  resetPlayback();
-  const pieces: PieceLite[] = view.pieces.map((p: any) => ({ id: p.id, seat: p.seat, prog: p.prog }));
-  const patch: any = { pieces, version: view.version, eventSeq: view.eventSeq, diceValue: null, snap: (get() as any).snap + 1 };
-  if (meta) patch.match = meta;
-  if (conn) patch.conn = Object.fromEntries(conn.map((c) => [c.seat, c.status]));
-  set(patch);
-}
-
 export function startSession() {
   const s = connectSocket();
   startRefreshLoop();
@@ -81,40 +74,26 @@ export function startSession() {
     }
   });
 
+  // đang chơi offline thì thông điệp trận online không được đè lên trận trên máy
+  const online = <T,>(fn: (x: T) => void) => (x: T) => { if (!get().localSeats) fn(x); };
   s.on('room:state', (r: RoomView) => {
     const prev = get().room;
     set({ room: r });
-    if (r.status === 'LOBBY' && (prev?.status === 'CLOSED' || prev?.status === 'PLAYING')) set({ match: null, result: null, turn: null, pieces: [] });
+    if (!get().localSeats && r.status === 'LOBBY' && (prev?.status === 'CLOSED' || prev?.status === 'PLAYING')) set({ match: null, result: null, turn: null, pieces: [] });
   });
-  s.on('room:none', () => set({ room: null, match: null, result: null, turn: null }));
+  s.on('room:none', () => { set({ room: null }); if (!get().localSeats) set({ match: null, result: null, turn: null }); });
   s.on('room:kicked', (m: { reason?: string }) => {
-    set({ room: null, match: null, result: null });
+    set({ room: null });
+    if (!get().localSeats) set({ match: null, result: null });
     get().say(m.reason ? `Bạn bị đưa ra khỏi phòng: ${m.reason}` : 'Bạn đã bị mời ra khỏi phòng');
   });
 
-  s.on('match:started', (m: MatchMeta & { view: any }) => {
-    const { view, ...meta } = m;
-    set({ result: null, log: [], turn: null, banner: null });
-    applySnapshot(view, meta as MatchMeta, meta.seats.map((x) => ({ seat: x.seat, status: x.status })));
-  });
-  s.on('match:snapshot', (m: any) => applySnapshot(m.view, undefined, m.seats));
-  s.on('game:turn', (t: TurnInfo & { matchId: string }) => {
-    set({ turn: { seat: t.seat, phase: t.phase, dice: t.dice, legal: t.legal, deadline: t.deadline, round: t.round } });
-    if (t.seat === mySeatOf(get()) && t.phase === 'ROLL') sfx.turn();
-  });
-  s.on('game:events', (m: { version: number; fromSeq: number; events: StampedEvent[] }) => {
-    const st = get();
-    const fresh = m.events.filter((e) => e.seq > st.eventSeq);
-    if (fresh.length === 0) return;
-    if (fresh[0].seq !== st.eventSeq + 1) { void resync(); return; }
-    set({ eventSeq: fresh[fresh.length - 1].seq, version: m.version });
-    enqueue(fresh);
-  });
-  s.on('player:connection', (c: { seat: number; status: string }) => set((st) => ({ conn: { ...st.conn, [c.seat]: c.status } })));
-  s.on('match:ended', (e: MatchEnded) => {
-    const finish = () => (get().busy ? setTimeout(finish, 200) : set({ result: e, turn: null }));
-    finish();
-  });
+  s.on('match:started', online(onMatchStarted));
+  s.on('match:snapshot', online((m: any) => applySnapshot(m.view, undefined, m.seats)));
+  s.on('game:turn', online(onTurn));
+  s.on('game:events', online((m: { version: number; events: StampedEvent[] }) => onEvents(m, () => void resync())));
+  s.on('player:connection', online(onConnection));
+  s.on('match:ended', online(onEnded));
   s.on('chat:message', (m) => set((st) => ({ chat: [...st.chat.slice(-80), m] })));
   s.on('emote:show', (m: { seat: number; emoteId: number }) => {
     const id = Math.random();
@@ -134,6 +113,11 @@ export async function resync() {
 async function act(action: { type: 'roll' } | { type: 'move'; pieceId: number }) {
   const m = get().match;
   if (!m) return;
+  if (get().localSeats) {
+    const seat = get().turn?.seat;
+    if (seat !== undefined && localAction(seat, get().version, action)?.ok === false) sfx.error();
+    return;
+  }
   const r = await emit('game:action', { matchId: m.matchId, seq: nextSeq(), expectedVersion: get().version, action });
   if (!r.ok) {
     sfx.error();
@@ -153,4 +137,8 @@ export function targetOf(pieceId: number): number | null {
   return targetProg({ config: st.match.ruleConfig, mapId: st.match.mapId, pieces: st.pieces } as any, piece as any, st.turn.dice);
 }
 
-export const mySeat = (): Seat | null => mySeatOf(get());
+/** Rời trận offline; nếu có hồ sơ thì nối lại để đồng bộ phòng online. */
+export function leaveLocal() {
+  stopLocal();
+  if (get().profile) startSession();
+}

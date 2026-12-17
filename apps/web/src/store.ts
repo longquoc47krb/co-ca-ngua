@@ -24,6 +24,9 @@ interface GameStore {
   emotes: { seat: number; emoteId: number; id: number }[];
   conn: Record<number, string>;
   result: MatchEnded | null;
+  /** khác null = đang chơi offline; danh sách ghế do người trên máy này điều khiển */
+  localSeats: Seat[] | null;
+  localSetup: boolean;
   version: number;
   eventSeq: number;
   snap: number;
@@ -38,7 +41,7 @@ interface GameStore {
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 export const useGame = create<GameStore>((set) => ({
   booted: false, profile: null, pendingRecovery: null, connected: false, room: null, match: null, pieces: [], turn: null, busy: false,
-  diceValue: null, banner: null, log: [], chat: [], emotes: [], conn: {}, result: null, version: 0, eventSeq: 0, snap: 0, toast: null, lowQuality: false,
+  diceValue: null, banner: null, log: [], chat: [], emotes: [], conn: {}, result: null, localSeats: null, localSetup: false, version: 0, eventSeq: 0, snap: 0, toast: null, lowQuality: false,
   ui: { profileOpen: false, sound: true, fast: false, chatOpen: false, menuOpen: false },
   set: (p) => set(p),
   setUi: (p) => set((s) => ({ ui: { ...s.ui, ...p } })),
@@ -49,12 +52,18 @@ export const useGame = create<GameStore>((set) => ({
   },
 }));
 
-export const mySeatOf = (s: { profile: Profile | null; match: MatchMeta | null; room: RoomView | null }): Seat | null => {
+type Who = { profile: Profile | null; match: MatchMeta | null; room: RoomView | null; localSeats: Seat[] | null };
+/** Ghế làm góc nhìn của máy này. */
+export const mySeatOf = (s: Who): Seat | null => {
+  if (s.localSeats) return s.localSeats[0] ?? null;
   const pid = s.profile?.publicId;
   const fromMatch = s.match?.seats.find((x) => x.pid === pid)?.seat;
   if (fromMatch !== undefined) return fromMatch;
   const fromRoom = s.room?.seats.find((x) => x.pid === pid)?.seat;
   return fromRoom === undefined ? null : (fromRoom as Seat);
 };
+
+/** Người trên máy này có được điều khiển ghế đó không (hot-seat: nhiều ghế). */
+export const canAct = (s: Who, seat: Seat): boolean => (s.localSeats ? s.localSeats.includes(seat) : mySeatOf(s) === seat);
 
 export type { StampedEvent };

@@ -1,0 +1,119 @@
+import { spawn } from 'node:child_process';
+import { join } from 'node:path';
+import { expect, test, type Page } from '@playwright/test';
+
+const SEATS = ['Đỏ', 'Xanh dương', 'Vàng', 'Xanh lá'];
+const rollButton = (page: Page) => page.getByRole('button', { name: /Tung xúc xắc/ });
+const result = (page: Page) => page.getByRole('button', { name: 'Đấu lại' });
+
+function collectErrors(page: Page) {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  return errors;
+}
+
+async function setup(page: Page, choices: string[], url = '/?speed=40') {
+  await page.goto(url);
+  await page.getByRole('button', { name: /Chơi offline/ }).click();
+  for (let i = 0; i < 4; i++) await page.getByLabel(`Ghế ${SEATS[i]}`).selectOption(choices[i]);
+  await page.locator('label', { hasText: 'Luật' }).locator('select').selectOption('nhanh');
+}
+
+/** Một thao tác của người chơi nếu đang tới lượt: tung, hoặc chọn quân đầu tiên đi được (phím 1 hai lần). */
+async function act(page: Page): Promise<'roll' | 'move' | 'wait'> {
+  if (await rollButton(page).isVisible()) {
+    // nút nhấp nháy liên tục nên không bao giờ "đứng yên": bỏ qua kiểm tra đó
+    await rollButton(page).click({ force: true, timeout: 2000 }).catch(() => {});
+    return 'roll';
+  }
+  if (await page.getByText(/Chạm quân đang nhấp nhô/).isVisible()) {
+    await page.keyboard.press('1');
+    await page.keyboard.press('1');
+    return 'move';
+  }
+  return 'wait';
+}
+
+async function playUntil(page: Page, done: () => Promise<boolean>) {
+  while (!(await done())) {
+    await act(page);
+    await page.waitForTimeout(50);
+  }
+}
+
+test('PvE: chơi trọn một trận với máy, không có server', async ({ page }) => {
+  const errors = collectErrors(page);
+  const workers: string[] = [];
+  page.on('worker', (w) => workers.push(w.url()));
+
+  await setup(page, ['human', 'hard', 'medium', 'easy']);
+  await page.getByLabel('Kết thúc khi có người thắng đầu tiên').check();
+  await page.getByRole('button', { name: 'Bắt đầu' }).click();
+  await expect(page.locator('.board-canvas')).toBeVisible();
+  await playUntil(page, () => result(page).isVisible());
+
+  await expect(page.locator('.ranking li')).toHaveCount(4);
+  expect(workers.some((u) => u.includes('bot.worker'))).toBe(true);
+  expect(errors).toEqual([]);
+
+  // đấu lại bắt đầu trận mới
+  await result(page).click();
+  await expect(result(page)).toBeHidden();
+  await expect(page.locator('.board-canvas')).toBeVisible();
+});
+
+test('hot-seat: hai người chuyền lượt, tạm dừng và thoát', async ({ page }) => {
+  const errors = collectErrors(page);
+  await setup(page, ['human', 'none', 'human', 'none']);
+  await page.getByRole('button', { name: 'Bắt đầu' }).click();
+
+  const turns = new Set<string>();
+  await playUntil(page, async () => {
+    if (await rollButton(page).isVisible()) turns.add((await rollButton(page).innerText()).trim().split(':')[0]);
+    return turns.size === 2;
+  });
+
+  // mở menu thì trận đứng yên
+  await page.getByTitle('Menu').click();
+  const log = page.locator('.log');
+  const before = await log.innerText();
+  await page.waitForTimeout(1500);
+  expect(await log.innerText()).toBe(before);
+  await page.getByRole('button', { name: 'Rời trận' }).click();
+  await expect(page.getByRole('button', { name: /Chơi offline/ })).toBeVisible();
+
+  // trận mới sau khi rời giữa chừng vẫn chạy hoạt ảnh bình thường
+  await setup(page, ['human', 'none', 'medium', 'none'], '/?speed=40');
+  await page.getByRole('button', { name: 'Bắt đầu' }).click();
+  let actions = 0;
+  await playUntil(page, async () => (await page.locator('.log div').count()) >= 4 && ++actions > 0);
+  expect(errors).toEqual([]);
+});
+
+test('PWA: mở một lần, tắt web server, tải lại vẫn chơi được', async ({ browser }) => {
+  const web = join(__dirname, '..', 'apps', 'web');
+  const url = 'http://localhost:4174';
+  const server = spawn(process.execPath, [join(web, 'node_modules', 'vite', 'bin', 'vite.js'), 'preview', '--port', '4174', '--strictPort'], { cwd: web, stdio: 'ignore' });
+  const context = await browser.newContext({ baseURL: url });
+  try {
+    await expect.poll(() => fetch(url).then((r) => r.ok, () => false), { timeout: 30_000 }).toBe(true);
+    const page = await context.newPage();
+    const errors = collectErrors(page);
+    await page.goto('/');
+    await page.evaluate(() => navigator.serviceWorker.ready);
+
+    await new Promise<void>((res) => { server.once('exit', () => res()); server.kill(); });
+    await expect.poll(() => fetch(url).then(() => true, () => false)).toBe(false);
+
+    await setup(page, ['human', 'hard', 'none', 'none'], '/?speed=20');
+    await page.getByRole('button', { name: 'Bắt đầu' }).click();
+    await expect(page.locator('.board-canvas')).toBeVisible();
+    // asset của Codex lấy từ cache: icon atlas được dùng thay emoji
+    await expect(page.locator('.tools .atlas-mask').first()).toBeVisible();
+    await playUntil(page, async () => (await page.locator('.log div').count()) >= 4);
+    expect(errors).toEqual([]);
+  } finally {
+    server.kill();
+    await context.close();
+  }
+});

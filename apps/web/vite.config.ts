@@ -1,11 +1,11 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
-import { gameAssets } from './vite-assets';
+import { gameAssets, precacheList } from './vite-assets';
 
 const target = process.env.CCN_SERVER ?? 'http://127.0.0.1:3001';
 
 export default defineConfig({
-  plugins: [react(), gameAssets()],
+  plugins: [react(), gameAssets(), precacheList()],
   server: {
     port: 5173,
     host: true,

@@ -1,6 +1,7 @@
 import type { Seat, StampedEvent } from '@ccn/engine';
 import type { Board3D } from './three/Board3D';
 import { sfx } from './sound';
+import { SPEED } from './speed';
 import { useGame } from './store';
 import { SEAT_NAME } from './theme';
 
@@ -31,7 +32,9 @@ export function enqueue(events: StampedEvent[]) {
   useGame.setState({ busy: true });
   void run();
 }
-export function resetPlayback() { queue.length = 0; useGame.setState({ busy: running }); }
+/** Tăng mỗi lần reset: hoạt ảnh dở dang của trạng thái cũ không được ghi đè trạng thái mới. */
+let generation = 0;
+export function resetPlayback() { generation++; queue.length = 0; useGame.setState({ busy: running }); }
 
 async function run() {
   if (running) return;
@@ -39,7 +42,7 @@ async function run() {
   try {
     while (queue.length) {
       const ev = queue.shift()!;
-      const speed = (queue.length > 3 ? 3 : 1) * (useGame.getState().ui.fast ? 2 : 1);
+      const speed = (queue.length > 3 ? 3 : 1) * (useGame.getState().ui.fast ? 2 : 1) * SPEED;
       await handle(ev, speed);
     }
   } finally {
@@ -50,11 +53,13 @@ async function run() {
 
 async function handle(ev: StampedEvent, speed: number) {
   const st = useGame.getState();
+  const gen = generation;
   switch (ev.type) {
     case 'rolled': {
       useGame.setState({ diceValue: null });
       sfx.roll();
       if (board) await board.animateDice(ev.value, ev.seat, speed); else await sleep(300 / speed);
+      if (gen !== generation) break;
       useGame.setState({ diceValue: ev.value });
       pushLog(`${nameOf(ev.seat)} tung ${ev.value}`);
       await sleep(180 / speed);
@@ -64,7 +69,7 @@ async function handle(ev: StampedEvent, speed: number) {
       if (ev.from === -1) pushLog(`${nameOf(ev.seat)} ra quân`);
       for (let i = 0; i < ev.path.length; i++) setTimeout(() => sfx.hop(), (i * 130) / speed);
       if (board) await board.animateMove(ev.pieceId, ev.path, speed); else await sleep(200 / speed);
-      setPiece(ev.pieceId, ev.to);
+      if (gen === generation) setPiece(ev.pieceId, ev.to);
       break;
     }
     case 'captured': {
@@ -72,7 +77,7 @@ async function handle(ev: StampedEvent, speed: number) {
       banner(`${nameOf(ev.seat)} đá ${nameOf(ev.victimSeat)}!`, 'bad');
       pushLog(`${nameOf(ev.seat)} đá quân của ${nameOf(ev.victimSeat)}`);
       if (board) await board.animateCapture(ev.pieceId, speed, ev.seat); else await sleep(300 / speed);
-      setPiece(ev.pieceId, -1);
+      if (gen === generation) setPiece(ev.pieceId, -1);
       break;
     }
     case 'entered_home': {

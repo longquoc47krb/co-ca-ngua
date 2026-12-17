@@ -1,0 +1,105 @@
+// PvE và hot-seat không cần mạng: MatchController chạy ngay trong trình duyệt.
+import { chooseMove, makeRng, type Action, type BotLevel, type MatchState, type RulePreset, type Seat } from '@ccn/engine';
+import { MatchController, type MatchResult, type MatchSeat } from '@ccn/match';
+import { onConnection, onEnded, onEvents, onMatchStarted, onTurn } from './feed';
+import { resetPlayback } from './playback';
+import { SPEED } from './speed';
+import { useGame } from './store';
+
+export type LocalPlayer = 'human' | BotLevel;
+export interface LocalConfig {
+  players: { seat: Seat; player: LocalPlayer; name: string }[];
+  preset: RulePreset;
+  stopOnFirstWinner: boolean;
+}
+
+let controller: MatchController | null = null;
+let lastConfig: LocalConfig | null = null;
+let matchNo = 0;
+let seq = 0;
+
+// ---------- bot Khó chạy trong Web Worker để không giật hình ----------
+let worker: Worker | null = null;
+let requestNo = 0;
+const pending = new Map<number, { resolve: (pieceId: number) => void; reject: (e: unknown) => void }>();
+
+function botWorker(): Worker {
+  if (worker) return worker;
+  worker = new Worker(new URL('./bot.worker.ts', import.meta.url), { type: 'module' });
+  worker.onmessage = (e: MessageEvent<{ id: number; pieceId: number }>) => {
+    pending.get(e.data.id)?.resolve(e.data.pieceId);
+    pending.delete(e.data.id);
+  };
+  worker.onerror = (e) => {
+    for (const p of pending.values()) p.reject(e); // MatchController sẽ tự tính trên luồng chính
+    pending.clear();
+    worker?.terminate();
+    worker = null;
+  };
+  return worker;
+}
+
+const botRng = makeRng(Date.now() >>> 0);
+function chooseBotMove(state: MatchState, level: BotLevel): Promise<number> {
+  if (level !== 'hard') return Promise.resolve(chooseMove(state, level, botRng));
+  return new Promise((resolve, reject) => {
+    const id = ++requestNo;
+    pending.set(id, { resolve, reject });
+    // không gửi trạng thái xúc xắc cho bot
+    botWorker().postMessage({ id, state: { ...state, rng: null }, level, seed: (botRng() * 2 ** 31) | 0 });
+  });
+}
+
+const randomHex = (bytes: number) => Array.from(crypto.getRandomValues(new Uint8Array(bytes)), (b) => b.toString(16).padStart(2, '0')).join('');
+
+function toResult(r: MatchResult) {
+  return {
+    matchId: r.matchId, ranking: r.ranking, seed: r.seed, reason: r.reason, closesAt: 0,
+    scores: r.ranking.map((seat, i) => ({ seat, rank: i + 1, ...r.state.stats[seat] })),
+  };
+}
+
+function receive(event: string, payload: any) {
+  if (event === 'match:started') onMatchStarted(payload);
+  else if (event === 'game:turn') onTurn(payload);
+  else if (event === 'game:events') onEvents(payload);
+  else if (event === 'player:connection') onConnection(payload);
+}
+
+export function startLocal(cfg: LocalConfig) {
+  controller?.destroy();
+  resetPlayback();
+  lastConfig = cfg;
+  const seats: MatchSeat[] = cfg.players.map(({ seat, player, name }) => ({
+    seat, name, kind: player === 'human' ? 'human' : 'bot', level: player === 'human' ? 'easy' : player,
+    userId: player === 'human' ? `local-${seat}` : undefined, status: player === 'human' ? 'online' : 'bot', timeouts: 0, lastSeq: 0,
+  }));
+  useGame.setState({
+    localSeats: cfg.players.filter((p) => p.player === 'human').map((p) => p.seat),
+    localSetup: false, match: null, result: null, pieces: [], turn: null, chat: [], emotes: [],
+    ui: { ...useGame.getState().ui, chatOpen: false, menuOpen: false },
+  });
+  controller = new MatchController({
+    id: `local-${++matchNo}`, seats, preset: cfg.preset, stopOnFirstWinner: cfg.stopOnFirstWinner,
+    seed: randomHex(32), seedHash: '', botSeed: (Math.random() * 2 ** 31) | 0,
+    emit: receive, onEnd: (r) => onEnded(toResult(r)), delay: (ms) => ms / SPEED, turnTimer: false, chooseBotMove,
+  });
+  controller.start();
+}
+
+export function localAction(seat: Seat, expectedVersion: number, action: Action) {
+  return controller?.humanAction(`local-${seat}`, ++seq, expectedVersion, action);
+}
+
+export const rematchLocal = () => { if (lastConfig) startLocal(lastConfig); };
+export const pauseLocal = (paused: boolean) => (paused ? controller?.pause() : controller?.resume());
+
+export function stopLocal() {
+  controller?.destroy();
+  controller = null;
+  resetPlayback();
+  useGame.setState({
+    localSeats: null, match: null, result: null, pieces: [], turn: null,
+    ui: { ...useGame.getState().ui, menuOpen: false },
+  });
+}
