@@ -1,0 +1,63 @@
+// Phục vụ asset của Codex dưới /game-assets/ (dev) và chép vào dist (build). Chỉ file của asset READY/APPROVED.
+import { existsSync, readFileSync } from 'node:fs';
+import { extname, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { Plugin } from 'vite';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const runtime = resolve(root, 'assets/runtime');
+const manifestFile = resolve(root, 'docs/assets/ASSET_MANIFEST.json');
+const MIME: Record<string, string> = { '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg' };
+
+interface Entry { id: string; status: string; files: { role: string; path: string }[]; meta?: { sizes?: number[] } }
+function readAssets(): { text: string; usable: Entry[] } {
+  const text = existsSync(manifestFile) ? readFileSync(manifestFile, 'utf8') : '{"contractVersion":"1.1","assets":[]}';
+  const usable = (JSON.parse(text).assets as Entry[]).filter((a) => a.status === 'READY' || a.status === 'APPROVED');
+  return { text, usable };
+}
+const inside = (path: string) => {
+  const full = resolve(runtime, path);
+  return full.startsWith(runtime + sep) && existsSync(full) ? full : null;
+};
+
+/** Icon PWA cần URL cố định (manifest.webmanifest là file tĩnh): /icons/app-<size>.webp */
+function appIcons(usable: Entry[]): Record<string, string> {
+  const icon = usable.find((a) => a.id === 'ui.app_icon');
+  const mains = icon?.files.filter((f) => f.role === 'main') ?? [];
+  return Object.fromEntries((icon?.meta?.sizes ?? []).flatMap((size, i) => (mains[i] ? [[`icons/app-${size}.webp`, mains[i].path]] : [])));
+}
+
+export function gameAssets(): Plugin {
+  return {
+    name: 'ccn-game-assets',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const url = decodeURIComponent((req.url ?? '').split('?')[0]).slice(1);
+        const isAsset = url.startsWith('game-assets/');
+        if (!isAsset && !url.startsWith('icons/')) return next();
+        const { text, usable } = readAssets(); // đọc lại mỗi lần: Codex giao asset mới chỉ cần tải lại trang
+        if (url === 'game-assets/manifest.json') {
+          res.setHeader('Content-Type', 'application/json');
+          return res.end(text);
+        }
+        const path = isAsset ? url.slice('game-assets/'.length) : appIcons(usable)[url];
+        const allowed = usable.some((a) => a.files.some((f) => f.path === path));
+        const full = allowed && path ? inside(path) : null;
+        if (!full) { res.statusCode = 404; return res.end(); }
+        res.setHeader('Content-Type', MIME[extname(full)] ?? 'application/octet-stream');
+        res.end(readFileSync(full));
+      });
+    },
+    generateBundle() {
+      const { text, usable } = readAssets();
+      const emit = (fileName: string, path: string) => {
+        const full = inside(path);
+        if (!full) this.error(`Manifest trỏ tới file không tồn tại: ${path}`);
+        this.emitFile({ type: 'asset', fileName, source: readFileSync(full!) });
+      };
+      this.emitFile({ type: 'asset', fileName: 'game-assets/manifest.json', source: text });
+      for (const a of usable) for (const f of a.files) emit(`game-assets/${f.path}`, f.path);
+      for (const [name, path] of Object.entries(appIcons(usable))) emit(name, path);
+    },
+  };
+}

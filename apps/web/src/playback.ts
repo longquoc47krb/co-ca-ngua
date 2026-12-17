@@ -2,7 +2,7 @@ import type { Seat, StampedEvent } from '@ccn/engine';
 import type { Board3D } from './three/Board3D';
 import { sfx } from './sound';
 import { useGame } from './store';
-import { SEAT_NAME } from './three/Board3D';
+import { SEAT_NAME } from './theme';
 
 let board: Board3D | null = null;
 export const setBoard = (b: Board3D | null) => { board = b; };
@@ -71,7 +71,7 @@ async function handle(ev: StampedEvent, speed: number) {
       sfx.capture();
       banner(`${nameOf(ev.seat)} đá ${nameOf(ev.victimSeat)}!`, 'bad');
       pushLog(`${nameOf(ev.seat)} đá quân của ${nameOf(ev.victimSeat)}`);
-      if (board) await board.animateCapture(ev.pieceId, speed); else await sleep(300 / speed);
+      if (board) await board.animateCapture(ev.pieceId, speed, ev.seat); else await sleep(300 / speed);
       setPiece(ev.pieceId, -1);
       break;
     }

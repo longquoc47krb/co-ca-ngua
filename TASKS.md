@@ -14,13 +14,13 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 ## M1 — Data-driven + Asset pipeline
 | ID | P | Task | Phụ thuộc | Status |
 |---|---|---|---|---|
-| T101 | P0 | `packages/content`: ruleset, map, theme dạng JSON + schema zod; engine nhận content qua tham số | T004 | TODO |
-| T102 | P0 | `packages/assets`: mapping, preload/lazy, cache theo version, placeholder, phát hiện thiếu, test | T001 | TODO |
-| T103 | P1 | Phục vụ `assets/runtime` qua Vite (dev + build); cập nhật service worker | T102 | TODO |
-| T104 | P1 | Board3D dùng AssetManager; hình procedural thành placeholder; bàn/xúc xắc GLB; quân sprite billboard tô màu bằng mask | T102, T101 | TODO |
-| T105 | P1 | Atlas 2D + spritesheet; emoji HUD → Asset ID | T102 | TODO |
-| T106 | P1 | `packages/protocol`: schema message dùng chung | — | TODO |
-| T107 | P2 | Bỏ hằng số cứng còn lại (`48` trong Match.tsx, `getMap('san-dinh')`, màu ghế) | T101 | TODO |
+| T101 | P0 | `packages/content`: ruleset, map, theme dạng JSON + schema zod; engine đọc từ content | T004 | DONE |
+| T102 | P0 | `packages/assets`: mapping, preload/lazy, cache theo version, placeholder, phát hiện thiếu, test | T001 | DONE |
+| T103 | P1 | Phục vụ `assets/runtime` qua Vite (dev + build); cập nhật service worker | T102 | DONE |
+| T104 | P1 | Board3D dùng AssetManager; hình procedural thành placeholder; bàn/xúc xắc GLB; quân sprite billboard tô màu bằng mask | T102, T101 | DONE |
+| T105 | P1 | Atlas 2D + spritesheet; emoji HUD → Asset ID | T102 | DONE |
+| T106 | P1 | `packages/protocol`: schema message dùng chung | — | DONE |
+| T107 | P2 | Bỏ hằng số cứng còn lại (`48` trong Match.tsx, `getMap('san-dinh')`, màu ghế) | T101 | DONE |
 
 ## M2 — PvE và Local
 | ID | P | Task | Phụ thuộc | Status |

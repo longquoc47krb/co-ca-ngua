@@ -1,3 +1,4 @@
+import { contentHash } from '@ccn/content';
 import { apply, createMatch } from './rules';
 import type { Action, MatchState, RuleConfig, Seat } from './types';
 
@@ -10,12 +11,16 @@ export interface ReplayRecord {
   config: RuleConfig;
   seats: Seat[];
   mapId: string;
+  contentHash?: string;
   actions: { action: Action }[];
 }
 
 export function replay(record: ReplayRecord): MatchState {
   if (record.engineVersion !== ENGINE_VERSION) {
     throw new Error(`Bản ghi thuộc engine v${record.engineVersion}, engine hiện tại v${ENGINE_VERSION}`);
+  }
+  if (record.contentHash && record.contentHash !== contentHash(record.mapId)) {
+    throw new Error(`Bản đồ ${record.mapId} đã thay đổi so với lúc ghi`);
   }
   let state = createMatch({ seats: record.seats, config: record.config, seed: record.seed, mapId: record.mapId });
   for (const { action } of record.actions) state = apply(state, action).state;

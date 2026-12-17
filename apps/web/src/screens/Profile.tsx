@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../net';
 import { logout } from '../session';
-import { SEAT_NAME } from '../three/Board3D';
+import { SEAT_NAME } from '../theme';
 import { useGame } from '../store';
 import { Modal, PRESET_LABEL, useCopy } from '../ui';
 

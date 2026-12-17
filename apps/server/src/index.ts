@@ -1,3 +1,4 @@
+import { MAPS } from '@ccn/engine';
 import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import Fastify from 'fastify';
@@ -16,7 +17,7 @@ export async function startServer(port = config.port) {
   let sockets: ReturnType<typeof setupSockets> | undefined;
   registerAuth(app, store, { onSessionRevoked: (sid) => sockets?.disconnectSession(sid) });
   app.get('/api/health', async () => ({ ok: true, rooms: sockets?.lobby.rooms.size ?? 0 }));
-  app.get('/api/maps', async () => ({ ok: true, maps: [{ id: 'san-dinh', name: 'Sân đình' }] }));
+  app.get('/api/maps', async () => ({ ok: true, maps: Object.values(MAPS).map((m) => ({ id: m.id, name: m.name })) }));
 
   await app.ready();
   const io = new Server(app.server, { cors: { origin: config.corsOrigin, credentials: true } });

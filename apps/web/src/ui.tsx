@@ -1,21 +1,48 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { SEAT_CSS, SEAT_NAME, SEAT_PATTERN } from './three/Board3D';
+import { atlasCss } from '@ccn/assets';
+import { useAtlas, type Atlas } from './assets';
+import { SEAT_CSS, SEAT_NAME, SEAT_PATTERN, THEME } from './theme';
 
 export function Modal({ title, children, onClose, wide }: { title: string; children: ReactNode; onClose?: () => void; wide?: boolean }) {
   return (
     <div className="modal-back" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose?.(); }}>
       <div className={`modal ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
-        <div className="modal-head"><h2>{title}</h2>{onClose && <button className="x" onClick={onClose} aria-label="Đóng">×</button>}</div>
+        <div className="modal-head"><h2>{title}</h2>{onClose && <button className="x" onClick={onClose} aria-label="Đóng"><Icon name="close" fallback="×" /></button>}</div>
         <div className="modal-body">{children}</div>
       </div>
     </div>
   );
 }
 
+/** Một khung atlas đơn sắc, tô bằng màu chữ hiện tại (hoặc color). */
+function AtlasMask({ sheet, frame, size, color }: { sheet: Atlas; frame: string; size: string | number; color?: string }) {
+  const css = atlasCss(sheet.frames[frame], sheet);
+  const image = `url(${sheet.url})`;
+  return (
+    <span className="atlas-mask" aria-hidden style={{
+      width: size, height: size, backgroundColor: color ?? 'currentColor',
+      maskImage: image, WebkitMaskImage: image, maskSize: css.size, WebkitMaskSize: css.size, maskPosition: css.position, WebkitMaskPosition: css.position,
+    }} />
+  );
+}
+
+export function Icon({ name, fallback }: { name: string; fallback: string }) {
+  const sheet = useAtlas(THEME.assets.icons);
+  return sheet?.frames[name] ? <AtlasMask sheet={sheet} frame={name} size="1.25em" /> : <span aria-hidden>{fallback}</span>;
+}
+
 /** Chấm màu + họa tiết riêng để người mù màu phân biệt */
 export function SeatBadge({ seat, size = 22 }: { seat: number; size?: number }) {
   const c = SEAT_CSS[seat];
-  const dark = seat === 2 ? '#3a2a00' : '#fff';
+  const { patternInk: dark, emblem } = THEME.seats[seat];
+  const emblems = useAtlas(THEME.assets.emblems);
+  if (emblems?.frames[emblem]) {
+    return (
+      <span className="badge emblem" role="img" aria-label={`${SEAT_NAME[seat]} (${SEAT_PATTERN[seat]})`} style={{ width: size, height: size, background: c }}>
+        <AtlasMask sheet={emblems} frame={emblem} size={size * 0.68} color={dark} />
+      </span>
+    );
+  }
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-label={`${SEAT_NAME[seat]} (${SEAT_PATTERN[seat]})`} className="badge">
       <circle cx="12" cy="12" r="11" fill={c} stroke="rgba(0,0,0,.35)" />

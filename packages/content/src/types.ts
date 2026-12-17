@@ -1,0 +1,51 @@
+// Định dạng content pack. Gói này chỉ chứa dữ liệu + kiểu, không phụ thuộc gói nào khác.
+
+export type Seat = 0 | 1 | 2 | 3;
+export type RulePreset = 'chuan-viet' | 'nhanh';
+
+/** Mọi biến thể luật đi qua RuleConfig — không rẽ nhánh theo chế độ trong mã. */
+export interface RuleConfig {
+  preset: RulePreset;
+  spawnRolls: number[]; // số xúc xắc cho phép ra quân
+  blocking: boolean; // luật chặn (không nhảy qua quân)
+  exactHome: boolean; // lên chuồng đúng bậc n+1
+  winMinStep: number; // bậc nhỏ nhất được tính khi thắng
+  turnSeconds: number;
+  maxMatchSeconds: number | null;
+  stopOnFirstWinner: boolean;
+}
+
+export type TileType = 'normal' | 'spawn' | 'gate';
+
+export interface TileDef {
+  id: string;
+  type: TileType;
+  next: string[];
+  pos: [number, number]; // toạ độ lưới để client dựng cảnh
+  owner?: Seat; // chủ của ô xuất quân / cửa chuồng
+}
+
+export interface PlayerMapDef {
+  spawnIndex: number; // chỉ số ô vòng của ô xuất quân (prog = 0)
+  spawn: string;
+  gate: string;
+  home: string[]; // các bậc chuồng
+  homePos: [number, number][];
+  yardPos: [number, number][]; // 4 ô chuồng
+}
+
+export interface MapDef {
+  id: string;
+  name: string;
+  size: number; // cạnh lưới
+  tiles: TileDef[];
+  players: Record<Seat, PlayerMapDef>;
+  loopLength: number;
+}
+
+export interface ThemeDef {
+  id: string;
+  seats: { color: string; name: string; pattern: string; emblem: string; patternInk: string }[];
+  /** vai trò hiển thị → Asset ID */
+  assets: Record<'board' | 'background' | 'dice' | 'piece' | 'captureVfx' | 'logo' | 'icons' | 'emblems' | 'appIcon', string>;
+}

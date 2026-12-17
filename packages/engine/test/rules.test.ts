@@ -19,8 +19,8 @@ describe('bản đồ', () => {
   it('đường vòng 48 ô, mỗi màu có cửa chuồng cách ô xuất quân 47 bước', () => {
     expect(m.tiles).toHaveLength(48);
     for (const seat of [0, 1, 2, 3] as Seat[]) {
-      expect(tileIndex(seat, 0)).toBe(m.tiles.findIndex((t) => t.id === m.players[seat].spawn));
-      expect(tileIndex(seat, 47)).toBe(m.tiles.findIndex((t) => t.id === m.players[seat].gate));
+      expect(tileIndex(getMap('san-dinh'), seat, 0)).toBe(m.tiles.findIndex((t) => t.id === m.players[seat].spawn));
+      expect(tileIndex(getMap('san-dinh'), seat, 47)).toBe(m.tiles.findIndex((t) => t.id === m.players[seat].gate));
       expect(m.players[seat].home).toHaveLength(6);
     }
   });
@@ -36,8 +36,8 @@ describe('luật Chuẩn Việt', () => {
   it('ra quân đá quân đối thủ đang ở ô xuất quân', () => {
     const s = fresh();
     // quân xanh dương (ghế 1) đứng đúng ô xuất quân của ghế 0
-    const idx = tileIndex(0, 0);
-    put(s, 1, 0, (idx - tileIndex(1, 0) + 48) % 48);
+    const idx = tileIndex(getMap('san-dinh'), 0, 0);
+    put(s, 1, 0, (idx - tileIndex(getMap('san-dinh'), 1, 0) + 48) % 48);
     setMove(s, 0, 6);
     const r = apply(s, { type: 'move', pieceId: 0 });
     expect(r.events.some((e) => e.type === 'captured')).toBe(true);
@@ -64,7 +64,7 @@ describe('luật Chuẩn Việt', () => {
   it('đá quân khi dừng đúng ô đối thủ', () => {
     const s = fresh();
     put(s, 0, 0, 5);
-    put(s, 1, 0, (tileIndex(0, 9) - tileIndex(1, 0) + 48) % 48);
+    put(s, 1, 0, (tileIndex(getMap('san-dinh'), 0, 9) - tileIndex(getMap('san-dinh'), 1, 0) + 48) % 48);
     setMove(s, 0, 4);
     const r = apply(s, { type: 'move', pieceId: 0 });
     expect(r.events.filter((e) => e.type === 'captured')).toHaveLength(1);

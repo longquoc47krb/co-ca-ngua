@@ -96,6 +96,10 @@ pnpm assets:validate
 ```
 Kiểm tra ID, trạng thái, trường bắt buộc, file tồn tại, `bytes`, `sha256` và `budget.maxBytes`. Codex chạy trước khi chuyển `READY`. Số tam giác, kích thước ảnh và tên material/clip hiện phải tự kiểm; Claude sẽ tự động hóa khi ghép (M1).
 
-## 8. Phía game (Claude, M1)
+## 8. Phía game
 
-`AssetManager.get(id)` luôn trả về một đối tượng dùng được: asset thật nếu có, nếu không thì placeholder đã đăng ký cho ID đó. Lỗi nạp hoặc sai hash → placeholder + cảnh báo, không làm hỏng trận. Cache theo `id@version`. Preload nhóm `boot` và `match`, còn lại lazy.
+`AssetManager` (`packages/assets`) chỉ dùng entry `READY`/`APPROVED`. `load(id, decode)` kiểm tra số byte và `sha256`, cache theo `id@version`; thiếu hoặc hỏng thì trả `null`, nơi gọi giữ placeholder và ghi cảnh báo. Game phục vụ `assets/runtime` dưới `/game-assets/`, chỉ các file có trong manifest.
+
+Vai trò hiển thị → Asset ID khai báo trong `packages/content/packs/theme.*.json`.
+
+Quy ước thêm: `ui.app_icon` ghi `meta.sizes` theo đúng thứ tự các file `main`.

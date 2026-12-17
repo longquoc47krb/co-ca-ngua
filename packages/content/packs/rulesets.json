@@ -1,0 +1,27 @@
+{
+  "chuan-viet": {
+    "preset": "chuan-viet",
+    "spawnRolls": [
+      6
+    ],
+    "blocking": true,
+    "exactHome": true,
+    "winMinStep": 3,
+    "turnSeconds": 20,
+    "maxMatchSeconds": null,
+    "stopOnFirstWinner": false
+  },
+  "nhanh": {
+    "preset": "nhanh",
+    "spawnRolls": [
+      1,
+      6
+    ],
+    "blocking": false,
+    "exactHome": false,
+    "winMinStep": 1,
+    "turnSeconds": 15,
+    "maxMatchSeconds": 900,
+    "stopOnFirstWinner": false
+  }
+}

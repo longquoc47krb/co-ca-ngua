@@ -1,0 +1,20 @@
+{
+  "id": "san-dinh",
+  "seats": [
+    { "color": "#e0453a", "name": "Đỏ", "pattern": "vạch chéo", "emblem": "stripes", "patternInk": "#ffffff" },
+    { "color": "#3b7de0", "name": "Xanh dương", "pattern": "chấm", "emblem": "dots", "patternInk": "#ffffff" },
+    { "color": "#f2b632", "name": "Vàng", "pattern": "sao", "emblem": "star", "patternInk": "#3a2a00" },
+    { "color": "#3fae5a", "name": "Xanh lá", "pattern": "lá", "emblem": "leaf", "patternInk": "#ffffff" }
+  ],
+  "assets": {
+    "board": "board.san_dinh",
+    "background": "background.san_dinh",
+    "dice": "prop.dice",
+    "piece": "piece.horse.base",
+    "captureVfx": "vfx.capture",
+    "logo": "ui.logo",
+    "icons": "ui.icon_atlas",
+    "emblems": "ui.seat_emblem_atlas",
+    "appIcon": "ui.app_icon"
+  }
+}

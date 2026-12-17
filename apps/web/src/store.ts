@@ -1,27 +1,12 @@
 import { create } from 'zustand';
-import type { MatchState, Seat, StampedEvent } from '@ccn/engine';
+import type { Seat, StampedEvent } from '@ccn/engine';
+import type { MatchEnded, MatchMeta, RoomView, TurnInfo } from '@ccn/protocol';
 import type { Profile } from './net';
 
-export interface RoomSeat {
-  seat: number; kind?: 'human' | 'bot'; pid?: string; name?: string; level?: string; ready?: boolean; online?: boolean; empty?: 'open' | 'closed';
-}
-export interface RoomView {
-  roomId: string; inviteCode: string; name: string; hostPid: string | null; status: 'LOBBY' | 'READY_CHECK' | 'PLAYING' | 'CLOSED';
-  settings: { rulePreset: 'chuan-viet' | 'nhanh'; mapId: string; isPrivate: boolean; maxPlayers: number; stopOnFirstWinner: boolean };
-  readyDeadline: number | null; matchId: string | null; seats: RoomSeat[];
-}
-export interface MatchMeta {
-  matchId: string; seedHash: string; mapId: string; ruleConfig: MatchState['config'];
-  seats: { seat: Seat; pid?: string; name: string; kind: 'human' | 'bot'; status: string; level?: string }[];
-}
-export interface TurnInfo { seat: Seat; phase: 'ROLL' | 'MOVE'; dice: number | null; legal: number[]; deadline: number | null; round: number }
+export type { MatchEnded, MatchMeta, RoomView, TurnInfo };
+
 export interface PieceLite { id: number; seat: Seat; prog: number }
 export interface ChatMsg { seat: number | null; name: string; text: string; at: number }
-export interface MatchEnded {
-  matchId: string; ranking: Seat[]; seed: string; reason: string; closesAt: number;
-  scores: { seat: Seat; rank: number; captures: number; captured: number; sixes: number; distance: number }[];
-}
-
 interface GameStore {
   booted: boolean;
   profile: Profile | null;

@@ -35,6 +35,7 @@ export interface HistoryRow {
   mapId: string;
   seed: string;
   engineVersion: number;
+  contentHash: string;
   config: RuleConfig;
   seats: Seat[];
   players: { seat: number; userId?: string; name: string; bot: boolean }[];

@@ -3,7 +3,9 @@ import {
   RULE_PRESETS, apply, chooseMove, createMatch, makeRng, validateAction, viewFor,
   IllegalActionError, type Action, type BotLevel, type GameEvent, type MatchState, type Rng, type Seat,
   type StampedEvent, type RulePreset, type RuleConfig,
+  DEFAULT_MAP_ID,
 } from '@ccn/engine';
+import type { MatchMeta } from '@ccn/protocol';
 import { config } from './config.js';
 
 export type ConnStatus = 'online' | 'offline' | 'bot';
@@ -72,7 +74,7 @@ export class MatchRuntime {
     stopOnFirstWinner: boolean,
     private emitter: Emitter,
     private onEnd: (r: MatchResult) => void,
-    mapId = 'san-dinh',
+    mapId = DEFAULT_MAP_ID,
   ) {
     this.id = id;
     // seed 256-bit: cam kết SHA-256 gửi đầu trận không dò ngược được; seed được công bố khi hết trận
@@ -90,7 +92,7 @@ export class MatchRuntime {
   seatInfo(seat: Seat) { return this.seats.find((s) => s.seat === seat)!; }
   seatOfUser(userId: string) { return this.seats.find((s) => s.userId === userId); }
 
-  meta() {
+  meta(): MatchMeta {
     return {
       matchId: this.id,
       seedHash: this.seedHash,

@@ -1,7 +1,8 @@
-import { HOME_STEPS, getMap, tileIndex } from './map';
+import { DEFAULT_MAP_ID } from '@ccn/content';
+import { getMap, tileIndex } from './map';
 import { randomInt, rollDie, seedState } from './rng';
 import {
-  type Action, type ApplyResult, type GameEvent, type MatchState, type Piece, type RuleConfig,
+  type Action, type ApplyResult, type GameEvent, type MapDef, type MatchState, type Piece, type RuleConfig,
   type Seat, SEATS, COLORS, IllegalActionError,
 } from './types';
 
@@ -24,7 +25,7 @@ export function createMatch(opts: CreateMatchOptions): MatchState {
   return {
     version: 0,
     eventSeq: 0,
-    mapId: opts.mapId ?? 'san-dinh',
+    mapId: opts.mapId ?? DEFAULT_MAP_ID,
     config: opts.config,
     seats: SEATS.map((seat) => ({ seat, color: COLORS[seat], active: active.includes(seat) })),
     pieces,
@@ -48,7 +49,8 @@ export function targetProg(state: MatchState, piece: Piece, d: number): number |
   const map = getMap(state.mapId);
   const L = map.loopLength;
   const GATE = gateProg(L);
-  const last = L + HOME_STEPS - 1;
+  const homeSteps = map.players[piece.seat].home.length;
+  const last = L + homeSteps - 1;
   const p = piece.prog;
   let t: number;
 
@@ -64,7 +66,7 @@ export function targetProg(state: MatchState, piece: Piece, d: number): number |
   } else {
     const step = p - GATE; // 1..6
     if (cfg.exactHome) {
-      if (d !== step + 1 || step >= HOME_STEPS) return null;
+      if (d !== step + 1 || step >= homeSteps) return null;
       t = p + 1;
     } else {
       t = p + d;
@@ -73,33 +75,34 @@ export function targetProg(state: MatchState, piece: Piece, d: number): number |
   }
 
   // Quân đang đứng trên các ô
-  const occ = occupancy(state, map.loopLength);
+  const occ = occupancy(state, map);
 
   // Luật chặn: không vượt qua bất kỳ quân nào (kể cả quân mình)
   if (cfg.blocking && p >= 0) {
     for (let q = p + 1; q < t; q++) {
-      if (occupantAt(occ, piece.seat, q, L)) return null;
+      if (occupantAt(occ, map, piece.seat, q)) return null;
     }
   }
   // Điểm dừng: không dừng trên quân mình
-  const at = occupantAt(occ, piece.seat, t, L);
+  const at = occupantAt(occ, map, piece.seat, t);
   if (at && at.seat === piece.seat) return null;
   return t;
 }
 
 type Occ = { track: Map<number, Piece>; home: Map<string, Piece> };
-function occupancy(state: MatchState, L: number): Occ {
+function occupancy(state: MatchState, map: MapDef): Occ {
+  const L = map.loopLength;
   const track = new Map<number, Piece>();
   const home = new Map<string, Piece>();
   for (const pc of state.pieces) {
     if (pc.prog < 0) continue;
-    if (pc.prog < L) track.set(tileIndex(pc.seat, pc.prog, L), pc);
+    if (pc.prog < L) track.set(tileIndex(map, pc.seat, pc.prog), pc);
     else home.set(`${pc.seat}:${pc.prog}`, pc);
   }
   return { track, home };
 }
-function occupantAt(occ: Occ, seat: Seat, prog: number, L: number): Piece | undefined {
-  if (prog < L) return occ.track.get(tileIndex(seat, prog, L));
+function occupantAt(occ: Occ, map: MapDef, seat: Seat, prog: number): Piece | undefined {
+  if (prog < map.loopLength) return occ.track.get(tileIndex(map, seat, prog));
   return occ.home.get(`${seat}:${prog}`);
 }
 
@@ -245,9 +248,9 @@ export function apply(state: MatchState, action: Action): ApplyResult {
     s.moveCount += 1;
     events.push({ type: 'moved', seat, pieceId: piece.id, from, to, spawn: from === -1 || undefined, path });
     if (to < L) {
-      const idx = tileIndex(seat, to, L);
+      const idx = tileIndex(map, seat, to);
       const victim = s.pieces.find(
-        (p) => p.id !== piece.id && p.seat !== seat && p.prog >= 0 && p.prog < L && tileIndex(p.seat, p.prog, L) === idx,
+        (p) => p.id !== piece.id && p.seat !== seat && p.prog >= 0 && p.prog < L && tileIndex(map, p.seat, p.prog) === idx,
       );
       if (victim) {
         events.push({ type: 'captured', seat, victimSeat: victim.seat, pieceId: victim.id, fromProg: victim.prog });

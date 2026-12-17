@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { createGuest, recoverWithCode, recoverWithPassword } from '../session';
+import { useImage } from '../assets';
+import { THEME } from '../theme';
 import { Modal } from '../ui';
 
 export function Welcome() {
+  const logo = useImage(THEME.assets.logo);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [recover, setRecover] = useState(false);
@@ -21,8 +24,12 @@ export function Welcome() {
   return (
     <div className="welcome">
       <div className="hero">
-        <div className="logo" aria-hidden>🐴</div>
-        <h1>Cờ Cá Ngựa Online</h1>
+        {logo ? <h1><img className="wordmark" src={logo} alt="Cờ Cá Ngựa Online" /></h1> : (
+          <>
+            <div className="logo" aria-hidden>🐴</div>
+            <h1>Cờ Cá Ngựa Online</h1>
+          </>
+        )}
         <p>Xúc xắc quen thuộc, bàn cờ 3D, chơi với bạn bè hoặc với máy. Không cần đăng ký.</p>
         <button className="btn primary big" onClick={guest} disabled={busy}>{busy ? 'Đang tạo hồ sơ…' : 'Chơi ngay'}</button>
         <button className="btn link" onClick={() => { setRecover(true); setErr(''); }}>Tôi đã có hồ sơ — khôi phục</button>

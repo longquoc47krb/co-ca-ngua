@@ -7,7 +7,7 @@
     "dev": "pnpm -r --parallel --filter @ccn/server --filter @ccn/web dev",
     "dev:server": "pnpm --filter @ccn/server dev",
     "dev:web": "pnpm --filter @ccn/web dev",
-    "test": "pnpm --filter @ccn/engine test",
+    "test": "pnpm -r --if-present test",
     "typecheck": "pnpm -r typecheck",
     "build": "pnpm --filter @ccn/web build",
     "sim": "pnpm --filter @ccn/engine sim",

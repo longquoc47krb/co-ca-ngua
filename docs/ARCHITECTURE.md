@@ -19,9 +19,9 @@ co-ca-ngua/
 │  └─ server/              Fastify + Socket.IO
 ├─ packages/
 │  ├─ engine/              Rules, state machine, bot, RNG
-│  ├─ content/      [M1]   Pack JSON: ruleset, map, character, skill, item, theme + schema zod
-│  ├─ protocol/     [M1]   Kiểu + schema message socket/REST dùng chung server–client
-│  └─ assets/       [M1]   Asset Manager (không phụ thuộc three/React ở phần lõi)
+│  ├─ content/             Pack JSON (packs/): ruleset, map, theme + schema zod; [M3] nhân vật, kỹ năng
+│  ├─ protocol/            Kiểu + schema message socket dùng chung server–client
+│  └─ assets/              AssetManager, tô màu, khung atlas (không phụ thuộc three/React)
 ├─ assets/                 CHỈ CODEX GHI
 │  ├─ source/              File gốc (.blend, .psd, …)
 │  └─ runtime/             File đã xuất, game nạp từ đây
@@ -93,7 +93,7 @@ Kỹ năng và vật phẩm đều biên dịch về cùng một mô hình:
 - Engine phát `events` mô tả điều đã xảy ra; `presentation` chỉ dành cho client.
 
 ### 4.4 Determinism và replay
-Replay = `engineVersion + contentHash + config + seed + actions[]`. Engine nhận content qua tham số (không đọc registry toàn cục).
+Replay = `engineVersion + contentHash + config + seed + actions[]`. Engine đọc bản đồ và luật từ `@ccn/content` (import tĩnh, chỉ đọc); bản ghi lưu `contentHash` và `replay()` từ chối nếu bản đồ đã đổi.
 
 **RNG của trận:** keystream ChaCha20, seed 256-bit từ `crypto`, trạng thái `{ key, counter }` nằm trong `MatchState`. `viewFor` không gửi trạng thái này. Client nhận `SHA-256(seed)` đầu trận và seed khi hết trận. `ENGINE_VERSION` phải tăng khi golden replay đổi kết quả. Khi có ô/hộp ngẫu nhiên, mỗi nguồn (dice, loot) dùng một khóa dẫn xuất riêng.
 
@@ -107,13 +107,13 @@ Hiện có Easy (ưu tiên theo loại nước) và Medium (tham lam 1 bước).
 
 Đã có: ack cho mọi lệnh, `seq` chống trùng, `expectedVersion`, snapshot + resync, grace period, bot giữ chỗ, timeout.
 
-- `[M1]` Đưa schema message vào `packages/protocol` (hiện kiểu `RoomView`, `MatchMeta`, `TurnInfo` được khai lại tay ở client).
+- Schema message và kiểu `RoomView`, `MatchMeta`, `TurnInfo` nằm trong `packages/protocol`.
 - `[M5]` `protocolVersion` khi bắt tay; rate limit cho `game:action`; khôi phục trận sau khi server khởi động lại từ action log.
 
 ## 7. Frontend
 
 - React: màn hình, HUD, modal. Zustand: state phía client.
-- `Board3D`: chỉ vẽ; bàn và đạo cụ là GLB, quân là sprite billboard. `[M1]` nhận `MapDef` + theme từ ngoài thay vì tự gọi `getMap('san-dinh')`; màu ghế chuyển vào theme.
+- `Board3D`: chỉ vẽ; bàn và đạo cụ là GLB, quân là sprite billboard. Nhận `mapId` từ trận; màu ghế và Asset ID lấy từ theme.
 - `playback.ts`: hàng đợi event → hoạt ảnh. `[M3]` thêm bảng `event/op → presenter` để VFX của kỹ năng mới không cần sửa switch.
 - UI/UX: mobile-first, chạm tối thiểu 44px, phân biệt ghế bằng **màu + họa tiết**, có tua nhanh, tôn trọng `prefers-reduced-motion`.
 

@@ -1,5 +1,5 @@
 // Mô phỏng bot-vs-bot (mục 16): tối thiểu kiểm tra mọi trận kết thúc, không bao giờ kẹt và không có nước đi "ma".
-import { apply, chooseMove, createMatch, makeRng, RULE_PRESETS, tileIndex, type BotLevel, type MatchState, type Seat } from '../src';
+import { apply, chooseMove, createMatch, getMap, makeRng, RULE_PRESETS, tileIndex, type BotLevel, type MatchState, type Seat } from '../src';
 
 const games = Number(process.argv[2] ?? 2000);
 const presetName = (process.argv[3] ?? 'chuan-viet') as 'chuan-viet' | 'nhanh';
@@ -9,7 +9,7 @@ function invariant(s: MatchState) {
   const seen = new Map<number, number>();
   for (const p of s.pieces) {
     if (p.prog < 0 || p.prog >= 48) continue;
-    const idx = tileIndex(p.seat, p.prog);
+    const idx = tileIndex(getMap('san-dinh'), p.seat, p.prog);
     if (seen.has(idx)) throw new Error(`hai quân cùng ô ${idx}: ${seen.get(idx)} & ${p.id}`);
     seen.set(idx, p.id);
   }

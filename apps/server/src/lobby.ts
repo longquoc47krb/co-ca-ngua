@@ -1,11 +1,12 @@
 import { randomInt, randomUUID } from 'node:crypto';
-import { ENGINE_VERSION, RULE_PRESETS, type BotLevel, type RulePreset, type Seat } from '@ccn/engine';
+import type { RoomSettings, RoomStatus, RoomView } from '@ccn/protocol';
+import { DEFAULT_MAP_ID, ENGINE_VERSION, RULE_PRESETS, contentHash, type BotLevel, type RulePreset, type Seat } from '@ccn/engine';
 import { config } from './config.js';
 import { MatchRuntime, type Emitter, type MatchResult, type MatchSeat } from './match.js';
 import type { Store } from './store.js';
 
 export interface Player { userId: string; pid: string; name: string }
-export type RoomStatus = 'LOBBY' | 'READY_CHECK' | 'PLAYING' | 'CLOSED';
+export type { RoomSettings, RoomStatus };
 
 export interface Slot {
   seat: Seat;
@@ -17,14 +18,6 @@ export interface Slot {
   ready: boolean;
   online: boolean;
   offlineSince?: number;
-}
-
-export interface RoomSettings {
-  rulePreset: RulePreset;
-  mapId: string;
-  isPrivate: boolean;
-  maxPlayers: number;
-  stopOnFirstWinner: boolean;
 }
 
 export interface Room {
@@ -80,7 +73,7 @@ export class Lobby {
     return r;
   }
 
-  view(room: Room) {
+  view(room: Room): RoomView {
     return {
       roomId: room.id,
       inviteCode: room.inviteCode,
@@ -128,7 +121,7 @@ export class Lobby {
       hostUserId: p.userId,
       settings: {
         rulePreset: opts.rulePreset ?? 'chuan-viet',
-        mapId: 'san-dinh',
+        mapId: DEFAULT_MAP_ID,
         isPrivate: opts.isPrivate ?? false,
         maxPlayers: Math.min(4, Math.max(2, opts.maxPlayers ?? 4)),
         stopOnFirstWinner: opts.stopOnFirstWinner ?? false,
@@ -324,7 +317,7 @@ export class Lobby {
     const players = r.seats.map((s) => ({ seat: s.seat, userId: s.userId, name: s.name, bot: s.kind === 'bot' }));
     this.store.addHistory({
       matchId: r.matchId, endedAt: Date.now(), rulePreset: r.preset, mapId: r.state.mapId, seed: r.seed,
-      engineVersion: ENGINE_VERSION, config: r.config, seats: r.seats.map((s) => s.seat),
+      engineVersion: ENGINE_VERSION, contentHash: contentHash(r.state.mapId), config: r.config, seats: r.seats.map((s) => s.seat),
       players, ranking: r.ranking, turns: r.state.turnCount, reason: r.reason, actions: r.actions,
     });
     for (const s of r.seats) {

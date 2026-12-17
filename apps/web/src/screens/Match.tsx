@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Seat } from '@ccn/engine';
+import { useShallow } from 'zustand/react/shallow';
+import { getMap, type Seat } from '@ccn/engine';
 import { emit } from '../net';
 import { setBoard } from '../playback';
 import { move, roll, targetOf } from '../session';
 import { setSoundEnabled, sfx } from '../sound';
 import { mySeatOf, useGame } from '../store';
-import { Board3D, SEAT_CSS, SEAT_NAME } from '../three/Board3D';
-import { Modal, SeatBadge, useNow } from '../ui';
+import { preloadTheme } from '../assets';
+import { SEAT_CSS, SEAT_NAME } from '../theme';
+import { Board3D } from '../three/Board3D';
+import { Icon, Modal, SeatBadge, useNow } from '../ui';
 
 const EMOTES = ['😄', '😂', '😎', '😡', '😭', '👍', '🔥', '🐴'];
 const PHRASES = ['Ngựa nhà ai mà chậm thế?', 'Đá nhẹ thôi mà!', 'Cho tôi xin số 6!', 'Hên xui thôi!', 'Tới công chuyện rồi!', 'Chơi hay lắm!', 'Đợi tôi với!', 'Hẹn trận sau nhé!'];
@@ -22,6 +25,7 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
 
   useEffect(() => {
     const b = new Board3D(ref.current!, {
+      mapId: match.mapId,
       winMinStep: match.ruleConfig.winMinStep,
       mySeat,
       onPick: (id) => {
@@ -62,12 +66,12 @@ function PlayerCard({ seat, mySeat }: { seat: Seat; mySeat: Seat }) {
   const turn = useGame((s) => s.turn);
   const pieces = useGame((s) => s.pieces);
   const conn = useGame((s) => s.conn[seat]);
-  const emotes = useGame((s) => s.emotes.filter((e) => e.seat === seat));
+  const emotes = useGame(useShallow((s) => s.emotes.filter((e) => e.seat === seat)));
   const busy = useGame((s) => s.busy);
   const now = useNow(250);
   const info = match.seats.find((s) => s.seat === seat)!;
   const active = turn?.seat === seat;
-  const home = pieces.filter((p) => p.seat === seat && p.prog >= 48).length;
+  const home = pieces.filter((p) => p.seat === seat && p.prog >= getMap(match.mapId).loopLength).length;
   const yard = pieces.filter((p) => p.seat === seat && p.prog === -1).length;
   const total = match.ruleConfig.turnSeconds * 1000;
   const frac = active && turn?.deadline && !busy ? Math.max(0, Math.min(1, (turn.deadline - now) / total)) : 0;
@@ -102,7 +106,7 @@ function ActionBar({ mySeat }: { mySeat: Seat }) {
   return (
     <div className="actionbar">
       {canRoll ? (
-        <button className="btn primary huge pulse" onClick={() => roll()}>🎲 Tung xúc xắc</button>
+        <button className="btn primary huge pulse" onClick={() => roll()}><Icon name="dice" fallback="🎲" /> Tung xúc xắc</button>
       ) : mine && !busy && turn?.phase === 'MOVE' ? (
         <div className="hint-pill">Chạm quân đang nhấp nhô để xem đích, chạm lần nữa để đi{dice ? ` (${dice} ô)` : ''}</div>
       ) : (
@@ -159,6 +163,7 @@ export function Match() {
   const [text, setText] = useState('');
   const mySeat = mySeatOf({ profile, match, room });
   useEffect(() => setSoundEnabled(ui.sound), [ui.sound]);
+  useEffect(() => { void preloadTheme(); }, []);
   if (!match || mySeat === null) return <div className="center">Đang vào trận…</div>;
 
   const send = async () => { const t = text.trim(); if (!t) return; setText(''); await emit('chat:send', { text: t }); };
@@ -170,11 +175,11 @@ export function Match() {
       <div className="players">{order.map((s) => <PlayerCard key={s} seat={s} mySeat={mySeat} />)}</div>
 
       <div className="tools">
-        <button className="icon" title="Về góc nhìn mặc định" onClick={() => window.dispatchEvent(new Event('ccn:reset-camera'))}>🎥</button>
-        <button className={`icon ${ui.fast ? 'on' : ''}`} title="Tua nhanh hoạt ảnh ×2" onClick={() => useGame.getState().setUi({ fast: !ui.fast })}>⏩</button>
-        <button className="icon" title={ui.sound ? 'Tắt âm thanh' : 'Bật âm thanh'} onClick={() => useGame.getState().setUi({ sound: !ui.sound })}>{ui.sound ? '🔊' : '🔇'}</button>
-        <button className={`icon ${ui.chatOpen ? 'on' : ''}`} title="Trò chuyện & biểu cảm" onClick={() => useGame.getState().setUi({ chatOpen: !ui.chatOpen })}>💬</button>
-        <button className="icon" title="Menu" onClick={() => useGame.getState().setUi({ menuOpen: true })}>☰</button>
+        <button className="icon" title="Về góc nhìn mặc định" onClick={() => window.dispatchEvent(new Event('ccn:reset-camera'))}><Icon name="camera" fallback="🎥" /></button>
+        <button className={`icon ${ui.fast ? 'on' : ''}`} title="Tua nhanh hoạt ảnh ×2" onClick={() => useGame.getState().setUi({ fast: !ui.fast })}><Icon name="fast_forward" fallback="⏩" /></button>
+        <button className="icon" title={ui.sound ? 'Tắt âm thanh' : 'Bật âm thanh'} onClick={() => useGame.getState().setUi({ sound: !ui.sound })}><Icon key={String(ui.sound)} name={ui.sound ? 'sound_on' : 'sound_off'} fallback={ui.sound ? '🔊' : '🔇'} /></button>
+        <button className={`icon ${ui.chatOpen ? 'on' : ''}`} title="Trò chuyện & biểu cảm" onClick={() => useGame.getState().setUi({ chatOpen: !ui.chatOpen })}><Icon name="chat" fallback="💬" /></button>
+        <button className="icon" title="Menu" onClick={() => useGame.getState().setUi({ menuOpen: true })}><Icon name="menu" fallback="☰" /></button>
       </div>
 
       <div className="log" aria-live="polite">{log.slice(-5).map((l, i) => <div key={i}>{l}</div>)}</div>

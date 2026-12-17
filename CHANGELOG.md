@@ -1,6 +1,13 @@
 # Changelog
 
 ## [Unreleased]
+### M1 — Data-driven + asset pipeline
+- Gói mới: `@ccn/content` (bản đồ, luật, theme dạng JSON), `@ccn/assets` (AssetManager), `@ccn/protocol` (message).
+- Client dùng asset của Codex: bàn, xúc xắc, nền, hiệu ứng đá quân, logo, icon HUD, huy hiệu, icon PWA; hỗ trợ quân sprite tô màu khi `piece.horse.base` sẵn sàng.
+- Sửa lỗi có từ V1: màn trận đấu sập khi mở (selector Zustand trả mảng mới).
+- Camera mặc định lùi xa để thấy trọn bàn trên màn hình ngang.
+- `pnpm test` chạy test của mọi gói.
+
 ### Security
 - Xúc xắc dùng ChaCha20 với seed 256-bit; trước đây seed dò ngược được từ `seedHash` gửi đầu trận.
 

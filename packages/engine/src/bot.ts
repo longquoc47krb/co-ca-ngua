@@ -9,11 +9,11 @@ function opponentThreats(state: MatchState, seat: Seat, prog: number): number {
   const map = getMap(state.mapId);
   const L = map.loopLength;
   if (prog < 0 || prog >= L) return 0;
-  const idx = tileIndex(seat, prog, L);
+  const idx = tileIndex(map, seat, prog);
   let n = 0;
   for (const p of state.pieces) {
     if (p.seat === seat || p.prog < 0 || p.prog >= L) continue;
-    const dist = (idx - tileIndex(p.seat, p.prog, L) + L) % L;
+    const dist = (idx - tileIndex(map, p.seat, p.prog) + L) % L;
     if (dist >= 1 && dist <= 6) n += 1;
   }
   // quân vừa ra quân (chưa rời ô xuất quân) cũng bị đe dọa bởi quân đang chờ trong chuồng gần như không đáng kể
