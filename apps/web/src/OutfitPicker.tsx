@@ -28,7 +28,7 @@ export function OutfitPicker({ title, seat, value, taken = [], compact, onChange
         <span>Màu áo · {title}: <b>{name}</b></span>
       </div>
       <div className="outfit-grid" role="radiogroup" aria-label={`Màu áo · ${title}`}>
-        <Swatch label="Mặc định" color={look.color} checked={!value} onPick={() => onChange('')} mark="↺" />
+        <Swatch label="Mặc định" color={value ? THEME.seats[seat].color : look.color} checked={!value} onPick={() => onChange('')} mark="↺" />
         {THEME.outfits.map((o) => (
           <Swatch key={o.id} label={o.name} color={o.color} checked={value === o.id}
             disabled={!loaded || !assets.get(o.asset) || taken.includes(o.id)}
