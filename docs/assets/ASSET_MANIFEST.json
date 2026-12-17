@@ -341,33 +341,33 @@
     },
     {
       "id": "ui.skill_icon_atlas",
-      "version": 1,
+      "version": 2,
       "status": "READY",
       "type": "atlas",
       "files": [
         {
           "role": "main",
-          "path": "ui/skill_icon_atlas/v1/skill_icon_atlas.png",
-          "bytes": 45041,
-          "sha256": "ea96562fdf20b1f237483fbfef016dea8f8fbe3a22cb07e1ab0e78d1fb240bda"
+          "path": "ui/skill_icon_atlas/v2/skill_icon_atlas.png",
+          "bytes": 54159,
+          "sha256": "0b0add588e8d35764933ce90319e167f0654ab848debe69335dc2fad0754c8df"
         },
         {
           "role": "atlas_data",
-          "path": "ui/skill_icon_atlas/v1/skill_icon_atlas.json",
-          "bytes": 171,
-          "sha256": "f4423359a665b3b98c73a4eb54ba684e800ddf57b8742b9ba23ff1fa5bb398fe"
+          "path": "ui/skill_icon_atlas/v2/skill_icon_atlas.json",
+          "bytes": 690,
+          "sha256": "586302fca47aca7662766699c8a8836c889022ecfd1f6a6d2d35cf7d9aa99085"
         }
       ],
       "meta": {
         "width": 1024,
-        "height": 1024,
+        "height": 512,
         "anchor": [
           0.5,
           0.5
         ]
       },
-      "updatedAt": "2026-12-17",
-      "notes": "Original procedural artwork, bamboo series."
+      "updatedAt": "2026-12-18",
+      "notes": "Original hand-authored vector paths in assets/source/elements.cjs. White alpha masks."
     },
     {
       "id": "ui.item_icon_atlas",
@@ -947,6 +947,198 @@
       },
       "updatedAt": "2026-12-18",
       "notes": "Original OpenAI ImageGen courier horse and custom material mask. Multiply jacket and base by #303139 independently of seat."
+    },
+    {
+      "id": "character.c01.portrait",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c01_portrait/v1/portrait.webp",
+          "bytes": 36836,
+          "sha256": "c8cac639784e01b97fa9e7ac91a555d7ded0d33c5088c143c6524f384788de24"
+        }
+      ],
+      "meta": {
+        "width": 256,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen elemental portrait. Circular crop preview in assets/source/elements_preview.png."
+    },
+    {
+      "id": "character.c05.portrait",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c05_portrait/v1/portrait.webp",
+          "bytes": 35480,
+          "sha256": "1980172cdafc5dc80c168b4372829e2ff62c7570d66104949298e672254ee050"
+        }
+      ],
+      "meta": {
+        "width": 256,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen elemental portrait. Circular crop preview in assets/source/elements_preview.png."
+    },
+    {
+      "id": "character.c02.portrait",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c02_portrait/v1/portrait.webp",
+          "bytes": 30240,
+          "sha256": "e0bbd255deaac580c35ddd159617dc69dda4b07ab93c6b5c5ec465ff1b09f369"
+        }
+      ],
+      "meta": {
+        "width": 256,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen elemental portrait. Circular crop preview in assets/source/elements_preview.png."
+    },
+    {
+      "id": "character.c03.portrait",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c03_portrait/v1/portrait.webp",
+          "bytes": 37304,
+          "sha256": "62c2b293eb47bde48552350b9397f81ac41b2c1a8d5335f355f1d1d8aa9b39e6"
+        }
+      ],
+      "meta": {
+        "width": 256,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen elemental portrait. Circular crop preview in assets/source/elements_preview.png."
+    },
+    {
+      "id": "character.c04.portrait",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c04_portrait/v1/portrait.webp",
+          "bytes": 34078,
+          "sha256": "c7edaffef73b2d1fe54b71c41288bc8b46dda13fd0c1b45ff0ef39c654ff4341"
+        }
+      ],
+      "meta": {
+        "width": 256,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen elemental portrait. Circular crop preview in assets/source/elements_preview.png."
+    },
+    {
+      "id": "character.c06.portrait",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c06_portrait/v1/portrait.webp",
+          "bytes": 34588,
+          "sha256": "fe935c37352d840b174b927f4747142c162864db368d256037b89bc521871bf7"
+        }
+      ],
+      "meta": {
+        "width": 256,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen elemental portrait. Circular crop preview in assets/source/elements_preview.png."
+    },
+    {
+      "id": "character.c07.portrait",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c07_portrait/v1/portrait.webp",
+          "bytes": 38724,
+          "sha256": "809ebeb826b01a2677e9296133174107586ae2816dc2e45427a0c4023c3baeee"
+        }
+      ],
+      "meta": {
+        "width": 256,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen elemental portrait. Circular crop preview in assets/source/elements_preview.png."
+    },
+    {
+      "id": "character.c08.portrait",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c08_portrait/v1/portrait.webp",
+          "bytes": 38784,
+          "sha256": "3a005db5971e5d93fc7737eb7c525ec2f2a43ecbec9f719cd277a0fc7a0b64ee"
+        }
+      ],
+      "meta": {
+        "width": 256,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen elemental portrait. Circular crop preview in assets/source/elements_preview.png."
     }
   ]
 }
