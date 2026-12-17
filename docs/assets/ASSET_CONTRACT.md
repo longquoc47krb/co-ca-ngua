@@ -1,4 +1,4 @@
-# Shared Asset Contract v1.0
+# Shared Asset Contract v1.1
 
 Thỏa thuận giữa **Claude Code** (game) và **Codex** (asset). Đổi contract = sửa file này, tăng `contractVersion` trong hai file JSON và ghi vào CHANGELOG.
 
@@ -71,9 +71,11 @@ Nếu request không làm được hoặc thiếu thông tin, Codex tạo entry 
 
 **Spritesheet:** lưới đều; `meta` gồm `frameWidth`, `frameHeight`, `frames`, `fps`, `loop`.
 
-**Model:** `.glb` (glTF 2.0), Y-up, mặt trước +X (khớp renderer hiện tại), gốc tọa độ ở **tâm đáy**. Đơn vị thế giới: một ô cờ rộng 0.94, quân cờ cao ~1.0, đế đường kính ≤ 0.72. Không nhúng camera/đèn. Không dùng nén cần decoder ngoài (Draco, KTX2) ở v1. Texture ≤ 1024².
+**Sprite quân cờ (`piece.*`, `character.*.sprite`):** billboard luôn quay về camera. Một hướng nhìn 3/4 quay phải; code lật ngang khi đi sang trái. Canvas 512×512, `anchor` [0.5, 0.875]. Hai file cùng kích thước: `main` (PNG RGBA) và `tint_mask` (trắng = vùng tô). Trong `main`, vùng tô là xám trung tính sáng; game nhân màu ghế vào vùng đó. Không bake bóng đổ (code vẽ). Nhún, nhảy, bị đá, ăn mừng đều do code tạo, không cần spritesheet.
 
-**Animation (model):** tên clip `idle`, `hop`, `captured`, `celebrate`. Di chuyển giữa các ô do code điều khiển, clip không dịch chuyển gốc. Thiếu clip thì code tự tween.
+**Model (bàn, đạo cụ):** `.glb` (glTF 2.0), Y-up, mặt trước +X (khớp renderer hiện tại), gốc tọa độ ở **tâm đáy**. Đơn vị thế giới: một ô cờ rộng 0.94, quân cờ cao ~1.0, đế đường kính ≤ 0.72. Không nhúng camera/đèn. Không dùng nén cần decoder ngoài (Draco, KTX2) ở v1. Texture ≤ 1024².
+
+**Animation (model):** do code điều khiển, model không cần clip.
 
 **Tô màu người chơi:** material cần đổi màu đặt tên `tint_primary` (màu ghế) và `tint_secondary` (màu ghế tối hơn), albedo trắng/xám. Ảnh 2D: kèm file `tint_mask` (trắng = vùng tô). Không vẽ sẵn 4 bản màu.
 

@@ -4,8 +4,9 @@ process.env.CCN_PERSIST = '0';
 process.env.CCN_DATA_DIR = (await import('node:os')).tmpdir() + '/ccn-smoke-' + Date.now();
 
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { io, type Socket } from 'socket.io-client';
-import { chooseMove, makeRng } from '@ccn/engine';
+import { chooseMove, makeRng, replay, type ReplayRecord } from '@ccn/engine';
 
 const { startServer } = await import('../src/index.js');
 const srv = await startServer(0);
@@ -46,9 +47,9 @@ const mk = (token: string) => io(base, { auth: { token }, transports: ['websocke
 const ready = (s: Socket) => new Promise<Socket>((res, rej) => { s.on('connect', () => res(s)); s.on('connect_error', rej); });
 
 function autoPlayer(s: Socket, label: string, stopAfterEvents = Infinity) {
-  const st = { seat: -1, matchId: '', version: 0, seq: Date.now(), state: null as any, events: 0, ended: null as any, stopped: false };
+  const st = { seat: -1, matchId: '', version: 0, seq: Date.now(), state: null as any, events: 0, ended: null as any, seedHash: '', stopped: false };
   const rng = makeRng(label.charCodeAt(0));
-  s.on('match:started', (m) => { st.matchId = m.matchId; st.version = m.view.version; st.state = m.view; });
+  s.on('match:started', (m) => { st.matchId = m.matchId; st.seedHash = m.seedHash; st.version = m.view.version; st.state = m.view; });
   s.on('room:state', (r) => { const me = r.seats.find((x: any) => x.pid === (label === 'A' ? ga.json.profile.publicId : gb.json.profile.publicId)); if (me) st.seat = me.seat; });
   s.on('game:events', (m) => { st.version = m.version; st.events += m.events.length; if (st.events > stopAfterEvents && !st.stopped) { st.stopped = true; s.disconnect(); } });
   s.on('match:ended', (m) => { st.ended = m; });
@@ -99,6 +100,11 @@ assert.equal(sa.ended.ranking.length, 4);
 
 const hist = await fetch(base + '/api/history', { headers: { authorization: `Bearer ${tokenA}` } }).then((r) => r.json() as any);
 assert.equal(hist.matches.length, 1, 'có lịch sử trận');
+
+// cam kết seed đầu trận khớp seed công bố cuối trận; bản ghi lưu lại phát ra đúng thứ hạng
+assert.equal(createHash('sha256').update(sa.ended.seed).digest('hex'), sa.seedHash, 'seedHash khớp seed');
+const full = await fetch(base + `/api/history/${sa.ended.matchId}`, { headers: { authorization: `Bearer ${tokenA}` } }).then((r) => r.json() as any);
+assert.deepEqual(replay(full.match as ReplayRecord).ranking, sa.ended.ranking, 'phát lại đúng thứ hạng');
 
 console.log(`OK: trận ${sa.ended.matchId.slice(0, 8)} kết thúc, ${sa.events} sự kiện, hạng`, sa.ended.ranking.join('>'), `(${((Date.now() - t0) / 1000).toFixed(1)}s)`);
 A.close(); B.close(); B2.close(); void sb2;

@@ -1,8 +1,8 @@
-import { createHash, randomInt } from 'node:crypto';
+import { createHash, randomBytes, randomInt } from 'node:crypto';
 import {
   RULE_PRESETS, apply, chooseMove, createMatch, makeRng, validateAction, viewFor,
   IllegalActionError, type Action, type BotLevel, type GameEvent, type MatchState, type Rng, type Seat,
-  type StampedEvent, type RulePreset,
+  type StampedEvent, type RulePreset, type RuleConfig,
 } from '@ccn/engine';
 import { config } from './config.js';
 
@@ -30,7 +30,8 @@ export interface MatchResult {
   matchId: string;
   roomId: string;
   ranking: Seat[];
-  seed: number;
+  seed: string;
+  config: RuleConfig;
   reason: string;
   state: MatchState;
   seats: MatchSeat[];
@@ -51,7 +52,7 @@ const ERROR_TEXT: Record<string, string> = {
 /** Một trận đang chạy: giữ trạng thái, đồng hồ lượt, bot, timeout, reconnect. Server là nguồn sự thật duy nhất. */
 export class MatchRuntime {
   readonly id: string;
-  readonly seed: number;
+  readonly seed: string;
   readonly seedHash: string;
   state: MatchState;
   seats: MatchSeat[];
@@ -74,12 +75,13 @@ export class MatchRuntime {
     mapId = 'san-dinh',
   ) {
     this.id = id;
-    this.seed = randomInt(1, 2 ** 31 - 1);
-    this.seedHash = createHash('sha256').update(String(this.seed)).digest('hex').slice(0, 16);
+    // seed 256-bit: cam kết SHA-256 gửi đầu trận không dò ngược được; seed được công bố khi hết trận
+    this.seed = randomBytes(32).toString('hex');
+    this.seedHash = createHash('sha256').update(this.seed).digest('hex');
     this.seats = seats;
     const cfg = { ...RULE_PRESETS[preset], stopOnFirstWinner };
     this.state = createMatch({ seats: seats.map((s) => s.seat), config: cfg, seed: this.seed, mapId });
-    this.botRng = makeRng(this.seed ^ 0x5bd1e995);
+    this.botRng = makeRng(randomInt(2 ** 31));
     if (cfg.maxMatchSeconds && !config.fast) {
       this.limitTimer = setTimeout(() => this.step({ type: 'timeup' }, null), cfg.maxMatchSeconds * 1000);
     }
@@ -252,7 +254,7 @@ export class MatchRuntime {
     this.deadline = null;
     this.onEnd({
       matchId: this.id, roomId: this.roomId, ranking: this.state.ranking, seed: this.seed,
-      reason: this.state.endReason ?? 'all-done', state: this.state, seats: this.seats, actions: this.actions, preset: this.preset,
+      config: this.state.config, reason: this.state.endReason ?? 'all-done', state: this.state, seats: this.seats, actions: this.actions, preset: this.preset,
     });
   }
 

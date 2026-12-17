@@ -1,0 +1,23 @@
+import { apply, createMatch } from './rules';
+import type { Action, MatchState, RuleConfig, Seat } from './types';
+
+/** Tăng khi cùng một bản ghi có thể cho kết quả khác (đổi luật, RNG, bản đồ). */
+export const ENGINE_VERSION = 2;
+
+export interface ReplayRecord {
+  engineVersion: number;
+  seed: number | string;
+  config: RuleConfig;
+  seats: Seat[];
+  mapId: string;
+  actions: { action: Action }[];
+}
+
+export function replay(record: ReplayRecord): MatchState {
+  if (record.engineVersion !== ENGINE_VERSION) {
+    throw new Error(`Bản ghi thuộc engine v${record.engineVersion}, engine hiện tại v${ENGINE_VERSION}`);
+  }
+  let state = createMatch({ seats: record.seats, config: record.config, seed: record.seed, mapId: record.mapId });
+  for (const { action } of record.actions) state = apply(state, action).state;
+  return state;
+}

@@ -40,7 +40,7 @@ Hướng dẫn người mới, accessibility, tối ưu di động (tách bundle
 | # | Câu hỏi | Đề xuất | Chặn |
 |---|---|---|---|
 | D1 | README nhắc GDD "Cờ Cá Ngựa Online thế hệ mới" nhưng file không có trong repo | Đưa vào `docs/GDD.md` | M3, M4 |
-| D2 | Phong cách và định dạng: low-poly 3D (GLB, như đang ghi trong requests) hay chibi men sứ sprite 2D (bản thử của Codex tại `assets/source/study/preview.png`)? | Xem bản thử trước. Sprite đẹp hơn nhưng cần nhiều hướng hoặc khóa góc camera; GLB giữ camera xoay tự do. Chọn sprite thì phải sửa contract và requests | 9 request quân/nhân vật; ảnh hưởng cả asset đang làm |
+| ~~D2~~ | **Đã chốt 2026-12-17:** phong cách chibi men sứ của Codex; quân và nhân vật là sprite 2D một hướng, bàn và đạo cụ là GLB (contract v1.1) | — | — |
 | D3 | Bộ nhân vật, kỹ năng, vật phẩm, cách nhận vật phẩm | Theo GDD | M3, M4 |
 | D4 | Thời lượng trận: mô phỏng 4 bot Easy trung bình ~890 lượt (Chuẩn Việt), ~490 lượt (Nhanh) | Thêm chế độ 2 quân/người trước khi thêm kỹ năng | M3 |
 | D5 | Nơi triển khai và ngân sách | Một VPS, Docker Compose | M5 |

@@ -17,8 +17,12 @@ const ASSET_STATUS = ['WIP', 'READY', 'APPROVED', 'DEPRECATED'];
 const TYPES = ['image', 'atlas', 'spritesheet', 'model', 'audio'];
 
 const reqDoc = load('ASSET_REQUESTS.json');
-const manifest = load('ASSET_MANIFEST.json');
-if (reqDoc.contractVersion !== manifest.contractVersion) fail('contractVersion của requests và manifest khác nhau');
+// Chưa có manifest (Codex chưa phát hành gì) là hợp lệ. Bản phụ (1.x) tương thích ngược.
+const manifest = existsSync(join(root, 'docs/assets/ASSET_MANIFEST.json'))
+  ? load('ASSET_MANIFEST.json')
+  : { contractVersion: reqDoc.contractVersion, assets: [] };
+const major = (v) => String(v).split('.')[0];
+if (major(reqDoc.contractVersion) !== major(manifest.contractVersion)) fail('contractVersion của requests và manifest không tương thích');
 
 const requests = new Map();
 for (const r of reqDoc.requests) {

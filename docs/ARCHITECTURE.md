@@ -95,7 +95,7 @@ Kỹ năng và vật phẩm đều biên dịch về cùng một mô hình:
 ### 4.4 Determinism và replay
 Replay = `engineVersion + contentHash + config + seed + actions[]`. Engine nhận content qua tham số (không đọc registry toàn cục).
 
-**Lỗ hổng cần sửa ở M0:** seed hiện là số < 2³¹, còn `seedHash` gửi cho client ngay đầu trận là SHA-256 của seed không có salt. Có thể thử hết 2³¹ giá trị để tìm seed rồi đoán trước mọi lần tung. RNG 32-bit (mulberry32) cũng có thể bị dò từ chuỗi xúc xắc đã thấy. Hướng sửa: seed 128-bit từ `crypto`, PRNG có trạng thái 128-bit vẫn thuần và nằm trong state, commit dạng `SHA-256(seed)`, công bố seed khi hết trận. Khi có ô/hộp ngẫu nhiên, mỗi nguồn (dice, loot) dùng một luồng RNG riêng.
+**RNG của trận:** keystream ChaCha20, seed 256-bit từ `crypto`, trạng thái `{ key, counter }` nằm trong `MatchState`. `viewFor` không gửi trạng thái này. Client nhận `SHA-256(seed)` đầu trận và seed khi hết trận. `ENGINE_VERSION` phải tăng khi golden replay đổi kết quả. Khi có ô/hộp ngẫu nhiên, mỗi nguồn (dice, loot) dùng một khóa dẫn xuất riêng.
 
 ### 4.5 Thông tin ẩn `[M4]`
 `viewFor(state, seat)` phải lọc bẫy ẩn và túi đồ đối thủ; **events cũng phải lọc theo người xem** (hiện server phát chung cho cả phòng). Bot chỉ được đọc `viewFor` của ghế nó, không đọc state đầy đủ.
@@ -113,7 +113,7 @@ Hiện có Easy (ưu tiên theo loại nước) và Medium (tham lam 1 bước).
 ## 7. Frontend
 
 - React: màn hình, HUD, modal. Zustand: state phía client.
-- `Board3D`: chỉ vẽ. `[M1]` nhận `MapDef` + theme từ ngoài thay vì tự gọi `getMap('san-dinh')`; màu ghế chuyển vào theme.
+- `Board3D`: chỉ vẽ; bàn và đạo cụ là GLB, quân là sprite billboard. `[M1]` nhận `MapDef` + theme từ ngoài thay vì tự gọi `getMap('san-dinh')`; màu ghế chuyển vào theme.
 - `playback.ts`: hàng đợi event → hoạt ảnh. `[M3]` thêm bảng `event/op → presenter` để VFX của kỹ năng mới không cần sửa switch.
 - UI/UX: mobile-first, chạm tối thiểu 44px, phân biệt ghế bằng **màu + họa tiết**, có tua nhanh, tôn trọng `prefers-reduced-motion`.
 

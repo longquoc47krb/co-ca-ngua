@@ -1,5 +1,5 @@
 import { randomInt, randomUUID } from 'node:crypto';
-import { RULE_PRESETS, type BotLevel, type RulePreset, type Seat } from '@ccn/engine';
+import { ENGINE_VERSION, RULE_PRESETS, type BotLevel, type RulePreset, type Seat } from '@ccn/engine';
 import { config } from './config.js';
 import { MatchRuntime, type Emitter, type MatchResult, type MatchSeat } from './match.js';
 import type { Store } from './store.js';
@@ -324,6 +324,7 @@ export class Lobby {
     const players = r.seats.map((s) => ({ seat: s.seat, userId: s.userId, name: s.name, bot: s.kind === 'bot' }));
     this.store.addHistory({
       matchId: r.matchId, endedAt: Date.now(), rulePreset: r.preset, mapId: r.state.mapId, seed: r.seed,
+      engineVersion: ENGINE_VERSION, config: r.config, seats: r.seats.map((s) => s.seat),
       players, ranking: r.ranking, turns: r.state.turnCount, reason: r.reason, actions: r.actions,
     });
     for (const s of r.seats) {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   apply, createMatch, getMap, legalActions, movablePieces, RULE_PRESETS, targetProg, tileIndex,
-  type MatchState, type Seat,
+  seedState, type MatchState, type Seat,
 } from '../src';
 
 function fresh(preset: 'chuan-viet' | 'nhanh' = 'chuan-viet', seats: Seat[] = [0, 1, 2, 3]): MatchState {
@@ -108,7 +108,7 @@ describe('luật Chuẩn Việt', () => {
     s = fresh();
     s.turn.sixes = 2;
     for (let seed = 1; seed < 400; seed++) {
-      s.rng = seed;
+      s.rng = seedState(seed);
       const res = apply(s, { type: 'roll' });
       const rolled = res.events.find((e) => e.type === 'rolled') as any;
       if (rolled.value === 6) {
@@ -123,7 +123,7 @@ describe('luật Chuẩn Việt', () => {
   it('không có nước đi thì chuyển lượt', () => {
     const s = fresh();
     for (let seed = 1; seed < 400; seed++) {
-      s.rng = seed;
+      s.rng = seedState(seed);
       const res = apply(s, { type: 'roll' });
       const rolled = res.events.find((e) => e.type === 'rolled') as any;
       if (rolled.value !== 6) {

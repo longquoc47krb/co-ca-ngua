@@ -18,7 +18,7 @@ export interface TurnInfo { seat: Seat; phase: 'ROLL' | 'MOVE'; dice: number | n
 export interface PieceLite { id: number; seat: Seat; prog: number }
 export interface ChatMsg { seat: number | null; name: string; text: string; at: number }
 export interface MatchEnded {
-  matchId: string; ranking: Seat[]; seed: number; reason: string; closesAt: number;
+  matchId: string; ranking: Seat[]; seed: string; reason: string; closesAt: number;
   scores: { seat: Seat; rank: number; captures: number; captured: number; sixes: number; distance: number }[];
 }
 

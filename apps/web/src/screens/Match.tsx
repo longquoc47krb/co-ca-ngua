@@ -136,7 +136,7 @@ function Result({ mySeat }: { mySeat: Seat }) {
           );
         })}
       </ol>
-      <p className="muted small">Mã seed trận: {result.seed} (dùng để phát lại)</p>
+      <p className="muted small">Seed trận (đối chiếu xúc xắc): <span style={{ wordBreak: 'break-all' }}>{result.seed}</span></p>
       <div className="row">
         <button className="btn primary" disabled={voted} onClick={() => { setVoted(true); void emit('room:rematch'); }}>{voted ? 'Đang chờ người khác…' : `Đấu lại (${secs}s)`}</button>
         <button className="btn" onClick={() => emit('room:leave')}>Về sảnh</button>

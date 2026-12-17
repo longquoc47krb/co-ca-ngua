@@ -1,5 +1,5 @@
 import { HOME_STEPS, getMap, tileIndex } from './map';
-import { rollDie, nextRandom } from './rng';
+import { randomInt, rollDie, seedState } from './rng';
 import {
   type Action, type ApplyResult, type GameEvent, type MatchState, type Piece, type RuleConfig,
   type Seat, SEATS, COLORS, IllegalActionError,
@@ -9,14 +9,14 @@ export interface CreateMatchOptions {
   seats: Seat[]; // các ghế có người/bot
   mapId?: string;
   config: RuleConfig;
-  seed: number;
+  seed: number | string; // xem seedState()
 }
 
 export function createMatch(opts: CreateMatchOptions): MatchState {
   const active = [...opts.seats].sort((a, b) => a - b);
   if (active.length < 2 || active.length > 4) throw new Error('Cần 2–4 ghế');
-  const first = nextRandom(opts.seed);
-  const startSeat = active[Math.floor(first.value * active.length)];
+  const first = randomInt(seedState(opts.seed), active.length);
+  const startSeat = active[first.value];
   const pieces: Piece[] = [];
   for (const seat of SEATS) for (let k = 0; k < 4; k++) pieces.push({ id: seat * 4 + k, seat, prog: -1 });
   const stats: MatchState['stats'] = {};

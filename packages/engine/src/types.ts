@@ -1,4 +1,5 @@
 // Kiểu dữ liệu dùng chung giữa server, bot và client.
+import type { RngState } from './rng';
 
 export type Seat = 0 | 1 | 2 | 3;
 export const SEATS: Seat[] = [0, 1, 2, 3];
@@ -99,7 +100,7 @@ export interface MatchState {
   status: 'playing' | 'finished';
   endReason?: 'all-done' | 'first-winner' | 'time' | 'last-standing';
   left: Seat[]; // ghế đã rời trận / bị loại
-  rng: number;
+  rng: RngState;
   stats: Record<number, { captures: number; captured: number; sixes: number; distance: number }>;
 }
 

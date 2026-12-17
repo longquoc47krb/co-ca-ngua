@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import type { RuleConfig, Seat } from '@ccn/engine';
 import { config } from './config.js';
 
 export interface UserRow {
@@ -32,7 +33,10 @@ export interface HistoryRow {
   endedAt: number;
   rulePreset: string;
   mapId: string;
-  seed: number;
+  seed: string;
+  engineVersion: number;
+  config: RuleConfig;
+  seats: Seat[];
   players: { seat: number; userId?: string; name: string; bot: boolean }[];
   ranking: number[];
   turns: number;

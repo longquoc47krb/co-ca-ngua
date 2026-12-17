@@ -6,10 +6,10 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 | ID | P | Task | Phụ thuộc | Status |
 |---|---|---|---|---|
 | T001 | P0 | Roadmap, kiến trúc, Asset Contract, requests, script validate | — | DONE |
-| T002 | P0 | Commit baseline đầu tiên (chờ Owner đồng ý) | T001 | BLOCKED |
-| T003 | P0 | RNG 128-bit, `seedHash` không dò được; test | — | TODO |
-| T004 | P0 | Lịch sử trận lưu đủ để replay (`engineVersion`, `RuleConfig` gồm `stopOnFirstWinner`, ghế); hàm `replay()`; golden test | T003 | TODO |
-| T005 | P1 | CI: test, typecheck, build, smoke, sim, assets:validate | T002 | TODO |
+| T002 | P0 | Commit baseline đầu tiên | T001 | DONE |
+| T003 | P0 | RNG ChaCha20 seed 256-bit, `seedHash` không dò được; test | — | DONE |
+| T004 | P0 | Lịch sử trận lưu đủ để replay (`engineVersion`, `RuleConfig` gồm `stopOnFirstWinner`, ghế); hàm `replay()`; golden test | T003 | DONE |
+| T005 | P1 | CI: test, typecheck, build, smoke, sim, assets:validate (chưa chạy trên GitHub: repo chưa có remote) | T002 | DONE |
 
 ## M1 — Data-driven + Asset pipeline
 | ID | P | Task | Phụ thuộc | Status |
@@ -17,7 +17,7 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 | T101 | P0 | `packages/content`: ruleset, map, theme dạng JSON + schema zod; engine nhận content qua tham số | T004 | TODO |
 | T102 | P0 | `packages/assets`: mapping, preload/lazy, cache theo version, placeholder, phát hiện thiếu, test | T001 | TODO |
 | T103 | P1 | Phục vụ `assets/runtime` qua Vite (dev + build); cập nhật service worker | T102 | TODO |
-| T104 | P1 | Board3D dùng AssetManager; chuyển hình procedural thành placeholder; tô màu ghế | T102, T101 | TODO |
+| T104 | P1 | Board3D dùng AssetManager; hình procedural thành placeholder; bàn/xúc xắc GLB; quân sprite billboard tô màu bằng mask | T102, T101 | TODO |
 | T105 | P1 | Atlas 2D + spritesheet; emoji HUD → Asset ID | T102 | TODO |
 | T106 | P1 | `packages/protocol`: schema message dùng chung | — | TODO |
 | T107 | P2 | Bỏ hằng số cứng còn lại (`48` trong Match.tsx, `getMap('san-dinh')`, màu ghế) | T101 | TODO |
@@ -35,7 +35,7 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 | ID | P | Task | Phụ thuộc | Status |
 |---|---|---|---|---|
 | T301 | P0 | State machine mở rộng + Effect Engine | T101 | TODO |
-| T302 | P0 | Content nhân vật/kỹ năng | T301, D1/D3 | BLOCKED |
+| T302 | P0 | Content nhân vật/kỹ năng | T301, D1, D3 | BLOCKED |
 | T303 | P1 | UI chọn nhân vật, dùng kỹ năng, chọn mục tiêu | T301 | TODO |
 | T304 | P1 | Bot dùng kỹ năng + mô phỏng cân bằng | T302 | TODO |
 
