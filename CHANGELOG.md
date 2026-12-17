@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 ### Cân bằng và áo khoác
-- Biểu cảm dùng chung một lớp nét mặt cho mọi ngựa (chờ asset `piece.horse.emote_overlay`).
+- Biểu cảm dùng chung một lớp nét mặt cho mọi ngựa (`piece.horse.emote_overlay` của Codex).
 - Ảo Lửa đổi được quân phía trước trong 14 ô (Dây Thừng giữ 12).
 - Màu người chơi theo áo khoác đã chọn: chuồng, đường về đích, huy hiệu, thẻ. Hai người không chọn trùng áo; ghế dùng ngựa mặc định nhường màu nếu trùng.
 - Ảo Lửa và Dây Thừng chỉ đổi với quân phía trước trong 12 ô. Rễ Cuốn hồi 3, lùi 6. Đóng Băng hồi 3. Ảo Lửa hồi 6.

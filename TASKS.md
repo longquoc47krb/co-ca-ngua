@@ -55,7 +55,7 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 | A01 | P1 | `piece.horse.base` (main + tint_mask) | — | DONE |
 | A07 | P1 | `piece.horse.courier_yellow` (mẫu chuẩn, làm trước) | — | DONE |
 | A08 | P2 | 9 áo còn lại `piece.horse.courier_*` (`assets/source/COURIER_HANDOFF.md`) | A07 | DONE |
-| A09 | P2 | `piece.horse.emote_overlay` — một bộ nét mặt chung cho mọi ngựa (`docs/assets/CODEX_PROMPT_EMOTES.md`); code đã ghép sẵn | A08 | TODO |
+| A09 | P2 | `piece.horse.emote_overlay` — một bộ nét mặt chung cho mọi ngựa (`docs/assets/CODEX_PROMPT_EMOTES.md`); code đã ghép sẵn | A08 | DONE |
 | A02 | P2 | `character.c01`–`c04.sprite` | O1 | CANCELLED |
 | A03 | P2 | `character.c01`–`c04.portrait` | O1 | DONE |
 | A04 | P2 | `ui.skill_icon_atlas` | O1 | DONE |
