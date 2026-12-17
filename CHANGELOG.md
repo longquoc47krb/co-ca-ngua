@@ -1,6 +1,10 @@
 # Changelog
 
 ## [Unreleased]
+### Bàn đồng quê tre nứa
+- Ghép asset của Codex: thân bàn, ô, bậc đích, sân chuồng, tâm bàn, vật trang trí góc, nền, xúc xắc, hộp quà, bẫy và bộ icon mới.
+- Quân đổi nét mặt khi đá, bị đá, bị đẩy, giẫm bẫy, được thêm lượt, lên chuồng và khi người chơi gửi biểu cảm.
+- Bỏ quân ngựa cắt tạm; thiếu asset quân thì dùng hình dựng sẵn.
 ### Vật phẩm mới (engine v4)
 - Đá được quân đối thủ thì tung tiếp (`extraOnCapture` trong luật).
 - Dây Thừng, Móng Sắt, Chuông Ngủ, Túi Thần Tài; khai báo trong `items.json`, bot biết dùng.

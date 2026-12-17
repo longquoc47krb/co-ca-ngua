@@ -6,6 +6,7 @@ import { useGame } from './store';
 import { SEAT_NAME } from './theme';
 
 let board: Board3D | null = null;
+let lastMoved: number | null = null;
 export const setBoard = (b: Board3D | null) => { board = b; };
 
 const queue: StampedEvent[] = [];
@@ -66,6 +67,7 @@ async function handle(ev: StampedEvent, speed: number) {
       break;
     }
     case 'moved': {
+      lastMoved = ev.pieceId;
       if (ev.from === -1) pushLog(`${nameOf(ev.seat)} ra quân`);
       for (let i = 0; i < ev.path.length; i++) setTimeout(() => sfx.hop(), (i * 130) / speed);
       if (board) await board.animateMove(ev.pieceId, ev.path, speed); else await sleep(200 / speed);
@@ -76,6 +78,9 @@ async function handle(ev: StampedEvent, speed: number) {
       sfx.capture();
       banner(`${nameOf(ev.seat)} đá ${nameOf(ev.victimSeat)}!`, 'bad');
       pushLog(`${nameOf(ev.seat)} đá quân của ${nameOf(ev.victimSeat)}`);
+      // quân vừa đi tới là quân đá: nó cười, quân bị đá khóc
+      if (board && lastMoved !== null) board.react(lastMoved, 'laugh');
+      board?.react(ev.pieceId, 'cry');
       if (board) await board.animateCapture(ev.pieceId, speed, ev.seat); else await sleep(300 / speed);
       if (gen === generation) setPiece(ev.pieceId, -1);
       break;
@@ -83,6 +88,7 @@ async function handle(ev: StampedEvent, speed: number) {
     case 'entered_home': {
       sfx.home();
       pushLog(`${nameOf(ev.seat)} lên chuồng bậc ${ev.step}`);
+      board?.react(ev.pieceId, 'joy');
       if (board) await board.pop(ev.pieceId);
       break;
     }
@@ -104,6 +110,7 @@ async function handle(ev: StampedEvent, speed: number) {
     case 'pushed': {
       sfx.capture();
       pushLog(`Quân của ${nameOf(ev.seat)} bị đẩy lùi ${ev.from - ev.to} ô`);
+      board?.react(ev.pieceId, 'angry');
       if (board) await board.animateMove(ev.pieceId, ev.path, speed); else await sleep(400 / speed);
       if (gen === generation) setPiece(ev.pieceId, ev.to);
       break;
@@ -150,13 +157,14 @@ async function handle(ev: StampedEvent, speed: number) {
       banner(blocked ? `${nameOf(ev.seat)} giẫm bẫy nhưng không sao` : `${nameOf(ev.seat)} giẫm bẫy!`, blocked ? 'info' : 'bad');
       pushLog(`Quân của ${nameOf(ev.seat)} giẫm bẫy của ${nameOf(ev.owner)}${blocked ? '' : `, lùi ${ev.from - ev.to} ô`}`);
       board?.playSkill(ev.owner, ev.pieceId, speed);
+      board?.react(ev.pieceId, blocked ? 'cool' : 'angry');
       if (ev.path.length) { if (board) await board.animateMove(ev.pieceId, ev.path, speed); else await sleep(400 / speed); }
       else await sleep(500 / speed);
       if (gen === generation) setPiece(ev.pieceId, ev.to);
       break;
     }
     case 'box_spawned': case 'hidden': break; // hộp vẽ theo trạng thái lượt
-    case 'extra_turn': banner('Thêm lượt!', 'good'); pushLog(`${nameOf(ev.seat)} được tung tiếp`); await sleep(500 / speed); break;
+    case 'extra_turn': if (lastMoved !== null) board?.react(lastMoved, 'fire'); banner('Thêm lượt!', 'good'); pushLog(`${nameOf(ev.seat)} được tung tiếp`); await sleep(500 / speed); break;
     case 'triple_extra': banner('Thêm lượt lần thứ 3 — mất lượt', 'bad'); pushLog(`${nameOf(ev.seat)} được thêm lượt ba lần liên tiếp, mất lượt`); await sleep(900 / speed); break;
     case 'turn': {
       board?.setActiveSeat(ev.seat as Seat);

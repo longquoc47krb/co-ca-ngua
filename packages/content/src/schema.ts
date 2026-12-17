@@ -60,6 +60,7 @@ export const themeSchema = z.strictObject({
   assets: z.strictObject({
     board: assetId, background: assetId, dice: assetId, piece: assetId, captureVfx: assetId, skillVfx: assetId, shieldVfx: assetId, skillIcons: assetId,
     itemIcons: assetId, emotes: assetId, itemBox: assetId, trap: assetId,
+    tilePath: assetId, tileSpawn: assetId, tileGate: assetId, tileHome: assetId, yard: assetId, centerEmblem: assetId, cornerDecor: assetId,
     logo: assetId, icons: assetId, emblems: assetId, appIcon: assetId,
   }),
 });

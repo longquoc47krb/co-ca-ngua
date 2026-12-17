@@ -73,7 +73,7 @@
         "Nền trong suốt",
         "Hình đặc một màu trắng (dùng làm mask)"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "ui.seat_emblem_atlas",
@@ -122,7 +122,7 @@
         "Vẫn đẹp khi code phóng x/z lên 15/13 cho bàn 56 ô",
         "Ô cờ màu sáng đặt trên mặt bàn vẫn tương phản rõ"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "prop.dice",
@@ -147,7 +147,7 @@
         "Mặt 1 chấm đỏ",
         "Đọc được trên màn hình điện thoại"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "background.san_dinh",
@@ -170,7 +170,7 @@
         "Nối mép trái-phải liền mạch",
         "Tương phản thấp ở nửa dưới"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "piece.horse.base",
@@ -421,7 +421,7 @@
         "Nền trong suốt",
         "Hình đặc một màu trắng (dùng làm mask)"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "vfx.capture",
@@ -514,7 +514,7 @@
         "Nền trong suốt",
         "Hình đặc một màu trắng (dùng làm mask)"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "prop.item_box",
@@ -538,7 +538,7 @@
         "Lọt trong ô 0.94x0.94, cao ≤ 0.6",
         "Không nhầm với quân cờ"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "prop.trap",
@@ -561,7 +561,7 @@
       "acceptanceCriteria": [
         "Cao ≤ 0.25, quân đứng cùng ô không bị che"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "piece.horse.courier_teal",
@@ -857,7 +857,7 @@
         "Ghép liền hàng không chồng nhau",
         "Nhìn rõ trên điện thoại"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "prop.tile_spawn",
@@ -882,7 +882,7 @@
         "Ghép liền hàng không chồng nhau",
         "Nhìn rõ trên điện thoại"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "prop.tile_gate",
@@ -907,7 +907,7 @@
         "Ghép liền hàng không chồng nhau",
         "Nhìn rõ trên điện thoại"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "prop.tile_home",
@@ -931,7 +931,7 @@
         "Đáy tại y=0, mặt trên phẳng đúng y=0.14",
         "Code đặt thêm chấm vàng cho bậc thắng, không vẽ sẵn số"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "prop.yard",
@@ -956,7 +956,7 @@
         "Đường kính ≤ 3.7, rào cao ≤ 0.25",
         "Không vẽ sẵn vòng chỗ đứng"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "prop.center_emblem",
@@ -980,7 +980,7 @@
         "Đường kính ≤ 1.4",
         "Cao ≤ 0.1 để xúc xắc lăn qua không xuyên"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "prop.corner_decor",
@@ -1004,7 +1004,7 @@
         "Đáy lọt trong 1.4 x 1.4, cao ≤ 1.2",
         "Không che quân ở góc nhìn mặc định"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "ui.emote_atlas",
@@ -1028,7 +1028,7 @@
         "Đọc được ở 20px",
         "Nền trong suốt"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     }
   ]
 }

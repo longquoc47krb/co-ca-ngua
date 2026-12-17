@@ -57,21 +57,21 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 | A08 | P2 | 9 áo còn lại `piece.horse.courier_*` (`assets/source/COURIER_HANDOFF.md`) | A07 | TODO |
 | A02 | P2 | `character.c01`–`c04.sprite` | O1 | BLOCKED |
 | A03 | P2 | `character.c01`–`c04.portrait` | O1 | BLOCKED |
-| A04 | P2 | `ui.skill_icon_atlas` | O1 | BLOCKED |
-| A05 | P2 | `ui.item_icon_atlas` | O2 | BLOCKED |
-| A06 | P3 | `prop.trap` (GLB) | O2 | BLOCKED |
+| A04 | P2 | `ui.skill_icon_atlas` | O1 | DONE |
+| A05 | P2 | `ui.item_icon_atlas` | O2 | DONE |
+| A06 | P3 | `prop.trap` (GLB) | O2 | DONE |
 
 ## Claude Code — Ghép asset
 | ID | P | Task | Phụ thuộc | Status |
 |---|---|---|---|---|
-| T501 | P1 | Quân ngựa chính thức đã chạy trong game; còn bỏ bản cắt tạm (`apps/web/public/placeholder`) | A01 | TODO |
+| T501 | P1 | Quân ngựa chính thức đã chạy trong game; còn bỏ bản cắt tạm (`apps/web/public/placeholder`) | A01 | DONE |
 | T502 | P2 | Ghép sprite nhân vật, icon kỹ năng, icon vật phẩm, bẫy (code đã gọi sẵn theo ID) | A02, A04–A06 | BLOCKED |
 | T503 | P2 | Hiển thị chân dung nhân vật (chưa có code) | — | TODO |
 | T511 | P1 | Luật mới + chế độ 2 xúc xắc + bàn 56 ô (`docs/design/RULES.md`) | — | DONE |
 | T512 | P1 | Bốn vật phẩm mới (Dây Thừng, Móng Sắt, Chuông Ngủ, Túi Thần Tài) | — | DONE |
-| T514 | P1 | Ghép bàn đồng quê: nạp model ô, sân chuồng, tâm bàn, vật góc; ghép atlas biểu cảm | Asset của Codex | BLOCKED |
+| T514 | P1 | Ghép bàn đồng quê: nạp model ô, sân chuồng, tâm bàn, vật góc; ghép atlas biểu cảm | Asset của Codex | DONE |
 | T515 | P1 | Không dùng emoji của máy trong giao diện | — | DONE |
-| T513 | P2 | Biểu cảm nhân vật tự hiện theo trận; đặt asset request cho Codex | — | TODO |
+| T513 | P2 | Biểu cảm nhân vật tự hiện theo trận; đặt asset request cho Codex | — | DONE |
 | T509 | P1 | Chọn áo khoác ngựa (offline, online), vòng màu ghế dưới chân | A01 | DONE |
 | T510 | P1 | So 10 áo ở 64 px, hai hướng, bốn ghế; đối chiếu HEX; đo draw call trên điện thoại | A07, A08 | BLOCKED |
 

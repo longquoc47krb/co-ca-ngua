@@ -47,6 +47,11 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
   const targeting = useGame((s) => s.targeting);
   const dieChoice = useGame((s) => s.dieChoice);
   const firstTarget = useGame((s) => s.firstTarget);
+  // biểu cảm người chơi gửi cũng hiện trên quân của họ
+  const lastEmote = useGame((s) => s.emotes[s.emotes.length - 1]);
+  useEffect(() => {
+    if (lastEmote && lastEmote.emoteId < EMOTES.length) boardRef.current?.reactSeat(lastEmote.seat as Seat, EMOTES[lastEmote.emoteId][0]);
+  }, [lastEmote]);
   const activeSeats = useMemo(() => match.seats.map((s) => s.seat), [match]);
 
   useEffect(() => {

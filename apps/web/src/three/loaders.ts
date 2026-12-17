@@ -28,26 +28,67 @@ export async function loadPieceTextures(id: string, color: string): Promise<[THR
   return assets.load(id, (f: LoadedFiles) => pieceTextures(f.bytes('main'), f.bytes('tint_mask'), color), `piece:${color}`);
 }
 
-/**
- * Quân tạm khi manifest chưa có asset quân: cắt từ ảnh ngựa nguồn của Codex
- * (apps/web/scripts/make-piece-placeholder.py). Asset READY/APPROVED luôn được ưu tiên hơn.
- */
-export async function loadPlaceholderPiece(color: string): Promise<[THREE.Texture, THREE.Texture] | null> {
-  const get = async (url: string) => {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`HTTP ${res.status} ${url}`);
-    return res.arrayBuffer();
-  };
-  const [main, mask] = await Promise.all([get('/placeholder/piece.main.webp'), get('/placeholder/piece.mask.png')]);
-  return pieceTextures(main, mask, color);
+async function pieceTextures(mainBytes: ArrayBuffer, maskBytes: ArrayBuffer, color: string): Promise<[THREE.Texture, THREE.Texture]> {
+  return mirrored(await tintedCanvas(mainBytes, maskBytes, color));
 }
 
-async function pieceTextures(mainBytes: ArrayBuffer, maskBytes: ArrayBuffer, color: string): Promise<[THREE.Texture, THREE.Texture]> {
-  const right = new THREE.CanvasTexture(await tintedCanvas(mainBytes, maskBytes, color));
+/** Texture [quay phải, quay trái] từ một canvas. */
+function mirrored(canvas: HTMLCanvasElement): [THREE.Texture, THREE.Texture] {
+  const right = new THREE.CanvasTexture(canvas);
   right.colorSpace = THREE.SRGBColorSpace;
   const left = right.clone();
   left.repeat.x = -1; left.offset.x = 1; left.needsUpdate = true;
   return [right, left];
+}
+
+const EMOTE_FRAMES = ['laugh', 'joy', 'cool', 'angry', 'cry', 'thumbs_up', 'fire', 'horse'];
+
+/** Bộ nét mặt của quân, tô màu ghế theo mặt nạ (cách pha theo STYLE_GUIDE): mỗi nét [quay phải, quay trái]. */
+export async function loadEmoteTextures(id: string, color: string): Promise<Partial<Record<string, [THREE.Texture, THREE.Texture]>> | null> {
+  const sheet = await atlas(id);
+  if (!sheet) return null;
+  return assets.load(id, async (f: LoadedFiles) => {
+    const [main, mask] = await Promise.all(['main', 'tint_mask'].map((role) => createImageBitmap(new Blob([f.bytes(role as 'main')]))));
+    const seat = new THREE.Color(color).getStyle().match(/\d+/g)!.map(Number);
+    const out: Partial<Record<string, [THREE.Texture, THREE.Texture]>> = {};
+    for (const name of EMOTE_FRAMES) {
+      const r = sheet.frames[name];
+      if (!r) continue;
+      const read = (image: ImageBitmap) => {
+        const canvas = document.createElement('canvas'); canvas.width = r.w; canvas.height = r.h;
+        const g = canvas.getContext('2d', { willReadFrequently: true })!;
+        g.drawImage(image, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);
+        return { canvas, g, data: g.getImageData(0, 0, r.w, r.h) };
+      };
+      const base = read(main), tint = read(mask).data.data, d = base.data.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const a = tint[i + 3] / 255;
+        if (!a) continue;
+        const light = Math.min(1, 135 / 255 + (0.5 * d[i + 2]) / 255);
+        for (let c = 0; c < 3; c++) d[i + c] += (seat[c] * light - d[i + c]) * a;
+      }
+      base.g.putImageData(base.data, 0, 0);
+      out[name] = mirrored(base.canvas);
+    }
+    return out;
+  }, `emote:${color}`);
+}
+
+/** Một khung của atlas đơn sắc (trắng) làm texture. */
+export async function loadFrameTexture(id: string, frame: string): Promise<THREE.Texture | null> {
+  const sheet = await atlas(id);
+  const r = sheet?.frames[frame];
+  if (!sheet || !r) return null;
+  const img = new Image();
+  img.src = sheet.url;
+  await img.decode();
+  const canvas = document.createElement('canvas'); canvas.width = canvas.height = 128;
+  const g = canvas.getContext('2d')!;
+  g.shadowColor = '#1d2b3a'; g.shadowBlur = 8;
+  g.drawImage(img, r.x, r.y, r.w, r.h, 8, 8, 112, 112);
+  const t = new THREE.CanvasTexture(canvas);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
 }
 
 /** Huy hiệu ghế (màu + họa tiết) cho người mù màu, gắn lên quân dạng sprite. */
