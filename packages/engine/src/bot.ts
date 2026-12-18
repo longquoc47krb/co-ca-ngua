@@ -61,7 +61,7 @@ export function chooseMove(state: MatchState, level: BotLevel, rng: Rng): MoveAc
 
 /** Trọng số của bot Vừa/Khó, chỉnh bằng `pnpm sim`. */
 const MEDIUM_NOISE = 0.1;
-const W = { home: 100, capture: 40, victim: 1, spawn: 40, lead: 0.3, step: 0.5, risk: 2, keep: 10, box: 15 };
+const W = { home: 100, capture: 40, victim: 1, spawn: 40, lead: 0.3, step: 0.5, risk: 2, keep: 10, box: 15, deny: 24 };
 
 /** Mọi kết quả tung có thể, kèm xác suất. */
 function rolls(count: 1 | 2): { dice: number[]; p: number }[] {
@@ -211,7 +211,8 @@ function judge(state: MatchState, level: BotLevel, def: AbilityDef, choices: Cho
       } else if (effect.op === 'cleanse') {
         value = 8;
       } else if (effect.op === 'sleep') {
-        value = saved() + state.pieces[target].prog / 4;
+        // điểm hữu dụng: tự cứu quân + kìm hãm quân đang dẫn đầu của đối thủ (tỉ lệ theo quãng đường đã đi)
+        value = saved() + state.pieces[target].prog / 4 + W.deny * Math.max(0, state.pieces[target].prog) / getMap(state.mapId).loopLength;
       } else if (effect.op === 'move_by') {
         const piece = state.pieces[target];
         value = piece.prog - after.pieces[target].prog + piece.prog / 2 + saved();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BALANCE, CHARACTERS, SKILLS } from '@ccn/content';
+import { BALANCE, CHARACTERS, ITEMS, SKILLS } from '@ccn/content';
 import { apply, createMatch, movesFor, RULE_PRESETS, skillOption, type MatchState, type Seat } from '../src';
 
 function setRoll(s: MatchState, seat: Seat, d: number) {
@@ -192,5 +192,14 @@ describe('V2: không cộng dồn kỹ năng và vật phẩm cùng loại', () 
     s = apply(s, { type: 'use_skill', target: 0 }).state;
     expect(s.turn.used).toContain('shield');
     expect(() => apply(s, { type: 'use_item', slot: 0, target: 1 })).toThrow();
+  });
+});
+
+describe('Bùa theo V2', () => {
+  it('Bùa Rễ Cuốn tự tan sau 3 vòng và Bùa Hất Lùi có tầm như kỹ năng gốc', () => {
+    const trap = ITEMS['item.phu_re_cuon'].effects[0] as any;
+    const push = ITEMS['item.phu_hat_lui'].effects[0] as any;
+    expect(trap.lifetimeRounds).toBe(3);
+    expect(push.range).toBe((SKILLS['skill.hat_lui'].effects[0] as any).range);
   });
 });

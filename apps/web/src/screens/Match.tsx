@@ -341,7 +341,7 @@ function ActionBar() {
   return (
     <div className="actionbar">
       {skill && (
-        <button className={`btn skill ${targeting === 'skill' ? 'on' : ''}`} title={`${skill.description} (phím K)`} onClick={toggleSkill}>
+        <button className={`btn skill ${targeting === 'skill' ? 'on' : 'ready'}`} title={`${skill.description} (phím K)`} onClick={toggleSkill}>
           <Icon from={THEME.assets.skillIcons} name={skill.presentation.icon} fallback={skill.presentation.fallback} /> {targeting === 'skill' ? 'Hủy chọn' : skill.name}
         </button>
       )}
@@ -354,7 +354,7 @@ function ActionBar() {
         </div>
       )}
       {cooling && (
-        <button className="btn skill" disabled title={`${cooling.description} ${lacking ? `Cần ${cooling.activation.energyCost} năng lượng (đang có ${energy}).` : `Dùng lại sau ${turn!.cooldowns[turn!.seat]} lượt.`}`}>
+        <button className="btn skill cooling" style={lacking ? undefined : ({ ['--cd' as any]: Math.min(1, turn!.cooldowns[turn!.seat] / Math.max(1, cooling.activation.cooldownTurns)) } as React.CSSProperties)} aria-label={`${cooling.name}, hồi chiêu còn ${turn!.cooldowns[turn!.seat]} lượt`} disabled title={`${cooling.description} ${lacking ? `Cần ${cooling.activation.energyCost} năng lượng (đang có ${energy}).` : `Dùng lại sau ${turn!.cooldowns[turn!.seat]} lượt.`}`}>
           <Icon from={THEME.assets.skillIcons} name={cooling.presentation.icon} fallback={cooling.presentation.fallback} /> {cooling.name} · {lacking ? `thiếu năng lượng (${energy}/${cooling.activation.energyCost})` : `chờ ${turn!.cooldowns[turn!.seat]} lượt`}
         </button>
       )}

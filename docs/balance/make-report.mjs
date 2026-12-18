@@ -7,13 +7,20 @@ const runs = [
   ['2 người, 1 xúc xắc, không vật phẩm', 'v2-2p.json'], ['3 người, 1 xúc xắc, không vật phẩm', 'v2-3p.json'],
   ['4 người, 1 xúc xắc, không vật phẩm', 'v2-4p.json'], ['4 người, 2 xúc xắc, không vật phẩm', 'v2-4p-2dice.json'],
   ['4 người, 1 xúc xắc, có vật phẩm', 'v2-4p-items.json'], ['2 người, bot dễ', 'v2-2p-easy.json'], ['2 người, bot khó', 'v2-2p-hard.json'],
-  ['2 người, Phong hồi chiêu 5 (đề xuất V2.1)', 'v21-2p-phong5.json'], ['4 người, Phong hồi chiêu 5 (đề xuất V2.1)', 'v21-4p-phong5.json'],
+  ['4 người, thử nghiệm điểm kìm hãm cho Băng và Lôi (1500 trận; sau đó chỉ giữ cho Băng)', 'v2-4p-botdeny-1500.json'], ['2 người, Phong hồi chiêu 5 (đề xuất V2.1)', 'v21-2p-phong5.json'], ['4 người, Phong hồi chiêu 5 (đề xuất V2.1)', 'v21-4p-phong5.json'],
 ];
 let out = `# Báo cáo cân bằng V2\n\nSố liệu do \`packages/engine/test/sim-v2.ts\` sinh ra từ **engine thật** (bot cấp "vừa" trừ khi ghi khác), seed cố định, 8 nhân vật chia đều (mỗi cặp hai trận dùng đủ cả 8), ghế xáo đều, người đi đầu do engine bốc. Khoảng tin cậy 95% theo Wilson. Đây là kết quả của **bot**, không phải của người; bot không hiểu chiến thuật sâu nên chỉ dùng làm chỉ báo, không làm bằng chứng cuối cùng.\n\n`;
 for (const [title, file] of runs) {
   const r = load(file); if (!r) continue;
   out += `## ${title}\n\n${r.config.played} trận (${r.config.seconds}s), trung bình ${r.avgTurns.toFixed(0)} lượt/trận, người đi đầu thắng ${pct(r.startSeatWinRate)} (lý tưởng ${pct(r.ideal)}). Bẫy đặt/kích hoạt: ${r.events.traps}/${r.events.trapHits}; khiên dựng/hết: ${r.events.shields}/${r.events.shieldEnded}; đóng băng: ${r.events.slept}; đổi chỗ: ${r.events.swaps}; đẩy lùi: ${r.events.pushes}.\n\n| Nhân vật | Thắng | KTC 95% | Hạng TB | Dùng KN/trận | Đá/trận | Bị đá/trận | Mẫu |\n|---|---:|---|---:|---:|---:|---:|---:|\n`;
   for (const c of Object.values(r.characters)) out += `| ${c.name} | ${pct(c.winRate)} | ${pct(c.ci95[0])}–${pct(c.ci95[1])} | ${c.avgPlace.toFixed(2)} | ${c.skillUsesPerGame.toFixed(1)} | ${c.captures.toFixed(1)} | ${c.captured.toFixed(1)} | ${c.games} |\n`;
+  out += '\n';
+}
+// Chỉ số kỹ năng: cửa sổ 8 hành động của chủ kỹ năng sau khi dùng, so với cửa sổ nền (lúc không dùng kỹ năng)
+for (const [title, file] of [['4 người (bot vừa, Hỏa hồi chiêu 4)', 'v22-4p.json'], ['2 người (bot vừa, Hỏa hồi chiêu 4)', 'v22-2p.json']]) {
+  const r = load(file); if (!r) continue;
+  out += `## Hiệu quả kỹ năng và khống chế — ${title}\n\n${r.config.played} trận. "Tỉ lệ thành công" = tỉ lệ cửa sổ có đá được quân; "Δ lợi thế" = thay đổi (tiến độ mình − trung bình đối thủ) trong cửa sổ; cột "nền" là cùng phép đo ở lúc không dùng kỹ năng. Khống chế = số lượt ngủ gây ra / phải chịu mỗi trận.\n\n| Nhân vật | Thành công (kỹ năng) | Thành công (nền) | Δ lợi thế (kỹ năng) | Δ lợi thế (nền) | Khống chế gây | Khống chế chịu |\n|---|---|---|---|---|---|---|\n`;
+  for (const c of Object.values(r.characters)) { const k = c.windows.skill, b = c.windows.base; out += `| ${c.name} | ${pct(k.capt / Math.max(1, k.n))} | ${pct(b.capt / Math.max(1, b.n))} | ${(k.advSum / Math.max(1, k.n)).toFixed(1)} | ${(b.advSum / Math.max(1, b.n)).toFixed(1)} | ${c.cc.appliedPerGame.toFixed(2)} | ${c.cc.takenPerGame.toFixed(2)} |\n`; }
   out += '\n';
 }
 const m = load('v2-4p.json');

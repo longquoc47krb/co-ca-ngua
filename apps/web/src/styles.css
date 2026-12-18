@@ -507,3 +507,10 @@ label input, label select, label .row { margin-top: .25rem; }
 .cin-settings input[type=range] { flex: 1; min-width: 0; }
 
 @media (max-width: 600px) { .cin-type { left: 42%; padding-right: 12%; } .cin-portrait { width: 46vw; } .cin-band { height: 44%; top: 24%; } }
+
+/* kỹ năng: sẵn sàng thì phát sáng, đang hồi chiêu thì có vòng đếm ngược */
+.btn.skill.ready { box-shadow: 0 0 0 2px var(--gold-2), 0 0 14px 2px color-mix(in srgb, var(--gold-2) 70%, transparent); animation: skill-ready 1.6s ease-in-out infinite; }
+@keyframes skill-ready { 50% { box-shadow: 0 0 0 2px var(--gold-2), 0 0 24px 6px color-mix(in srgb, var(--gold-2) 85%, transparent); } }
+.btn.skill.cooling { position: relative; overflow: hidden; }
+.btn.skill.cooling::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: conic-gradient(from 0deg, rgba(0,0,0,.55) calc(var(--cd, 0) * 360deg), transparent 0); border-radius: inherit; }
+@media (prefers-reduced-motion: reduce) { .btn.skill.ready { animation: none; } }

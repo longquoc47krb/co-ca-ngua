@@ -92,6 +92,21 @@ Số liệu do `packages/engine/test/sim-v2.ts` sinh ra từ **engine thật** (
 | Thủy | 54.2% | 49.8%–58.5% | 1.46 | 4.2 | 6.6 | 4.7 | 500 |
 | Hỏa | 33.2% | 29.2%–37.4% | 1.67 | 1.3 | 3.7 | 5.2 | 500 |
 
+## 4 người, thử nghiệm điểm kìm hãm cho Băng và Lôi (1500 trận; sau đó chỉ giữ cho Băng)
+
+1500 trận (143s), trung bình 1149 lượt/trận, người đi đầu thắng 23.6% (lý tưởng 25.0%). Bẫy đặt/kích hoạt: 32161/7643; khiên dựng/hết: 19138/18820; đóng băng: 25506; đổi chỗ: 8918; đẩy lùi: 23919.
+
+| Nhân vật | Thắng | KTC 95% | Hạng TB | Dùng KN/trận | Đá/trận | Bị đá/trận | Mẫu |
+|---|---:|---|---:|---:|---:|---:|---:|
+| Phong | 66.5% | 63.1%–69.8% | 1.46 | 23.6 | 45.1 | 28.9 | 750 |
+| Thạch | 26.9% | 23.9%–30.2% | 2.40 | 25.5 | 29.1 | 30.4 | 750 |
+| Vân | 21.6% | 18.8%–24.7% | 2.52 | 32.3 | 34.6 | 36.6 | 750 |
+| Lôi | 16.0% | 13.6%–18.8% | 2.74 | 31.9 | 32.3 | 37.6 | 750 |
+| Mộc | 14.1% | 11.8%–16.8% | 2.79 | 42.9 | 30.7 | 35.4 | 750 |
+| Băng | 20.0% | 17.3%–23.0% | 2.63 | 34.0 | 32.8 | 36.1 | 750 |
+| Thủy | 19.5% | 16.8%–22.5% | 2.62 | 13.8 | 42.3 | 35.2 | 750 |
+| Hỏa | 15.3% | 12.9%–18.1% | 2.83 | 11.9 | 29.3 | 36.1 | 750 |
+
 ## 2 người, Phong hồi chiêu 5 (đề xuất V2.1)
 
 4000 trận (199s), trung bình 227 lượt/trận, người đi đầu thắng 51.6% (lý tưởng 50.0%). Bẫy đặt/kích hoạt: 11891/2351; khiên dựng/hết: 6783/6604; đóng băng: 4603; đổi chỗ: 1605; đẩy lùi: 9488.
@@ -121,6 +136,36 @@ Số liệu do `packages/engine/test/sim-v2.ts` sinh ra từ **engine thật** (
 | Băng | 20.6% | 18.6%–22.7% | 2.67 | 17.6 | 32.7 | 37.3 | 1500 |
 | Thủy | 19.7% | 17.8%–21.8% | 2.59 | 13.9 | 43.3 | 35.0 | 1500 |
 | Hỏa | 17.7% | 15.8%–19.7% | 2.77 | 10.4 | 29.6 | 35.5 | 1500 |
+
+## Hiệu quả kỹ năng và khống chế — 4 người (bot vừa, Hỏa hồi chiêu 4)
+
+3000 trận. "Tỉ lệ thành công" = tỉ lệ cửa sổ có đá được quân; "Δ lợi thế" = thay đổi (tiến độ mình − trung bình đối thủ) trong cửa sổ; cột "nền" là cùng phép đo ở lúc không dùng kỹ năng. Khống chế = số lượt ngủ gây ra / phải chịu mỗi trận.
+
+| Nhân vật | Thành công (kỹ năng) | Thành công (nền) | Δ lợi thế (kỹ năng) | Δ lợi thế (nền) | Khống chế gây | Khống chế chịu |
+|---|---|---|---|---|---|---|
+| Phong | 83.8% | 52.3% | 46.8 | 25.2 | 0.00 | 4.69 |
+| Thạch | 33.8% | 36.5% | 12.4 | 14.2 | 0.00 | 4.39 |
+| Vân | 32.6% | 39.7% | 6.2 | 10.3 | 0.00 | 4.89 |
+| Lôi | 33.8% | 36.7% | 9.8 | 9.5 | 0.00 | 5.12 |
+| Mộc | 32.8% | 35.5% | -0.3 | 8.0 | 0.00 | 4.90 |
+| Băng | 30.5% | 36.7% | 0.8 | 10.2 | 33.90 | 0.00 |
+| Thủy | 80.8% | 45.1% | 11.7 | 10.1 | 0.00 | 5.21 |
+| Hỏa | 43.2% | 36.1% | 4.8 | 8.1 | 0.00 | 4.69 |
+
+## Hiệu quả kỹ năng và khống chế — 2 người (bot vừa, Hỏa hồi chiêu 4)
+
+2000 trận. "Tỉ lệ thành công" = tỉ lệ cửa sổ có đá được quân; "Δ lợi thế" = thay đổi (tiến độ mình − trung bình đối thủ) trong cửa sổ; cột "nền" là cùng phép đo ở lúc không dùng kỹ năng. Khống chế = số lượt ngủ gây ra / phải chịu mỗi trận.
+
+| Nhân vật | Thành công (kỹ năng) | Thành công (nền) | Δ lợi thế (kỹ năng) | Δ lợi thế (nền) | Khống chế gây | Khống chế chịu |
+|---|---|---|---|---|---|---|
+| Phong | 55.9% | 25.9% | 72.7 | 48.3 | 0.00 | 1.06 |
+| Thạch | 16.6% | 17.3% | 6.8 | 20.8 | 0.00 | 1.30 |
+| Vân | 15.8% | 21.2% | 3.1 | 15.4 | 0.00 | 1.28 |
+| Lôi | 21.5% | 20.9% | 18.6 | 16.5 | 0.00 | 1.24 |
+| Mộc | 17.5% | 18.6% | -16.6 | -3.4 | 0.00 | 1.01 |
+| Băng | 19.4% | 19.1% | -6.9 | 10.2 | 8.29 | 0.00 |
+| Thủy | 56.8% | 25.5% | 14.4 | 31.9 | 0.00 | 1.17 |
+| Hỏa | 28.4% | 18.6% | -10.1 | -18.0 | 0.00 | 1.22 |
 
 ## Ma trận đối đầu (4 người, 1 xúc xắc)
 
@@ -168,7 +213,7 @@ c08 Hỏa    trung bình 35.8% | gặp người không kỹ năng 48.0%
 
 ## Phân tích và đề xuất
 
-> Lưu ý phương pháp: mọi số liệu dùng bot (không phải người chơi thật) và **Hỏa hồi chiêu 6**. Chủ dự án đã hạ Hỏa xuống 4 sau khi chạy mô phỏng; tác động của mức 4 **chưa được đo**.
+> Lưu ý phương pháp: số liệu dùng bot, không phải người chơi thật. Các lần chạy `v2-*` dùng Hỏa hồi chiêu 6; các lần `v22-*` (3000 trận 4 người, 2000 trận 2 người) dùng Hỏa hồi chiêu 4 theo Chủ dự án.
 
 ### Kết quả chính
 
@@ -194,3 +239,13 @@ c08 Hỏa    trung bình 35.8% | gặp người không kỹ năng 48.0%
 - Chưa có ô an toàn trên bản đồ nên luật miễn nhiễm ô an toàn chưa được thử.
 - Không tự động chỉnh theo tỉ lệ thắng; mọi thay đổi V2.1 cần duyệt và chạy lại ≥10.000 trận.
 - Lần chạy 4 người có vật phẩm (3000 trận) bị dừng vì quá chậm; báo cáo này **không** có số liệu có vật phẩm.
+
+### Bổ sung sau lần chạy v22 (Hỏa hồi chiêu 4, có chỉ số kỹ năng)
+
+- **Hạ hồi chiêu Hỏa 6 → 4 không cải thiện tỉ lệ thắng**: 4 người 15,6% → 15,1% (CI chồng nhau), 2 người 36,1% → 32,8%. Hỏa vẫn chỉ dùng khoảng 12 lần/trận (4 người). Vấn đề của Hỏa nằm ở giá trị hoán vị với tầm 6, không phải hồi chiêu; xem đề xuất tầm 6 → 8.
+- **Phong**: cửa sổ sau khi dùng kỹ năng đá được quân ở 83,8% so với 52,3% ở cửa sổ nền, lợi thế tiến độ +46,8 so với +25,2. Kỹ năng ±1 gần như đảm bảo một nước tốt; đây là nguyên nhân chính của tỉ lệ thắng 65%.
+- **Thủy**: đá được quân 80,8% so với 45,1% nền, nhưng chỉ dùng khoảng 14 lần/trận và vẫn chỉ thắng 18,1%: kỹ năng mạnh khi dùng nhưng bot ít có dịp dùng (kích hoạt hậu tung, cần quân địch sát phía sau).
+- **Mộc, Băng, Vân, Thạch**: tỉ lệ đá được quân sau khi dùng kỹ năng thấp hơn mức nền (Mộc 32,8% so với 35,5%; Băng 30,5% so với 36,7%) và Δ lợi thế thấp hơn nền. Nghĩa là lúc bot dùng, kỹ năng không giúp hơn chơi bình thường — hoặc vì giá trị của chúng không nằm ở việc đá quân (phòng thủ, kiểm soát), hoặc vì bot dùng chưa đúng lúc. Phép đo này chưa phân biệt được hai khả năng đó.
+- **Khống chế**: Băng gây khoảng 34 lượt ngủ/trận (1 lượt/lần dùng); mỗi nhân vật khác chịu 4,4–5,2 lượt ngủ/trận. Không có nhân vật nào chịu khống chế lệch bất thường; miễn nhiễm 2 lượt sau ngủ hoạt động (không có trường hợp khóa liên tục).
+- **Bot**: thêm điểm kìm hãm quân dẫn đầu của đối thủ cho Băng giúp Băng 17,6% → 20,0% ở lần thử 1500 trận (CI chồng nhau, chưa kết luận); thử tương tự cho Lôi không cải thiện (18,3% → 16,0%) nên chỉ giữ cho Băng. Kết quả v22 (Băng 18,4%) cho thấy tác động nhỏ, trong sai số.
+- **Bùa**: Bùa Rễ Cuốn nay tự tan sau 3 vòng (trước đây không hết hạn) và Bùa Hất Lùi có tầm 8 như kỹ năng gốc. Chưa mô phỏng riêng tác động.
