@@ -75,7 +75,15 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
     window.addEventListener('ccn:reset-camera', reset);
     // khung bàn đổi cỡ (xoay máy, thu cửa sổ) thì đặt lại góc nhìn để vẫn thấy đủ bốn góc
     let frame = 0;
-    const fit = new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(reset); });
+    // chỉ khi khung đổi đáng kể; chênh vài px (thanh địa chỉ, bàn phím) thì giữ nguyên góc nhìn
+    let fitted = [0, 0];
+    const fit = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      if (Math.abs(width - fitted[0]) < 24 && Math.abs(height - fitted[1]) < 24) return;
+      fitted = [width, height];
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(reset);
+    });
     fit.observe(ref.current!.parentElement!);
     const st = useGame.getState();
     b.setPieces(st.pieces, activeSeats);
@@ -167,8 +175,15 @@ function PlayerCard({ seat, mySeat, onOpen }: { seat: Seat; mySeat: Seat; onOpen
       </span>
       <span className="pinfo">
         <b>{info.name}</b>
-        <span className="dots" aria-hidden>{[0, 1, 2, 3].map((i) => <i key={i} className={i < home ? 'on' : ''} />)}</span>
-        {(away || bag > 0 || cooldown > 0) && <small>{[away, bag > 0 && `Túi ${bag}`, cooldown > 0 && `Chờ ${cooldown}`].filter(Boolean).join(' · ')}</small>}
+        {/* luôn đúng hai dòng để thẻ không đổi chiều cao khi đổi lượt */}
+        <span className="sub">
+          {away ? <small className="away">{away}</small> : (
+            <>
+              <span className="dots" aria-hidden>{[0, 1, 2, 3].map((i) => <i key={i} className={i < home ? 'on' : ''} />)}</span>
+              {(bag > 0 || cooldown > 0) && <small>{[bag > 0 && `Túi ${bag}`, cooldown > 0 && `Chờ ${cooldown}`].filter(Boolean).join(' · ')}</small>}
+            </>
+          )}
+        </span>
       </span>
       {secs !== null && <span className={`secs ${secs <= 5 ? 'low' : ''}`}>{secs}</span>}
       {emotes.map((e) => <span className="bubble" key={e.id}>{e.emoteId < 8 ? <Emote id={e.emoteId} /> : PHRASES[e.emoteId - 8]}</span>)}
