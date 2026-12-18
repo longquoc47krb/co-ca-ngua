@@ -42,5 +42,6 @@ export const sfx = {
   trap() { tone(200, 0.3, 'square', 0.08, 0, 80); },
   win() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.25, 'triangle', 0.13, i * 0.12)); },
   click() { tone(600, 0.05, 'sine', 0.06); },
+  select() { tone(520, 0.07, 'triangle', 0.08); tone(780, 0.1, 'triangle', 0.08, 0.06); },
   error() { tone(160, 0.15, 'square', 0.07); },
 };

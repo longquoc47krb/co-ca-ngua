@@ -243,7 +243,6 @@ function ActionBar() {
       : null;
   const toggleSkill = () => {
     if (!skill) return;
-    sfx.click();
     if (turn!.skill!.targets) useGame.setState({ targeting: targeting === 'skill' ? null : 'skill', firstTarget: null });
     else void castSkill();
   };
@@ -253,7 +252,6 @@ function ActionBar() {
   const toggleItem = (slot: number) => {
     const option = itemOption(slot);
     if (!option) return;
-    sfx.click();
     if (option.targets) useGame.setState({ targeting: targeting === slot ? null : slot, firstTarget: null });
     else void playItem(slot);
   };
@@ -292,7 +290,7 @@ function ActionBar() {
         <div className="dice-choice" role="group" aria-label="Chọn số để đi">
           {choices.map(({ die, label }) => (
             <button key={die} className={`btn die ${activeDie(turn!, dieChoice) === die ? 'on' : ''}`} disabled={!turn!.moves.some((m) => dieOf(m) === die)}
-              aria-pressed={activeDie(turn!, dieChoice) === die} onClick={() => { sfx.click(); useGame.setState({ dieChoice: die }); }}>{label}</button>
+              aria-pressed={activeDie(turn!, dieChoice) === die} onClick={() => useGame.setState({ dieChoice: die })}>{label}</button>
           ))}
         </div>
       )}
@@ -300,7 +298,7 @@ function ActionBar() {
         <>
           {faces.length > 0 && (
             <div className="dice-choice" role="group" aria-label="Chọn mặt xúc xắc">
-              {faces.map((f) => <button key={f} className="btn die" onClick={() => { sfx.click(); chooseTarget(f); }}>{f}</button>)}
+              {faces.map((f) => <button key={f} className="btn die" onClick={() => chooseTarget(f)}>{f}</button>)}
             </div>
           )}
           <div className="hint-pill">{prompt ?? `Chạm quân đang nhấp nhô để dùng ${targetName}`}</div>

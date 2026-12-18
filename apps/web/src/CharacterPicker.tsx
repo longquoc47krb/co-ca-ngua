@@ -10,8 +10,8 @@ export function CharacterPicker({ value, allowRandom, onConfirm, onClose }: { va
   const skill = character ? SKILLS[character.skill] : null;
   return (
     <Modal title={onConfirm ? 'Chọn nhân vật' : 'Nhân vật'} onClose={onClose} className="sheet">
-      <div className="preview char-preview">{character ? <Portrait id={character.id} size={180} /> : <span className="random big">?</span>}</div>
-      <div className="info-card" aria-live="polite">
+      <div className="preview char-preview" key={picked || 'random'}>{character ? <Portrait id={character.id} size={180} /> : <span className="random big">?</span>}</div>
+      <div className="info-card" aria-live="polite" key={`i-${picked || 'random'}`}>
         <h3>{character?.name ?? 'Ngẫu nhiên'}</h3>
         {skill && <span className="skill-chip"><Icon from={THEME.assets.skillIcons} name={skill.presentation.icon} fallback="" /> {skill.name}</span>}
         <p>{skill?.description ?? 'Vào trận mới biết mình là ai.'}</p>

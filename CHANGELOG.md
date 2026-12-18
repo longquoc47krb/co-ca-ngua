@@ -1,6 +1,11 @@
 # Changelog
 
 ## [Unreleased]
+### Chuyển động
+- Nút nảy dẻo khi rê, nhấn và thả; hộp thoại trượt lên có độ nảy; ô nhân vật nhô lên, viền sáng nhấp nháy, dấu chọn bật ra, chân dung và thẻ thông tin hiện lại mỗi lần chọn. Tắt khi máy bật “giảm chuyển động”.
+- Tiếng bấm chung cho mọi nút, tiếng riêng khi chọn nhân vật hoặc áo (`apps/web/src/feedback.ts`), theo công tắc âm thanh có sẵn.
+### Máy chủ
+- Rate limit: giới hạn theo IP cho mọi API (300 lần/phút) và kết nối socket (30/phút); giới hạn theo người dùng cho từng sự kiện socket (tạo phòng, vào phòng, hành động trong trận...). Bộ đếm tự dọn khóa cũ, sửa luôn chỗ bộ đếm đăng nhập cũ phình bộ nhớ.
 ### Hiệu ứng
 - 18 spritesheet hiệu ứng của Codex thay hiệu ứng vẽ bằng code cho kỹ năng, vật phẩm, đá quân và sập bẫy; thiếu ảnh thì vẫn vẽ bằng code.
 ### Giao diện mới
