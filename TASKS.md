@@ -102,7 +102,7 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 | ID | P | Task | Phụ thuộc | Status |
 |---|---|---|---|---|
 | T504 | P1 | PostgreSQL (Supabase) sau lớp `Store`; đã thử trên Supabase thật: tạo bảng, ghi, restart đọc lại, RLS chặn khóa anon | — | DONE |
-| T505 | P1 | Khôi phục trận sau restart | T504 | TODO |
+| T505 | P1 | Khôi phục trận sau restart: lưu seed + hành động của trận đang chơi, dựng lại bằng phát lại. Test với pg-mem; chưa thử trên Supabase thật | T504 | DONE |
 | T506 | P1 | Rate limit | — | DONE |
 | T507 | P2 | Log và metrics | — | TODO |
 | T508 | P2 | Docker, triển khai, sao lưu | T504, D5 | BLOCKED |

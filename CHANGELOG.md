@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+### Khôi phục trận
+- Server khởi động lại thì các trận đang chơi được dựng lại từ seed và danh sách hành động (bảng `live_matches`, ghi trễ ≤ 0,4 giây). Người chơi nối lại vào đúng phòng và trận; có 10 giây trước khi máy đi thay. Trận của engine phiên bản khác bị bỏ. Tắt server bằng SIGTERM giữ trận; hủy phòng hoặc kết thúc trận thì xóa.
 ### Tài liệu API
 - Swagger UI tại `/docs` (spec JSON ở `/docs/json`) cho toàn bộ API HTTP, viết trong `apps/server/src/openapi.ts`; test báo lỗi nếu route và spec lệch nhau. Tắt bằng `CCN_DOCS=0`. Phòng và trận chạy qua Socket.IO nên chỉ được nhắc tên sự kiện.
 ### Triển khai

@@ -2,8 +2,8 @@ import { randomInt, randomUUID } from 'node:crypto';
 import type { RoomSettings, RoomStatus, RoomView } from '@ccn/protocol';
 import { CHARACTERS, ENGINE_VERSION, RULE_PRESETS, THEMES, contentHash, findOutfit, ruleConfig, type BotLevel, type RulePreset, type Seat } from '@ccn/engine';
 import { config } from './config.js';
-import { MatchRuntime, type Emitter, type MatchResult, type MatchSeat } from './match.js';
-import type { Store } from './store.js';
+import { MatchRuntime, type Emitter, type MatchResult, type MatchSeat, type RestoreData } from './match.js';
+import type { LiveMatchRow, Store } from './store.js';
 
 export interface Player { userId: string; pid: string; name: string }
 export type { RoomSettings, RoomStatus };
@@ -37,6 +37,20 @@ export interface Room {
   rematch: Set<string>;
   createdAt: number;
 }
+
+/** Dữ liệu lưu cho một trận đang chơi (T505). Đổi hình dạng thì tăng `v`. */
+interface LiveData {
+  v: 1;
+  engineVersion: number;
+  contentHash: string;
+  room: { id: string; inviteCode: string; name: string; hostUserId: string; settings: RoomSettings; createdAt: number };
+  slots: (Slot | null)[];
+  seats: Omit<MatchSeat, 'lastResult'>[];
+  restore: RestoreData;
+}
+
+/** Người chơi có bao lâu để nối lại sau khi server khởi động lại, trước khi máy đi thay (ms) */
+const RESTORE_GRACE_MS = 10_000;
 
 export class LobbyError extends Error {
   constructor(public code: string, message: string) { super(message); }
@@ -190,9 +204,11 @@ export class Lobby {
     this.push(room);
   }
 
-  destroy(room: Room) {
+  /** `keepLive`: tắt server có chủ đích, giữ trận đang chơi trong nơi lưu để khôi phục lần khởi động sau */
+  destroy(room: Room, keepLive = false) {
     if (room.readyTimer) clearTimeout(room.readyTimer);
     if (room.closedTimer) clearTimeout(room.closedTimer);
+    if (room.match && !keepLive && !room.match.ended) this.store.dropLive(room.match.id);
     room.match?.destroy();
     for (const s of room.slots) if (s?.userId) { this.userRoom.delete(s.userId); this.hooks.leaveSocketRoom(s.userId, room.id); }
     this.rooms.delete(room.id);
@@ -342,17 +358,77 @@ export class Lobby {
     }));
     room.status = 'PLAYING';
     room.rematch.clear();
-    const match = new MatchRuntime(
-      randomUUID(), room.id, seats, room.settings.rulePreset, room.settings.stopOnFirstWinner,
-      { toRoom: this.hooks.toRoom, toUser: (userId, event, payload) => this.hooks.toUser(userId, event, payload) },
-      (r) => this.onMatchEnd(room, r), room.settings.mapId, room.settings.items, room.settings.dice,
-    );
-    room.match = match;
+    const match = this.buildMatch(room, randomUUID(), seats);
     this.push(room);
     match.start();
   }
 
+  private buildMatch(room: Room, id: string, seats: MatchSeat[], restore?: RestoreData): MatchRuntime {
+    const match = new MatchRuntime(
+      id, room.id, seats, room.settings.rulePreset, room.settings.stopOnFirstWinner,
+      { toRoom: this.hooks.toRoom, toUser: (userId, event, payload) => this.hooks.toUser(userId, event, payload) },
+      (r) => this.onMatchEnd(room, r), room.settings.mapId, room.settings.items, room.settings.dice,
+      () => this.store.markLive(id), restore,
+    );
+    room.match = match;
+    this.store.trackLive(id, room.id, () => this.liveData(room));
+    return match;
+  }
+
+  private liveData(room: Room): LiveData {
+    const m = room.match!;
+    return {
+      v: 1,
+      engineVersion: ENGINE_VERSION,
+      contentHash: contentHash(m.state.mapId, Object.values(m.state.characters), m.state.itemsOn),
+      room: { id: room.id, inviteCode: room.inviteCode, name: room.name, hostUserId: room.hostUserId, settings: room.settings, createdAt: room.createdAt },
+      slots: room.slots,
+      seats: m.seats.map(({ lastResult: _r, ...s }) => s),
+      restore: { seed: m.seed, botSeed: m.botSeed, actions: m.actions, limitLeftMs: m.limitLeftMs() },
+    };
+  }
+
+  /** Dựng lại các trận dở dang đã lưu. Gọi một lần lúc khởi động, trước khi nhận kết nối. */
+  restoreLive(): { restored: number; dropped: number } {
+    let restored = 0, dropped = 0;
+    for (const row of this.store.liveRows()) {
+      try {
+        if (this.restoreOne(row)) restored++; else { this.store.dropLive(row.matchId); dropped++; }
+      } catch (e) {
+        console.error(`[lobby] không khôi phục được trận ${row.matchId}:`, (e as Error).message);
+        this.store.dropLive(row.matchId); dropped++;
+      }
+    }
+    return { restored, dropped };
+  }
+
+  private restoreOne(row: LiveMatchRow): boolean {
+    const d = row.data as LiveData;
+    if (d?.v !== 1 || d.engineVersion !== ENGINE_VERSION) return false; // luật đã đổi: phát lại sẽ lệch
+    const now = Date.now();
+    const slots = d.slots.map((s) => (s ? { ...s, ready: false, online: s.kind === 'bot', offlineSince: s.kind === 'bot' ? undefined : now } : null));
+    const humans = slots.filter((s) => s?.kind === 'human');
+    if (humans.length === 0 || humans.some((s) => !this.store.getUser(s!.userId!))) return false;
+    const room: Room = { ...d.room, slots, status: 'PLAYING', rematch: new Set(), createdAt: d.room.createdAt };
+    const seats: MatchSeat[] = d.seats.map((s) => ({
+      ...s, timeouts: 0, lastSeq: 0,
+      status: s.kind === 'bot' ? 'bot' : 'offline',
+      graceUntil: s.kind === 'bot' ? undefined : now + config.graceSec * 1000,
+    }));
+    const match = this.buildMatch(room, row.matchId, seats, d.restore);
+    if (contentHash(match.state.mapId, Object.values(match.state.characters), match.state.itemsOn) !== d.contentHash || match.ended) {
+      match.destroy();
+      return false;
+    }
+    this.rooms.set(room.id, room);
+    this.byCode.set(room.inviteCode, room.id);
+    for (const s of humans) this.userRoom.set(s!.userId!, room.id);
+    match.restart(RESTORE_GRACE_MS);
+    return true;
+  }
+
   private onMatchEnd(room: Room, r: MatchResult) {
+    this.store.dropLive(r.matchId);
     room.status = 'CLOSED';
     for (const s of room.slots) if (s) s.ready = false;
     const players = r.seats.map((s) => ({ seat: s.seat, userId: s.userId, name: s.name, bot: s.kind === 'bot' }));
@@ -446,6 +522,6 @@ export class Lobby {
 
   shutdown() {
     clearInterval(this.sweeper);
-    for (const r of this.rooms.values()) this.destroy(r);
+    for (const r of this.rooms.values()) this.destroy(r, true);
   }
 }

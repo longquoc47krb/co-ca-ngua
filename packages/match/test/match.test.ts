@@ -122,3 +122,54 @@ describe('thông tin ẩn', () => {
   });
 });
 
+describe('MatchController: khôi phục (T505)', () => {
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('dựng lại từ seed và hành động ra đúng trạng thái, rồi chơi tiếp đến hết', async () => {
+    let progress = 0;
+    const a = make([seat(0, 'bot'), seat(2, 'bot')], { onProgress: () => { progress++; } });
+    a.m.start();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(a.m.actions.length).toBeGreaterThan(20);
+    expect(progress).toBe(a.m.actions.length);
+    a.m.destroy();
+
+    const saved = JSON.parse(JSON.stringify({ actions: a.m.actions, limitLeftMs: a.m.limitLeftMs() }));
+    const b = make([seat(0, 'bot'), seat(2, 'bot')], { restore: saved, botSeed: a.m.botSeed });
+    expect(b.m.state).toEqual(a.m.state);
+    expect(b.m.actions).toEqual(a.m.actions);
+    expect(b.m.log.length).toBe(a.m.log.length);
+    b.m.restart();
+    await vi.runAllTimersAsync();
+    expect(b.result()!.state.status).toBe('finished');
+    // phần đầu của bản ghi cuối cùng khớp với phần đã lưu
+    expect(b.result()!.actions.slice(0, saved.actions.length)).toEqual(saved.actions);
+  });
+
+  it('nhớ phần thời gian trận còn lại', async () => {
+    const a = make([seat(0, 'human'), seat(2, 'human')], { timeLimit: true });
+    a.m.start();
+    await vi.advanceTimersByTimeAsync(100_000);
+    const left = a.m.limitLeftMs()!;
+    expect(left).toBeGreaterThan(799_000);
+    expect(left).toBeLessThan(800_001);
+    a.m.destroy();
+    const b = make([seat(0, 'human'), seat(2, 'human')], { timeLimit: true, restore: { actions: [], limitLeftMs: left } });
+    expect(b.m.limitLeftMs()).toBeLessThanOrEqual(left);
+    await vi.advanceTimersByTimeAsync(left + 1_000);
+    expect(b.result()!.reason).toBeDefined();
+  });
+
+  it('bản ghi của trận đã xong thì không chạy lại', async () => {
+    const a = make([seat(0, 'bot'), seat(2, 'bot')]);
+    a.m.start();
+    await vi.runAllTimersAsync();
+    const r = a.result()!;
+    const b = make([seat(0, 'bot'), seat(2, 'bot')], { restore: { actions: r.actions }, botSeed: a.m.botSeed });
+    expect(b.m.ended).toBe(true);
+    b.m.restart();
+    await vi.runAllTimersAsync();
+    expect(b.result()).toBeNull();
+  });
+});

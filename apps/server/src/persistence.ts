@@ -2,10 +2,10 @@ import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import pg from 'pg';
 import { config } from './config.js';
-import type { DbShape, HistoryRow, SessionRow, UserRow } from './store.js';
+import type { DbShape, HistoryRow, LiveMatchRow, SessionRow, UserRow } from './store.js';
 
 /** Một lô thay đổi chưa ghi. */
-export interface Batch { users: UserRow[]; sessions: SessionRow[]; history: HistoryRow[] }
+export interface Batch { users: UserRow[]; sessions: SessionRow[]; history: HistoryRow[]; live: LiveMatchRow[]; dropLive: string[] }
 
 /** Nơi cất dữ liệu bền. `Store` giữ bản sao trong RAM và chỉ gọi `save` theo lô. */
 export interface Persistence {
@@ -17,23 +17,27 @@ export interface Persistence {
 export const HISTORY_CACHE = 2000;
 
 export class MemoryPersistence implements Persistence {
-  async load(): Promise<DbShape> { return { users: {}, sessions: {}, history: [] }; }
+  async load(): Promise<DbShape> { return { users: {}, sessions: {}, history: [], live: {} }; }
   async save() {}
   async close() {}
 }
 
 export class JsonPersistence implements Persistence {
   private file = join(config.dataDir, 'db.json');
-  private snapshot: DbShape = { users: {}, sessions: {}, history: [] };
+  private snapshot: DbShape = { users: {}, sessions: {}, history: [], live: {} };
   async load(): Promise<DbShape> {
     if (existsSync(this.file)) {
       try { this.snapshot = JSON.parse(readFileSync(this.file, 'utf8')); } catch { /* bỏ qua tệp hỏng */ }
     }
+    this.snapshot.live ??= {};
     return this.snapshot;
   }
   async save(b: Batch) {
     for (const u of b.users) this.snapshot.users[u.id] = u;
     for (const s of b.sessions) this.snapshot.sessions[s.id] = s;
+    this.snapshot.live ??= {};
+    for (const l of b.live) this.snapshot.live[l.matchId] = l;
+    for (const id of b.dropLive) delete this.snapshot.live[id];
     for (const h of b.history) if (!this.snapshot.history.some((x) => x.matchId === h.matchId)) this.snapshot.history.push(h);
     if (this.snapshot.history.length > HISTORY_CACHE) this.snapshot.history.splice(0, this.snapshot.history.length - HISTORY_CACHE);
     const tmp = this.file + '.tmp';
@@ -76,6 +80,12 @@ create table if not exists history (
   data jsonb not null
 );
 create index if not exists history_ended_idx on history(ended_at);
+create table if not exists live_matches (
+  match_id text primary key,
+  room_id text not null,
+  updated_at bigint not null,
+  data jsonb not null
+);
 `;
 
 /** Supabase bật PostgREST cho schema public; khóa RLS để khóa anon/authenticated không đọc được. Server nối bằng vai trò chủ nên không bị chặn. */
@@ -83,6 +93,7 @@ const LOCKDOWN = `
 alter table users enable row level security;
 alter table sessions enable row level security;
 alter table history enable row level security;
+alter table live_matches enable row level security;
 `;
 
 const isLocal = (url: string) => /@(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/.test(url);
@@ -107,7 +118,7 @@ export class PgPersistence implements Persistence {
   }
 
   async load(): Promise<DbShape> {
-    const db: DbShape = { users: {}, sessions: {}, history: [] };
+    const db: DbShape = { users: {}, sessions: {}, history: [], live: {} };
     for (const r of (await this.pool.query('select * from users')).rows) {
       db.users[r.id] = {
         id: r.id, publicId: r.public_id, displayName: r.display_name, recoveryKey: r.recovery_key, recoveryLast4: r.recovery_last4,
@@ -123,6 +134,9 @@ export class PgPersistence implements Persistence {
     }
     const hist = await this.pool.query('select data from history order by ended_at desc limit $1', [HISTORY_CACHE]);
     db.history = hist.rows.map((r) => r.data as HistoryRow).reverse();
+    for (const r of (await this.pool.query('select * from live_matches')).rows) {
+      db.live![r.match_id] = { matchId: r.match_id, roomId: r.room_id, updatedAt: Number(r.updated_at), data: r.data };
+    }
     return db;
   }
 
@@ -149,6 +163,14 @@ export class PgPersistence implements Persistence {
       for (const h of b.history) {
         await c.query('insert into history (match_id, ended_at, data) values ($1,$2,$3) on conflict (match_id) do nothing', [h.matchId, h.endedAt, JSON.stringify(h)]);
       }
+      for (const l of b.live) {
+        await c.query(
+          `insert into live_matches (match_id, room_id, updated_at, data) values ($1,$2,$3,$4)
+           on conflict (match_id) do update set updated_at=$3, data=$4`,
+          [l.matchId, l.roomId, l.updatedAt, JSON.stringify(l.data)],
+        );
+      }
+      for (const id of b.dropLive) await c.query('delete from live_matches where match_id = $1', [id]);
       await c.query('commit');
     } catch (e) {
       await c.query('rollback').catch(() => {});

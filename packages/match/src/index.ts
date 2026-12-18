@@ -72,6 +72,10 @@ export interface MatchOptions {
   timeLimit?: boolean;
   /** thay bộ chọn hành động của bot (vd chạy trong Web Worker) */
   chooseBotAction?: (state: MatchState, level: BotLevel) => Promise<Action>;
+  /** gọi sau mỗi hành động đã áp dụng (host dùng để lưu trận đang chơi) */
+  onProgress?: () => void;
+  /** dựng lại trận đang dở: phát lại các hành động từ seed; sau đó gọi `restart()` thay cho `start()` */
+  restore?: { actions: { seat: Seat | null; action: Action }[]; limitLeftMs?: number };
 }
 
 const ERROR_TEXT: Record<string, string> = {
@@ -121,10 +125,35 @@ export class MatchController {
       items: opts.items,
     });
     this.botRng = makeRng(opts.botSeed);
-    if (cfg.maxMatchSeconds && (opts.timeLimit ?? true)) {
-      this.limitLeft = cfg.maxMatchSeconds * 1000;
-      this.startLimit();
+    if (opts.restore) {
+      for (const { seat, action } of opts.restore.actions) {
+        const res = apply(this.state, action);
+        this.state = res.state;
+        this.actions.push({ seat, action });
+        const fromSeq = this.state.eventSeq - res.events.length;
+        this.log.push(...res.events.map((e, i) => ({ ...e, seq: fromSeq + i + 1 })));
+      }
+      if (this.state.status === 'finished') this.ended = true;
     }
+    if (cfg.maxMatchSeconds && (opts.timeLimit ?? true)) {
+      this.limitLeft = opts.restore?.limitLeftMs ?? cfg.maxMatchSeconds * 1000;
+      if (!this.ended) this.startLimit();
+    }
+  }
+
+  get botSeed() { return this.opts.botSeed; }
+
+  /** thời gian còn lại của giới hạn trận (ms); null nếu luật không có giới hạn */
+  limitLeftMs(): number | null {
+    if (!this.state.config.maxMatchSeconds || !(this.opts.timeLimit ?? true)) return null;
+    return this.limitTimer ? Math.max(0, this.limitLeft - (Date.now() - this.limitSince)) : this.limitLeft;
+  }
+
+  /** Tiếp tục một trận vừa dựng lại. `graceMs` cho người chơi thời gian nối lại trước khi máy đi thay. */
+  restart(graceMs = 0) {
+    if (this.ended) return;
+    this.emitTurn();
+    this.schedule(this.delay(graceMs));
   }
 
   private startLimit() {
@@ -264,6 +293,7 @@ export class MatchController {
       const stamped: StampedEvent[] = res.events.map((e, i) => ({ ...e, seq: fromSeq + i + 1 }));
       this.log.push(...stamped);
       const version = this.state.version;
+      this.opts.onProgress?.();
       this.publish('game:events', (v) => ({ matchId: this.id, version, fromSeq, events: filterEvents(stamped, v) }));
       if (this.state.status === 'finished') { this.end(); return { ok: true, version: this.state.version }; }
       this.emitTurn();

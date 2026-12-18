@@ -141,9 +141,10 @@ Easy: ưu tiên theo loại nước. Medium: cùng khung ưu tiên của quân �
 |---|---|
 | `users` | publicId, displayName, recovery/password hash, stats |
 | `sessions` | refresh hash, thiết bị, thu hồi (chỉ nạp phiên chưa thu hồi) |
+| `live_matches` | trận đang chơi: seed, botSeed, hành động, ghế, phòng; xóa khi trận kết thúc hoặc phòng bị hủy |
 | `history` | một trận: `data` jsonb gồm seed, engineVersion, contentHash, ranking, người chơi, `actions`; RAM giữ 2000 trận gần nhất |
 
-Sửa một hàng xong phải gọi `touchUser(u)` / `touchSession(s)`; không gọi thì thay đổi chỉ nằm trong RAM. `[M5]` T505 (khôi phục trận đang chơi) sẽ thêm bảng cho trận chưa kết thúc.
+Sửa một hàng xong phải gọi `touchUser(u)` / `touchSession(s)`; không gọi thì thay đổi chỉ nằm trong RAM. Sau restart, `Lobby.restoreLive()` dựng lại trận bằng cách phát lại hành động từ seed (engine thuần và xác định); người chơi ở trạng thái offline cho đến khi nối lại.
 
 Redis chỉ thêm khi cần chạy nhiều tiến trình; MVP một tiến trình.
 

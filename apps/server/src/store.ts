@@ -44,10 +44,14 @@ export interface HistoryRow {
   reason: string;
   actions: unknown[];
 }
+/** Trận đang chơi, đủ để dựng lại sau khi khởi động lại. `data` do Lobby định dạng. */
+export interface LiveMatchRow { matchId: string; roomId: string; updatedAt: number; data: unknown }
+
 export interface DbShape {
   users: Record<string, UserRow>;
   sessions: Record<string, SessionRow>;
   history: HistoryRow[];
+  live?: Record<string, LiveMatchRow>;
 }
 
 /**
@@ -61,6 +65,9 @@ export class Store {
   private dirtyUsers = new Set<string>();
   private dirtySessions = new Set<string>();
   private pendingHistory: HistoryRow[] = [];
+  private liveBuilders = new Map<string, { roomId: string; build: () => unknown }>();
+  private dirtyLive = new Set<string>();
+  private droppedLive = new Set<string>();
   private timer: NodeJS.Timeout | null = null;
   private writing: Promise<void> = Promise.resolve();
 
@@ -85,19 +92,27 @@ export class Store {
   flush(): Promise<void> {
     if (this.timer) { clearTimeout(this.timer); this.timer = null; }
     this.writing = this.writing.then(async () => {
+      const liveIds = [...this.dirtyLive];
       const batch = {
         users: [...this.dirtyUsers].map((id) => this.db.users[id]).filter((x): x is UserRow => !!x),
         sessions: [...this.dirtySessions].map((id) => this.db.sessions[id]).filter((x): x is SessionRow => !!x),
         history: this.pendingHistory,
+        live: liveIds.flatMap((id) => {
+          const b = this.liveBuilders.get(id);
+          return b ? [{ matchId: id, roomId: b.roomId, updatedAt: Date.now(), data: b.build() }] : [];
+        }),
+        dropLive: [...this.droppedLive],
       };
-      if (!batch.users.length && !batch.sessions.length && !batch.history.length) return;
-      this.dirtyUsers = new Set(); this.dirtySessions = new Set(); this.pendingHistory = [];
+      if (!batch.users.length && !batch.sessions.length && !batch.history.length && !batch.live.length && !batch.dropLive.length) return;
+      this.dirtyUsers = new Set(); this.dirtySessions = new Set(); this.pendingHistory = []; this.dirtyLive = new Set(); this.droppedLive = new Set();
       try { await this.persistence.save(batch); }
       catch (e) {
         console.error('[store] ghi thất bại, sẽ thử lại:', (e as Error).message);
         for (const u of batch.users) this.dirtyUsers.add(u.id);
         for (const s of batch.sessions) this.dirtySessions.add(s.id);
         this.pendingHistory = [...batch.history, ...this.pendingHistory];
+        for (const l of batch.live) if (this.liveBuilders.has(l.matchId)) this.dirtyLive.add(l.matchId);
+        for (const id of batch.dropLive) this.droppedLive.add(id);
         this.schedule();
       }
     });
@@ -132,6 +147,24 @@ export class Store {
   getSession(id: string) { return this.db.sessions[id]; }
   sessionsOf(userId: string) { return Object.values(this.db.sessions).filter((s) => s.userId === userId && !s.revoked); }
   touchSession(...ss: SessionRow[]) { for (const s of ss) this.dirtySessions.add(s.id); this.schedule(); }
+
+  // trận đang chơi (T505)
+  /** Bắt đầu lưu một trận; `build` được gọi lúc ghi nên luôn lấy trạng thái mới nhất. */
+  trackLive(matchId: string, roomId: string, build: () => unknown) {
+    this.liveBuilders.set(matchId, { roomId, build });
+    this.droppedLive.delete(matchId);
+    this.markLive(matchId);
+  }
+  markLive(matchId: string) { if (this.liveBuilders.has(matchId)) { this.dirtyLive.add(matchId); this.schedule(); } }
+  /** Trận đã kết thúc hoặc bị hủy hẳn: xóa khỏi nơi lưu. */
+  dropLive(matchId: string) {
+    this.liveBuilders.delete(matchId); this.dirtyLive.delete(matchId);
+    this.droppedLive.add(matchId); this.schedule();
+  }
+  /** Ngừng theo dõi mà không xóa (tắt server có chủ đích để lần sau khôi phục). */
+  detachLive(matchId: string) { this.liveBuilders.delete(matchId); }
+  /** Các trận dở dang đã nạp lúc khởi động. */
+  liveRows(): LiveMatchRow[] { return Object.values(this.db.live ?? {}); }
 
   // history
   addHistory(h: HistoryRow) {

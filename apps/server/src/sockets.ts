@@ -44,6 +44,9 @@ export function setupSockets(io: Server, store: Store) {
     store,
   );
 
+  const restored = lobby.restoreLive();
+  if (restored.restored || restored.dropped) console.log(`[lobby] khôi phục ${restored.restored} trận, bỏ ${restored.dropped} trận không dùng được`);
+
   io.use((socket, next) => {
     if (!config.fast && limiter.limited(`conn:${clientIp(socket)}`, ...SOCKET_CONNECT_LIMIT)) return next(new Error('RATE_LIMITED'));
     const claims = verifyAccessToken(socket.handshake.auth?.token as string | undefined);
