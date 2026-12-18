@@ -2210,6 +2210,32 @@
       ],
       "milestone": "M5",
       "status": "REQUESTED"
+    },
+    {
+      "id": "ui.item_icon_atlas_c",
+      "category": "ui",
+      "description": "8 icon riêng cho 8 Bùa kỹ năng (hiện cùng dùng frame scroll nên trùng): charm_move (Bùa Thêm Một Điểm), charm_stone (Bùa Khiên Đá), charm_reroll (Bùa Tung Lại), charm_push (Bùa Đẩy Lùi), charm_root (Bùa Bẫy Rễ), charm_ice (Bùa Đóng Băng), charm_reverse (Bùa Đi Ngược), charm_swap (Bùa Đổi Chỗ).",
+      "visualReference": "Cùng bộ nét với ui.item_icon_atlas và _b: đậm, bo tròn, hình đặc một màu trắng. Mỗi bùa phải khác silhouette (không chỉ khác chi tiết nhỏ) để đọc được ở 20px. charm_move: cuộn bùa có dấu cộng/bước chân +1; charm_stone: cuộn bùa có hòn đá tròn che chắn; charm_reroll: cuộn bùa có xúc xắc xoay vòng; charm_push: cuộn bùa có mũi tên bật ngược; charm_root: cuộn bùa có rễ cây quấn; charm_ice: cuộn bùa có tinh thể băng; charm_reverse: cuộn bùa có mũi tên quay đầu; charm_swap: cuộn bùa có hai mũi tên hoán đổi.",
+      "format": "png + atlas JSON",
+      "resolution": "1024x512 (lưới 4x2, ô 256x256)",
+      "aspectRatio": "n/a",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "trắng, code tô màu",
+      "budget": {
+        "maxBytes": 153600
+      },
+      "priority": "P1",
+      "milestone": "M4",
+      "acceptanceCriteria": [
+        "Đủ 8 frame: charm_move, charm_stone, charm_reroll, charm_push, charm_root, charm_ice, charm_reverse, charm_swap",
+        "Không icon nào trùng hoặc gần giống icon khác trong ui.item_icon_atlas, ui.item_icon_atlas_b (kể cả scroll)",
+        "Đọc được ở 20px",
+        "Nền trong suốt",
+        "Hình đặc một màu trắng (dùng làm mask)"
+      ],
+      "status": "REQUESTED"
     }
   ]
 }

@@ -1,6 +1,13 @@
 # Changelog
 
 ## [Unreleased]
+### Mở màn công bằng, túi 4 ô, âm cut-in, giao diện
+- Lần tung đầu tiên của mỗi người (vòng 1, chưa có quân ra) có 65% (`openingBoostPct` trong `rulesets.json`) được chỉnh thành mặt ra quân: 1 hoặc 6 (1 xúc xắc), đôi hoặc cặp 1-6 (2 xúc xắc). Dùng RNG của trận nên vẫn tái hiện được.
+- Túi vật phẩm tối đa 4 ô (`maxSlots`).
+- Cut-in kỹ năng/vật phẩm có âm thanh (`sfx.cutin`, `sfx.cutinItem`).
+- Thẻ đối thủ nhỏ gọn hơn (cao 76px, khung HUD mỏng, ẩn dòng phụ trên màn hẹp).
+- Sửa bàn cờ đôi lúc đổi kích thước: bỏ hàng lưới `tools` rỗng và đặt phần tử phụ vào ô bàn cờ để không tự chiếm hàng.
+- Yêu cầu Codex làm icon riêng cho 8 Bùa kỹ năng (`ui.item_icon_atlas_c`, `docs/assets/CODEX_PROMPT_ITEM_ICONS_UNIQUE.md`); hiện 8 bùa còn dùng chung icon `scroll`.
 ### Năng lượng
 - Năng lượng chỉ tăng khi đá được quân đối thủ (+15; ngoài ra còn vật phẩm Bình Năng Lượng). Khởi đầu 20, bỏ hồi mỗi lượt và thưởng xuất chuồng/về đích. Trần 100.
 ### HUD kính mờ
@@ -9,7 +16,7 @@
 - Ghép asset Codex giao (A15): ô vật phẩm cố định 3D (`base` + `crate`, hộp xoay, hiện/ẩn theo trạng thái ô, bóng tiếp xúc), hiệu ứng nhặt và hồi ô, khung thẻ và huy hiệu độ hiếm trong hộp thoại chọn vật phẩm.
 ### Hệ vật phẩm công bằng (Phase 1–5, engine)
 - Thay hộp ngẫu nhiên bằng 8 ô vật phẩm cố định, đối xứng, chỉ nhặt khi dừng đúng ô bằng xúc xắc; ô hồi sau 2 vòng. Bỏ luật "1 hộp mỗi vùng đội".
-- Nhặt ô → chọn 1 trong 3 (draft, 10 giây, hết giờ tự lấy món đầu). Túi 3 ô, tối đa 2 món trùng, 1 huyền thoại; túi đầy thì thay hoặc bỏ qua. Hành động mới `draft_pick`, `draft_timeout`.
+- Nhặt ô → chọn 1 trong 3 (draft, 10 giây, hết giờ tự lấy món đầu). Túi 4 ô, tối đa 2 món trùng, 1 huyền thoại; túi đầy thì thay hoặc bỏ qua. Hành động mới `draft_pick`, `draft_timeout`.
 - Tiến độ người chơi 0–100, hỗ trợ người thua (4 mức), Pity (điểm bù + draft bảo đảm), giảm món hiếm cho người dẫn đầu và đầu trận, chống tụt hạng cố ý. Thông số ở `item_balance_config.json`. Mô tả: `docs/design/ITEM_SYSTEM.md`.
 - Giao diện chọn vật phẩm tối thiểu; bot biết chọn. Chưa mô phỏng cân bằng 10.000 trận. `ENGINE_VERSION` lên 11 (trận đang dở lưu trước đó bị bỏ).
 ### Vật phẩm

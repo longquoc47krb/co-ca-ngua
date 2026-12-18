@@ -238,13 +238,15 @@ label input, label select, label .row { margin-top: .25rem; }
 
 /* ---------- trận đấu ---------- */
 .match { position: fixed; inset: 0; overflow: hidden; display: grid; gap: 6px; padding: max(6px, var(--safe-t)) 6px max(8px, var(--safe-b)); touch-action: none; user-select: none;
-  grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto; grid-template-areas: "tools" "players" "board" "self" "actions"; }
+  grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; grid-template-areas: "players" "board" "self" "actions"; }
+/* phần tử phụ (banner, thông báo mất kết nối…) không được tự chiếm hàng lưới làm bàn cờ đổi kích thước */
+.match > :not(.self, .players, .board-area, .tools, .turnpanel, .actionbar) { grid-area: board; }
 .match::before { content: ''; position: absolute; inset: 0; background: rgba(7, 63, 50, .28); z-index: -1; }
 .board-area { grid-area: board; position: relative; min-width: 0; min-height: 0; border-radius: var(--r-l); overflow: hidden; }
 .board-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; outline: none; }
 /* màn dọc: các nút nằm đè lên phần trời trống phía trên bàn, không chiếm hàng riêng */
 .tools { grid-area: board; justify-self: end; align-self: start; display: flex; gap: 6px; margin: 6px; z-index: 6; }
-.players { grid-area: players; display: flex; gap: 6px; min-width: 0; height: 92px; }
+.players { grid-area: players; display: flex; gap: 6px; min-width: 0; height: 76px; }
 .players .pcard { flex: 1 1 0; height: 100%; }
 .self { grid-area: self; display: flex; justify-content: center; height: 56px; }
 .self .pcard { width: min(340px, 100%); height: 100%; }
@@ -292,9 +294,9 @@ label input, label select, label .row { margin-top: .25rem; }
 @media (max-width: 520px) and (orientation: portrait) {
   .players .pcard { flex-direction: column; justify-content: center; gap: 2px; padding: 4px; text-align: center; }
   .players .pinfo { align-items: center; width: 100%; flex: none; }
-  .players .pinfo b { max-width: 100%; font-size: .78rem; }
-  .players .sub { justify-content: center; }
-  .players .avatar-ring, .players .ring { width: 40px; height: 40px; } .players .ring-in { width: 33px; height: 33px; } .players .ring-in .portrait { width: 33px; height: 33px; }
+  .players .pinfo b { max-width: 100%; font-size: .72rem; -webkit-line-clamp: 1; }
+  .players .sub { justify-content: center; } .players .sub small { display: none; }
+  .players .avatar-ring, .players .ring { width: 32px; height: 32px; } .players .ring-in { width: 26px; height: 26px; } .players .ring-in .portrait { width: 26px; height: 26px; }
   .players .secs { position: absolute; right: 6px; top: 2px; }
 }
 
@@ -417,7 +419,7 @@ label input, label select, label .row { margin-top: .25rem; }
 
 /* ---------- HUD kính mờ (ui.hud_atlas); chỉ bật khi atlas đã nạp ---------- */
 .match.hud { --hud-ink: #FFF8E6; }
-.match.hud .pcard { background: none; box-shadow: none; color: var(--hud-ink); border: 20px solid transparent; border-image: var(--hud-player-card) 65 fill / 20px stretch; padding: 0 2px; min-height: calc(var(--touch) + 30px); margin: -8px -4px; }
+.match.hud .pcard { background: none; box-shadow: none; color: var(--hud-ink); border: 12px solid transparent; border-image: var(--hud-player-card) 65 fill / 12px stretch; padding: 0 2px; min-height: 0; margin: -4px -2px; }
 .match.hud .pcard.active { border-image-source: var(--hud-player-card-active); }
 .match.hud .pcard .pinfo small { color: rgba(255, 248, 230, .78); }
 .match.hud .ring-in { background: rgba(255, 248, 230, .92); }

@@ -328,11 +328,35 @@ function checkEnd(state: MatchState, events: GameEvent[]): boolean {
 }
 
 function rollDice(s: MatchState): number[] {
-  return Array.from({ length: s.config.dice }, () => {
+  const dice = Array.from({ length: s.config.dice }, () => {
     const r = rollDie(s.rng);
     s.rng = r.state;
     return r.value;
   });
+  return openingBoost(s, dice);
+}
+
+/**
+ * Mở màn công bằng: vòng đầu, lần tung đầu của người chưa có quân nào ra có `openingBoostPct`% được đổi
+ * thành mặt ra quân (1 hoặc 6; 2 viên thì đôi hoặc cặp 1-6). Dùng RNG của trận nên vẫn tái hiện được.
+ */
+function openingBoost(s: MatchState, dice: number[]): number[] {
+  const pct = s.config.openingBoostPct ?? 0;
+  const seat = s.turn.seat;
+  if (!pct || s.round !== 1 || s.turn.chain !== 0 || s.turn.priorChain !== 0) return dice;
+  if (Object.values(s.pieces).some((p) => p.seat === seat && p.prog !== -1)) return dice;
+  const r = randomInt(s.rng, 100);
+  s.rng = r.state;
+  if (r.value >= pct) return dice;
+  if (dice.length === 1) {
+    const pick = randomInt(s.rng, s.config.spawnRolls.length);
+    s.rng = pick.state;
+    return [s.config.spawnRolls[pick.value]];
+  }
+  const options: [number, number][] = [...s.config.spawnPairs, [1, 1], [6, 6], [3, 3]].map(([a, b]) => [a, b]);
+  const pick = randomInt(s.rng, options.length);
+  s.rng = pick.state;
+  return options[pick.value];
 }
 
 const isExtra = (cfg: MatchState['config'], natural: number[]) =>

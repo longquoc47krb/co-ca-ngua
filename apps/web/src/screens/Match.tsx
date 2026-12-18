@@ -407,6 +407,7 @@ function CutIn() {
   const ownerChar = cutin && match ? match.seats.find((s) => s.seat === cutin.seat)?.character : undefined;
   const frameUrl = useImage(THEME.assets.cutinFrame);
   const artUrl = useImage(ownerChar ? CHARACTERS[ownerChar].assets.cutin : '');
+  useEffect(() => { if (cutin) (cutin.kind === 'skill' ? sfx.cutin : sfx.cutinItem)(); }, [cutin?.id]);
   if (!cutin || !match) return null;
   const owner = match.seats.find((s) => s.seat === cutin.seat);
   const skill = cutin.kind === 'skill' ? SKILLS[cutin.defId!] : null;

@@ -41,6 +41,8 @@ export const sfx = {
   turn() { tone(740, 0.12, 'sine', 0.1); tone(990, 0.16, 'sine', 0.1, 0.1); },
   trap() { tone(200, 0.3, 'square', 0.08, 0, 80); },
   win() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.25, 'triangle', 0.13, i * 0.12)); },
+  cutin() { noise(0.35, 0.09); tone(330, 0.3, 'sawtooth', 0.07, 0, 990); tone(784, 0.35, 'triangle', 0.12, 0.22); tone(1175, 0.4, 'sine', 0.09, 0.3); },
+  cutinItem() { tone(880, 0.12, 'triangle', 0.1); tone(1320, 0.22, 'sine', 0.1, 0.09); },
   click() { tone(600, 0.05, 'sine', 0.06); },
   select() { tone(520, 0.07, 'triangle', 0.08); tone(780, 0.1, 'triangle', 0.08, 0.06); },
   error() { tone(160, 0.15, 'square', 0.07); },

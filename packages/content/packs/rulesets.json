@@ -25,7 +25,8 @@
     "turnSeconds": 20,
     "maxMatchSeconds": null,
     "stopOnFirstWinner": false,
-    "extraOnCapture": true
+    "extraOnCapture": true,
+    "openingBoostPct": 65
   },
   "nhanh": {
     "preset": "nhanh",
@@ -52,6 +53,7 @@
     "turnSeconds": 15,
     "maxMatchSeconds": 900,
     "stopOnFirstWinner": false,
-    "extraOnCapture": true
+    "extraOnCapture": true,
+    "openingBoostPct": 65
   }
 }

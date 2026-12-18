@@ -13,6 +13,7 @@ export const ruleSchema = z.strictObject({
   pairs: z.boolean(),
   homeBySum: z.boolean(),
   extraOnCapture: z.boolean(),
+  openingBoostPct: z.number().int().min(0).max(100).optional(),
   spawnRolls: z.array(z.number().int().min(1).max(6)).min(1),
   blocking: z.boolean(),
   exactHome: z.boolean(),

@@ -13,6 +13,7 @@ export interface RuleConfig {
   spawnPairs: [number, number][]; // 2 viên: cặp ra quân được, ngoài việc ra đôi
   pairs: boolean; // hai quân cùng màu được đứng chung ô và không bị đá
   homeBySum: boolean; // 2 viên: vào chuồng và leo bậc chỉ bằng tổng
+  openingBoostPct?: number; // % cơ hội lần tung đầu tiên của mỗi người (khi chưa có quân ra) được chỉnh thành mặt ra quân
   extraOnCapture: boolean; // đá được quân thì được tung thêm
   blocking: boolean; // luật chặn (không nhảy qua quân)
   exactHome: boolean; // lên chuồng đúng bậc n+1
