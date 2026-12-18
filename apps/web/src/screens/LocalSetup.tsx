@@ -56,13 +56,14 @@ export function LocalSetup() {
   };
 
   const start = () => {
-    let n = 0;
+    let n = 0, bots = 0;
     startLocal({
       preset, dice, stopOnFirstWinner, items,
       players: SEATS.flatMap((seat) => {
         const player = choices[seat];
         if (player === 'none') return [];
-        const name = player !== 'human' ? `${LABEL[player]} (${looks[seat].name})`
+        // tên ngắn để vừa thẻ người chơi; màu ghế đã có huy hiệu riêng
+        const name = player !== 'human' ? `Máy ${++bots} (${LABEL[player].slice(4)})`
           : humans > 1 ? `Người chơi ${++n}` : profile?.displayName ?? 'Bạn';
         return [{ seat, player, name, outfit: looks[seat].outfit, character: skills ? characters[seat] : undefined }];
       }),
