@@ -61,7 +61,7 @@ export function chooseMove(state: MatchState, level: BotLevel, rng: Rng): MoveAc
 
 /** Trọng số của bot Vừa/Khó, chỉnh bằng `pnpm sim`. */
 const MEDIUM_NOISE = 0.1;
-const W = { home: 100, capture: 40, victim: 1, spawn: 40, lead: 0.3, step: 0.5, risk: 2, keep: 10, box: 15, deny: 24 };
+const W = { home: 100, capture: 40, victim: 1, spawn: 40, lead: 0.3, step: 0.5, risk: 2, keep: 10, box: 15, deny: 24, homeBonus: 35 };
 
 /** Mọi kết quả tung có thể, kèm xác suất. */
 function rolls(count: 1 | 2): { dice: number[]; p: number }[] {
@@ -118,6 +118,8 @@ function moveScore(state: MatchState, seat: Seat, move: MoveOption, lossOf: Loss
   if (piece.prog === -1) v += W.spawn;
   for (const e of res.events) {
     if (e.type === 'captured') v += W.capture + e.fromProg * W.victim;
+    // lên bậc chuồng cao nhất còn trống: được thêm lượt
+    if (e.type === 'home_bonus') v += W.homeBonus;
     // nhặt được hộp; không quan tâm trong hộp có gì
     if (e.type === 'item_gained' && state.inventory[seat].length < ITEM_CONFIG.inventory.maxSlots) v += W.box;
   }

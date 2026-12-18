@@ -251,6 +251,7 @@ export class Board3D {
   private ptr = new THREE.Vector2();
   private downAt: [number, number] | null = null;
   private time = 0;
+  private homeTarget: THREE.Group | null = null;
   private slow = 0;
   private lowQ = false;
   private activeSeat: Seat | null = null;
@@ -680,6 +681,31 @@ export class Board3D {
     this.itemTiles = list;
     this.drawBoxes();
   }
+  /** Ô chuồng cao nhất còn trống của người đang tới lượt: viền vàng phát sáng nhẹ và nhãn "+1 TURN". */
+  setHomeTarget(target: { seat: Seat; step: number } | null) {
+    if (this.homeTarget) { this.homeTarget.removeFromParent(); this.homeTarget.traverse((o) => { const m = (o as THREE.Sprite).material as THREE.SpriteMaterial | undefined; m?.map?.dispose(); m?.dispose(); }); this.homeTarget = null; }
+    const g = target && this.map.players[target.seat].homePos[target.step - 1];
+    if (!target || !g) return;
+    const group = new THREE.Group();
+    const ring = document.createElement('canvas'); ring.width = ring.height = 128;
+    const c = ring.getContext('2d')!;
+    const grad = c.createRadialGradient(64, 64, 34, 64, 64, 62);
+    grad.addColorStop(0, 'rgba(255,212,94,0)'); grad.addColorStop(0.55, 'rgba(255,212,94,0.9)'); grad.addColorStop(1, 'rgba(255,212,94,0)');
+    c.fillStyle = grad; c.fillRect(0, 0, 128, 128);
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(ring), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
+    glow.name = 'glow'; glow.scale.setScalar(1.5); glow.position.y = 0.12; glow.renderOrder = 5;
+    const tag = document.createElement('canvas'); tag.width = 192; tag.height = 64;
+    const t = tag.getContext('2d')!;
+    t.font = '800 34px system-ui, sans-serif'; t.textAlign = 'center'; t.textBaseline = 'middle';
+    t.lineWidth = 8; t.strokeStyle = 'rgba(40,25,0,0.9)'; t.strokeText('+1 TURN', 96, 34);
+    t.fillStyle = '#ffe28a'; t.fillText('+1 TURN', 96, 34);
+    const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(tag), transparent: true, depthTest: false }));
+    label.name = 'label'; label.scale.set(1.5, 0.5, 1); label.position.y = 0.95; label.renderOrder = 6;
+    group.add(glow, label);
+    group.position.copy(this.worldOf(g, TILE_Y + 0.1));
+    this.world.add(group);
+    this.homeTarget = group;
+  }
   setTraps(list: { tile: number; owner: Seat }[]) {
     this.trapList = list;
     this.drawTraps();
@@ -1050,6 +1076,11 @@ export class Board3D {
       for (const fx of this.shieldFx.values()) fx.map?.offset.set((i % cols) / cols, 1 - (Math.floor(i / cols) + 1) / rows);
     }
     for (const crate of this.crates) crate.rotation.y = this.time;
+    if (this.homeTarget) {
+      const k = 1 + 0.12 * Math.sin(this.time * 3.2);
+      this.homeTarget.getObjectByName('glow')?.scale.setScalar(1.5 * k);
+      const l = this.homeTarget.getObjectByName('label'); if (l) l.position.y = 0.95 + 0.06 * Math.sin(this.time * 3.2);
+    }
     // quân xoay về hướng đi, quân hợp lệ nhấp nhô
     for (const pv of this.pieces.values()) {
       const cur = pv.group.rotation.y;

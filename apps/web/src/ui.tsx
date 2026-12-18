@@ -209,11 +209,11 @@ export const PRESET_LABEL = { 'chuan-viet': 'Chuẩn Việt', nhanh: 'Nhanh' } a
 export const DICE_LABEL = { 1: '1 xúc xắc', 2: '2 xúc xắc' } as const;
 export const PRESET_HELP = {
   'chuan-viet': {
-    1: 'Ra quân bằng 1 hoặc 6 (được thêm lượt), không cản, hai quân mình đứng chung thì không bị đá, lên chuồng đúng bậc, đá quân được tung tiếp, 20 giây/lượt',
-    2: 'Đi từng viên hoặc cộng tổng, ra quân bằng đôi hoặc 1-6, ra đôi được thêm lượt, lên chuồng bằng tổng hoặc từng viên, bàn 56 ô, đá quân được tung tiếp, 20 giây/lượt',
+    1: 'Ra quân bằng 1 hoặc 6 (được thêm lượt), không cản, hai quân mình đứng chung thì không bị đá, lên chuồng đúng bậc, ra mặt ra quân/thêm lượt mà không đi được thì tung lại (3 lần liền mới mất lượt), lên bậc chuồng cao nhất còn trống được thêm lượt, đá quân được tung tiếp, 20 giây/lượt',
+    2: 'Đi từng viên hoặc cộng tổng, ra quân bằng đôi hoặc 1-6, ra đôi được thêm lượt, lên chuồng bằng tổng hoặc từng viên, bàn 56 ô, ra mặt ra quân/thêm lượt mà không đi được thì tung lại (3 lần liền mới mất lượt), lên bậc chuồng cao nhất còn trống được thêm lượt, đá quân được tung tiếp, 20 giây/lượt',
   },
   nhanh: {
-    1: 'Ra quân bằng 1 hoặc 6, tung 6 được thêm lượt, mỗi ô một quân, đá quân được tung tiếp, 15 giây/lượt, tối đa 15 phút',
-    2: 'Đi từng viên hoặc cộng tổng, ra quân bằng đôi hoặc 1-6, ra đôi được thêm lượt, bàn 56 ô, đá quân được tung tiếp, 15 giây/lượt, tối đa 15 phút',
+    1: 'Ra quân bằng 1 hoặc 6, tung 6 được thêm lượt, mỗi ô một quân, ra mặt ra quân/thêm lượt mà không đi được thì tung lại (3 lần liền mới mất lượt), lên bậc chuồng cao nhất còn trống được thêm lượt, đá quân được tung tiếp, 15 giây/lượt, tối đa 15 phút',
+    2: 'Đi từng viên hoặc cộng tổng, ra quân bằng đôi hoặc 1-6, ra đôi được thêm lượt, bàn 56 ô, ra mặt ra quân/thêm lượt mà không đi được thì tung lại (3 lần liền mới mất lượt), lên bậc chuồng cao nhất còn trống được thêm lượt, đá quân được tung tiếp, 15 giây/lượt, tối đa 15 phút',
   },
 } as const;

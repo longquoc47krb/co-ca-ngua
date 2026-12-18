@@ -37,6 +37,7 @@ export const sfx = {
   roll() { noise(0.45, 0.14); tone(220, 0.1, 'square', 0.04, 0.35); },
   hop() { tone(520 + Math.random() * 80, 0.07, 'triangle', 0.09); noise(0.04, 0.05); }, // tiếng vó
   capture() { tone(420, 0.35, 'sawtooth', 0.1, 0, 90); noise(0.25, 0.12); },
+  bonus() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.16, 'triangle', 0.12, i * 0.08)); },
   home() { tone(660, 0.12, 'sine', 0.12); tone(880, 0.18, 'sine', 0.12, 0.1); },
   turn() { tone(740, 0.12, 'sine', 0.1); tone(990, 0.16, 'sine', 0.1, 0.1); },
   trap() { tone(200, 0.3, 'square', 0.08, 0, 80); },

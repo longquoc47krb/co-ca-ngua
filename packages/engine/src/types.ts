@@ -79,6 +79,8 @@ export interface MatchState {
     /** mặt xúc xắc thật (quyết định thêm lượt) */
     natural: number[] | null;
     priorChain: number;
+    /** số lần tung lại liên tiếp vì ra mặt đặc biệt (6/1, đôi, cặp 1-6) mà không có nước đi */
+    retries: number;
     /** lần tung này đã đá được quân: tung thêm, không tính vào chuỗi ba lần */
     bonus: boolean;
     /** nước sắp đi là đi lùi */
@@ -177,6 +179,8 @@ export type GameEvent =
   | { type: 'status_blocked'; pieceId: number; status: string; reason: 'immune' | 'dr' | 'cap' }
   | { type: 'hidden' } // thay cho sự kiện người xem không được biết, để số thứ tự vẫn liền
   | { type: 'extra_turn'; seat: Seat }
+  /** lên bậc chuồng cao nhất còn trống: thưởng thêm lượt */
+  | { type: 'home_bonus'; seat: Seat; pieceId: number; step: number }
   | { type: 'triple_extra'; seat: Seat }
   | { type: 'turn'; seat: Seat; phase: Phase; round: number }
   | { type: 'finished'; seat: Seat; rank: number }

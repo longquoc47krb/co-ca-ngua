@@ -17,6 +17,25 @@ let running = false;
 let bannerId = 0;
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
+/** Pháo giấy nhẹ bằng DOM (không tốn WebGL); bỏ qua khi người chơi bật giảm chuyển động. */
+function confetti() {
+  if (typeof document === 'undefined' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const box = document.createElement('div');
+  box.className = 'confetti';
+  const colors = ['#ffd45e', '#ff6b6b', '#5ec8ff', '#7be495', '#d18bff'];
+  for (let i = 0; i < 36; i++) {
+    const p = document.createElement('i');
+    p.style.setProperty('--x', `${(Math.random() - 0.5) * 70}vw`);
+    p.style.setProperty('--r', `${Math.round(Math.random() * 720 - 360)}deg`);
+    p.style.setProperty('--d', `${0.9 + Math.random() * 0.9}s`);
+    p.style.left = `${40 + Math.random() * 20}%`;
+    p.style.background = colors[i % colors.length];
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 2000);
+}
+
 function banner(text: string, kind: 'info' | 'good' | 'bad' = 'info') {
   useGame.setState({ banner: { text, kind, id: ++bannerId } });
   const id = bannerId;
@@ -242,6 +261,14 @@ async function handle(ev: StampedEvent, speed: number) {
     case 'item_draft_selected': if (ev.itemId) pushLog(`${nameOf(ev.seat)} chọn ${ITEMS[ev.itemId].name}`); break;
     case 'item_replaced': pushLog(`${nameOf(ev.seat)} thay vật phẩm trong túi`); break;
     case 'item_discarded': pushLog(`${nameOf(ev.seat)} bỏ qua vật phẩm`); break;
+    case 'home_bonus': {
+      sfx.bonus();
+      banner('VỀ ĐÍCH! +1 LƯỢT', 'good');
+      pushLog(`${nameOf(ev.seat)} lên bậc chuồng ${ev.step} cao nhất: được thêm lượt`);
+      confetti();
+      await sleep(600 / speed);
+      break;
+    }
     case 'extra_turn': if (lastMoved !== null) board?.react(lastMoved, 'fire'); banner('Thêm lượt!', 'good'); pushLog(`${nameOf(ev.seat)} được tung tiếp`); await sleep(500 / speed); break;
     case 'triple_extra': banner('Thêm lượt lần thứ 3 — mất lượt', 'bad'); pushLog(`${nameOf(ev.seat)} được thêm lượt ba lần liên tiếp, mất lượt`); await sleep(900 / speed); break;
     case 'turn': {

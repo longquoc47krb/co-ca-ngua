@@ -1,1 +1,1778 @@
-{"record":{"engineVersion":11,"seed":"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef","config":{"preset":"nhanh","dice":1,"mapId":"san-dinh","spawnRolls":[1,6],"extraRolls":[6],"spawnPairs":[[1,6]],"pairs":false,"blocking":false,"exactHome":false,"homeBySum":false,"winMinStep":1,"turnSeconds":15,"maxMatchSeconds":900,"stopOnFirstWinner":false,"extraOnCapture":true},"seats":[0,2],"mapId":"san-dinh","actions":[{"action":{"type":"roll"}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":0}},{"action":{"type":"roll"}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":0}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":8}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":1}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":8}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":0}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":9}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":1}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":8}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":0}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":8}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":2}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":8}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":0}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":8}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":1}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":0}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":8}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":8}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":0}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":8}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":0}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":9}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":10}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":0}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":8}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":0}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":8}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":8}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":3}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":8}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":1}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":1}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":1}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":3}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":1}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":9}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":1}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":9}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":1}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":8}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":9}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":2}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":8}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":9}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":0}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":9}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":9}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":1}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":10}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":3}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":9}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":9}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":0}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":0}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":9}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":0}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":9}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":9}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":0}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":9}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":0}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":10}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":10}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":0}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":10}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":0}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":8}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":0}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":10}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":0}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":10}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":0}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":10}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":1}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":10}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":1}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":8}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":1}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":10}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":1}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":10}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":2}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":10}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":10}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":2}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":11}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":2}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":10}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":2}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":10}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":8}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":1}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":8}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":2}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":2}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":8}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":8}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":2}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":11}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":1}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":11}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":3}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":2}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":11}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":2}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":2}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":11}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":2}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":11}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":2}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":11}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":2}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":10}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":2}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":11}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":2}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":11}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":2}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":2}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":11}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":11}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":1}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":11}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":1}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":2}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":8}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":11}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":1}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":8}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":1}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":8}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":1}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":8}},{"action":{"type":"roll"}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":1}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":11}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":1}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":11}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":1}},{"action":{"type":"roll"}},{"action":{"type":"move","pieceId":8}}]},"expected":{"ranking":[2,0],"turnCount":143,"moveCount":140,"stats":{"0":{"captures":3,"captured":5,"sixes":8,"distance":185},"1":{"captures":0,"captured":0,"sixes":0,"distance":0},"2":{"captures":5,"captured":3,"sixes":11,"distance":237},"3":{"captures":0,"captured":0,"sixes":0,"distance":0}}}}
+{
+  "record": {
+    "engineVersion": 12,
+    "seed": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "config": {
+      "preset": "nhanh",
+      "dice": 1,
+      "mapId": "san-dinh",
+      "spawnRolls": [
+        1,
+        6
+      ],
+      "extraRolls": [
+        6
+      ],
+      "spawnPairs": [
+        [
+          1,
+          6
+        ]
+      ],
+      "pairs": false,
+      "blocking": false,
+      "exactHome": false,
+      "homeBySum": false,
+      "winMinStep": 1,
+      "turnSeconds": 15,
+      "maxMatchSeconds": 900,
+      "stopOnFirstWinner": false,
+      "extraOnCapture": true
+    },
+    "seats": [
+      0,
+      2
+    ],
+    "mapId": "san-dinh",
+    "actions": [
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 0
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 0
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 8
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 1
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 8
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 0
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 9
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 1
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 8
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 0
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 8
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 2
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 8
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 0
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 8
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 1
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 0
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 8
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 8
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 0
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 8
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 0
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 9
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 10
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 0
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 8
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 0
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 8
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 8
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 3
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 8
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 1
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 1
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 1
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 3
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 1
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 9
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 1
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 9
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 1
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 8
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 9
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 2
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 8
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 9
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 0
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 9
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 9
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 1
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 10
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 3
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 9
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 9
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 0
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 0
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 9
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 0
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 9
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 9
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 0
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 9
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 10
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 0
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 0
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 10
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 1
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 8
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 0
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 10
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 0
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 1
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 10
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 3
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 10
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 1
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 10
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 1
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 10
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 1
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 8
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 1
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 8
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 1
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 8
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 1
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 8
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 1
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 8
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 1
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 8
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 1
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 1
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 1
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 10
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 1
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 1
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 8
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 10
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 3
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 10
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 1
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 10
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 2
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 3
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 10
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 3
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 3
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 10
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 2
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 10
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 3
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 8
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 3
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 11
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 3
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 3
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 11
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 3
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 8
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 11
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 3
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 3
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 11
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 3
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 11
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 10
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 11
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 11
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 3
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 2
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 11
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 2
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 11
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 2
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 2
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 11
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 2
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 11
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 2
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 8
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 2
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 11
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 2
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 11
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 2
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 2
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 11
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 2
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 11
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 2
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 8
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 11
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 8
+        }
+      },
+      {
+        "action": {
+          "type": "roll"
+        }
+      },
+      {
+        "action": {
+          "type": "move",
+          "pieceId": 2
+        }
+      }
+    ]
+  },
+  "expected": {
+    "ranking": [
+      0,
+      2
+    ],
+    "turnCount": 156,
+    "moveCount": 154,
+    "stats": {
+      "0": {
+        "captures": 5,
+        "captured": 4,
+        "sixes": 11,
+        "distance": 242
+      },
+      "1": {
+        "captures": 0,
+        "captured": 0,
+        "sixes": 0,
+        "distance": 0
+      },
+      "2": {
+        "captures": 4,
+        "captured": 5,
+        "sixes": 10,
+        "distance": 219
+      },
+      "3": {
+        "captures": 0,
+        "captured": 0,
+        "sixes": 0,
+        "distance": 0
+      }
+    }
+  }
+}

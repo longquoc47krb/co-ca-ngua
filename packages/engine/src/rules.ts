@@ -68,7 +68,7 @@ export function createMatch(opts: CreateMatchOptions): MatchState {
 }
 
 const freshTurn = (seat: Seat): MatchState['turn'] =>
-  ({ seat, phase: 'ROLL', dice: null, chain: 0, moves: [], legal: [], natural: null, priorChain: 0, bonus: false, reverse: false, skillUsed: false, itemUsed: false, main: true, adjusted: false, used: [], pickups: 0 });
+  ({ seat, phase: 'ROLL', dice: null, chain: 0, moves: [], legal: [], natural: null, priorChain: 0, retries: 0, bonus: false, reverse: false, skillUsed: false, itemUsed: false, main: true, adjusted: false, used: [], pickups: 0 });
 
 const gateProg = (loop: number) => loop - 1;
 const hasMove = (s: MatchState, pieceId: number, die?: number) => s.turn.moves.some((m) => m.pieceId === pieceId && m.die === die);
@@ -376,6 +376,16 @@ function openingBoost(s: MatchState, dice: number[]): number[] {
 const isExtra = (cfg: MatchState['config'], natural: number[]) =>
   natural.length === 2 ? natural[0] === natural[1] : cfg.extraRolls.includes(natural[0]);
 
+/** Mặt đặc biệt: được ra quân hoặc thêm lượt (1 xúc xắc: mặt ra quân/thêm lượt; 2 xúc xắc: đôi hoặc cặp ra quân, vd 1-6). */
+const isSpecial = (cfg: MatchState['config'], natural: number[]) => {
+  if (isExtra(cfg, natural)) return true;
+  if (natural.length === 1) return cfg.spawnRolls.includes(natural[0]);
+  const [a, b] = natural;
+  return a === b || cfg.spawnPairs.some(([x, y]) => (a === x && b === y) || (a === y && b === x));
+};
+/** Số lần tung liên tiếp ra mặt đặc biệt mà không đi được; tới mức này thì mất lượt. */
+const MAX_SPECIAL_RETRIES = 3;
+
 function setDice(s: MatchState, seat: Seat, dice: number[]) {
   const moves = movesFor(s, seat, { dice, natural: s.turn.natural as number[], reverse: s.turn.reverse, adjusted: s.turn.adjusted });
   s.turn = { ...s.turn, phase: 'MOVE', dice, moves, legal: piecesOf(moves) };
@@ -396,6 +406,16 @@ function resolveRoll(s: MatchState, seat: Seat, values: number[], events: GameEv
   // không có nước đi nhưng còn kỹ năng cứu được thì để người chơi quyết định
   if (s.turn.moves.length === 0 && !skillOption(s) && !itemOptions(s).length) {
     events.push({ type: 'no_moves', seat, values });
+    // ra mặt đặc biệt mà không đi được: được tung lại; ra liên tiếp tới MAX_SPECIAL_RETRIES lần mới mất lượt
+    const retries = s.turn.retries + 1;
+    if (isSpecial(s.config, values) && retries < MAX_SPECIAL_RETRIES) {
+      const { chain: c, skillUsed, itemUsed, pickups, used, main } = s.turn;
+      s.turn = { ...freshTurn(seat), chain: c, skillUsed, itemUsed, pickups, used, main, retries };
+      s.turnCount += 1;
+      events.push({ type: 'extra_turn', seat });
+      events.push({ type: 'turn', seat, phase: 'ROLL', round: s.round });
+      return;
+    }
     advanceTurn(s, events);
     return;
   }
@@ -527,6 +547,15 @@ function landOn(s: MatchState, piece: Piece, resume: { die?: number }, events: G
   events.push({ type: 'trap_triggered', seat: piece.seat, owner, pieceId: piece.id, from, to, path: backPath(from, to) });
 }
 
+/** Bậc chuồng cao nhất chưa có quân nhà của chủ quân `piece` (không tính chính quân đó). */
+export function highestFreeStep(s: MatchState, piece: Piece): number {
+  const L = getMap(s.mapId).loopLength;
+  const steps = getMap(s.mapId).players[piece.seat].home.length;
+  const taken = new Set(s.pieces.filter((p) => p.seat === piece.seat && p.id !== piece.id && p.prog >= L).map((p) => p.prog - (L - 1)));
+  for (let k = steps; k >= 1; k--) if (!taken.has(k)) return k;
+  return 0;
+}
+
 /** Phần còn lại của một nước đi: kiểm tra thắng, hết trận, viên xúc xắc còn lại hoặc kết thúc lần tung. */
 function afterMove(s: MatchState, seat: Seat, die: number | undefined, events: GameEvent[]) {
   let finished = false;
@@ -631,6 +660,12 @@ export function apply(state: MatchState, action: Action): ApplyResult {
     } else {
       dropPieceStatuses(s, piece.id);
       events.push({ type: 'entered_home', seat, pieceId: piece.id, step: to - (L - 1) });
+      // lên tới bậc chuồng cao nhất còn trống (các bậc cao hơn đã có quân nhà) thì được thêm lượt
+      // (thắng trận được xét trước: người thắng không cần thêm lượt)
+      if (to > from && to - (L - 1) === highestFreeStep(s, piece) && !hasWon(s, seat)) {
+        s.turn.bonus = true;
+        events.push({ type: 'home_bonus', seat, pieceId: piece.id, step: to - (L - 1) });
+      }
       gainEnergy(s, seat, ENERGY.gain.goal, 'goal', events);
     }
     // đang chờ chọn vật phẩm thì lượt dừng ở đây, chọn xong mới đi tiếp

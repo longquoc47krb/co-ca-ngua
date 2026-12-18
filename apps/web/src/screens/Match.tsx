@@ -124,6 +124,15 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
     boardRef.current?.setReversing(turn?.reverse ? useGame.getState().pieces.filter((p) => p.seat === turn.seat && p.prog >= 0).map((p) => p.id) : []);
   }, [turn, snap]);
   // hộp và bẫy đổi sau khi hoạt ảnh chạy xong, để hộp không biến mất trước khi quân tới
+  // ô chuồng cao nhất còn trống của người đang tới lượt: nơi lên được sẽ thêm lượt
+  useEffect(() => {
+    const b = boardRef.current; if (!b) return;
+    if (busy || !turn) { b.setHomeTarget(null); return; }
+    const map = getMap(match.mapId), L = map.loopLength, steps = map.players[turn.seat].home.length;
+    const taken = new Set(useGame.getState().pieces.filter((p) => p.seat === turn.seat && p.prog >= L).map((p) => p.prog - (L - 1)));
+    let top = 0; for (let k = steps; k >= 1; k--) if (!taken.has(k)) { top = k; break; }
+    b.setHomeTarget(top && taken.size < 4 ? { seat: turn.seat, step: top } : null);
+  }, [turn, busy, snap]);
   useEffect(() => {
     if (busy || !turn) return;
     boardRef.current?.setItemTiles(turn.itemTiles);
