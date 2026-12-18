@@ -1,0 +1,18 @@
+# Blueprint cho Render: New → Blueprint → chọn repo. Secrets (sync: false) nhập tay trong dashboard.
+services:
+  - type: web
+    name: ccn-server
+    runtime: docker
+    dockerfilePath: ./deploy/server.Dockerfile
+    dockerContext: .
+    plan: starter            # free ngủ sau 15 phút không có yêu cầu: rớt Socket.IO và mất phòng trong RAM
+    region: singapore
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: CCN_SECRET
+        generateValue: true  # Render tự sinh một lần, giữ cố định giữa các lần deploy
+      - key: CCN_CORS_ORIGIN
+        value: https://co-ca-ngua-henna.vercel.app

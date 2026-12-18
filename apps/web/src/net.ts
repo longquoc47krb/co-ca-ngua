@@ -46,11 +46,14 @@ export const deviceLabel = () => {
   return `${os} · ${br}`;
 };
 
+/** Socket.IO không đi qua rewrite của Vercel được: nối thẳng máy chủ game khi đặt VITE_SOCKET_URL (bản deploy), để trống khi dev (đi qua proxy Vite). */
+const SOCKET_URL: string | undefined = (import.meta.env.VITE_SOCKET_URL as string | undefined)?.trim() || undefined;
+
 let socket: Socket | null = null;
 export const getSocket = () => socket;
 export function connectSocket(): Socket {
   socket?.disconnect();
-  socket = io({ auth: (cb) => cb({ token: accessToken }), transports: ['websocket', 'polling'], reconnectionDelayMax: 3000 });
+  socket = io(SOCKET_URL, { auth: (cb) => cb({ token: accessToken }), transports: ['websocket', 'polling'], reconnectionDelayMax: 3000 });
   return socket;
 }
 

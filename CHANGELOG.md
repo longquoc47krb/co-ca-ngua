@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+### Triển khai
+- Web lên Vercel (`vercel.json`), server lên Render (`deploy/server.Dockerfile`, `render.yaml`), dữ liệu ở Supabase; hướng dẫn trong `docs/DEPLOY.md`. Web nối Socket.IO thẳng máy chủ qua `VITE_SOCKET_URL`; server đọc IP thật khi `CCN_TRUST_PROXY=1`.
 ### Lưu trữ
 - Đặt `DATABASE_URL` thì server lưu người dùng, phiên và lịch sử trận vào Postgres (Supabase), tự tạo bảng và bật RLS; không đặt thì vẫn dùng file JSON. `Store` ghi theo lô nên không chặn lượt chơi.
 ### Chuyển động

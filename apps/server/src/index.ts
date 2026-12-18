@@ -10,7 +10,7 @@ import { setupSockets } from './sockets.js';
 import { Store } from './store.js';
 
 export async function startServer(port = config.port) {
-  const app = Fastify({ logger: !config.fast });
+  const app = Fastify({ logger: !config.fast, trustProxy: config.trustProxy });
   await app.register(cookie);
   await app.register(cors, { origin: config.corsOrigin, credentials: true });
   const store = await Store.open();

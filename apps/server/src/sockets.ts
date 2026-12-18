@@ -13,6 +13,15 @@ const cleanText = (t: string) =>
 
 type Ack = (r: unknown) => void;
 
+function clientIp(socket: Socket): string {
+  if (config.trustProxy) {
+    const xff = socket.handshake.headers['x-forwarded-for'];
+    const first = (Array.isArray(xff) ? xff[0] : xff)?.split(',')[0]?.trim();
+    if (first) return first;
+  }
+  return socket.handshake.address;
+}
+
 export function setupSockets(io: Server, store: Store) {
   const userSockets = new Map<string, Set<string>>();
   const lastChat = new Map<string, number>();
@@ -36,7 +45,7 @@ export function setupSockets(io: Server, store: Store) {
   );
 
   io.use((socket, next) => {
-    if (!config.fast && limiter.limited(`conn:${socket.handshake.address}`, ...SOCKET_CONNECT_LIMIT)) return next(new Error('RATE_LIMITED'));
+    if (!config.fast && limiter.limited(`conn:${clientIp(socket)}`, ...SOCKET_CONNECT_LIMIT)) return next(new Error('RATE_LIMITED'));
     const claims = verifyAccessToken(socket.handshake.auth?.token as string | undefined);
     const session = claims && store.getSession(claims.sid);
     const user = claims && store.getUser(claims.uid);

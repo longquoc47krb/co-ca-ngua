@@ -1,0 +1,11 @@
+**/node_modules
+.git
+assets
+apps/web/*
+!apps/web/package.json
+e2e
+docs
+test-results
+**/dist
+apps/server/data
+apps/server/.env
