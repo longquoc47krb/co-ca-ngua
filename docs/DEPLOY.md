@@ -21,6 +21,9 @@ Trình duyệt ──► Vercel (apps/web, tĩnh)
 3. Deploy: nối repo GitHub (Root Directory là thư mục gốc) hoặc `npx vercel --prod`.
 4. Cập nhật `CCN_CORS_ORIGIN` trên Render cho khớp tên miền Vercel cuối cùng.
 
+## Tài liệu API
+Swagger UI ở `https://<địa-chỉ-render>/docs` (spec JSON: `/docs/json`). Đặt `CCN_DOCS=0` để tắt. Địa chỉ Vercel không có `/docs` vì chỉ `/api` được chuyển sang Render.
+
 ## Giới hạn hiện tại
 - Chỉ chạy **một** bản server. Phòng và trận đang chơi nằm trong RAM; restart là mất trận đang chơi (T505 sẽ khôi phục).
 - Mọi lần deploy mới hoặc restart đều ngắt trận đang chơi cho tới khi có T505.

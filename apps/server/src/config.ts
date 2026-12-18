@@ -33,6 +33,8 @@ export const config = {
   closedSec: fast ? 2 : 30,
   /** đứng sau proxy (Railway, Vercel rewrite): lấy IP thật từ X-Forwarded-For để rate limit đúng người */
   trustProxy: process.env.CCN_TRUST_PROXY === '1',
+  /** Swagger UI tại /docs; CCN_DOCS=0 để tắt */
+  docs: process.env.CCN_DOCS !== '0',
   persist: process.env.CCN_PERSIST !== '0',
   /** chuỗi kết nối Postgres (Supabase: Project Settings → Database → Connection string, chế độ Session pooler) */
   databaseUrl: process.env.DATABASE_URL?.trim() || undefined,

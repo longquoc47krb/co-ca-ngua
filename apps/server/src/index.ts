@@ -1,8 +1,11 @@
 import { MAPS } from '@ccn/engine';
 import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
+import swagger from '@fastify/swagger';
+import swaggerUi from '@fastify/swagger-ui';
 import Fastify from 'fastify';
 import { Server } from 'socket.io';
+import { openapi } from './openapi.js';
 import { registerAuth } from './auth.js';
 import { config } from './config.js';
 import { HTTP_LIMIT, limiter } from './ratelimit.js';
@@ -20,6 +23,14 @@ export async function startServer(port = config.port) {
       if (limiter.limited(`http:${req.ip}`, ...HTTP_LIMIT)) {
         return reply.code(429).header('retry-after', '60').send({ ok: false, code: 'RATE_LIMITED', message: 'Quá nhiều yêu cầu, thử lại sau' });
       }
+    });
+  }
+
+  if (config.docs) {
+    await app.register(swagger, { mode: 'static', specification: { document: openapi as never } });
+    await app.register(swaggerUi, {
+      routePrefix: '/docs',
+      uiConfig: { docExpansion: 'list', deepLinking: true, persistAuthorization: true },
     });
   }
 

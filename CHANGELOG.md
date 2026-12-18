@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+### Tài liệu API
+- Swagger UI tại `/docs` (spec JSON ở `/docs/json`) cho toàn bộ API HTTP, viết trong `apps/server/src/openapi.ts`; test báo lỗi nếu route và spec lệch nhau. Tắt bằng `CCN_DOCS=0`. Phòng và trận chạy qua Socket.IO nên chỉ được nhắc tên sự kiện.
 ### Triển khai
 - Web lên Vercel (`vercel.json`), server lên Render (`deploy/server.Dockerfile`, `render.yaml`), dữ liệu ở Supabase; hướng dẫn trong `docs/DEPLOY.md`. Web nối Socket.IO thẳng máy chủ qua `VITE_SOCKET_URL`; server đọc IP thật khi `CCN_TRUST_PROXY=1`.
 ### Lưu trữ
