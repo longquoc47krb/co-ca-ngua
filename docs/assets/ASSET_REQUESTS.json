@@ -1991,6 +1991,225 @@
         "Hình đặc một màu trắng (dùng làm mask)"
       ],
       "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.item_tile",
+      "category": "prop",
+      "description": "Ô vật phẩm cố định trên bàn (8 ô đối xứng): bệ tre nhỏ có hộp quà đặt trên. Thay cho hộp ngẫu nhiên cũ. Có 3 trạng thái do code điều khiển: sẵn sàng (hộp nổi nhẹ, sáng), đã nhặt/đang hồi (code ẩn node `crate`, chỉ còn bệ mờ), vừa hồi (code phóng node `crate` lên).",
+      "visualReference": "Đồng quê tre nứa (Owner chọn 2026-12-17): tre đan, chiếu cói, gỗ mộc, đất nung, rơm, lá chuối; nắng sớm ấm. Quân ngựa men sứ hiện có phải nổi bật trên nền này. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Owner ưu tiên đẹp. Phải nhìn ra ngay là \"ô nhặt đồ\" và khác ô thường, ô bẫy, quân cờ.",
+      "format": "glb",
+      "resolution": "texture ≤ 512x512",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên xuống, camera xoay được 360° (góc cực 15°–73°)",
+      "anchor": "tâm đáy",
+      "animation": "không (code làm nổi, xoay, phóng)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 204800,
+        "maxTriangles": 1500
+      },
+      "acceptanceCriteria": [
+        "Hai node con tên đúng: `base` (bệ) và `crate` (hộp quà) để code ẩn/hiện riêng",
+        "Lọt trong ô 0.94x0.94, cao ≤ 0.6",
+        "Tâm đáy ở gốc, hộp ở giữa bệ",
+        "Không nhầm với quân cờ hay bẫy"
+      ],
+      "priority": "P1",
+      "milestone": "M4",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "ui.rarity_atlas",
+      "category": "ui",
+      "description": "Năm huy hiệu độ hiếm cho thẻ chọn vật phẩm và túi đồ: common, uncommon, rare, epic, legendary. Mỗi frame là một viền/huy hiệu tròn hoặc hình thoi có độ phức tạp tăng dần (thường: trơn; huyền thoại: có tia và vương miện nhỏ).",
+      "visualReference": "Cùng bộ nét với ui.item_icon_atlas: đậm, bo tròn. Phân biệt được cả khi chỉ nhìn hình (không dựa vào màu), vì người chơi mù màu cũng phải đọc được độ hiếm.",
+      "format": "png + atlas JSON",
+      "resolution": "1280x256 (lưới 5x1, ô 256x256)",
+      "aspectRatio": "n/a",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "trắng, code tô màu theo độ hiếm",
+      "budget": {
+        "maxBytes": 92160
+      },
+      "acceptanceCriteria": [
+        "Đủ 5 frame: common, uncommon, rare, epic, legendary (tên đúng, chữ thường)",
+        "Đọc được ở 24px",
+        "Nền trong suốt, hình đặc trắng (mask)",
+        "Khác nhau về hình dạng, không chỉ về chi tiết nhỏ"
+      ],
+      "priority": "P1",
+      "milestone": "M4",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "ui.draft_card_frame",
+      "category": "ui",
+      "description": "Khung thẻ vật phẩm trong hộp thoại \"chọn 1 trong 3\" (hiện 3 thẻ cạnh nhau, chạm để chọn).",
+      "visualReference": "Cùng phong cách khung cut-in (ui.cutin_frame): viền tre/đồng, nền giấy dó. Phải có chỗ trống rõ cho icon, tên, nhãn độ hiếm và 2 dòng mô tả.",
+      "format": "png",
+      "resolution": "512x704",
+      "aspectRatio": "8:11",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "viền tô màu theo độ hiếm bằng code (cần lớp viền tách riêng ở alpha hoặc tông xám trung tính)",
+      "budget": {
+        "maxBytes": 153600
+      },
+      "acceptanceCriteria": [
+        "Vùng icon: x 0.2–0.8, y 0.08–0.42",
+        "Vùng chữ: x 0.1–0.9, y 0.46–0.9",
+        "Nền ngoài khung trong suốt",
+        "Viền đủ trung tính để code tô màu mà vẫn đẹp"
+      ],
+      "priority": "P1",
+      "milestone": "M4",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.item_pickup",
+      "category": "vfx",
+      "description": "Hiệu ứng khi quân dừng trúng ô vật phẩm: hộp bật nắp, ánh sáng vọt lên, vài mảnh lá bay. Phát một lần trên ô rồi hộp thoại chọn vật phẩm hiện.",
+      "visualReference": "Cùng bộ với vfx.capture: men sứ ngà, viền đồng vàng. Hình trắng để code tô theo độ hiếm cao nhất trong ba lựa chọn.",
+      "format": "png spritesheet",
+      "resolution": "1024x1024, lưới 4x4, ô 256x256",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard hướng camera",
+      "anchor": "[0.5, 0.5]",
+      "animation": "16 frame, 24 fps, không lặp",
+      "colorCustomization": "trắng, code tô màu",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "acceptanceCriteria": [
+        "Frame cuối trong suốt hoàn toàn",
+        "Không che quân quá 0.6 giây"
+      ],
+      "priority": "P1",
+      "milestone": "M4",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.item_respawn",
+      "category": "vfx",
+      "description": "Hiệu ứng khi ô vật phẩm hồi lại: tia sáng nhỏ gom vào, hộp hiện ra có nảy nhẹ. Nhìn thấy được từ xa để người chơi biết ô đã sẵn sàng.",
+      "visualReference": "Nhẹ hơn vfx.item_pickup, dễ chịu, không gây xao nhãng giữa lượt người khác.",
+      "format": "png spritesheet",
+      "resolution": "1024x1024, lưới 4x4, ô 256x256",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard hướng camera",
+      "anchor": "[0.5, 0.5]",
+      "animation": "16 frame, 24 fps, không lặp",
+      "colorCustomization": "trắng, code tô màu",
+      "budget": {
+        "maxBytes": 204800
+      },
+      "priority": "P2",
+      "acceptanceCriteria": [
+        "Frame cuối trong suốt hoàn toàn",
+        "Tổng thời lượng ≤ 0.7 giây"
+      ],
+      "milestone": "M4",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.item_contact_shadow",
+      "category": "vfx",
+      "description": "Bóng tiếp xúc mềm dưới hộp vật phẩm và dưới thẻ khi nổi (một ảnh tĩnh, code co giãn theo độ nổi của hộp).",
+      "visualReference": "Bóng tròn mờ, tâm đậm, rìa tan dần.",
+      "format": "png",
+      "resolution": "256x256",
+      "aspectRatio": "1:1",
+      "cameraAngle": "nhìn từ trên xuống",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "đen, độ trong suốt do code đặt",
+      "budget": {
+        "maxBytes": 20480
+      },
+      "priority": "P2",
+      "acceptanceCriteria": [
+        "Gradient tròn mượt, không viền cứng",
+        "Nền trong suốt"
+      ],
+      "milestone": "M4",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "ui.hud_atlas",
+      "category": "ui",
+      "description": "Khung và nút HUD trong trận theo ảnh mẫu, một atlas. Frame (tên đúng): player_card (thẻ người chơi bình thường), player_card_active (cùng kích thước, viền vàng phát sáng), player_card_out (xám, đã về đích/rời), top_pill (thanh thông tin phía trên), side_panel (khung phải: lượt + xúc xắc), log_panel (khung nhật ký), chat_input (ô nhập tin), skill_panel (khung 'Kỹ năng & Vật phẩm'), slot (ô kỹ năng/vật phẩm), slot_active, slot_disabled, count_badge (chấm tròn đỏ đếm số), level_badge (huy hiệu tròn nhỏ), crown (vương miện chủ phòng), energy_frame (khung thanh năng lượng), energy_fill (dải đầy, trắng để code tô), nav_button (nút vuông Thông tin/Nhiệm vụ/Cài đặt), round_button (nút tròn nhỏ cho 4 nút góc trên phải), emote_button (nút tròn lớn cho thanh biểu cảm). Khung co giãn theo 9 lát: atlas JSON phải ghi `slice` {l,t,r,b} bằng pixel cho từng frame.",
+      "visualReference": "Ảnh mẫu docs/design/ui/match_hud_reference.png (Owner giao 2026-12-18): HUD trong trận kiểu kính mờ xanh ngọc, viền sáng, điểm nhấn vàng cho người đang tới lượt. Cùng phong cách bộ assets/source/ui_kit (nút vàng, chữ #073F32 trên kem/vàng, #FFF8E6 trên xanh) và nền đồng quê tre nứa. Không có chữ nhúng trong ảnh: nhãn do giao diện vẽ.",
+      "format": "png + atlas JSON",
+      "resolution": "2048x2048 (xếp tự do, JSON ghi x,y,w,h và slice)",
+      "aspectRatio": "n/a",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "viền thẻ người chơi tô màu ghế bằng code: cần frame `player_card` có lớp viền xám trung tính, hoặc thêm frame `player_card_rim` (mask trắng)",
+      "budget": {
+        "maxBytes": 460800
+      },
+      "acceptanceCriteria": [
+        "Đủ frame theo tên, JSON có slice cho mọi frame co giãn",
+        "Góc bo và viền giữ nguyên khi kéo (9 lát)",
+        "Chữ #FFF8E6 đọc được trên nền khung (đủ tương phản 4.5:1)",
+        "Vùng chạm nút ≥ 44px ở kích thước dùng",
+        "Nền ngoài khung trong suốt"
+      ],
+      "priority": "P1",
+      "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "ui.hud_glow_atlas",
+      "category": "ui",
+      "description": "Hiệu ứng nền cho HUD, hình trắng một màu (code tô và cho nhấp nháy/xoay): dice_halo (quầng sáng vàng quanh xúc xắc kèm tia nhỏ), turn_glow (vòng sáng quanh thẻ người đang tới lượt), sparkle_a, sparkle_b (lấp lánh bốn cánh), button_shine (vệt sáng chạy ngang nút Tung xúc xắc).",
+      "visualReference": "Ảnh mẫu docs/design/ui/match_hud_reference.png (Owner giao 2026-12-18): HUD trong trận kiểu kính mờ xanh ngọc, viền sáng, điểm nhấn vàng cho người đang tới lượt. Cùng phong cách bộ assets/source/ui_kit (nút vàng, chữ #073F32 trên kem/vàng, #FFF8E6 trên xanh) và nền đồng quê tre nứa. Không có chữ nhúng trong ảnh: nhãn do giao diện vẽ. Quầng sáng quanh xúc xắc nằm ở phần phải của ảnh mẫu.",
+      "format": "png + atlas JSON",
+      "resolution": "1024x512 (lưới 4x2, ô 256x256; dice_halo chiếm hai ô 512x256 nếu cần, ghi trong JSON)",
+      "aspectRatio": "n/a",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không (code xoay/nhấp nháy)",
+      "colorCustomization": "trắng, code tô màu",
+      "budget": {
+        "maxBytes": 153600
+      },
+      "priority": "P2",
+      "acceptanceCriteria": [
+        "Đủ 5 frame đúng tên",
+        "Rìa tan mượt, không viền cứng",
+        "Nền trong suốt, hình trắng"
+      ],
+      "milestone": "M5",
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.hud_icon_atlas",
+      "category": "ui",
+      "description": "Icon HUD còn thiếu (trắng một màu, code tô): users (số người), clock (ván/vòng), stopwatch (đồng hồ trận), chart (Thông tin/thống kê), clipboard (Nhiệm vụ), send (gửi tin), crown, bolt (năng lượng, nếu khác ui.status_icon_atlas thì bỏ qua). Icon đã có ở ui.navigation_atlas (back, menu, settings, info, chat, exit...) và ui.icon_atlas (âm thanh, camera, tua nhanh) thì KHÔNG vẽ lại.",
+      "visualReference": "Cùng nét với ui.navigation_atlas: đậm, bo tròn, đọc được ở 24px.",
+      "format": "png + atlas JSON",
+      "resolution": "1024x512 (lưới 4x2, ô 256x256)",
+      "aspectRatio": "n/a",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "trắng, code tô màu",
+      "budget": {
+        "maxBytes": 102400
+      },
+      "priority": "P2",
+      "acceptanceCriteria": [
+        "Đủ 7 frame đầu (users, clock, stopwatch, chart, clipboard, send, crown); bolt tùy chọn",
+        "Đọc được ở 24px",
+        "Nền trong suốt, hình trắng"
+      ],
+      "milestone": "M5",
+      "status": "REQUESTED"
     }
   ]
 }

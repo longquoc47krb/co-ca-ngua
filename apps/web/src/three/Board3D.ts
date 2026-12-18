@@ -237,7 +237,10 @@ export class Board3D {
   private badges: (THREE.Texture | null)[] = [];
   private boxModel: THREE.Object3D = placeholderBox();
   private trapModel: THREE.Object3D | null = null;
-  private boxTiles: number[] = [];
+  private itemTiles: { tile: number; status: string }[] = [];
+  private crates: THREE.Object3D[] = [];
+  private itemSheets: { pickup: Sheet | null; respawn: Sheet | null } = { pickup: null, respawn: null };
+  private shadowTex: THREE.Texture | null = null;
   private trapList: { tile: number; owner: Seat }[] = [];
   private boxes = new THREE.Group();
   private traps = new THREE.Group();
@@ -334,7 +337,10 @@ export class Board3D {
       }),
       apply(loadModel(ids.dice), (model) => { for (const die of this.dice) { die.clear(); die.add(model.clone(true)); } }),
       ...(this.opts.items ? [
-        apply(loadModel(ids.itemBox), (model) => { this.boxModel = model; this.drawBoxes(); }),
+        apply(loadModel(ids.itemTile), (model) => { this.boxModel = model; this.drawBoxes(); }),
+        apply(loadSheet(ids.itemPickupVfx), (sheet) => { this.itemSheets.pickup = sheet; }),
+        apply(loadSheet(ids.itemRespawnVfx), (sheet) => { this.itemSheets.respawn = sheet; }),
+        apply(loadTexture(ids.itemShadow), (t) => { this.shadowTex = t; this.drawBoxes(); }),
         apply(loadModel(ids.trap), (model) => { this.trapModel = model; this.drawTraps(); }),
       ] : []),
       apply(loadTexture(ids.background), (t) => { t.mapping = THREE.EquirectangularReflectionMapping; this.scene.background = t; }),
@@ -670,8 +676,8 @@ export class Board3D {
   }
 
   // ---------- hộp vật phẩm và bẫy ----------
-  setBoxes(tiles: number[]) {
-    this.boxTiles = tiles;
+  setItemTiles(list: { tile: number; status: string }[]) {
+    this.itemTiles = list;
     this.drawBoxes();
   }
   setTraps(list: { tile: number; owner: Seat }[]) {
@@ -684,11 +690,34 @@ export class Board3D {
   }
   private drawBoxes() {
     this.boxes.clear();
-    for (const tile of this.boxTiles) {
-      const box = this.onTile(this.boxModel.clone(true), tile);
-      box.scale.setScalar(0.8);
-      this.boxes.add(box);
+    this.crates = [];
+    for (const { tile, status } of this.itemTiles) {
+      if (status === 'DISABLED') continue;
+      const holder = this.onTile(new THREE.Group(), tile);
+      const model = this.boxModel.clone(true);
+      model.scale.setScalar(0.9);
+      holder.add(model);
+      const crate = model.getObjectByName('crate') ?? model;
+      const ready = status === 'AVAILABLE';
+      if (crate !== model) crate.visible = ready;
+      else model.visible = ready;
+      if (ready) {
+        this.crates.push(crate);
+        if (this.shadowTex) {
+          const shadow = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.shadowTex, transparent: true, opacity: 0.55, depthWrite: false }));
+          shadow.scale.setScalar(0.9); shadow.position.y = 0.02; shadow.renderOrder = 1;
+          holder.add(shadow);
+        }
+      }
+      this.boxes.add(holder);
     }
+  }
+
+  /** Hiệu ứng ô vật phẩm: `pickup` khi quân dừng trúng ô, `respawn` khi ô hồi lại. */
+  playItemFx(kind: 'pickup' | 'respawn', tile: number, color: number, speed = 1) {
+    const sheet = this.itemSheets[kind];
+    if (!sheet) return;
+    this.playEffect(sheet, this.worldOf(this.map.tiles[tile].pos, TILE_Y + 0.05), 0 as Seat, speed, color);
   }
   private drawTraps() {
     this.traps.clear();
@@ -937,11 +966,11 @@ export class Board3D {
     this.world.remove(fx); fx.material.dispose(); map.dispose();
   }
 
-  private playEffect(sheet: Sheet | null, at: THREE.Vector3, seat: Seat, speed: number) {
+  private playEffect(sheet: Sheet | null, at: THREE.Vector3, seat: Seat, speed: number, color?: number) {
     if (!sheet) return;
     const map = sheet.texture.clone();
     map.repeat.set(1 / sheet.cols, 1 / sheet.rows);
-    const fx = new THREE.Sprite(new THREE.SpriteMaterial({ map, color: SEAT_HEX[seat], transparent: true, depthTest: false }));
+    const fx = new THREE.Sprite(new THREE.SpriteMaterial({ map, color: color ?? SEAT_HEX[seat], transparent: true, depthTest: false }));
     fx.position.copy(at).add(new THREE.Vector3(0, 0.45, 0));
     fx.scale.setScalar(2);
     this.world.add(fx);
@@ -1010,7 +1039,7 @@ export class Board3D {
       const i = Math.floor(this.time * fps) % frames;
       for (const fx of this.shieldFx.values()) fx.map?.offset.set((i % cols) / cols, 1 - (Math.floor(i / cols) + 1) / rows);
     }
-    for (const box of this.boxes.children) box.rotation.y = this.time;
+    for (const crate of this.crates) crate.rotation.y = this.time;
     // quân xoay về hướng đi, quân hợp lệ nhấp nhô
     for (const pv of this.pieces.values()) {
       const cur = pv.group.rotation.y;

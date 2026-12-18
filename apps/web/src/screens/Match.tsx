@@ -9,6 +9,7 @@ import { sfx } from '../sound';
 import { activeDie, canAct, dieOf, movableNow, mySeatOf, useGame, type DieChoice, type LogLine } from '../store';
 import { preloadTheme, useImage } from '../assets';
 import { Looks, useLooks } from '../looks';
+import { installHudSkin } from '../hud';
 import { THEME, SEAT_CSS } from '../theme';
 import { Board3D } from '../three/Board3D';
 import { EMOTES, Emote, Glyph, Icon, Modal, Portrait, SeatBadge, SoundButton, useNow } from '../ui';
@@ -98,7 +99,7 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
   // hộp và bẫy đổi sau khi hoạt ảnh chạy xong, để hộp không biến mất trước khi quân tới
   useEffect(() => {
     if (busy || !turn) return;
-    boardRef.current?.setBoxes(turn.boxes);
+    boardRef.current?.setItemTiles(turn.itemTiles);
     boardRef.current?.setTraps(turn.traps);
   }, [turn, busy]);
 
@@ -350,6 +351,7 @@ function DraftPicker() {
   const bag = useGame((s) => s.turn?.items) ?? NO_ITEMS; // không tạo mảng mới trong selector (vòng lặp vô hạn)
   const [chosen, setChosen] = useState<string | null>(null);
   const now = useNow(250);
+  const frameUrl = useImage(THEME.assets.draftCardFrame);
   useEffect(() => setChosen(null), [draft?.id]);
   if (!draft) return null;
   if (!draft.choices.length) return <div className="hint-pill draft-wait">Đang chọn vật phẩm…</div>;
@@ -357,15 +359,15 @@ function DraftPicker() {
   const left = draft.deadline ? Math.max(0, Math.ceil((draft.deadline - now) / 1000)) : null;
   const pick = (id: string) => (full ? setChosen(id) : void pickDraft(draft.id, id));
   return (
-    <Modal title={`Chọn 1 vật phẩm${left !== null ? ` · ${left}s` : ''}`} className="draft-modal">
+    <Modal title={`Chọn 1 vật phẩm${left !== null ? ` · ${left}s` : ''}`} className="draft-modal" wide>
       <div className="draft-cards">
         {draft.choices.map((id) => {
           const it = ITEMS[id];
           return (
-            <button key={id} className={`draft-card r-${it.rarity} ${chosen === id ? 'on' : ''}`} onClick={() => pick(id)}>
-              <Icon from={THEME.assets.itemIcons} alt={THEME.assets.itemIconsB} name={it.presentation.icon} fallback={it.presentation.fallback} />
+            <button key={id} className={`draft-card r-${it.rarity} ${chosen === id ? 'on' : ''}`} style={frameUrl ? { backgroundImage: `url(${frameUrl})` } : undefined} onClick={() => pick(id)}>
+              <span className="draft-icon"><Icon from={THEME.assets.itemIcons} alt={THEME.assets.itemIconsB} name={it.presentation.icon} fallback={it.presentation.fallback} /></span>
               <b>{it.name}</b>
-              <small>{RARITY_LABEL[it.rarity]}</small>
+              <small className="rarity"><Icon from={THEME.assets.rarityAtlas} name={it.rarity} fallback="◆" /> {RARITY_LABEL[it.rarity]}</small>
               <span>{it.description}</span>
             </button>
           );
@@ -446,7 +448,8 @@ export function Match() {
   const turnSeat = useGame((s) => s.turn?.seat);
   const mySeat = mySeatOf({ profile, match, room, localSeats });
   const looks = useMemo(() => seatLooks(THEME, match?.seats ?? []), [match]);
-  useEffect(() => { void preloadTheme(); }, []);
+  const [hud, setHud] = useState(false);
+  useEffect(() => { void preloadTheme(); void installHudSkin().then(setHud); }, []);
   // mở menu khi chơi offline thì trận dừng lại
   useEffect(() => { if (local) pauseLocal(ui.menuOpen); }, [local, ui.menuOpen]);
   if (!match || mySeat === null) return <div className="center">Đang vào trận…</div>;
@@ -458,7 +461,7 @@ export function Match() {
 
   return (
     <Looks.Provider value={looks}>
-    <div className="match">
+    <div className={`match ${hud ? 'hud' : ''}`}>
       <div className="self"><PlayerCard seat={self} mySeat={mySeat} onOpen={() => setDetail(self)} /></div>
       <div className="players">{order.filter((s) => s !== self).map((s) => <PlayerCard key={s} seat={s} mySeat={mySeat} onOpen={() => setDetail(s)} />)}</div>
 

@@ -72,7 +72,7 @@ export interface ThemeDef {
   /** tên hiệu ứng (`presentation.fx`) → spritesheet; chưa có asset thì vẽ bằng code */
   fx: Record<string, string>;
   /** vai trò hiển thị → Asset ID */
-  assets: Record<'board' | 'background' | 'dice' | 'piece' | 'captureVfx' | 'skillVfx' | 'shieldVfx' | 'skillIcons' | 'itemIcons' | 'itemIconsB' | 'statusIcons' | 'emotes' | 'emoteOverlay' | 'itemBox' | 'trap' | 'tilePath' | 'tileSpawn' | 'tileGate' | 'tileHome' | 'yard' | 'centerEmblem' | 'cornerDecor' | 'logo' | 'icons' | 'emblems' | 'appIcon' | 'lobbyBackground' | 'navIcons' | 'lobbyArt' | 'victoryArt' | 'cutinFrame', string>;
+  assets: Record<'board' | 'background' | 'dice' | 'piece' | 'captureVfx' | 'skillVfx' | 'shieldVfx' | 'skillIcons' | 'itemIcons' | 'itemIconsB' | 'statusIcons' | 'emotes' | 'emoteOverlay' | 'itemBox' | 'trap' | 'tilePath' | 'tileSpawn' | 'tileGate' | 'tileHome' | 'yard' | 'centerEmblem' | 'cornerDecor' | 'logo' | 'icons' | 'emblems' | 'appIcon' | 'lobbyBackground' | 'navIcons' | 'lobbyArt' | 'victoryArt' | 'cutinFrame' | 'itemTile' | 'rarityAtlas' | 'draftCardFrame' | 'itemPickupVfx' | 'itemRespawnVfx' | 'itemShadow' | 'hudAtlas' | 'hudGlowAtlas' | 'hudIconAtlas', string>;
 }
 
 export type SkillOp =

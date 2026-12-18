@@ -69,6 +69,15 @@
     "lobbyArt": "ui.lobby_art",
     "victoryArt": "ui.victory_art",
     "cutinFrame": "ui.cutin_frame",
+    "itemTile": "prop.item_tile",
+    "rarityAtlas": "ui.rarity_atlas",
+    "draftCardFrame": "ui.draft_card_frame",
+    "itemPickupVfx": "vfx.item_pickup",
+    "itemRespawnVfx": "vfx.item_respawn",
+    "itemShadow": "vfx.item_contact_shadow",
+    "hudAtlas": "ui.hud_atlas",
+    "hudGlowAtlas": "ui.hud_glow_atlas",
+    "hudIconAtlas": "ui.hud_icon_atlas",
     "itemIconsB": "ui.item_icon_atlas_b",
     "statusIcons": "ui.status_icon_atlas"
   }

@@ -388,17 +388,36 @@ label input, label select, label .row { margin-top: .25rem; }
 .energy small { position: relative; display: block; text-align: center; font-weight: 800; font-size: .74rem; line-height: 1.4rem; color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
 
 /* chọn 1 trong 3 vật phẩm */
-.draft-cards { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-.draft-card { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 150px; padding: 12px 10px; border-radius: 12px; border: 2px solid var(--rc, #8a7a5a); background: rgba(30, 22, 12, .9); color: #fff; cursor: pointer; text-align: center; transition: transform .15s; }
-.draft-card:hover, .draft-card.on { transform: translateY(-4px); }
-.draft-card.on { box-shadow: 0 0 14px var(--rc, #fc6); }
-.draft-card span { font-size: 12px; opacity: .85; }
-.draft-card small { color: var(--rc, #fc6); font-weight: 700; }
-.draft-card.r-common { --rc: #b8b8b8; } .draft-card.r-uncommon { --rc: #5fd16f; } .draft-card.r-rare { --rc: #4aa3ff; }
-.draft-card.r-epic { --rc: #b266ff; } .draft-card.r-legendary { --rc: #ffb020; }
+.draft-modal { width: min(96vw, 760px); }
+.draft-cards { display: flex; flex-wrap: nowrap; gap: 10px; justify-content: center; }
+.draft-card { position: relative; flex: 0 1 220px; min-width: 0; aspect-ratio: 8 / 11; border: 0; padding: 0; background: transparent no-repeat center / 100% 100%; color: #073F32; cursor: pointer; text-shadow: none; transition: transform .15s; }
+.draft-card:hover, .draft-card.on { transform: translateY(-6px) scale(1.03); }
+.draft-card.on { filter: drop-shadow(0 0 10px var(--rc, #fc6)); }
+.draft-card > * { position: absolute; left: 20%; right: 20%; text-align: center; }
+.draft-icon { top: 12%; height: 22%; display: flex; align-items: center; justify-content: center; font-size: clamp(1.6rem, 6vw, 2.8rem); color: var(--rc, #073F32); }
+.draft-icon .atlas-mask { width: 1.4em !important; height: 1.4em !important; }
+.draft-card b { top: 38%; font-size: clamp(.7rem, 2.4vw, .95rem); line-height: 1.15; }
+.draft-card .rarity { top: 50%; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: .72rem; font-weight: 800; color: var(--rc, #073F32); }
+.draft-card > span:last-child { top: 58%; font-size: clamp(.55rem, 1.9vw, .72rem); line-height: 1.2; overflow: hidden; max-height: 22%; opacity: .9; }
+.draft-card.r-common { --rc: #6b6b6b; } .draft-card.r-uncommon { --rc: #1f9d3a; } .draft-card.r-rare { --rc: #1f77d0; }
+.draft-card.r-epic { --rc: #8a3fd6; } .draft-card.r-legendary { --rc: #d88a00; }
 .draft-replace { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center; }
 .draft-replace p { width: 100%; text-align: center; margin: 0; }
 .draft-wait { top: 18%; }
-.style-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.style-grid .coat { flex-direction: column; gap: 4px; padding-bottom: 6px; }
-.style-grid small { font-weight: 700; }
+
+/* ---------- HUD kính mờ (ui.hud_atlas); chỉ bật khi atlas đã nạp ---------- */
+.match.hud { --hud-ink: #FFF8E6; }
+.match.hud .pcard { background: none; box-shadow: none; color: var(--hud-ink); border: 20px solid transparent; border-image: var(--hud-player-card) 65 fill / 20px stretch; padding: 0 2px; min-height: calc(var(--touch) + 30px); margin: -8px -4px; }
+.match.hud .pcard.active { border-image-source: var(--hud-player-card-active); }
+.match.hud .pcard .pinfo small { color: rgba(255, 248, 230, .78); }
+.match.hud .ring-in { background: rgba(255, 248, 230, .92); }
+.match.hud .turnpanel { border: 28px solid transparent; border-image: var(--hud-side-panel) 71 fill / 28px stretch; color: var(--hud-ink); }
+.match.hud .energy { background: none; box-shadow: none; border: 14px solid transparent; border-image: var(--hud-energy-frame) 40 fill / 14px stretch; height: 2.1rem; min-width: 11rem; overflow: visible; }
+.match.hud .energy > span, .match.hud .energy > .energy-ghost { inset: 0; border-radius: 99px; }
+.match.hud .energy small { line-height: 1.1rem; }
+.match.hud .btn.skill, .match.hud .btn.item { background: none; box-shadow: none; color: var(--hud-ink); border: 16px solid transparent; border-image: var(--hud-slot) 53 fill / 16px stretch; border-radius: 0; text-shadow: 0 1px 2px #000; }
+.match.hud .btn.skill.on, .match.hud .btn.item.on { border-image-source: var(--hud-slot-active); color: #3a2a00; text-shadow: none; }
+.match.hud .btn.skill:disabled, .match.hud .btn.item:disabled { border-image-source: var(--hud-slot-disabled); }
+.match.hud .tools .icon-btn { background: var(--hud-round-button) center / 100% 100% no-repeat; border: 0; box-shadow: none; color: var(--hud-ink); }
+.match.hud .hint-pill { background: none; border: 18px solid transparent; border-image: var(--hud-top-pill) 57 fill / 18px stretch; color: var(--hud-ink); box-shadow: none; padding: 0 6px; }
+.match.hud .log { border: 22px solid transparent; border-image: var(--hud-log-panel) 55 fill / 22px stretch; color: var(--hud-ink); background: none; }

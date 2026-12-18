@@ -221,7 +221,9 @@ async function handle(ev: StampedEvent, speed: number) {
       if (gen === generation) setPiece(ev.pieceId, ev.to);
       break;
     }
-    case 'item_tile_spawned': case 'item_tile_claimed': case 'item_tile_respawning': case 'item_draft_timeout': case 'pity_reward': case 'hidden': break; // ô vẽ theo trạng thái lượt
+    case 'item_tile_claimed': board?.playItemFx('pickup', ev.tile, 0xffd45a, speed); sfx.home(); break;
+    case 'item_tile_spawned': board?.playItemFx('respawn', ev.tile, 0xbfffd0, speed); break;
+    case 'item_tile_respawning': case 'item_draft_timeout': case 'pity_reward': case 'hidden': break; // ô vẽ theo trạng thái lượt
     case 'item_draft_created': pushLog(`${nameOf(ev.seat)} đang chọn 1 trong ${ev.choices.length || 3} vật phẩm`); await sleep(300 / speed); break;
     case 'item_draft_selected': if (ev.itemId) pushLog(`${nameOf(ev.seat)} chọn ${ITEMS[ev.itemId].name}`); break;
     case 'item_replaced': pushLog(`${nameOf(ev.seat)} thay vật phẩm trong túi`); break;

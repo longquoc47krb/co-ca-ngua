@@ -3,6 +3,10 @@
 ## [Unreleased]
 ### Năng lượng
 - Năng lượng chỉ tăng khi đá được quân đối thủ (+15; ngoài ra còn vật phẩm Bình Năng Lượng). Khởi đầu 20, bỏ hồi mỗi lượt và thưởng xuất chuồng/về đích. Trần 100.
+### HUD kính mờ
+- Ghép `ui.hud_atlas` (Codex giao): thẻ người chơi (thường/đang tới lượt), khung lượt, khung thanh năng lượng, ô kỹ năng/vật phẩm, nút tròn, khung gợi ý và nhật ký dùng khung 9 lát (`hud.ts` cắt atlas thành biến CSS; chưa nạp được thì giữ giao diện cũ). Chưa dùng `ui.hud_glow_atlas`, `ui.hud_icon_atlas`, và chưa làm Lv., Nhiệm vụ, đồng hồ ván (cần Owner chốt).
+### Asset ô vật phẩm
+- Ghép asset Codex giao (A15): ô vật phẩm cố định 3D (`base` + `crate`, hộp xoay, hiện/ẩn theo trạng thái ô, bóng tiếp xúc), hiệu ứng nhặt và hồi ô, khung thẻ và huy hiệu độ hiếm trong hộp thoại chọn vật phẩm.
 ### Hệ vật phẩm công bằng (Phase 1–5, engine)
 - Thay hộp ngẫu nhiên bằng 8 ô vật phẩm cố định, đối xứng, chỉ nhặt khi dừng đúng ô bằng xúc xắc; ô hồi sau 2 vòng. Bỏ luật "1 hộp mỗi vùng đội".
 - Nhặt ô → chọn 1 trong 3 (draft, 10 giây, hết giờ tự lấy món đầu). Túi 3 ô, tối đa 2 món trùng, 1 huyền thoại; túi đầy thì thay hoặc bỏ qua. Hành động mới `draft_pick`, `draft_timeout`.

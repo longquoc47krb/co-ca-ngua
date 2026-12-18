@@ -66,7 +66,7 @@ export const themeSchema = z.strictObject({
     itemIcons: assetId, itemIconsB: assetId, statusIcons: assetId, emotes: assetId, emoteOverlay: assetId, itemBox: assetId, trap: assetId,
     tilePath: assetId, tileSpawn: assetId, tileGate: assetId, tileHome: assetId, yard: assetId, centerEmblem: assetId, cornerDecor: assetId,
     logo: assetId, icons: assetId, emblems: assetId, appIcon: assetId,
-    lobbyBackground: assetId, navIcons: assetId, lobbyArt: assetId, victoryArt: assetId, cutinFrame: assetId,
+    lobbyBackground: assetId, navIcons: assetId, lobbyArt: assetId, victoryArt: assetId, cutinFrame: assetId, itemTile: assetId, rarityAtlas: assetId, draftCardFrame: assetId, itemPickupVfx: assetId, itemRespawnVfx: assetId, itemShadow: assetId, hudAtlas: assetId, hudGlowAtlas: assetId, hudIconAtlas: assetId,
   }),
 });
 

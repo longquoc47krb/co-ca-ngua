@@ -95,6 +95,9 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 | T516 | P2 | Ghép `ui.item_icon_atlas_b` (icon 8 Bùa + 10 vật phẩm) và `ui.status_icon_atlas` (huy hiệu Chậm/Câm lặng/Miễn khống chế trên quân, icon thanh năng lượng) khi Codex giao READY | A13, A14 | DONE |
 | T517 | P1 | Hệ vật phẩm công bằng Phase 1–5: 8 ô cố định, draft 1/3, túi 3 ô, tiến độ, catch-up, Pity, anti-snowball (engine + UI chọn tối thiểu) | — | DONE |
 | T518 | P2 | Hệ vật phẩm Phase 6–10: UI/VFX hộp & độ hiếm, AI, mô phỏng 10.000 trận, cân bằng | T517 | TODO |
+| A15 | P1 | Codex: asset ô vật phẩm cố định và thẻ chọn (`prop.item_tile`, `ui.rarity_atlas`, `ui.draft_card_frame`, `vfx.item_pickup`, `vfx.item_respawn`, `vfx.item_contact_shadow`); prompt `docs/assets/CODEX_PROMPT_ITEM_TILES.md` | T517 | DONE |
+| A16 | P1 | Codex: asset HUD trong trận theo ảnh mẫu `docs/design/ui/match_hud_reference.png` (`ui.hud_atlas`, `ui.hud_glow_atlas`, `ui.hud_icon_atlas`); prompt `docs/assets/CODEX_PROMPT_MATCH_HUD.md` | — | DONE (Codex giao; mới ghép `ui.hud_atlas`) |
+| T519 | P1 | Dựng lại bố cục màn trong trận theo ảnh mẫu bằng asset A16 (thẻ người chơi, khung phải, bảng Kỹ năng & Vật phẩm, thanh biểu cảm); chốt trước với Owner: Lv., Nhiệm vụ, đồng hồ ván | A16 | TODO |
 | T510 | P1 | So 10 áo ở 64 px, hai hướng, bốn ghế; đối chiếu HEX; đo draw call trên điện thoại | A07, A08 | TODO |
 
 ## Project Owner

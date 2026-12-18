@@ -2119,6 +2119,251 @@
       },
       "updatedAt": "2026-12-18",
       "notes": "Original vector artwork for the bamboo series. Source assets/source/status_icon_atlas.svg"
+    },
+    {
+      "id": "prop.item_tile",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/item_tile/v1/item_tile.glb",
+          "bytes": 126056,
+          "sha256": "b229dd61c8166d09116beef0cc546a8de31fb4d46d463d7203edbbad300ba549"
+        }
+      ],
+      "meta": {
+        "triangles": 1148
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original bamboo series. Gift adapted from project source assets/source/bamboo.mjs (prop.item_box)."
+    },
+    {
+      "id": "ui.rarity_atlas",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/rarity_atlas/v1/rarity_atlas.png",
+          "bytes": 40453,
+          "sha256": "0215233d70cc7edab583e6564bf330c8c8d967ae4264aea47d6c22d9b7325572"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/rarity_atlas/v1/rarity_atlas.json",
+          "bytes": 217,
+          "sha256": "03129fc9655a531175dc58431a335b454fec4fd3ae2ccf99c5666270ff0ea2b1"
+        }
+      ],
+      "meta": {
+        "width": 1280,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural artwork for the bamboo series, A15."
+    },
+    {
+      "id": "ui.draft_card_frame",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/draft_card_frame/v1/draft_card_frame.png",
+          "bytes": 84672,
+          "sha256": "0e09e7817fa8d525e281583b95611770089e03cd0ec3fd21fbe1ba88bf83b135"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 704,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural artwork for the bamboo series, A15."
+    },
+    {
+      "id": "vfx.item_pickup",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "role": "main",
+          "path": "vfx/item_pickup/v1/item_pickup.png",
+          "bytes": 130072,
+          "sha256": "a8c964224b241845de68e95222ffc5ae14926408617f92cb6936338a701189ba"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 24,
+        "loop": false
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural artwork for the bamboo series, A15."
+    },
+    {
+      "id": "vfx.item_respawn",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "role": "main",
+          "path": "vfx/item_respawn/v1/item_respawn.png",
+          "bytes": 70056,
+          "sha256": "c6c042d7538e02df4e163f12fa5b3267142baa49fb80cbc82b612dcb41dc9914"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 24,
+        "loop": false
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural artwork for the bamboo series, A15."
+    },
+    {
+      "id": "vfx.item_contact_shadow",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "vfx/item_contact_shadow/v1/item_contact_shadow.png",
+          "bytes": 17437,
+          "sha256": "0d741c8b54131e5d667a19c9c05c735303ced51700f62240eafb649fe3879559"
+        }
+      ],
+      "meta": {
+        "width": 256,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural artwork for the bamboo series, A15."
+    },
+    {
+      "id": "ui.hud_atlas",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/hud_atlas/v1/hud_atlas.png",
+          "bytes": 444008,
+          "sha256": "f6008e6b0055410d5a53afc9df18bd84a11658b7e07e6b0150caa769fcb55328"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/hud_atlas/v1/hud_atlas.json",
+          "bytes": 1563,
+          "sha256": "fc880754a49962526c2707d84dd966edf51e1612e03c898c5027a4cf34151227"
+        }
+      ],
+      "meta": {
+        "width": 2048,
+        "height": 2048,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original Canvas artwork for A16 based on project match HUD reference. Nine-slice in source pixels. Overlay player_card_rim for seat tint. White energy_fill."
+    },
+    {
+      "id": "ui.hud_glow_atlas",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/hud_glow_atlas/v1/hud_glow_atlas.png",
+          "bytes": 70047,
+          "sha256": "279428a5c56b0b80c27111528ad3d0eeec5627b63f1757d8925e8f818e27f108"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/hud_glow_atlas/v1/hud_glow_atlas.json",
+          "bytes": 233,
+          "sha256": "dc984abeda64d0463261efd6be3d7a9631571b380d6173a98ead0cbf9e2b02b8"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original Canvas artwork for A16 based on project match HUD reference. White alpha masks for runtime tint."
+    },
+    {
+      "id": "ui.hud_icon_atlas",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/hud_icon_atlas/v1/hud_icon_atlas.png",
+          "bytes": 30403,
+          "sha256": "1773541c10ba3466ccdc72902456bd1496a1611fe60f73f790d16821d840c52d"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/hud_icon_atlas/v1/hud_icon_atlas.json",
+          "bytes": 301,
+          "sha256": "d111ae2f741dbfb0fd1e7dcd370a48966416f5d6154edd2c7b682e8578880d30"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original Canvas artwork for A16 based on project match HUD reference. White alpha masks for runtime tint."
     }
   ]
 }
