@@ -1,6 +1,7 @@
 import { describeEffect, EFFECT_EVENTS, ITEMS, SKILLS, STATUSES, type Seat, type StampedEvent } from '@ccn/engine';
 import type { Board3D } from './three/Board3D';
 import { sfx } from './sound';
+import { cinematicManager } from './cinematic/manager';
 import { SPEED } from './speed';
 import { useGame, type LogLine } from './store';
 import { SEAT_NAME } from './theme';
@@ -60,7 +61,7 @@ export function enqueue(events: StampedEvent[]) {
 }
 /** Tăng mỗi lần reset: hoạt ảnh dở dang của trạng thái cũ không được ghi đè trạng thái mới. */
 let generation = 0;
-export function resetPlayback() { generation++; queue.length = 0; summarized.clear(); useGame.setState({ busy: running }); }
+export function resetPlayback() { generation++; cinematicManager.reset(); queue.length = 0; summarized.clear(); useGame.setState({ busy: running }); }
 
 async function run() {
   if (running) return;
@@ -135,10 +136,22 @@ async function handle(ev: StampedEvent, speed: number) {
       for (const e of after) summarized.add(e.seq);
       pushLog(`${nameOf(ev.seat)} dùng kỹ năng ${skill.name}: ${eff.text}`, 'skill', ev.seat);
       board?.highlight(eff.pieceIds, 1700 / speed);
-      await cutIn('skill', ev.skillId, ev.seat, speed, eff.text);
-      if (gen !== generation) break;
       lastFx = skill.presentation.fx;
-      await board?.playFx(skill.presentation.fx, ev.seat, ev.target, speed);
+      // Cinematic chỉ phản ánh sự kiện đã được máy chủ xác nhận. Bẫy ẩn: người khác không có vị trí (ev.target rỗng).
+      const owner = useGame.getState().match?.seats.find((x) => x.seat === ev.seat);
+      const changed = after.find((e) => e.type === 'die_changed') as Extract<StampedEvent, { type: 'die_changed' }> | undefined;
+      const swapped = after.find((e) => e.type === 'swapped') as Extract<StampedEvent, { type: 'swapped' }> | undefined;
+      const hit = after.find((e) => e.type === 'pushed' || e.type === 'slept' || e.type === 'shielded') as { pieceId: number } | undefined;
+      const ids = swapped ? [swapped.pieceId, swapped.otherId] : hit ? [hit.pieceId] : ev.target !== undefined ? [ev.target] : [];
+      let fx: Promise<void> | undefined;
+      await cinematicManager.play({
+        seat: ev.seat, skillId: ev.skillId, characterId: owner?.character, ownerName: nameOf(ev.seat), text: eff.text, speed,
+        dice: changed ? { from: changed.from, to: changed.to } : skill.effects[0].op === 'reroll_die' ? { from: useGame.getState().diceValue ?? undefined } : undefined,
+        points: () => ids.flatMap((id) => { const p = board?.screenPoint(id); return p ? [p] : []; }),
+        onImpact: () => { if (gen === generation) fx = board?.playFx(skill.presentation.fx, ev.seat, ev.target, speed); },
+      });
+      if (gen !== generation) break;
+      await fx;
       break;
     }
     case 'die_changed': {
@@ -208,6 +221,7 @@ async function handle(ev: StampedEvent, speed: number) {
       break;
     case 'status_ended': break;
     case 'woke': break; // dấu ngủ vẽ theo trạng thái lượt
+    case 'trap_expired': pushLog('Bẫy của bạn đã hết hạn'); break;
     case 'trap_placed': if (!summarized.delete(ev.seq)) pushLog('Đã giấu bẫy'); break;
     case 'trap_triggered': {
       sfx.capture();

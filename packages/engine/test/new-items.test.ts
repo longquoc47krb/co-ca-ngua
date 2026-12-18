@@ -82,7 +82,8 @@ describe('Chuông Ngủ', () => {
     setRoll(next, 1, 3);
     const r = apply(next, { type: 'pass' });
     expect(r.events.map((e) => e.type)).toContain('woke');
-    expect(r.state.effects).toEqual([]);
+    // hết ngủ thì được miễn nhiễm khống chế ở lượt chính kế tiếp
+    expect(r.state.effects.map((e) => e.kind)).toEqual(['cc_immunity']);
   });
 });
 

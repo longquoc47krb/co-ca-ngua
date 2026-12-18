@@ -173,6 +173,16 @@ function judge(state: MatchState, level: BotLevel, def: AbilityDef, choices: Cho
     const gain = bestScore(state, seat, lossOf) - Math.max(...state.turn.legal.map((id) => state.pieces[id].prog * W.lead)) - sum(dice) * W.step;
     return sum(dice) <= 3 * dice.length && gain < min ? make({}) : null;
   }
+  if (effect.op === 'adjust_die') {
+    // thử từng cách chỉnh, chọn cách cho nước đi tốt nhất
+    const now = state.turn.moves.length ? bestScore(state, seat, lossOf) : -min;
+    let best: Choice | null = null, bestGain = min;
+    for (const choice of choices) {
+      const gain = bestScore(apply(state, make(choice)).state, seat, lossOf) - now;
+      if (gain >= bestGain) { bestGain = gain; best = choice; }
+    }
+    return best ? make(best) : null;
+  }
   if (effect.op === 'modify_die' || effect.op === 'reverse') {
     const after = apply(state, make({})).state;
     const now = state.turn.moves.length ? bestScore(state, seat, lossOf) : -min;
@@ -187,7 +197,7 @@ function judge(state: MatchState, level: BotLevel, def: AbilityDef, choices: Cho
     const target = choice.target as number;
     let value: number;
     if (effect.op === 'place_trap') {
-      value = opponentThreats(state, seat, state.pieces[target].prog); // càng nhiều quân đang bám theo càng dễ dính
+      value = opponentThreats(state, seat, state.pieces[target].prog - (choice.target2 ?? 0)); // càng nhiều quân đang bám theo càng dễ dính
     } else {
       const after = apply(state, make(choice)).state;
       const saved = () => lossOf(state, seat) - lossOf(after, seat);

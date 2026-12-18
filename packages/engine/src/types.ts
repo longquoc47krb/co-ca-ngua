@@ -39,7 +39,7 @@ export interface PityState {
 }
 
 /** Bẫy ẩn trên đường vòng: chỉ chủ bẫy được biết. */
-export interface Trap { tile: number; owner: Seat; back: number }
+export interface Trap { tile: number; owner: Seat; back: number; /** vòng cuối cùng bẫy còn hiệu lực */ expires: number }
 
 export const SEATS: Seat[] = [0, 1, 2, 3];
 export type Color = 'red' | 'blue' | 'yellow' | 'green';
@@ -85,6 +85,12 @@ export interface MatchState {
     reverse: boolean;
     skillUsed: boolean;
     itemUsed: boolean;
+    /** xúc xắc đã được kỹ năng chỉnh ±1 */
+    adjusted: boolean;
+    /** lượt chính (false = lượt tung thưởng) */
+    main: boolean;
+    /** nhóm hiệu ứng đã dùng trong lượt chính này (kỹ năng + vật phẩm không cộng dồn cùng nhóm) */
+    used: string[];
     /** số vật phẩm đã nhận trong lượt cá nhân này (giữ qua các lượt thêm) */
     pickups: number;
   };
@@ -105,6 +111,8 @@ export interface MatchState {
   characters: Partial<Record<Seat, string>>;
   /** số lượt của chính mình còn phải chờ trước khi dùng lại kỹ năng */
   cooldowns: Record<number, number>;
+  /** quân vừa bị đóng băng ở lần dùng kỹ năng trước của từng ghế (chống khóa lặp một quân) */
+  lastFrozen: Record<number, number | null>;
   /** năng lượng của từng ghế (công khai) */
   energy: Record<number, number>;
   effects: Effect[];
@@ -161,6 +169,7 @@ export type GameEvent =
   | { type: 'item_discarded'; seat: Seat; itemId: string | null }
   | { type: 'pity_reward'; seat: Seat; kind: 'draft' | 'bonus' | 'defense' | 'mobility' }
   | { type: 'trap_placed'; seat: Seat; tile: number }
+  | { type: 'trap_expired'; seat: Seat; tile: number }
   | { type: 'trap_triggered'; seat: Seat; owner: Seat; pieceId: number; from: number; to: number; path: number[] }
   | { type: 'energy'; seat: Seat; amount: number; total: number; reason: 'turn' | 'spawn' | 'capture' | 'goal' | 'skill' | 'item' }
   | { type: 'status_applied'; seat: Seat; pieceId: number; status: string; turns: number; amount?: number }

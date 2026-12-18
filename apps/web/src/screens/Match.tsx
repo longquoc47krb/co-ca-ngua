@@ -14,6 +14,8 @@ import { THEME, SEAT_CSS } from '../theme';
 import { Board3D } from '../three/Board3D';
 import { EMOTES, Emote, Glyph, Icon, Modal, Portrait, SeatBadge, SoundButton, useNow } from '../ui';
 import { Result } from './Result';
+import { CinematicOverlay } from '../cinematic/CinematicOverlay';
+import { useCinematicSettings, type CinematicMode } from '../cinematic/settings';
 
 const PHRASES = ['Ngựa nhà ai mà chậm thế?', 'Đá nhẹ thôi mà!', 'Cho tôi xin số 6!', 'Hên xui thôi!', 'Tới công chuyện rồi!', 'Chơi hay lắm!', 'Đợi tôi với!', 'Hẹn trận sau nhé!'];
 
@@ -37,6 +39,23 @@ function targetsOf(turn: NonNullable<ReturnType<typeof useGame.getState>['turn']
 /** vật phẩm đang ngắm chọn mặt xúc xắc chứ không chọn quân */
 const picksFace = (turn: NonNullable<ReturnType<typeof useGame.getState>['turn']>, targeting: 'skill' | number | null) =>
   typeof targeting === 'number' && ITEMS[turn.items[targeting]]?.target === 'face';
+/** các nút lựa chọn (không phải chọn quân): mặt xúc xắc, ±1 của Phong, ô đặt bẫy của Mộc */
+function choiceButtons(turn: NonNullable<ReturnType<typeof useGame.getState>['turn']>, targeting: 'skill' | number | null, first: number | null, twoDice: boolean): { value: number; label: string }[] {
+  if (targeting === null) return [];
+  const def = targeting === 'skill' ? skillOfTurn(turn) : ITEMS[turn.items[targeting]];
+  if (!def) return [];
+  if (def.target === 'face') return targetsOf(turn, targeting, first).map((f) => ({ value: f, label: String(f) }));
+  if (def.target === 'delta') {
+    return targetsOf(turn, targeting, first).map((v) => ({ value: v, label: first === null ? (v > 0 ? `+${v}` : `−${-v}`) : twoDice ? `Viên ${v + 1}` : String(v) }));
+  }
+  if (def.target === 'trap_spot' && first !== null) return targetsOf(turn, targeting, first).map((k) => ({ value: k, label: k === 0 ? 'Tại ô quân' : `Lùi ${k} ô` }));
+  return [];
+}
+const skillOfTurn = (turn: NonNullable<ReturnType<typeof useGame.getState>['turn']>) => {
+  const st = useGame.getState();
+  const id = st.match?.seats.find((x) => x.seat === turn.seat)?.character;
+  return id ? SKILLS[CHARACTERS[id].skill] : null;
+};
 const typing = (e: KeyboardEvent) => e.target instanceof HTMLInputElement;
 
 function BoardCanvas({ mySeat }: { mySeat: Seat }) {
@@ -115,7 +134,7 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
     const b = boardRef.current; if (!b) return;
     b.setActiveSeat(turn?.seat ?? null);
     const mine = !busy && turn && canAct(useGame.getState(), turn.seat);
-    const ids = !mine ? [] : targeting !== null ? (picksFace(turn!, targeting) ? [] : targetsOf(turn!, targeting, firstTarget)) : turn!.phase === 'MOVE' ? movableNow(turn!, dieChoice) : [];
+    const ids = !mine ? [] : targeting !== null ? (choiceButtons(turn!, targeting, firstTarget, false).length ? [] : targetsOf(turn!, targeting, firstTarget)) : turn!.phase === 'MOVE' ? movableNow(turn!, dieChoice) : [];
     b.setLegal(ids);
     if (targeting !== null || ids.length === 0) b.clearSelection();
   }, [turn, busy, mySeat, targeting, firstTarget]);
@@ -133,7 +152,7 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
       const st = useGame.getState();
       const t = st.turn;
       if (typing(e) || st.busy || !t || !canAct(st, t.seat)) return;
-      const list = st.targeting !== null ? (picksFace(t, st.targeting) ? [] : targetsOf(t, st.targeting, st.firstTarget)) : t.phase === 'MOVE' ? movableNow(t, st.dieChoice) : [];
+      const list = st.targeting !== null ? (choiceButtons(t, st.targeting, st.firstTarget, false).length ? [] : targetsOf(t, st.targeting, st.firstTarget)) : t.phase === 'MOVE' ? movableNow(t, st.dieChoice) : [];
       const id = list[Number(e.key) - 1];
       if (id !== undefined && boardRef.current) pickPiece(boardRef.current, id);
     };
@@ -165,8 +184,9 @@ function PlayerCard({ seat, mySeat, onOpen }: { seat: Seat; mySeat: Seat; onOpen
   const away = info.kind === 'bot' ? null : status === 'offline' ? 'Mất kết nối' : status === 'bot' ? 'Máy giữ chỗ' : null;
   const bag = match.items ? turn?.itemCounts[seat] ?? 0 : 0;
   const cooldown = turn?.cooldowns[seat] ?? 0;
+  const energy = turn?.energy[seat] ?? 0;
   return (
-    <button type="button" className={`pcard ${active ? 'active' : ''} ${seat === mySeat && !hotSeat ? 'me' : ''}`} style={{ ['--c' as any]: look.color }}
+    <button type="button" title={character ? `Năng lượng ${energy}/${ENERGY.max}` : undefined} className={`pcard ${active ? 'active' : ''} ${seat === mySeat && !hotSeat ? 'me' : ''}`} style={{ ['--c' as any]: look.color }}
       onClick={onOpen} aria-label={`${info.name}, ${look.name}, ${home}/4 quân về đích${active ? ', đang tới lượt' : ''}. Xem chi tiết`}>
       <span className="ring" style={{ background: `conic-gradient(${look.color} ${frac * 360}deg, var(--cream-2) 0)` }}>
         <span className="ring-in">{character ? <Portrait id={character.id} size={40} /> : <SeatBadge seat={seat} size={32} />}</span>
@@ -185,6 +205,11 @@ function PlayerCard({ seat, mySeat, onOpen }: { seat: Seat; mySeat: Seat; onOpen
           )}
         </span>
       </span>
+      {character && (
+        <span className="pbar" role="meter" aria-label="Năng lượng" aria-valuenow={energy} aria-valuemin={0} aria-valuemax={ENERGY.max}>
+          <i style={{ width: `${Math.min(100, (energy / ENERGY.max) * 100)}%` }} /><em>{energy}</em>
+        </span>
+      )}
       {secs !== null && <span className={`secs ${secs <= 5 ? 'low' : ''}`}>{secs}</span>}
       {emotes.map((e) => <span className="bubble" key={e.id}>{e.emoteId < 8 ? <Emote id={e.emoteId} /> : PHRASES[e.emoteId - 8]}</span>)}
     </button>
@@ -196,6 +221,7 @@ function PlayerDetails({ seat, onClose }: { seat: Seat; onClose: () => void }) {
   const match = useGame((s) => s.match)!;
   const turn = useGame((s) => s.turn);
   const pieces = useGame((s) => s.pieces);
+  const viewer = useGame((s) => mySeatOf(s));
   const info = match.seats.find((s) => s.seat === seat)!;
   const character = info.character ? CHARACTERS[info.character] : null;
   const skill = character ? SKILLS[character.skill] : null;
@@ -213,6 +239,16 @@ function PlayerDetails({ seat, onClose }: { seat: Seat; onClose: () => void }) {
         </div>
       )}
       <p>Trong chuồng: {yard} · Về đích: {home}/4{match.items ? ` · Túi: ${turn?.itemCounts[seat] ?? 0} vật phẩm` : ''}</p>
+      {match.items && turn && (seat === viewer || (turn.seat === seat && (useGame.getState().localSeats?.length ?? 0) > 1)) && turn.items.length > 0 && (
+        <ul className="item-list" aria-label="Vật phẩm đang có">
+          {turn.items.map((id, slot) => { const it = ITEMS[id]; return it && (
+            <li key={slot}>
+              <Icon from={THEME.assets.itemIcons} alt={THEME.assets.itemIconsB} name={it.presentation.icon} fallback={it.presentation.fallback} />
+              <span><b>{it.name}</b><small>{it.description}</small></span>
+            </li>
+          ); })}
+        </ul>
+      )}
     </Modal>
   );
 }
@@ -263,11 +299,14 @@ function ActionBar() {
   const firstTarget = useGame((s) => s.firstTarget);
   const happening = useGame((s) => s.log[s.log.length - 1]?.text);
   const facing = !!turn && picksFace(turn, targeting);
-  const faces = facing && mine && !busy ? targetsOf(turn!, targeting!, firstTarget) : [];
+  const choiceList = turn && mine && !busy ? choiceButtons(turn, targeting, firstTarget, match.ruleConfig.dice === 2) : [];
   const prompt = facing
     ? values.length === 0 && match.ruleConfig.dice === 2 ? `Chọn số cho viên thứ ${firstTarget === null ? 'nhất' : 'hai'}` : 'Chọn số muốn tung'
+    : choiceList.length > 0 ? (skill && targeting === 'skill' && skill.target === 'trap_spot' ? 'Chọn ô đặt bẫy' : 'Chọn cách chỉnh')
     : (targeting === 'skill' ? skill?.target : ITEMS[turn && typeof targeting === 'number' ? turn.items[targeting] : '']?.target) === 'swap'
       ? firstTarget === null ? 'Chạm quân của bạn muốn đổi chỗ' : 'Chạm quân đối thủ muốn đổi chỗ'
+      : skill && targeting === 'skill' && skill.target === 'trap_spot' ? 'Chạm quân của bạn để đặt bẫy tại hoặc sau nó'
+      : skill && targeting === 'skill' && skill.target === 'delta' ? 'Chọn +1 hoặc −1 cho xúc xắc'
       : null;
   const toggleSkill = () => {
     if (!skill) return;
@@ -337,9 +376,9 @@ function ActionBar() {
       )}
       {targeting !== null ? (
         <>
-          {faces.length > 0 && (
-            <div className="dice-choice" role="group" aria-label="Chọn mặt xúc xắc">
-              {faces.map((f) => <button key={f} className="btn die" onClick={() => chooseTarget(f)}>{f}</button>)}
+          {choiceList.length > 0 && (
+            <div className="dice-choice" role="group" aria-label="Lựa chọn">
+              {choiceList.map((c) => <button key={c.value} className="btn die" onClick={() => chooseTarget(c.value)}>{c.label}</button>)}
             </div>
           )}
           <div className="hint-pill">{prompt ?? `Chạm quân đang nhấp nhô để dùng ${targetName}`}</div>
@@ -498,6 +537,7 @@ export function Match() {
 
       <TurnBadge mySeat={mySeat} />
       <CutIn />
+      <CinematicOverlay />
       <DraftPicker />
       {!result && <ActionBar />}
       {!local && !connected && <div className="offline">Mất kết nối — đang thử lại… (máy sẽ chơi thay bạn nếu bạn vắng quá lâu)</div>}
@@ -513,6 +553,7 @@ export function Match() {
 
       {ui.menuOpen && (
         <Modal title="Tạm dừng" onClose={() => useGame.getState().setUi({ menuOpen: false })}>
+          <CinematicSettings />
           <p>{local ? 'Trận đang tạm dừng. Thoát sẽ mất trận này (trận offline không được lưu).' : 'Rời trận giữa chừng sẽ bị tính thua, quân của bạn bị loại khỏi bàn.'}</p>
           <div className="row">
             <button className="btn" onClick={() => useGame.getState().setUi({ menuOpen: false })}>Tiếp tục chơi</button>
@@ -525,5 +566,23 @@ export function Match() {
       {!local && room?.status === 'CLOSED' && !result && <div className="hint-pill endhint">Trận đã kết thúc…</div>}
     </div>
     </Looks.Provider>
+  );
+}
+
+const MODES: [CinematicMode, string, string][] = [['full', 'Đầy đủ', 'Cảnh tuyệt chiêu khoảng 1,65 giây'], ['quick', 'Rút gọn', 'Khoảng 0,7 giây'], ['minimal', 'Tối giản', 'Chỉ hiệu ứng trên bàn cờ']];
+/** Cài đặt cut-in kỹ năng: chỉ ảnh hưởng máy của bạn, không đổi tốc độ hay kết quả của người khác. */
+function CinematicSettings() {
+  const { mode, skillSfx, skillVolume, set } = useCinematicSettings();
+  return (
+    <fieldset className="cin-settings">
+      <legend>Cảnh tuyệt chiêu</legend>
+      <div className="row" role="radiogroup" aria-label="Chế độ cảnh tuyệt chiêu">
+        {MODES.map(([id, name, hint]) => (
+          <button key={id} type="button" role="radio" aria-checked={mode === id} title={hint} className={`btn ${mode === id ? 'primary' : 'ghost'}`} onClick={() => set({ mode: id })}>{name}</button>
+        ))}
+      </div>
+      <label className="row"><input type="checkbox" checked={skillSfx} onChange={(e) => set({ skillSfx: e.target.checked })} /> Âm thanh tuyệt chiêu</label>
+      <label className="row">Âm lượng <input type="range" min={0} max={1} step={0.1} value={skillVolume} disabled={!skillSfx} onChange={(e) => set({ skillVolume: Number(e.target.value) })} aria-label="Âm lượng tuyệt chiêu" /></label>
+    </fieldset>
   );
 }

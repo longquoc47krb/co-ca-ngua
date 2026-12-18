@@ -1,6 +1,16 @@
 # Changelog
 
 ## [Unreleased]
+### Cân bằng nhân vật V2 (`docs/GAME_BALANCE.md`)
+- 8 kỹ năng theo bảng V2: hồi chiêu Phong 3 · Thạch 4 · Vân 4 · Lôi 5 · Mộc 3 · Băng 5 · Thủy 4 · Hỏa 4 (Owner giảm từ 6); **kỹ năng không còn tốn năng lượng** (theo Owner), hồi chiêu khởi đầu 2 lượt chính.
+- Phong ±1 (1–6, quyền ra quân/thưởng theo mặt gốc); Lôi tầm 8 ô; Mộc chọn ô (tại chỗ hoặc 1–3 ô sau), lùi 4, 3 vòng, 1 bẫy; Băng không khóa lặp một quân, hết ngủ thì miễn nhiễm một lượt chính; Vân, Thủy không dùng ở lượt thưởng; Hỏa tầm 6; khiên đỡ bẫy rồi mất.
+- Không cộng dồn kỹ năng + vật phẩm cùng nhóm hiệu ứng trong một lượt chính. Bẫy hết hạn có sự kiện `trap_expired` (chỉ chủ bẫy thấy).
+- Bot: thử từng cách chỉnh của Phong, chọn ô bẫy của Mộc, hạ ngưỡng Hỏa (trước đó không bao giờ dùng).
+- Công cụ mô phỏng `packages/engine/test/sim-v2.ts` và báo cáo `docs/balance/BALANCE_REPORT.md`.
+### Cảnh tuyệt chiêu
+- Cut-in kỹ năng 6 lớp thời gian thực cho 8 nguyên tố (`apps/web/src/cinematic/`, kịch bản ở `cinematics.json`), 3 chế độ (đầy đủ / rút gọn / tối giản), bỏ qua, giảm chuyển động, âm thanh tuyệt chiêu riêng; chữ nằm trong dải chéo, nền tối sau chữ cho đủ tương phản. Chi tiết `docs/design/CINEMATIC_SYSTEM.md`.
+### Giao diện
+- Thanh năng lượng nhỏ trên thẻ của mọi người chơi; hộp chi tiết người chơi liệt kê vật phẩm kèm mô tả.
 ### Mở màn công bằng, túi 4 ô, âm cut-in, giao diện
 - Lần tung đầu tiên của mỗi người (vòng 1, chưa có quân ra) có 65% (`openingBoostPct` trong `rulesets.json`) được chỉnh thành mặt ra quân: 1 hoặc 6 (1 xúc xắc), đôi hoặc cặp 1-6 (2 xúc xắc). Dùng RNG của trận nên vẫn tái hiện được.
 - Túi vật phẩm tối đa 4 ô (`maxSlots`).

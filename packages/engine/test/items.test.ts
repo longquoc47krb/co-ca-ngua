@@ -264,7 +264,7 @@ describe('bẫy', () => {
   it('bot nhìn cùng một trạng thái dù đối thủ giấu gì', () => {
     const s = setup({ 0: 10, 4: 0 });
     const other = setup({ 0: 10, 4: 0 });
-    other.traps = [{ tile: 3, owner: 1, back: 6 }];
+    other.traps = [{ tile: 3, owner: 1, expires: 99, back: 6 }];
     other.inventory[1] = ['item.phu_thuc_ngua'];
     s.inventory[1] = ['item.phu_hat_lui'];
     expect(redactFor(other, 0)).toEqual(redactFor(s, 0));

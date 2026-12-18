@@ -433,3 +433,77 @@ label input, label select, label .row { margin-top: .25rem; }
 .match.hud .tools .icon-btn { background: var(--hud-round-button) center / 100% 100% no-repeat; border: 0; box-shadow: none; color: var(--hud-ink); }
 .match.hud .hint-pill { background: none; border: 18px solid transparent; border-image: var(--hud-top-pill) 57 fill / 18px stretch; color: var(--hud-ink); box-shadow: none; padding: 0 6px; }
 .match.hud .log { border: 22px solid transparent; border-image: var(--hud-log-panel) 55 fill / 22px stretch; color: var(--hud-ink); background: none; }
+
+.item-list { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: 6px; }
+.item-list li { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border-radius: var(--r); background: var(--cream-2); color: var(--ink); text-align: left; }
+.item-list li > span { display: flex; flex-direction: column; min-width: 0; }
+.item-list small { color: var(--muted); font-size: .78rem; line-height: 1.25; white-space: normal; }
+
+/* thanh năng lượng nhỏ trên thẻ mọi người chơi */
+.pcard .pbar { position: absolute; left: 8px; right: 8px; bottom: 3px; height: 8px; border-radius: 99px; background: rgba(12, 18, 28, .55); overflow: hidden; pointer-events: none; }
+.pcard .pbar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(#9fe9ff, #2f9fe0); transition: width .25s ease-out; }
+.pcard .pbar em { position: absolute; inset: 0; font: 800 .52rem/8px system-ui, sans-serif; text-align: center; color: #fff; text-shadow: 0 0 2px #000; font-style: normal; }
+.match.hud .pcard .pbar { left: 10px; right: 10px; bottom: 6px; }
+.pcard { padding-bottom: 12px; }
+
+/* ===== Skill Cinematic (cut-in kỹ năng) ===== */
+.cin { position: fixed; inset: 0; z-index: 60; overflow: hidden; cursor: pointer; --phase: 0; }
+.cin > * { position: absolute; }
+.cin-dim { inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.35), rgba(0,0,0,.72)); opacity: 0; animation: cin-in var(--d0) ease-out forwards; }
+.cin.ph4 .cin-dim, .cin.ph4 .cin-band, .cin.ph4 .cin-lines, .cin.ph4 .cin-stage { animation: cin-out var(--d4) ease-in forwards; }
+.cin-band { left: -10%; right: -10%; top: 26%; height: 40%; transform: skewY(-7deg); overflow: hidden; opacity: 0; animation: cin-band var(--d1) var(--d0) cubic-bezier(.2,.8,.2,1) forwards; box-shadow: 0 0 40px color-mix(in srgb, var(--p) 70%, transparent); border-block: 3px solid var(--a); }
+.cin-band > * { position: absolute; }
+.cin-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,8,16,.05) 0%, rgba(0,8,16,.55) 38%, rgba(0,8,16,.78) 100%); }
+.cin-bg { inset: 0; background-size: 200% 200%; box-shadow: inset 0 0 60px rgba(0,0,0,.35); }
+/* nền năng lượng riêng từng nguyên tố */
+.bg-vortex { background: repeating-conic-gradient(from 0deg at 30% 50%, color-mix(in srgb, var(--p) 80%, #000) 0 12deg, var(--p) 12deg 24deg), linear-gradient(90deg, var(--p), var(--s)); background-blend-mode: soft-light; animation: spin-bg calc(var(--total)) linear infinite; }
+.bg-strata { background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--p) 70%, #000) 0 18px, var(--p) 18px 36px, color-mix(in srgb, var(--s) 40%, var(--p)) 36px 44px); }
+.bg-mist { background: radial-gradient(circle at 20% 30%, var(--s) 0 12%, transparent 40%), radial-gradient(circle at 70% 70%, var(--s) 0 10%, transparent 36%), linear-gradient(90deg, var(--p), #fff); }
+.bg-storm { background: linear-gradient(100deg, #1a0840, var(--p) 45%, #2a0b60); animation: cin-flicker .5s ease-in-out infinite; }
+.bg-canopy { background: repeating-linear-gradient(115deg, color-mix(in srgb, var(--p) 60%, #031) 0 22px, var(--p) 22px 40px), linear-gradient(90deg, var(--p), var(--s)); background-blend-mode: multiply; }
+.bg-frost { background: repeating-linear-gradient(60deg, rgba(255,255,255,.35) 0 2px, transparent 2px 30px), linear-gradient(90deg, #0b5a85, var(--p), var(--s)); }
+.bg-current { background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--p) 80%, #003) 0 14px, var(--p) 14px 28px); animation: wave-bg 1.2s linear infinite; }
+.bg-blaze { background: linear-gradient(0deg, #7a0a00, var(--p) 40%, var(--s)); animation: cin-flicker .5s ease-in-out infinite; }
+/* đường tốc độ */
+.cin-lines { inset: -20% -20%; opacity: 0; animation: cin-lines var(--total) linear forwards; mix-blend-mode: screen; -webkit-mask-image: linear-gradient(transparent 20%, #000 42%, #000 62%, transparent 80%); mask-image: linear-gradient(transparent 20%, #000 42%, #000 62%, transparent 80%); }
+.lines-diagonal { background: repeating-linear-gradient(-14deg, transparent 0 26px, rgba(255,255,255,.4) 26px 27px, transparent 28px 60px); }
+.lines-soft { background: repeating-linear-gradient(-6deg, transparent 0 40px, rgba(255,255,255,.3) 40px 46px, transparent 46px 90px); }
+.lines-jagged { background: repeating-linear-gradient(-30deg, transparent 0 34px, color-mix(in srgb, var(--s) 90%, #fff) 34px 36px, transparent 36px 70px); }
+.lines-reverse { background: repeating-linear-gradient(10deg, transparent 0 30px, rgba(200,240,255,.5) 30px 33px, transparent 33px 70px); animation-direction: reverse; }
+.lines-upward { background: repeating-linear-gradient(80deg, transparent 0 24px, color-mix(in srgb, var(--s) 70%, #fff) 24px 25px, transparent 26px 56px); }
+/* chân dung từ trái, tên chiêu từ phải */
+.cin-stage { inset: 0; }
+.cin-stage > * { position: absolute; }
+.cin-portrait { left: 0; bottom: 20%; height: 62%; width: min(44vw, 520px); transform: translateX(-120%); filter: drop-shadow(0 0 22px var(--p)) drop-shadow(0 8px 14px rgba(0,0,0,.6)); animation: cin-port var(--d1) var(--d0) cubic-bezier(.2,.9,.2,1) forwards; }
+.cin-portrait img, .cin-portrait .portrait { width: 100%; height: 100%; object-fit: contain; object-position: left bottom; }
+.cin-type { top: 0; bottom: 0; right: 0; left: 36%; padding: 0 14% 0 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: 4px; text-align: right; color: #fff; transform: translateX(110%); animation: cin-type var(--d1) var(--d0) cubic-bezier(.2,.9,.2,1) forwards; text-shadow: 0 2px 0 #000, 0 0 3px #000, 0 0 10px rgba(0,0,0,.8); }
+.cin-who { font-size: clamp(.8rem, 2.6vw, 1.1rem); color: color-mix(in srgb, var(--s) 70%, #fff); letter-spacing: .12em; text-transform: uppercase; font-weight: 800; }
+.cin-title { font-size: clamp(1.4rem, 6.4vw, 3.2rem); line-height: 1.02; font-style: italic; -webkit-text-stroke: 3px #04111c; paint-order: stroke fill; text-shadow: 0 0 18px var(--p), 0 3px 0 #000; letter-spacing: .02em; }
+.cin-skill { font-size: clamp(.9rem, 3vw, 1.3rem); font-weight: 800; background: rgba(4,17,28,.85); color: #fff; padding: 2px 10px; border-radius: 6px; border: 2px solid var(--p); }
+.cin-text { font-size: clamp(.75rem, 2.4vw, 1rem); max-width: 36ch; color: #fff; font-weight: 600; }
+.cin-dice { left: 50%; top: 12%; z-index: 3; transform: translateX(-50%); display: flex; gap: 14px; }
+.cin .die { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 12px; background: #fff; color: #222; font: 900 1.8rem/1 system-ui, sans-serif; font-style: normal; box-shadow: 0 0 20px var(--p); animation: die-spin calc(var(--total) * .5) ease-in-out both; }
+.cin .die.old { animation: die-gone calc(var(--total) * .45) ease-in forwards; }
+.cin .die.new { animation: die-spin calc(var(--total) * .4) calc(var(--total) * .22) ease-out both; }
+.cin-fx { inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cin-skip { right: 10px; bottom: max(10px, var(--safe-b)); min-height: 36px; padding: 0 12px; border: 0; border-radius: 99px; background: rgba(0,0,0,.55); color: #fff; font-weight: 700; cursor: pointer; z-index: 2; }
+.cin.calm .cin-lines, .cin.calm .cin-bg { animation-iteration-count: 1; }
+.cin.calm .cin-portrait, .cin.calm .cin-type { animation-timing-function: linear; }
+@keyframes cin-in { to { opacity: 1; } }
+@keyframes cin-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes cin-band { 0% { opacity: 0; clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); } 100% { opacity: .95; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); } }
+@keyframes cin-port { to { transform: translateX(0); } }
+@keyframes cin-type { to { transform: translateX(0); } }
+@keyframes cin-lines { 0% { opacity: 0; transform: translateX(0); } 20% { opacity: .75; } 100% { opacity: .45; transform: translateX(-120px); } }
+@keyframes spin-bg { to { background-position: 100% 100%; } }
+@keyframes wave-bg { to { background-position: 0 -56px; } }
+@keyframes cin-flicker { 0%, 100% { filter: brightness(1); } 40% { filter: brightness(1.18); } 70% { filter: brightness(.95); } }
+@keyframes die-spin { 0% { transform: rotate(-200deg) scale(.2); opacity: 0; } 70% { transform: rotate(10deg) scale(1.1); opacity: 1; } 100% { transform: rotate(0) scale(1); opacity: 1; } }
+@keyframes die-gone { 0% { opacity: 1; transform: scale(1); filter: blur(0); } 100% { opacity: 0; transform: scale(1.5) translateY(-20px); filter: blur(8px); } }
+@media (prefers-reduced-motion: reduce) { .cin-lines { display: none; } .cin-bg { animation-duration: 1ms; } }
+
+.cin-settings { border: 2px solid var(--cream-2); border-radius: var(--r); padding: .5rem .7rem; margin: 0 0 .7rem; display: grid; gap: 6px; text-align: left; }
+.cin-settings legend { font-weight: 800; padding: 0 6px; }
+.cin-settings input[type=range] { flex: 1; min-width: 0; }
+
+@media (max-width: 600px) { .cin-type { left: 42%; padding-right: 12%; } .cin-portrait { width: 46vw; } .cin-band { height: 44%; top: 24%; } }

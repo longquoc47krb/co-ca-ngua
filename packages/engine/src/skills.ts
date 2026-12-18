@@ -1,5 +1,5 @@
 // Truy vấn kỹ năng: khiên, điều kiện dùng, mục tiêu hợp lệ. Không biết tên nhân vật hay kỹ năng cụ thể.
-import { CHARACTERS, ENERGY, ITEMS, SKILLS, type AbilityDef, type ItemDef, type SkillDef } from '@ccn/content';
+import { BALANCE, CHARACTERS, ENERGY, ITEMS, SKILLS, type AbilityDef, type ItemDef, type SkillDef } from '@ccn/content';
 import { getMap, tileIndex } from './map';
 import { blockReason, hasRemovable, hasStatus, seatHasStatus } from './status';
 import type { MatchState, Piece, Seat } from './types';
@@ -15,13 +15,38 @@ export const isShielded = (state: Pick<MatchState, 'effects'>, pieceId: number):
 export const isAsleep = (state: Pick<MatchState, 'effects'>, pieceId: number): boolean =>
   state.effects?.some((e) => e.kind === 'sleep' && e.pieceId === pieceId) ?? false;
 
+/** Quân nằm trên ô an toàn (loại ô khai ở balance_config.json) thì miễn nhiễm kỹ năng tấn công. */
+export const onSafeTile = (state: Pick<MatchState, 'mapId'>, piece: Piece): boolean => {
+  const types = BALANCE.skills.safeTileTypes;
+  if (!types.length) return false;
+  const map = getMap(state.mapId);
+  return piece.prog >= 0 && piece.prog < map.loopLength && types.includes(map.tiles[tileIndex(map, piece.seat, piece.prog)].type);
+};
+
+/** Nhóm hiệu ứng không được cộng dồn giữa kỹ năng và vật phẩm trong cùng một lượt chính. */
+const EFFECT_CLASS: Record<string, string> = { modify_die: 'die_mod', adjust_die: 'die_mod', reroll_die: 'reroll', move_by: 'forced_move', shield: 'shield', swap: 'swap', sleep: 'control' };
+export const effectClass = (def: AbilityDef): string | undefined => EFFECT_CLASS[def.effects[0].op];
+
+/** Khoảng cách ngắn nhất (theo ô trên vòng) từ quân `enemy` tới một quân trên đường vòng của `seat`. */
+function nearestOwn(state: MatchState, seat: Seat, enemy: Piece): number {
+  const map = getMap(state.mapId), L = map.loopLength;
+  const e = tileIndex(map, enemy.seat, enemy.prog);
+  let best = Infinity;
+  for (const p of state.pieces) {
+    if (p.seat !== seat || p.prog < 0 || p.prog >= L) continue;
+    const d = Math.abs(tileIndex(map, seat, p.prog) - e);
+    best = Math.min(best, d, L - d);
+  }
+  return best;
+}
+
 /** Ô của hai quân sau khi đổi chỗ (tính theo đường đi của chủ từng quân), hoặc null nếu không đổi được. */
 export function swapProgs(state: MatchState, own: Piece, enemy: Piece, range: number): [number, number] | null {
   const map = getMap(state.mapId);
   const L = map.loopLength;
   const onTrack = (p: Piece) => p.prog >= 0 && p.prog < L;
   if (own.seat === enemy.seat || !onTrack(own) || !onTrack(enemy) || state.left.includes(enemy.seat)) return null;
-  if (isShielded(state, enemy.id)) return null;
+  if (isShielded(state, enemy.id) || onSafeTile(state, enemy) || onSafeTile(state, own)) return null;
   const a = tileIndex(map, own.seat, own.prog), b = tileIndex(map, enemy.seat, enemy.prog);
   // chỉ đổi quân đứng một mình trên ô, để không phát sinh đá hay ghép cặp
   const alone = (piece: Piece, tile: number) => !state.pieces.some((p) => p.id !== piece.id && onTrack(p) && tileIndex(map, p.seat, p.prog) === tile);
@@ -41,7 +66,7 @@ export const isPaired = (state: MatchState, piece: Piece): boolean =>
 export function pushTarget(state: MatchState, piece: Piece, steps: number): number | null {
   const map = getMap(state.mapId);
   const L = map.loopLength;
-  if (piece.prog <= 0 || piece.prog >= L || isShielded(state, piece.id) || isPaired(state, piece)) return null;
+  if (piece.prog <= 0 || piece.prog >= L || isShielded(state, piece.id) || isPaired(state, piece) || onSafeTile(state, piece)) return null;
   const to = Math.max(0, piece.prog + steps);
   const idx = tileIndex(map, piece.seat, to);
   const taken = state.pieces.some((p) => p.id !== piece.id && p.prog >= 0 && p.prog < L && tileIndex(map, p.seat, p.prog) === idx);
@@ -64,8 +89,7 @@ export interface ItemOption {
 }
 
 /** `movable(amount)`: cộng thêm vào xúc xắc thì có đi được không; rules cung cấp để tránh phụ thuộc vòng. */
-type Movable = (amount: number) => boolean;
-export interface Probe { movable: Movable; reversible: () => boolean }
+export interface Probe { movable: (amount: number, die?: number, adjusted?: boolean) => boolean; reversible: () => boolean }
 
 type Usable = { targets: number[] | null; targets2?: Record<number, number[]> };
 const FACES = [1, 2, 3, 4, 5, 6];
@@ -80,7 +104,43 @@ function usable(state: MatchState, def: AbilityDef, probe: Probe): Usable | unde
   const effect = def.effects[0];
   const map = getMap(state.mapId);
   const L = map.loopLength;
+  // không cộng dồn hiệu ứng cùng loại giữa kỹ năng và vật phẩm trong một lượt chính
+  const cls = effectClass(def);
+  if (cls && state.turn.used.includes(cls)) return undefined;
+  if (def.activation.mainTurnOnly && !state.turn.main) return undefined;
   let candidates: Piece[] | null = null;
+  if (def.target === 'delta' && effect.op === 'adjust_die') {
+    const base = dice ?? [];
+    const two = base.length === 2;
+    const targets2: Record<number, number[]> = {};
+    for (const delta of [-effect.max, effect.max]) {
+      const dies = base.flatMap((v, i) => (v + delta >= 1 && v + delta <= 6 && probe.movable(delta, i, true) ? [i] : []));
+      if (dies.length) targets2[delta] = dies;
+    }
+    const targets = Object.keys(targets2).map(Number).sort((a, b) => a - b);
+    if (!targets.length) return undefined;
+    return two ? { targets, targets2 } : { targets };
+  }
+  if (def.target === 'trap_spot' && effect.op === 'place_trap') {
+    const active = state.traps.filter((t) => t.owner === seat).length;
+    if (active >= (effect.maxActive ?? 1)) return undefined;
+    const targets2: Record<number, number[]> = {};
+    for (const p of state.pieces) {
+      if (p.seat !== seat || p.prog < 0 || p.prog >= L) continue;
+      const offsets: number[] = [];
+      for (let k = 0; k <= (effect.behind ?? 0); k++) {
+        const prog = p.prog - k;
+        if (prog < 0) break;
+        const idx = tileIndex(map, seat, prog);
+        const tile = map.tiles[idx];
+        if (tile.type === 'spawn' || BALANCE.skills.safeTileTypes.includes(tile.type) || state.traps.some((t) => t.tile === idx)) continue;
+        offsets.push(k);
+      }
+      if (offsets.length) targets2[p.id] = offsets;
+    }
+    const targets = Object.keys(targets2).map(Number);
+    return targets.length ? { targets, targets2 } : undefined;
+  }
   if (def.target === 'face') {
     return { targets: FACES, targets2: state.config.dice === 2 ? Object.fromEntries(FACES.map((f) => [f, FACES])) : undefined };
   }
@@ -107,10 +167,10 @@ function usable(state: MatchState, def: AbilityDef, probe: Probe): Usable | unde
   } else if (def.target === 'enemy_piece') {
     candidates = state.pieces.filter((p) => {
       if (p.seat === seat || state.left.includes(p.seat)) return false;
-      if (effect.op === 'move_by') return pushTarget(state, p, effect.steps) !== null;
+      if (effect.op === 'move_by') return pushTarget(state, p, effect.steps) !== null && (effect.range === undefined || nearestOwn(state, seat, p) <= effect.range);
       if (effect.op === 'status') return p.prog >= 0 && p.prog < L && blockReason(state, p.id, effect.status) === null && !hasStatus(state, p.id, effect.status);
       if (effect.op === 'dispel') return hasRemovable(state, p.id, 'dispel');
-      if (effect.op === 'sleep') return p.prog >= 0 && p.prog < L && !isAsleep(state, p.id) && !isShielded(state, p.id) && !isPaired(state, p);
+      if (effect.op === 'sleep') return p.prog >= 0 && p.prog < L && !isAsleep(state, p.id) && !isShielded(state, p.id) && !isPaired(state, p) && !onSafeTile(state, p) && blockReason(state, p.id, 'sleep') === null && !(effect.repeatLock && state.lastFrozen?.[seat] === p.id);
       return true;
     });
   }

@@ -3,7 +3,7 @@ let ctx: AudioContext | null = null;
 let enabled = true;
 export const setSoundEnabled = (on: boolean) => { enabled = on; };
 
-function ac(): AudioContext | null {
+export function ac(): AudioContext | null {
   if (!enabled) return null;
   try {
     ctx ??= new (window.AudioContext || (window as any).webkitAudioContext)();

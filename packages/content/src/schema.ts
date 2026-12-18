@@ -75,17 +75,18 @@ export const skillSchema = z.strictObject({
   id: z.string().regex(/^skill\.[a-z0-9_]+$/),
   name: z.string(),
   description: z.string(),
-  activation: z.strictObject({ phase: z.enum(['pre_roll', 'post_roll']), cooldownTurns: z.number().int().min(1), energyCost: z.number().int().min(0).max(100) }),
-  target: z.enum(['self', 'own_piece', 'enemy_piece', 'swap', 'face']),
+  activation: z.strictObject({ phase: z.enum(['pre_roll', 'post_roll']), cooldownTurns: z.number().int().min(1), energyCost: z.number().int().min(0).max(100), mainTurnOnly: z.boolean().optional() }),
+  target: z.enum(['self', 'own_piece', 'enemy_piece', 'swap', 'face', 'delta', 'trap_spot']),
   effects: z.array(z.discriminatedUnion('op', [
     z.strictObject({ op: z.literal('modify_die'), amount: z.number().int().min(1).max(3) }),
+    z.strictObject({ op: z.literal('adjust_die'), max: z.number().int().min(1).max(3) }),
     z.strictObject({ op: z.literal('reroll_die') }),
     z.strictObject({ op: z.literal('shield'), turns: z.number().int().min(1) }),
-    z.strictObject({ op: z.literal('move_by'), steps: z.number().int().max(-1) }),
-    z.strictObject({ op: z.literal('place_trap'), back: z.number().int().min(1) }),
+    z.strictObject({ op: z.literal('move_by'), steps: z.number().int().max(-1), range: z.number().int().min(1).optional() }),
+    z.strictObject({ op: z.literal('place_trap'), back: z.number().int().min(1), lifetimeRounds: z.number().int().min(1).optional(), behind: z.number().int().min(0).max(6).optional(), maxActive: z.number().int().min(1).optional() }),
     z.strictObject({ op: z.literal('swap'), range: z.number().int().min(1) }),
     z.strictObject({ op: z.literal('reverse') }),
-    z.strictObject({ op: z.literal('sleep'), turns: z.number().int().min(1) }),
+    z.strictObject({ op: z.literal('sleep'), turns: z.number().int().min(1), repeatLock: z.boolean().optional() }),
     z.strictObject({ op: z.literal('choose_die') }),
     z.strictObject({ op: z.literal('status'), status: z.string(), turns: z.number().int().min(1), amount: z.number().int().min(1).optional() }),
     z.strictObject({ op: z.literal('cleanse') }),
@@ -119,6 +120,7 @@ export const balanceSchema = z.strictObject({
     perTurn: z.number().int().min(0),
     gain: z.strictObject({ spawn: z.number().int().min(0), capture: z.number().int().min(0), goal: z.number().int().min(0) }),
   }),
+  skills: z.strictObject({ initialCooldown: z.number().int().min(0), safeTileTypes: z.array(z.string()) }),
 });
 
 export const statusSchema = z.strictObject({
@@ -132,6 +134,7 @@ export const statusSchema = z.strictObject({
   hardCc: z.boolean(),
   dispellable: z.boolean(),
   cleansable: z.boolean(),
+  afterEnd: z.strictObject({ status: z.string(), turns: z.number().int().min(1) }).optional(),
   tick: z.enum(['owner_turn_start', 'owner_turn_end']),
   blockedBy: z.array(z.string()),
 });
@@ -155,4 +158,20 @@ export const itemBalanceSchema = z.strictObject({
     antiSnowball: z.strictObject({ enabled: z.boolean(), leadGap: z.number().min(0), rareMultiplier: z.number().min(0).max(1), highRarityMultiplier: z.number().min(0).max(1) }),
     antiExploit: z.strictObject({ enabled: z.boolean(), trackProgressHistory: z.boolean(), historyLength: z.number().int().min(1), maxDropAllowance: z.number().min(0), preventDuplicateClaims: z.boolean(), preventReconnectReroll: z.boolean() }),
   }),
+});
+
+const color = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+/** Kịch bản cut-in của từng nhân vật: màu, nền nguyên tố, hạt, đường tốc độ, mốc thời gian và âm thanh. */
+export const cinematicSchema = z.strictObject({
+  title: z.string(),
+  element: z.enum(['wind', 'earth', 'cloud', 'lightning', 'wood', 'ice', 'water', 'fire']),
+  colors: z.strictObject({ primary: color, secondary: color, accent: color }),
+  background: z.enum(['vortex', 'strata', 'mist', 'storm', 'canopy', 'frost', 'current', 'blaze']),
+  particles: z.enum(['swirl', 'shard', 'puff', 'bolt', 'leaf', 'snow', 'drop', 'ember']),
+  speedLines: z.enum(['diagonal', 'soft', 'jagged', 'reverse', 'upward']),
+  /** năm giai đoạn (ms): làm tối · lộ nhân vật và tên · tích năng lượng · tung chiêu · mờ dần */
+  timeline: z.tuple([z.number().int().min(50), z.number().int().min(50), z.number().int().min(50), z.number().int().min(50), z.number().int().min(50)]),
+  audio: z.strictObject({ root: z.number().min(60).max(2000), wave: z.enum(['sine', 'triangle', 'sawtooth', 'square']), noise: z.enum(['air', 'rumble', 'crackle', 'rustle', 'water', 'fire']) }),
+  /** hiện xúc xắc xoay trong cảnh (Phong, Vân) */
+  showDice: z.boolean(),
 });

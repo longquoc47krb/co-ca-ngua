@@ -79,11 +79,16 @@ export function applyStatus(state: MatchState, pieceId: number, kind: string, tu
 
 /** Hết một nhịp của chủ quân (`when`): hạn giảm 1, hết hạn thì gỡ. */
 export function tickStatuses(state: MatchState, seat: Seat, when: 'owner_turn_start' | 'owner_turn_end', events: GameEvent[]) {
+  const follow: Effect[] = [];
   state.effects = state.effects.filter((e) => {
     if (STATUSES[e.kind].tick !== when || seatOf(state, e.pieceId) !== seat || --e.turns > 0) return true;
     emitEnded(e, events);
+    const after = STATUSES[e.kind].afterEnd;
+    // hết khống chế thì được miễn nhiễm một lượt chính kế tiếp
+    if (after) follow.push({ kind: after.status, pieceId: e.pieceId, turns: after.turns });
     return false;
   });
+  for (const e of follow) if (!state.effects.some((x) => x.kind === e.kind && x.pieceId === e.pieceId)) { state.effects.push(e); events.push({ type: 'status_applied', seat: seatOf(state, e.pieceId), pieceId: e.pieceId, status: e.kind, turns: e.turns }); }
 }
 
 /** Cleanse (xóa hiệu ứng bất lợi của quân mình) hoặc Dispel (xóa hiệu ứng có lợi của đối thủ). Trả về số hiệu ứng đã gỡ. */

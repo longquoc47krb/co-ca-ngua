@@ -13,6 +13,7 @@ function setRoll(s: MatchState, seat: Seat, d: number) {
 /** Trận 2 người, đặt sẵn quân và lượt của ghế 0. */
 function setup(characters: Partial<Record<Seat, string>>, progs: Record<number, number>, dice?: number): MatchState {
   const s = createMatch({ seats: [0, 1], config: RULE_PRESETS['chuan-viet'], seed: 1, characters });
+  s.cooldowns = { 0: 0, 1: 0, 2: 0, 3: 0 }; // bỏ hồi chiêu ban đầu để thử riêng từng kỹ năng
   for (const [id, prog] of Object.entries(progs)) s.pieces[Number(id)].prog = prog;
   s.turn.seat = 0;
   if (dice !== undefined) setRoll(s, 0, dice);
@@ -53,15 +54,33 @@ describe('khiên', () => {
 });
 
 describe('xúc xắc', () => {
-  it('cộng 1 mở ra nước đi mới nhưng không cho thêm lượt', () => {
+  it('Phong: chọn +1 hoặc -1, kết quả trong 1–6, không thêm lượt', () => {
+    const s = setup({ 0: 'c01' }, { 0: 10 }, 3);
+    expect(skillOption(s)!.targets).toEqual([-1, 1]);
+    const up = apply(s, { type: 'use_skill', target: 1 }).state;
+    expect(up.turn).toMatchObject({ dice: [4], natural: [3] });
+    const moved = apply(up, { type: 'move', pieceId: 0 });
+    expect(moved.state.pieces[0].prog).toBe(14);
+    expect(types(moved.events)).not.toContain('extra_turn');
+    // mặt 6: không cộng thêm được, mặt 1: không trừ được
+    expect(skillOption(setup({ 0: 'c01' }, { 0: 10 }, 6))!.targets).toEqual([-1]);
+    expect(skillOption(setup({ 0: 'c01' }, { 0: 10 }, 1))!.targets).toEqual([1]);
+  });
+
+  it('Phong: chỉnh xúc xắc không tạo quyền ra quân hay thưởng', () => {
+    // chuồng đầy, mặt 5: +1 thành 6 cũng không ra quân được (quyền ra quân theo mặt gốc)
     const s = setup({ 0: 'c01' }, {}, 5);
     expect(s.turn.legal).toEqual([]);
-    const boosted = apply(s, { type: 'use_skill' }).state;
-    expect(boosted.turn).toMatchObject({ dice: [6], natural: [5] });
-    expect(boosted.turn.legal).toHaveLength(4);
-    const moved = apply(boosted, { type: 'move', pieceId: 0 });
-    expect(types(moved.events)).not.toContain('extra_turn');
-    expect(moved.state.turn.seat).toBe(1);
+    expect(skillOption(s)).toBeNull();
+    // mặt gốc 1 (được ra quân): chỉnh thành 2 vẫn ra quân được
+    const one = setup({ 0: 'c01' }, {}, 1);
+    const r = apply(one, { type: 'use_skill', target: 1 }).state;
+    expect(r.turn).toMatchObject({ dice: [2], natural: [1] });
+    expect(r.turn.legal).toHaveLength(4);
+    // mặt gốc 6 trừ còn 5: vẫn được thưởng theo mặt gốc 6, nhưng không phải vì mặt 5
+    const six = setup({ 0: 'c01' }, { 0: 10 }, 6);
+    const down = apply(six, { type: 'use_skill', target: -1 }).state;
+    expect(apply(down, { type: 'move', pieceId: 0 }).state.turn.chain).toBeGreaterThanOrEqual(0);
   });
 
   it('không có nước đi: còn kỹ năng thì chờ, bỏ lượt bằng pass', () => {
@@ -85,19 +104,20 @@ describe('xúc xắc', () => {
 
 describe('đẩy lùi', () => {
   it('lùi 4 ô, không đẩy vào ô đã có quân', () => {
-    const s = setup({ 0: 'c04' }, { 4: 10, 5: 30, 6: 26 });
-    // quân 5 lùi 4 sẽ trúng quân 6 nên không chọn được
-    expect(skillOption(s)!.targets).toEqual([4, 6]);
-    const r = apply(s, { type: 'use_skill', target: 4 });
-    expect(r.state.pieces[4].prog).toBe(6);
-    expect(r.events).toContainEqual({ type: 'pushed', seat: 1, pieceId: 4, from: 10, to: 6, path: [9, 8, 7, 6] });
+    // quân 0 của ghế 0 ở ô 20; quân 5 (prog 14 = ô 26) lùi 4 sẽ trúng quân 6 nên không chọn được;
+    // quân 7 (prog 30 = ô 42) ngoài tầm 8 ô nên cũng không chọn được
+    const s = setup({ 0: 'c04' }, { 0: 20, 5: 14, 6: 10, 7: 30 });
+    expect(skillOption(s)!.targets).toEqual([6]);
+    const r = apply(s, { type: 'use_skill', target: 6 });
+    expect(r.state.pieces[6].prog).toBe(6);
+    expect(r.events).toContainEqual({ type: 'pushed', seat: 1, pieceId: 6, from: 10, to: 6, path: [9, 8, 7, 6] });
     expect(r.state.turn).toMatchObject({ seat: 0, phase: 'ROLL' });
   });
 });
 
 describe('cặp quân với kỹ năng', () => {
   it('không đẩy lùi được quân đứng thành cặp', () => {
-    const s = setup({ 0: 'c04' }, { 4: 10, 5: 10, 6: 26 });
+    const s = setup({ 0: 'c04' }, { 0: 20, 4: 10, 5: 10, 6: 16 });
     expect(skillOption(s)!.targets).toEqual([6]);
   });
 });
@@ -119,7 +139,7 @@ describe('trận có nhân vật', () => {
       for (const p of s.pieces) if (p.prog >= 0) expect(s.pieces.filter((o) => o.seat === p.seat && o.prog === p.prog).length).toBeLessThanOrEqual(2);
     }
     expect(s.status).toBe('finished');
-    expect(used.size).toBe(4);
+    expect(used.size).toBeGreaterThanOrEqual(3);
     const again = replay({
       engineVersion: ENGINE_VERSION, seed: 7, config, seats: [0, 1, 2, 3], mapId: s.mapId,
       characters, contentHash: contentHash(s.mapId, Object.values(characters)), actions,

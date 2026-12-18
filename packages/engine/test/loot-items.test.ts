@@ -3,6 +3,7 @@ import { apply, createMatch, drawChoices, ENERGY, hasStatus, ITEMS, ITEM_CONFIG,
 
 function setup(item: string): MatchState {
   const s = createMatch({ seats: [0, 1], config: ruleConfig('chuan-viet'), seed: 5, items: true, characters: { 0: 'c02', 1: 'c06' } });
+  s.cooldowns = { 0: 0, 1: 0, 2: 0, 3: 0 }; // bỏ hồi chiêu ban đầu để thử riêng từng kỹ năng
   s.turn.seat = 0;
   s.itemTiles = [];
   s.pieces[0].prog = 5; s.pieces[4].prog = 12; s.pieces[5].prog = 20;

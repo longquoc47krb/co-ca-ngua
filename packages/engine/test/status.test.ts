@@ -6,6 +6,7 @@ import {
 
 function setup(): MatchState {
   const s = createMatch({ seats: [0, 1], config: ruleConfig('chuan-viet'), seed: 5, items: true, characters: { 0: 'c02', 1: 'c06' } });
+  s.cooldowns = { 0: 0, 1: 0, 2: 0, 3: 0 }; // bỏ hồi chiêu ban đầu để thử riêng từng kỹ năng
   s.turn.seat = 0;
   s.itemTiles = [];
   s.pieces[4].prog = 10; // quân 4,5 thuộc ghế 1

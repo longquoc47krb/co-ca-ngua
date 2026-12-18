@@ -1,9 +1,9 @@
-import { CHARACTERS, DEFAULT_MAP_ID, ENERGY, ITEM_CONFIG, type AbilityDef } from '@ccn/content';
+import { BALANCE, CHARACTERS, DEFAULT_MAP_ID, ENERGY, ITEM_CONFIG, type AbilityDef } from '@ccn/content';
 import { claimTile, draftChoices, draftPickAllowed, emptyPity, endPersonalTurn, initialItemTiles, maybePityDraft, noteCaptured, resolveDraft, respawnTiles } from './items';
 import { getMap, tileIndex } from './map';
 import { deriveState, randomInt, rollDie, seedState } from './rng';
 import { applyStatus, dropPieceStatuses, removeStatuses, tickStatuses, statusAmount, hasStatus } from './status';
-import { isAsleep, isPaired, swapProgs, isShielded, itemOptionsFor, pushTarget, skillOf, skillOptionFor, type ItemOption, type SkillOption } from './skills';
+import { effectClass, isAsleep, isPaired, swapProgs, isShielded, itemOptionsFor, pushTarget, skillOf, skillOptionFor, type ItemOption, type SkillOption } from './skills';
 import {
   type Action, type ApplyResult, type GameEvent, type MapDef, type MatchState, type Piece, type RuleConfig,
   type Seat, type MoveOption, SEATS, COLORS, IllegalActionError,
@@ -40,7 +40,9 @@ export function createMatch(opts: CreateMatchOptions): MatchState {
       if (id && !CHARACTERS[id]) throw new Error(`Không có nhân vật ${id}`);
       return id ? [[seat, id]] : [];
     })),
-    cooldowns: { 0: 0, 1: 0, 2: 0, 3: 0 },
+    // hồi chiêu ban đầu; ghế đi đầu coi như đã qua đầu lượt đầu tiên nên giảm 1 như các ghế khác
+    cooldowns: Object.fromEntries(SEATS.map((seat) => [seat, Math.max(0, BALANCE.skills.initialCooldown - (seat === startSeat ? 1 : 0))])),
+    lastFrozen: {},
     energy: { 0: ENERGY.start, 1: ENERGY.start, 2: ENERGY.start, 3: ENERGY.start },
     effects: [],
     ccDr: {},
@@ -66,7 +68,7 @@ export function createMatch(opts: CreateMatchOptions): MatchState {
 }
 
 const freshTurn = (seat: Seat): MatchState['turn'] =>
-  ({ seat, phase: 'ROLL', dice: null, chain: 0, moves: [], legal: [], natural: null, priorChain: 0, bonus: false, reverse: false, skillUsed: false, itemUsed: false, pickups: 0 });
+  ({ seat, phase: 'ROLL', dice: null, chain: 0, moves: [], legal: [], natural: null, priorChain: 0, bonus: false, reverse: false, skillUsed: false, itemUsed: false, main: true, adjusted: false, used: [], pickups: 0 });
 
 const gateProg = (loop: number) => loop - 1;
 const hasMove = (s: MatchState, pieceId: number, die?: number) => s.turn.moves.some((m) => m.pieceId === pieceId && m.die === die);
@@ -74,11 +76,13 @@ const hasMove = (s: MatchState, pieceId: number, die?: number) => s.turn.moves.s
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 
 /** Một lần tung: `dice` là số còn dùng được, `natural` là mặt thật của cả lần tung. */
-export interface Roll { dice: number[]; natural: number[]; reverse?: boolean }
+/** `adjusted`: xúc xắc đã được kỹ năng chỉnh ±1, nên quyền ra quân vẫn tính theo mặt gốc */
+export interface Roll { dice: number[]; natural: number[]; reverse?: boolean; adjusted?: boolean }
 
 const canSpawn = (state: MatchState, roll: Roll, die: number | undefined) => {
   const cfg = state.config;
-  if (roll.natural.length === 1) return cfg.spawnRolls.includes(roll.dice[0]);
+  // chỉnh xúc xắc ±1 bằng kỹ năng không tạo thêm quyền ra quân: tính theo mặt gốc
+  if (roll.natural.length === 1) return cfg.spawnRolls.includes(roll.adjusted ? roll.natural[0] : roll.dice[0]);
   // 2 viên: tốn cả hai, xét theo mặt thật
   if (die !== undefined || roll.dice.length !== 2) return false;
   const [a, b] = roll.natural;
@@ -146,8 +150,8 @@ function canStop(state: MatchState, piece: Piece, t: number): boolean {
 
 /** prog đích theo lần tung hiện tại của lượt. */
 export function targetProg(state: MatchState, piece: Piece, die?: number): number | null {
-  const { dice, natural, reverse } = state.turn;
-  return dice && natural ? targetFor(state, piece, { dice, natural, reverse }, die) : null;
+  const { dice, natural, reverse, adjusted } = state.turn;
+  return dice && natural ? targetFor(state, piece, { dice, natural, reverse, adjusted }, die) : null;
 }
 
 /** Quân đang đứng ở vị trí `prog` tính theo ghế `seat` (trên đường vòng: mọi màu cùng ô). */
@@ -192,7 +196,7 @@ const probe = (state: MatchState) => {
     return !!dice && !!natural && movesFor(state, seat, change({ dice, natural })).length > 0;
   };
   return {
-    movable: (amount: number) => movesWith((roll) => ({ ...roll, dice: roll.dice.map((d) => d + amount) })),
+    movable: (amount: number, die?: number, adjusted?: boolean) => movesWith((roll) => ({ ...roll, adjusted: adjusted || roll.adjusted, dice: roll.dice.map((d, i) => (die === undefined || i === die ? d + amount : d)) })),
     reversible: () => movesWith((roll) => ({ ...roll, reverse: true })),
   };
 };
@@ -240,6 +244,7 @@ function clone(state: MatchState): MatchState {
     ranking: [...state.ranking],
     left: [...state.left],
     cooldowns: { ...state.cooldowns },
+    lastFrozen: { ...state.lastFrozen },
     energy: { ...state.energy },
     effects: state.effects.map((e) => ({ ...e })),
     ccDr: Object.fromEntries(Object.entries(state.ccDr ?? {}).map(([k, v]) => [k, { ...v }])),
@@ -272,13 +277,22 @@ function nextSeat(state: MatchState, from: Seat): Seat {
   return from;
 }
 
+/** Bẫy hết hạn khi sang vòng mới. */
+function expireTraps(state: MatchState, events: GameEvent[]) {
+  state.traps = state.traps.filter((t) => {
+    if (t.expires >= state.round) return true;
+    events.push({ type: 'trap_expired', seat: t.owner, tile: t.tile });
+    return false;
+  });
+}
+
 function advanceTurn(state: MatchState, events: GameEvent[]) {
   const prev = state.turn.seat;
   endPersonalTurn(state, prev, events);
   const nxt = nextSeat(state, prev);
   // quân ngủ tỉnh dậy khi chủ của nó đi xong lượt
   tickStatuses(state, prev, 'owner_turn_end', events);
-  if (nxt <= prev) { state.round += 1; respawnTiles(state, events); }
+  if (nxt <= prev) { state.round += 1; respawnTiles(state, events); expireTraps(state, events); }
   state.turn = freshTurn(nxt);
   state.turnCount += 1;
   // đầu lượt của một ghế: hồi kỹ năng và trừ hạn khiên của ghế đó
@@ -363,7 +377,7 @@ const isExtra = (cfg: MatchState['config'], natural: number[]) =>
   natural.length === 2 ? natural[0] === natural[1] : cfg.extraRolls.includes(natural[0]);
 
 function setDice(s: MatchState, seat: Seat, dice: number[]) {
-  const moves = movesFor(s, seat, { dice, natural: s.turn.natural as number[], reverse: s.turn.reverse });
+  const moves = movesFor(s, seat, { dice, natural: s.turn.natural as number[], reverse: s.turn.reverse, adjusted: s.turn.adjusted });
   s.turn = { ...s.turn, phase: 'MOVE', dice, moves, legal: piecesOf(moves) };
 }
 
@@ -377,7 +391,7 @@ function resolveRoll(s: MatchState, seat: Seat, values: number[], events: GameEv
     advanceTurn(s, events);
     return;
   }
-  s.turn = { ...s.turn, natural: values, chain, reverse: false, bonus: false };
+  s.turn = { ...s.turn, natural: values, chain, reverse: false, adjusted: false, bonus: false };
   setDice(s, seat, values);
   // không có nước đi nhưng còn kỹ năng cứu được thì để người chơi quyết định
   if (s.turn.moves.length === 0 && !skillOption(s) && !itemOptions(s).length) {
@@ -390,10 +404,10 @@ function resolveRoll(s: MatchState, seat: Seat, values: number[], events: GameEv
 
 /** Đã xong lần tung: tung tiếp nếu được thêm lượt, không thì sang người sau. */
 function endRoll(s: MatchState, events: GameEvent[], finished: boolean) {
-  const { seat, chain, bonus, skillUsed, itemUsed, pickups } = s.turn;
+  const { seat, chain, bonus, skillUsed, itemUsed, pickups, used } = s.turn;
   if ((chain > 0 || bonus) && !finished) {
     // lượt thêm vẫn là lượt này: chuỗi thêm lượt và việc đã dùng kỹ năng được giữ nguyên
-    s.turn = { ...freshTurn(seat), chain, skillUsed, itemUsed, pickups };
+    s.turn = { ...freshTurn(seat), chain, skillUsed, itemUsed, pickups, used, main: false };
     s.turnCount += 1;
     events.push({ type: 'extra_turn', seat });
     events.push({ type: 'turn', seat, phase: 'ROLL', round: s.round });
@@ -404,6 +418,8 @@ function allows(o: Pick<ItemOption, 'targets' | 'targets2'> | null | undefined, 
   return !!o && abilityChoices(o).some((c) => c.target === target && c.target2 === target2);
 }
 
+const markUsed = (s: MatchState, def: AbilityDef) => { const c = effectClass(def); if (c && !s.turn.used.includes(c)) s.turn.used = [...s.turn.used, c]; };
+
 function applySkill(s: MatchState, target: number | undefined, target2: number | undefined, events: GameEvent[]) {
   const option = skillOption(s);
   if (!option) throw new IllegalActionError('ILLEGAL_ACTION', 'Chưa dùng được kỹ năng');
@@ -411,6 +427,7 @@ function applySkill(s: MatchState, target: number | undefined, target2: number |
   const seat = s.turn.seat;
   const skill = skillOf(s, seat)!;
   s.turn.skillUsed = true;
+  markUsed(s, skill);
   s.cooldowns[seat] = skill.activation.cooldownTurns;
   s.energy[seat] -= skill.activation.energyCost;
   events.push({ type: 'energy', seat, amount: -skill.activation.energyCost, total: s.energy[seat], reason: 'skill' });
@@ -425,6 +442,7 @@ function applyItem(s: MatchState, slot: number, target: number | undefined, targ
   const seat = s.turn.seat;
   s.inventory[seat].splice(slot, 1);
   s.turn.itemUsed = true;
+  markUsed(s, option.item);
   // mặt xúc xắc tự chọn hiện ra ở sự kiện `rolled`
   events.push({ type: 'item_used', seat, itemId: option.item.id, target: option.item.target === 'face' ? undefined : target });
   applyEffects(s, option.item, target, events, target2);
@@ -436,8 +454,8 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
     if (effect.op === 'shield') {
       applyStatus(s, target!, 'shield', effect.turns, undefined, events);
     } else if (effect.op === 'place_trap') {
-      const tile = tileIndex(getMap(s.mapId), seat, s.pieces[target!].prog);
-      s.traps.push({ tile, owner: seat, back: effect.back });
+      const tile = tileIndex(getMap(s.mapId), seat, s.pieces[target!].prog - (target2 ?? 0));
+      s.traps.push({ tile, owner: seat, back: effect.back, expires: s.round + (effect.lifetimeRounds ?? 99) - 1 });
       events.push({ type: 'trap_placed', seat, tile });
     } else if (effect.op === 'move_by') {
       const piece = s.pieces[target!];
@@ -452,7 +470,7 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
       own.prog = to;
       other.prog = otherTo;
     } else if (effect.op === 'sleep') {
-      applyStatus(s, target!, 'sleep', effect.turns, undefined, events);
+      if (applyStatus(s, target!, 'sleep', effect.turns, undefined, events) && effect.repeatLock) s.lastFrozen[seat] = target!;
     } else if (effect.op === 'status') {
       applyStatus(s, target!, effect.status, effect.turns, effect.amount, events);
     } else if (effect.op === 'energy_restore') {
@@ -468,6 +486,13 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
     } else if (effect.op === 'modify_die') {
       const from = s.turn.dice as number[];
       const to = from.map((d) => d + effect.amount);
+      setDice(s, seat, to);
+      events.push({ type: 'die_changed', seat, from, to });
+    } else if (effect.op === 'adjust_die') {
+      // target = +1/-1, target2 = viên nào (2 xúc xắc); `natural` giữ nguyên nên quyền ra quân và thưởng không đổi
+      const from = s.turn.dice as number[];
+      const to = from.map((d, i) => (i === (target2 ?? 0) ? Math.min(6, Math.max(1, d + target!)) : d));
+      s.turn.adjusted = true;
       setDice(s, seat, to);
       events.push({ type: 'die_changed', seat, from, to });
     } else {
@@ -488,7 +513,11 @@ function landOn(s: MatchState, piece: Piece, resume: { die?: number }, events: G
   const { owner, back } = s.traps.splice(trap, 1)[0];
   const from = piece.prog;
   let to = from;
-  if (!isShielded(s, piece.id) && !isPaired(s, piece)) {
+  if (isShielded(s, piece.id)) {
+    // khiên đỡ bẫy rồi mất
+    s.effects = s.effects.filter((e) => !(e.kind === 'shield' && e.pieceId === piece.id));
+    events.push({ type: 'shield_ended', pieceId: piece.id });
+  } else if (!isPaired(s, piece)) {
     const occupied = (prog: number) => s.pieces.some((p) => p.id !== piece.id && p.prog >= 0 && p.prog < map.loopLength && tileIndex(map, p.seat, p.prog) === tileIndex(map, piece.seat, prog));
     let t = Math.max(0, from - back);
     while (t > 0 && occupied(t)) t--;

@@ -1,5 +1,5 @@
 export * from './types';
-export { BARE_SUFFIX, contentHash, DEFAULT_MAP_ID, findOutfit, isBareOutfit, outfitColorId, MAPS, pieceSources, ruleConfig, seatLooks, THEMES, type FaceFit, type SeatLook, type OutfitDef, type ThemeDef } from '@ccn/content';
+export { BARE_SUFFIX, CINEMATICS, contentHash, DEFAULT_MAP_ID, findOutfit, isBareOutfit, outfitColorId, MAPS, pieceSources, ruleConfig, seatLooks, THEMES, type CinematicDef, type FaceFit, type SeatLook, type OutfitDef, type ThemeDef } from '@ccn/content';
 export { isAsleep, isShielded, pushTarget, skillOf, type ItemOption, type SkillOption } from './skills';
 export * from './rng';
 export * from './map';

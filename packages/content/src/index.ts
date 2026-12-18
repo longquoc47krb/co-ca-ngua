@@ -6,10 +6,11 @@ import characters from '../packs/characters.json';
 import rulesets from '../packs/rulesets.json';
 import sanDinhTheme from '../packs/theme.san-dinh.json';
 import skills from '../packs/skills.json';
+import cinematics from '../packs/cinematics.json';
 import balance from '../packs/balance_config.json';
 import statusPack from '../packs/status_effects.json';
 import itemBalance from '../packs/item_balance_config.json';
-import type { StatusDef, StatusRules, BalanceConfig, CharacterDef, ItemBalanceConfig, ItemDef, MapDef, OutfitDef, RuleConfig, RulePreset, SkillDef, ThemeDef, FaceFit } from './types';
+import type { CinematicDef, StatusDef, StatusRules, BalanceConfig, CharacterDef, ItemBalanceConfig, ItemDef, MapDef, OutfitDef, RuleConfig, RulePreset, SkillDef, ThemeDef, FaceFit } from './types';
 
 export * from './types';
 
@@ -22,6 +23,7 @@ export const ruleConfig = (preset: RulePreset, dice: 1 | 2 = 1): RuleConfig =>
 export const THEMES: Record<string, ThemeDef> = { 'san-dinh': sanDinhTheme as ThemeDef };
 
 export const SKILLS = skills as unknown as Record<string, SkillDef>;
+export const CINEMATICS = cinematics as unknown as Record<string, CinematicDef>;
 export const CHARACTERS = characters as Record<string, CharacterDef>;
 
 export const STATUSES = statusPack.statuses as unknown as Record<string, StatusDef>;
