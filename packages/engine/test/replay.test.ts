@@ -47,7 +47,7 @@ describe('replay', () => {
     const rng = makeRng(5);
     const record: ReplayRecord = { engineVersion: ENGINE_VERSION, seed: 'cd'.repeat(32), config, seats: [0, 1, 2, 3], mapId: s.mapId, actions: [] };
     while (s.status === 'playing') {
-      const action = s.turn.phase === 'ROLL' ? { type: 'roll' as const } : { type: 'move' as const, pieceId: chooseMove(s, 'medium', rng) };
+      const action = s.turn.phase === 'ROLL' ? { type: 'roll' as const } : chooseMove(s, 'medium', rng);
       record.actions.push({ action });
       s = apply(s, action).state;
     }

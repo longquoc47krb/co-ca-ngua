@@ -1,11 +1,14 @@
 import { getMap, tileIndex } from './map';
 import { ITEM_RULES, type AbilityDef } from '@ccn/content';
-import { apply, itemOptions, movablePieces, skillOption, targetProg } from './rules';
+import { abilityChoices, apply, itemOptions, movesFor, skillOption, targetFor, targetProg, victimsAt } from './rules';
 import { isShielded } from './skills';
-import type { Action, MatchState, Seat } from './types';
+import type { Action, MatchState, MoveOption, Seat } from './types';
 import type { Rng } from './rng';
 
 export type BotLevel = 'easy' | 'medium' | 'hard';
+
+export type MoveAction = Extract<Action, { type: 'move' }>;
+const sum = (values: number[]) => values.reduce((a, c) => a + c, 0);
 
 /** Số quân đối thủ đứng sau trong tầm một lần tung (ước lượng nhanh, bỏ qua luật chặn). */
 function opponentThreats(state: MatchState, seat: Seat, prog: number): number {
@@ -17,7 +20,7 @@ function opponentThreats(state: MatchState, seat: Seat, prog: number): number {
   for (const p of state.pieces) {
     if (p.seat === seat || p.prog < 0 || p.prog >= L) continue;
     const dist = (idx - tileIndex(map, p.seat, p.prog) + L) % L;
-    if (dist >= 1 && dist <= 6) n += 1;
+    if (dist >= 1 && dist <= 6 * state.config.dice) n += 1;
   }
   return n;
 }
@@ -26,40 +29,46 @@ function pick<T>(arr: T[], rng: Rng): T {
   return arr[Math.floor(rng() * arr.length)];
 }
 
-/** Chọn quân để đi trong pha MOVE. Trả về pieceId. */
-export function chooseMove(state: MatchState, level: BotLevel, rng: Rng): number {
+const asMove = (m: MoveOption): MoveAction => ({ type: 'move', ...m });
+
+/** Chọn nước đi trong pha MOVE. */
+export function chooseMove(state: MatchState, level: BotLevel, rng: Rng): MoveAction {
   const seat = state.turn.seat;
-  const legal = state.turn.legal;
-  if (legal.length === 1) return legal[0];
+  const moves = state.turn.moves;
+  if (moves.length === 1) return asMove(moves[0]);
   const L = getMap(state.mapId).loopLength;
-  const d = state.turn.dice as number;
 
   if (level === 'easy') {
-    if (rng() < 0.25) return pick(legal, rng);
+    if (rng() < 0.25) return asMove(pick(moves, rng));
     // vào đích > đá > ra quân > quân xa nhất
-    const scored = legal.map((id) => {
-      const piece = state.pieces[id];
-      const to = targetProg(state, piece, d) as number;
-      const res = apply(state, { type: 'move', pieceId: id });
-      const captured = res.events.some((e) => e.type === 'captured');
-      const cat = to >= L ? 3 : captured ? 2 : piece.prog === -1 ? 1 : 0;
-      return { id, cat, far: piece.prog };
+    const scored = moves.map((m) => {
+      const piece = state.pieces[m.pieceId];
+      const to = targetProg(state, piece, m.die) as number;
+      const cat = to >= L ? 3 : victimsAt(state, seat, to).length ? 2 : piece.prog === -1 ? 1 : 0;
+      return { m, cat, far: piece.prog };
     });
     scored.sort((a, b) => b.cat - a.cat || b.far - a.far);
-    if (scored[0].cat === 2 && rng() < 0.3) return pick(legal, rng);
-    return scored[0].id;
+    if (scored[0].cat === 2 && rng() < 0.3) return asMove(pick(moves, rng));
+    return asMove(scored[0].m);
   }
 
-  if (level === 'hard') return chooseRacer(state, seat, legal, expectedLoss);
+  if (level === 'hard') return chooseRacer(state, seat, expectedLoss);
 
   // medium: cùng thứ tự ưu tiên nhưng ước lượng nguy hiểm sơ sài và hay đi ngẫu hứng
-  if (rng() < MEDIUM_NOISE) return pick(legal, rng);
-  return chooseRacer(state, seat, legal, roughLoss);
+  if (rng() < MEDIUM_NOISE) return asMove(pick(moves, rng));
+  return chooseRacer(state, seat, roughLoss);
 }
 
 /** Trọng số của bot Vừa/Khó, chỉnh bằng `pnpm sim`. */
 const MEDIUM_NOISE = 0.1;
-const W = { home: 100, capture: 40, victim: 1, spawn: 40, lead: 0.3, risk: 2, keep: 10, box: 15 };
+const W = { home: 100, capture: 40, victim: 1, spawn: 40, lead: 0.3, step: 0.5, risk: 2, keep: 10, box: 15 };
+
+/** Mọi kết quả tung có thể, kèm xác suất. */
+function rolls(count: 1 | 2): { dice: number[]; p: number }[] {
+  const faces = [1, 2, 3, 4, 5, 6];
+  if (count === 1) return faces.map((a) => ({ dice: [a], p: 1 / 6 }));
+  return faces.flatMap((a) => faces.filter((c) => c >= a).map((c) => ({ dice: [a, c], p: (a === c ? 1 : 2) / 36 })));
+}
 
 /**
  * Tổng giá trị kỳ vọng bị mất ở lượt tới: với từng đối thủ và từng mặt xúc xắc, quân nào của mình
@@ -70,16 +79,14 @@ function expectedLoss(state: MatchState, seat: Seat): number {
   for (const s of state.seats) {
     if (!s.active || s.seat === seat || state.left.includes(s.seat) || state.ranking.includes(s.seat)) continue;
     const hits = new Map<number, number>();
-    for (let dice = 1; dice <= 6; dice++) {
-      const legal = movablePieces(state, s.seat, dice);
-      const asked: MatchState = { ...state, turn: { ...state.turn, seat: s.seat, phase: 'MOVE', dice, legal } };
+    for (const { dice, p } of rolls(state.config.dice)) {
+      const roll = { dice, natural: dice };
       const threatened = new Set<number>();
-      for (const pieceId of legal) {
-        for (const e of apply(asked, { type: 'move', pieceId }).events) {
-          if (e.type === 'captured' && e.victimSeat === seat) threatened.add(e.pieceId);
-        }
+      for (const m of movesFor(state, s.seat, roll)) {
+        const to = targetFor(state, state.pieces[m.pieceId], roll, m.die) as number;
+        for (const victim of victimsAt(state, s.seat, to)) if (victim.seat === seat) threatened.add(victim.id);
       }
-      for (const id of threatened) hits.set(id, (hits.get(id) ?? 0) + 1 / 6);
+      for (const id of threatened) hits.set(id, (hits.get(id) ?? 0) + p);
     }
     for (const [id, p] of hits) chance.set(id, 1 - (1 - (chance.get(id) ?? 0)) * (1 - p));
   }
@@ -96,26 +103,15 @@ function roughLoss(state: MatchState, seat: Seat): number {
   return loss;
 }
 
-/** Thứ tự ưu tiên của một quân đua (lên chuồng, đá, ra quân, quân dẫn đầu) trừ đi nguy cơ bị đá. */
-function chooseRacer(state: MatchState, seat: Seat, legal: number[], lossOf: (s: MatchState, seat: Seat) => number): number {
-  const L = getMap(state.mapId).loopLength;
-  const d = state.turn.dice as number;
-  let best = legal[0], bestV = -Infinity;
-  for (const pieceId of legal) {
-    const v = moveScore(state, seat, pieceId, lossOf);
-    if (v > bestV) { bestV = v; best = pieceId; }
-  }
-  return best;
-}
-
 type Loss = (s: MatchState, seat: Seat) => number;
 
-function moveScore(state: MatchState, seat: Seat, pieceId: number, lossOf: Loss): number {
+/** Điểm của một nước: phần được (lên chuồng, đá, ra quân) trừ nguy cơ; 2 xúc xắc thì tính cả nước dùng viên còn lại. */
+function moveScore(state: MatchState, seat: Seat, move: MoveOption, lossOf: Loss): number {
   const L = getMap(state.mapId).loopLength;
-  const piece = state.pieces[pieceId];
-  const to = targetProg(state, piece, state.turn.dice as number) as number;
-  const res = apply(state, { type: 'move', pieceId });
-  let v = piece.prog * W.lead;
+  const piece = state.pieces[move.pieceId];
+  const to = targetProg(state, piece, move.die) as number;
+  const res = apply(state, asMove(move));
+  let v = piece.prog * W.lead + (piece.prog < 0 ? 0 : (to - piece.prog) * W.step);
   if (to >= L) v += W.home;
   if (piece.prog === -1) v += W.spawn;
   for (const e of res.events) {
@@ -124,61 +120,88 @@ function moveScore(state: MatchState, seat: Seat, pieceId: number, lossOf: Loss)
     if (e.type === 'item_gained' && state.inventory[seat].length < ITEM_RULES.capacity) v += W.box;
   }
   if (res.events.some((e) => e.type === 'finished')) v += 10_000;
-  if (res.state.status === 'playing') v -= lossOf(res.state, seat) * W.risk;
-  return v;
+  if (res.state.status !== 'playing') return v;
+  const next = res.state.turn;
+  if (next.seat === seat && next.phase === 'MOVE' && next.moves.length) return v + bestScore(res.state, seat, lossOf);
+  return v - lossOf(res.state, seat) * W.risk;
 }
 
-const bestScore = (state: MatchState, seat: Seat, lossOf: Loss) =>
-  state.turn.legal.reduce((best, id) => Math.max(best, moveScore(state, seat, id, lossOf)), -Infinity);
+const bestScore = (state: MatchState, seat: Seat, lossOf: Loss): number =>
+  state.turn.moves.reduce((best, m) => Math.max(best, moveScore(state, seat, m, lossOf)), -Infinity);
+
+function chooseRacer(state: MatchState, seat: Seat, lossOf: Loss): MoveAction {
+  let best = state.turn.moves[0], bestV = -Infinity;
+  for (const m of state.turn.moves) {
+    const v = moveScore(state, seat, m, lossOf);
+    if (v > bestV) { bestV = v; best = m; }
+  }
+  return asMove(best);
+}
 
 /** Kỹ năng hoặc vật phẩm đáng dùng lúc này (theo ngưỡng `ai.min` trong content), hoặc null. */
+type Choice = { target?: number; target2?: number };
+
 function chooseAbility(state: MatchState, level: BotLevel, rng: Rng): Action | null {
   const skill = skillOption(state);
   const candidates = [
-    ...(skill ? [{ def: skill.skill as AbilityDef, targets: skill.targets, make: (target?: number): Action => ({ type: 'use_skill', target }) }] : []),
-    ...itemOptions(state).map((o) => ({ def: o.item as AbilityDef, targets: o.targets, make: (target?: number): Action => ({ type: 'use_item', slot: o.slot, target }) })),
+    ...(skill ? [{
+      def: skill.skill as AbilityDef, choices: abilityChoices(skill),
+      make: (c: Choice): Action => ({ type: 'use_skill', ...c }),
+    }] : []),
+    ...itemOptions(state).map((o) => ({ def: o.item as AbilityDef, choices: abilityChoices(o), make: (c: Choice): Action => ({ type: 'use_item', slot: o.slot, ...c }) })),
   ];
   for (const c of candidates) {
     if (level === 'easy' && rng() < 0.5) continue;
-    const action = judge(state, level, c.def, c.targets, c.make);
+    const action = judge(state, level, c.def, c.choices, c.make);
     if (action) return action;
   }
   return null;
 }
 
-function judge(state: MatchState, level: BotLevel, def: AbilityDef, targets: number[] | null, make: (target?: number) => Action): Action | null {
+function judge(state: MatchState, level: BotLevel, def: AbilityDef, choices: Choice[], make: (choice: Choice) => Action): Action | null {
   const seat = state.turn.seat;
   const lossOf = level === 'hard' ? expectedLoss : roughLoss;
   const min = def.ai.min;
   const effect = def.effects[0];
 
   if (effect.op === 'reroll_die') {
-    if (state.turn.legal.length === 0) return make();
+    if (state.turn.moves.length === 0) return make({});
     // nước tốt nhất chẳng được gì hơn việc nhích quân: đổi mặt xúc xắc
-    const gain = bestScore(state, seat, lossOf) - Math.max(...state.turn.legal.map((id) => state.pieces[id].prog * W.lead));
-    return (state.turn.dice as number) <= 3 && gain < min ? make() : null;
+    const dice = state.turn.dice as number[];
+    const gain = bestScore(state, seat, lossOf) - Math.max(...state.turn.legal.map((id) => state.pieces[id].prog * W.lead)) - sum(dice) * W.step;
+    return sum(dice) <= 3 * dice.length && gain < min ? make({}) : null;
   }
-  if (effect.op === 'modify_die') {
-    const after = apply(state, make()).state;
-    const now = state.turn.legal.length ? bestScore(state, seat, lossOf) : -min;
-    return bestScore(after, seat, lossOf) - now >= min ? make() : null;
+  if (effect.op === 'modify_die' || effect.op === 'reverse') {
+    const after = apply(state, make({})).state;
+    const now = state.turn.moves.length ? bestScore(state, seat, lossOf) : -min;
+    return bestScore(after, seat, lossOf) - now >= min ? make({}) : null;
   }
 
-  // có chọn mục tiêu: lấy mục tiêu lợi nhất
-  let best: number | null = null, bestValue = min;
-  for (const target of targets ?? []) {
+  // có lựa chọn: lấy cái lợi nhất
+  let best: Choice | null = null, bestValue = min;
+  for (const choice of choices) {
+    const target = choice.target as number;
     let value: number;
-    if (effect.op === 'shield') {
-      const after = apply(state, make(target)).state;
-      value = lossOf(state, seat) - lossOf(after, seat);
-    } else if (effect.op === 'place_trap') {
+    if (effect.op === 'place_trap') {
       value = opponentThreats(state, seat, state.pieces[target].prog); // càng nhiều quân đang bám theo càng dễ dính
     } else {
-      const piece = state.pieces[target];
-      const after = apply(state, make(target)).state;
-      value = piece.prog - after.pieces[target].prog + piece.prog / 2 + (lossOf(state, seat) - lossOf(after, seat));
+      const after = apply(state, make(choice)).state;
+      const saved = () => lossOf(state, seat) - lossOf(after, seat);
+      if (effect.op === 'choose_die') {
+        value = after.turn.seat === seat && after.turn.phase === 'MOVE' ? bestScore(after, seat, lossOf) : -Infinity;
+      } else if (effect.op === 'swap') {
+        const own = state.pieces[target], other = state.pieces[choice.target2!];
+        value = after.pieces[own.id].prog - own.prog + (other.prog - after.pieces[other.id].prog) / 2 + saved();
+      } else if (effect.op === 'sleep') {
+        value = saved() + state.pieces[target].prog / 4;
+      } else if (effect.op === 'move_by') {
+        const piece = state.pieces[target];
+        value = piece.prog - after.pieces[target].prog + piece.prog / 2 + saved();
+      } else {
+        value = saved();
+      }
     }
-    if (value >= bestValue) { bestValue = value; best = target; }
+    if (value >= bestValue) { bestValue = value; best = choice; }
   }
   return best === null ? null : make(best);
 }
@@ -188,6 +211,6 @@ export function chooseAction(state: MatchState, level: BotLevel, rng: Rng): Acti
   const ability = chooseAbility(state, level, rng);
   if (ability) return ability;
   if (state.turn.phase === 'ROLL') return { type: 'roll' };
-  if (state.turn.legal.length === 0) return { type: 'pass' };
-  return { type: 'move', pieceId: chooseMove(state, level, rng) };
+  if (state.turn.moves.length === 0) return { type: 'pass' };
+  return chooseMove(state, level, rng);
 }

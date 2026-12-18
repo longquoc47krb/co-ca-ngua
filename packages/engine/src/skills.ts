@@ -11,11 +11,36 @@ export const skillOf = (state: MatchState, seat: Seat): SkillDef | null => {
 export const isShielded = (state: Pick<MatchState, 'effects'>, pieceId: number): boolean =>
   state.effects?.some((e) => e.kind === 'shield' && e.pieceId === pieceId) ?? false;
 
+export const isAsleep = (state: Pick<MatchState, 'effects'>, pieceId: number): boolean =>
+  state.effects?.some((e) => e.kind === 'sleep' && e.pieceId === pieceId) ?? false;
+
+/** Ô của hai quân sau khi đổi chỗ (tính theo đường đi của chủ từng quân), hoặc null nếu không đổi được. */
+export function swapProgs(state: MatchState, own: Piece, enemy: Piece, range: number): [number, number] | null {
+  const map = getMap(state.mapId);
+  const L = map.loopLength;
+  const onTrack = (p: Piece) => p.prog >= 0 && p.prog < L;
+  if (own.seat === enemy.seat || !onTrack(own) || !onTrack(enemy) || state.left.includes(enemy.seat)) return null;
+  if (isShielded(state, enemy.id)) return null;
+  const a = tileIndex(map, own.seat, own.prog), b = tileIndex(map, enemy.seat, enemy.prog);
+  // chỉ đổi quân đứng một mình trên ô, để không phát sinh đá hay ghép cặp
+  const alone = (piece: Piece, tile: number) => !state.pieces.some((p) => p.id !== piece.id && onTrack(p) && tileIndex(map, p.seat, p.prog) === tile);
+  if (a === b || !alone(own, a) || !alone(enemy, b)) return null;
+  const progAt = (seat: Seat, tile: number) => (tile - map.players[seat].spawnIndex + L) % L;
+  const ahead = progAt(own.seat, b) - own.prog;
+  if (ahead < 1 || ahead > range) return null;
+  return [progAt(own.seat, b), progAt(enemy.seat, a)];
+}
+
+/** Có quân cùng màu đứng chung ô trên đường vòng (cặp: không bị đá, đẩy hay dính bẫy). */
+export const isPaired = (state: MatchState, piece: Piece): boolean =>
+  state.config.pairs && piece.prog >= 0 && piece.prog < getMap(state.mapId).loopLength &&
+  state.pieces.some((p) => p.id !== piece.id && p.seat === piece.seat && p.prog === piece.prog);
+
 /** Ô đích khi một quân trên đường vòng bị đẩy lùi, hoặc null nếu không đẩy được. */
 export function pushTarget(state: MatchState, piece: Piece, steps: number): number | null {
   const map = getMap(state.mapId);
   const L = map.loopLength;
-  if (piece.prog <= 0 || piece.prog >= L || isShielded(state, piece.id)) return null;
+  if (piece.prog <= 0 || piece.prog >= L || isShielded(state, piece.id) || isPaired(state, piece)) return null;
   const to = Math.max(0, piece.prog + steps);
   const idx = tileIndex(map, piece.seat, to);
   const taken = state.pieces.some((p) => p.id !== piece.id && p.prog >= 0 && p.prog < L && tileIndex(map, p.seat, p.prog) === idx);
@@ -26,26 +51,47 @@ export interface SkillOption {
   skill: SkillDef;
   /** null = kỹ năng không cần chọn mục tiêu */
   targets: number[] | null;
+  targets2?: Record<number, number[]>;
 }
 
 export interface ItemOption {
   slot: number;
   item: ItemDef;
   targets: number[] | null;
+  /** lựa chọn thứ hai, theo lựa chọn thứ nhất */
+  targets2?: Record<number, number[]>;
 }
 
-/** `movable(dice)` do rules cung cấp để tránh phụ thuộc vòng. */
-type Movable = (dice: number) => number[];
+/** `movable(amount)`: cộng thêm vào xúc xắc thì có đi được không; rules cung cấp để tránh phụ thuộc vòng. */
+type Movable = (amount: number) => boolean;
+export interface Probe { movable: Movable; reversible: () => boolean }
 
-/** Mục tiêu nếu dùng được lúc này (null = không cần chọn), hoặc undefined nếu không dùng được. */
-function usable(state: MatchState, def: AbilityDef, movable: Movable): number[] | null | undefined {
-  const { seat, phase, dice } = state.turn;
+type Usable = { targets: number[] | null; targets2?: Record<number, number[]> };
+const FACES = [1, 2, 3, 4, 5, 6];
+
+/** Các lựa chọn nếu dùng được lúc này, hoặc undefined nếu không dùng được. */
+function usable(state: MatchState, def: AbilityDef, probe: Probe): Usable | undefined {
+  const { seat, phase, dice, natural, reverse } = state.turn;
   if ((def.activation.phase === 'pre_roll') !== (phase === 'ROLL')) return undefined;
+  // đã đi một viên, hoặc đã chọn đi lùi, thì không còn tác động vào xúc xắc
+  if (phase === 'MOVE' && (dice?.length !== natural?.length || reverse)) return undefined;
 
   const effect = def.effects[0];
   const map = getMap(state.mapId);
   const L = map.loopLength;
   let candidates: Piece[] | null = null;
+  if (def.target === 'face') {
+    return { targets: FACES, targets2: state.config.dice === 2 ? Object.fromEntries(FACES.map((f) => [f, FACES])) : undefined };
+  }
+  if (def.target === 'swap' && effect.op === 'swap') {
+    const targets2: Record<number, number[]> = {};
+    for (const own of state.pieces.filter((p) => p.seat === seat)) {
+      const others = state.pieces.filter((p) => swapProgs(state, own, p, effect.range)).map((p) => p.id);
+      if (others.length) targets2[own.id] = others;
+    }
+    const targets = Object.keys(targets2).map(Number);
+    return targets.length ? { targets, targets2 } : undefined;
+  }
   if (def.target === 'own_piece') {
     candidates = state.pieces.filter((p) => {
       if (p.seat !== seat || p.prog < 0 || p.prog >= L) return false;
@@ -56,31 +102,37 @@ function usable(state: MatchState, def: AbilityDef, movable: Movable): number[] 
       return map.tiles[idx].type !== 'spawn' && !state.traps.some((t) => t.owner === seat && t.tile === idx);
     });
   } else if (def.target === 'enemy_piece') {
-    candidates = state.pieces.filter((p) => p.seat !== seat && !state.left.includes(p.seat) && (effect.op !== 'move_by' || pushTarget(state, p, effect.steps) !== null));
+    candidates = state.pieces.filter((p) => {
+      if (p.seat === seat || state.left.includes(p.seat)) return false;
+      if (effect.op === 'move_by') return pushTarget(state, p, effect.steps) !== null;
+      if (effect.op === 'sleep') return p.prog >= 0 && p.prog < L && !isAsleep(state, p.id) && !isShielded(state, p.id) && !isPaired(state, p);
+      return true;
+    });
   }
-  if (candidates) return candidates.length ? candidates.map((p) => p.id) : undefined;
-  if (effect.op === 'modify_die' && movable((dice as number) + effect.amount).length === 0) return undefined;
-  return null;
+  if (candidates) return candidates.length ? { targets: candidates.map((p) => p.id) } : undefined;
+  if (effect.op === 'modify_die' && !probe.movable(effect.amount)) return undefined;
+  if (effect.op === 'reverse' && !probe.reversible()) return undefined;
+  return { targets: null };
 }
 
 /** Kỹ năng ghế đang đi có thể dùng ngay lúc này, hoặc null. */
-export function skillOptionFor(state: MatchState, movable: Movable): SkillOption | null {
+export function skillOptionFor(state: MatchState, probe: Probe): SkillOption | null {
   const { seat, skillUsed } = state.turn;
   if (state.status !== 'playing' || skillUsed) return null;
   const skill = skillOf(state, seat);
   if (!skill || (state.cooldowns?.[seat] ?? 0) > 0) return null;
-  const targets = usable(state, skill, movable);
-  return targets === undefined ? null : { skill, targets };
+  const found = usable(state, skill, probe);
+  return found ? { skill, ...found } : null;
 }
 
 /** Vật phẩm trong túi ghế đang đi dùng được ngay lúc này. */
-export function itemOptionsFor(state: MatchState, movable: Movable): ItemOption[] {
+export function itemOptionsFor(state: MatchState, probe: Probe): ItemOption[] {
   const { seat, itemUsed } = state.turn;
   if (state.status !== 'playing' || itemUsed) return [];
   return (state.inventory?.[seat] ?? []).flatMap((id, slot) => {
     const item = ITEMS[id];
     if (!item) return []; // vật phẩm bị che trong góc nhìn của người khác
-    const targets = usable(state, item, movable);
-    return targets === undefined ? [] : [{ slot, item, targets }];
+    const found = usable(state, item, probe);
+    return found ? [{ slot, item, ...found }] : [];
   });
 }

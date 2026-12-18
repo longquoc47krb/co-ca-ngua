@@ -79,7 +79,7 @@ function autoPlayer(s: Socket, label: string, stopAfterEvents = Infinity) {
     await new Promise((r) => setTimeout(r, 1));
     const act = (action: object) => emit(s, 'game:action', { matchId: t.matchId, seq: st.seq++, expectedVersion: st.version, action });
     const item = t.itemOptions[0];
-    if (item) await act({ type: 'use_item', slot: item.slot, target: item.targets?.[0] }); // server gửi lượt mới sau đó
+    if (item) await act({ type: 'use_item', slot: item.slot, target: item.targets?.[0], target2: item.targets ? item.targets2?.[item.targets[0]]?.[0] : undefined }); // server gửi lượt mới sau đó
     else if (t.phase === 'ROLL') await act({ type: 'roll' });
     else if (t.legal.length) await act({ type: 'move', pieceId: t.legal[Math.floor(rng() * t.legal.length)] });
     else await act({ type: 'pass' });
@@ -100,6 +100,22 @@ assert.equal((await emit(B, 'room:addBot', {})).ok, false, 'chỉ chủ phòng t
 assert.equal((await emit(A, 'room:addBot', { difficulty: 'easy' })).ok, true);
 assert.equal((await emit(A, 'room:addBot', { difficulty: 'medium' })).ok, true);
 assert.equal((await emit(A, 'room:addBot', {})).ok, false, 'phòng đầy');
+// áo khoác: mã hợp lệ được lưu theo người, mã lạ về mặc định
+let lastRoom: any;
+A.on('room:state', (r) => { lastRoom = r; });
+const outfits = () => [ga, gb].map((g) => lastRoom.seats.find((s: any) => s.pid === g.json.profile.publicId).outfit);
+assert.equal((await emit(A, 'room:outfit', { outfitId: 'yellow' })).ok, true);
+assert.equal((await emit(B, 'room:outfit', { outfitId: 'khong_co' })).ok, true);
+assert.deepEqual(outfits(), ['yellow', undefined]);
+assert.equal((await emit(B, 'room:outfit', { outfitId: 'yellow' })).ok, false, 'hai người không trùng màu áo');
+assert.equal((await emit(B, 'room:outfit', { outfitId: 'sky' })).ok, true);
+assert.deepEqual(outfits(), ['yellow', 'sky'], 'đổi áo một người không đổi áo người khác');
+const botSeat = lastRoom.seats.find((s: any) => s.kind === 'bot').seat;
+assert.equal((await emit(B, 'room:outfit', { outfitId: 'pink', seat: botSeat })).ok, false, 'chỉ chủ phòng chọn áo cho máy');
+assert.equal((await emit(A, 'room:outfit', { outfitId: 'sky', seat: botSeat })).ok, false, 'máy không trùng màu người chơi');
+assert.equal((await emit(A, 'room:outfit', { outfitId: 'pink', seat: botSeat })).ok, true);
+await new Promise((r) => setTimeout(r, 50));
+assert.equal(lastRoom.seats.find((s: any) => s.seat === botSeat).outfit, 'pink');
 assert.equal((await emit(A, 'room:start')).ok, true);
 await new Promise((r) => setTimeout(r, 50));
 assert.equal((await emit(B, 'room:ready', { ready: true })).ok, true);
@@ -111,11 +127,14 @@ assert.ok(sb.stopped, 'B bị ngắt giữa trận');
 await new Promise((r) => setTimeout(r, 300));
 const B2 = mk(tokenB);
 let gotSnapshot = false;
+let rejoined: any;
+B2.on('match:started', (m) => { rejoined = m; });
 B2.on('match:snapshot', (m) => { gotSnapshot = m.view.version >= 0; });
 const sb2 = autoPlayer(B2, 'B');
 await ready(B2);
 while (!gotSnapshot && Date.now() - t0 < 10_000) await new Promise((r) => setTimeout(r, 20));
 assert.ok(gotSnapshot, 'kết nối lại giữa trận nhận được snapshot');
+assert.deepEqual(rejoined.seats.map((s: any) => s.outfit).filter(Boolean).sort(), ['pink', 'sky', 'yellow'], 'kết nối lại giữ áo khoác');
 while (!sa.ended && Date.now() - t0 < 120_000) await new Promise((r) => setTimeout(r, 100));
 assert.ok(sa.ended, 'trận kết thúc');
 assert.equal(sa.ended.ranking.length, 4);
@@ -130,6 +149,12 @@ const full = await fetch(base + `/api/history/${sa.ended.matchId}`, { headers: {
 assert.deepEqual(replay(full.match as ReplayRecord).ranking, sa.ended.ranking, 'phát lại đúng thứ hạng');
 
 console.log(`OK: trận ${sa.ended.matchId.slice(0, 8)} kết thúc, ${sa.events} sự kiện, hạng`, sa.ended.ranking.join('>'), `(${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+// rời phòng giữa chừng hay sau trận đều phải được báo, để màn hình về sảnh
+let left = false;
+A.on('room:none', () => { left = true; });
+assert.equal((await emit(A, 'room:leave')).ok, true);
+await new Promise((r) => setTimeout(r, 100));
+assert.ok(left, 'người rời phòng nhận được room:none');
 A.close(); B.close(); B2.close(); void sb2;
 await srv.close();
 process.exit(0);

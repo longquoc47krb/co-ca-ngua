@@ -1,16 +1,124 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { atlasCss } from '@ccn/assets';
-import { useAtlas, type Atlas } from './assets';
-import { SEAT_CSS, SEAT_NAME, SEAT_PATTERN, THEME } from './theme';
+import { CHARACTERS } from '@ccn/engine';
+import { useAtlas, useImage, type Atlas } from './assets';
+import { useLooks } from './looks';
+import { useGame } from './store';
+import { SEAT_PATTERN, THEME } from './theme';
 
-export function Modal({ title, children, onClose, wide }: { title: string; children: ReactNode; onClose?: () => void; wide?: boolean }) {
+export function Modal({ title, children, onClose, wide, className = '' }: { title: string; children: ReactNode; onClose?: () => void; wide?: boolean; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {
+    const back = document.activeElement as HTMLElement | null;
+    ref.current?.focus();
+    // Esc đóng hộp trên cùng
+    const key = (e: KeyboardEvent) => {
+      const all = document.querySelectorAll('.modal');
+      if (e.key !== 'Escape' || all[all.length - 1] !== ref.current) return;
+      e.preventDefault();
+      close.current?.();
+    };
+    window.addEventListener('keydown', key);
+    return () => { window.removeEventListener('keydown', key); back?.focus(); };
+  }, []);
   return (
     <div className="modal-back" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose?.(); }}>
-      <div className={`modal ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
-        <div className="modal-head"><h2>{title}</h2>{onClose && <button className="x" onClick={onClose} aria-label="Đóng"><Icon name="close" fallback="×" /></button>}</div>
+      <div ref={ref} tabIndex={-1} className={`modal ${wide ? 'wide' : ''} ${className}`} role="dialog" aria-modal="true" aria-label={title}>
+        <div className="modal-head"><h2 className="title-pill">{title}</h2>{onClose && <button className="x icon-btn" onClick={onClose} aria-label="Đóng"><Glyph name="close" /></button>}</div>
         <div className="modal-body">{children}</div>
       </div>
     </div>
+  );
+}
+
+// icon vẽ tạm cho tới khi có atlas điều hướng của Codex
+const GLYPHS: Record<string, string> = {
+  back: 'M19 12H6M11 6l-6 6 6 6', next: 'M5 12h13M13 6l6 6-6 6', plus: 'M12 5v14M5 12h14', check: 'M5 13l4 4 10-10',
+  close: 'M6 6l12 12M18 6L6 18', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', shirt: 'M8 4L3 8l2 4 2-1v9h10v-9l2 1 2-4-5-4c-1 3-7 3-8 0z',
+  edit: 'M4 20l1-5L16 4l4 4L9 19zM14 6l4 4', rules: 'M7 4h11v14a2 2 0 01-2 2H5a2 2 0 002-2zM10 9h5M10 13h5', history: 'M6 4h12v16H6zM9 9h6M9 13h6M9 17h4',
+  profile: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-8 15-8 16 0', users: 'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2 20c0-7 14-7 14 0M16 4.5a3.5 3.5 0 010 6.5M18 14c3 1 4 3 4 6',
+  lock: 'M6 11h12v9H6zM8 11V8a4 4 0 018 0v3', settings: 'M12 9a3 3 0 100 6 3 3 0 000-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
+  chat: 'M4 5h16v11H10l-5 4v-4H4zM8 10.5h.01M12 10.5h.01M16 10.5h.01', info: 'M12 11v6M12 7h.01M12 3a9 9 0 100 18 9 9 0 000-18z', exit: 'M14 4h5v16h-5M4 12h11M11 8l4 4-4 4',
+  refresh: 'M20 11a8 8 0 10-2 6M20 5v6h-6', dice: 'M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01', crown: 'M4 18h16M4 18L3 7l5 4 4-6 4 6 5-4-1 11',
+  bolt: 'M13 3L5 14h6l-1 7 8-11h-6z', gift: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7C7 7 7 2 12 7c5-5 5 0 0 0', flag: 'M5 21V4M5 5h13l-3 4 3 4H5',
+};
+export function Glyph({ name }: { name: string }) {
+  const sheet = useAtlas(THEME.assets.navIcons);
+  if (sheet?.frames[name]) return <AtlasMask sheet={sheet} frame={name} size="1.3em" />;
+  return (
+    <svg className="glyph" viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d={GLYPHS[name]} />
+    </svg>
+  );
+}
+
+/** Tranh trong một atlas; chưa có asset thì dùng `children` làm hình tạm. */
+export function Art({ from, frame, className, children }: { from: string; frame: string; className?: string; children?: ReactNode }) {
+  const sheet = useAtlas(from);
+  const f = sheet?.frames[frame];
+  if (!sheet || !f) return <>{children}</>;
+  const css = atlasCss(f, sheet);
+  return <span aria-hidden className={`art ${className ?? ''}`} style={{ aspectRatio: `${f.w} / ${f.h}`, backgroundImage: `url(${sheet.url})`, backgroundSize: css.size, backgroundPosition: css.position }} />;
+}
+
+/** Khung màn hình: thanh trên, nội dung cuộn được, thanh nút chính luôn hiện ở đáy. */
+export function Screen({ title, onBack, backLabel = 'Quay lại', action, footer, children, className = '' }: { title: string; onBack: () => void; backLabel?: string; action?: ReactNode; footer?: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <div className={`screen ${className}`}>
+      <header className="screen-head">
+        <button className="icon-btn" aria-label={backLabel} title={backLabel} onClick={onBack}><Glyph name="back" /></button>
+        <h1 className="title-pill">{title}</h1>
+        <span className="head-action">{action}</span>
+      </header>
+      <main className="screen-body">{children}</main>
+      {footer && <footer className="screen-foot">{footer}</footer>}
+    </div>
+  );
+}
+
+export function SoundButton() {
+  const on = useGame((s) => s.ui.sound);
+  const label = on ? 'Tắt âm thanh' : 'Bật âm thanh';
+  return (
+    <button className="icon-btn" aria-label={label} title={label} onClick={() => useGame.getState().setUi({ sound: !on })}>
+      <Icon key={String(on)} name={on ? 'sound_on' : 'sound_off'} fallback={on ? 'Âm' : 'Tắt'} />
+    </button>
+  );
+}
+
+/** Hàng bật/tắt: nhãn bên trái, công tắc bên phải. */
+export function Toggle({ label, icon, checked, onChange, disabled }: { label: string; icon: string; checked: boolean; onChange: (on: boolean) => void; disabled?: boolean }) {
+  return (
+    <label className="setting">
+      <Glyph name={icon} /><span className="grow">{label}</span>
+      <input type="checkbox" className="switch" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
+    </label>
+  );
+}
+
+/** Hàng chọn một giá trị. */
+export function Setting({ label, icon, value, onChange, disabled, children }: { label: string; icon: string; value: string | number; onChange: (v: string) => void; disabled?: boolean; children: ReactNode }) {
+  return (
+    <label className="setting">
+      <Glyph name={icon} /><span className="grow">{label}</span>
+      <select value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>{children}</select>
+    </label>
+  );
+}
+
+export function RuleSettings({ preset, dice, onPreset, onDice, disabled }: { preset: keyof typeof PRESET_LABEL; dice: 1 | 2; onPreset: (p: keyof typeof PRESET_LABEL) => void; onDice: (d: 1 | 2) => void; disabled?: boolean }) {
+  return (
+    <>
+      <Setting label="Luật chơi" icon="rules" value={preset} disabled={disabled} onChange={(v) => onPreset(v as keyof typeof PRESET_LABEL)}>
+        {Object.entries(PRESET_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+      </Setting>
+      <Setting label="Xúc xắc" icon="dice" value={dice} disabled={disabled} onChange={(v) => onDice(Number(v) as 1 | 2)}>
+        <option value={1}>{DICE_LABEL[1]}</option>
+        <option value={2}>{DICE_LABEL[2]}</option>
+      </Setting>
+    </>
   );
 }
 
@@ -32,19 +140,41 @@ export function Icon({ name, fallback, from = THEME.assets.icons }: { name: stri
 }
 
 /** Chấm màu + họa tiết riêng để người mù màu phân biệt */
+/** Biểu cảm gửi trong phòng: hình màu từ atlas, chưa có asset thì hiện chữ. */
+export const EMOTES = [
+  ['laugh', 'Cười'], ['joy', 'Cười ra nước mắt'], ['cool', 'Ngầu'], ['angry', 'Giận'],
+  ['cry', 'Khóc'], ['thumbs_up', 'Hay'], ['fire', 'Cháy'], ['horse', 'Ngựa'],
+] as const;
+export function Emote({ id }: { id: number }) {
+  const sheet = useAtlas(THEME.assets.emotes);
+  const [frame, label] = EMOTES[id];
+  if (!sheet?.frames[frame]) return <span>{label}</span>;
+  const css = atlasCss(sheet.frames[frame], sheet);
+  return <span className="emote-img" role="img" aria-label={label} style={{ backgroundImage: `url(${sheet.url})`, backgroundSize: css.size, backgroundPosition: css.position }} />;
+}
+
+/** Chân dung nhân vật; chưa có asset thì là vòng màu nguyên tố với chữ cái đầu. */
+export function Portrait({ id, size = 36 }: { id: string; size?: number }) {
+  const character = CHARACTERS[id];
+  const url = useImage(character.assets.portrait);
+  return url
+    ? <img className="portrait" src={url} alt="" width={size} height={size} />
+    : <span className="portrait" aria-hidden style={{ width: size, height: size, background: character.color, fontSize: size * 0.5 }}>{character.name[0]}</span>;
+}
+
 export function SeatBadge({ seat, size = 22 }: { seat: number; size?: number }) {
-  const c = SEAT_CSS[seat];
-  const { patternInk: dark, emblem } = THEME.seats[seat];
+  const { color: c, ink: dark, name } = useLooks()[seat];
+  const { emblem } = THEME.seats[seat];
   const emblems = useAtlas(THEME.assets.emblems);
   if (emblems?.frames[emblem]) {
     return (
-      <span className="badge emblem" role="img" aria-label={`${SEAT_NAME[seat]} (${SEAT_PATTERN[seat]})`} style={{ width: size, height: size, background: c }}>
+      <span className="badge emblem" role="img" aria-label={`${name} (${SEAT_PATTERN[seat]})`} style={{ width: size, height: size, background: c }}>
         <AtlasMask sheet={emblems} frame={emblem} size={size * 0.68} color={dark} />
       </span>
     );
   }
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-label={`${SEAT_NAME[seat]} (${SEAT_PATTERN[seat]})`} className="badge">
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-label={`${name} (${SEAT_PATTERN[seat]})`} className="badge">
       <circle cx="12" cy="12" r="11" fill={c} stroke="rgba(0,0,0,.35)" />
       {seat === 0 && <path d="M6 6 L18 18 M18 6 L6 18" stroke={dark} strokeWidth="2.4" strokeLinecap="round" />}
       {seat === 1 && <g fill={dark}><circle cx="8" cy="9" r="2" /><circle cx="16" cy="9" r="2" /><circle cx="12" cy="16" r="2" /></g>}
@@ -73,7 +203,14 @@ export function useCopy() {
 }
 
 export const PRESET_LABEL = { 'chuan-viet': 'Chuẩn Việt', nhanh: 'Nhanh' } as const;
+export const DICE_LABEL = { 1: '1 xúc xắc', 2: '2 xúc xắc' } as const;
 export const PRESET_HELP = {
-  'chuan-viet': 'Ra quân bằng 6, có luật chặn, lên chuồng đúng bậc, 20 giây/lượt',
-  nhanh: 'Ra quân bằng 1 hoặc 6, không luật chặn, 15 giây/lượt, tối đa 15 phút',
+  'chuan-viet': {
+    1: 'Ra quân bằng 1 hoặc 6 (được thêm lượt), không cản, hai quân mình đứng chung thì không bị đá, lên chuồng đúng bậc, đá quân được tung tiếp, 20 giây/lượt',
+    2: 'Đi từng viên hoặc cộng tổng, ra quân bằng đôi hoặc 1-6, ra đôi được thêm lượt, lên chuồng bằng tổng, bàn 56 ô, đá quân được tung tiếp, 20 giây/lượt',
+  },
+  nhanh: {
+    1: 'Ra quân bằng 1 hoặc 6, tung 6 được thêm lượt, mỗi ô một quân, đá quân được tung tiếp, 15 giây/lượt, tối đa 15 phút',
+    2: 'Đi từng viên hoặc cộng tổng, ra quân bằng đôi hoặc 1-6, ra đôi được thêm lượt, bàn 56 ô, đá quân được tung tiếp, 15 giây/lượt, tối đa 15 phút',
+  },
 } as const;

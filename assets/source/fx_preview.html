@@ -1,0 +1,41 @@
+﻿<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hiệu ứng Cờ Cá Ngựa</title>
+<style>
+body{background:#0a2927;color:#fff6e0;font:16px system-ui;margin:auto;max-width:1120px;padding:16px}
+header{position:sticky;top:0;background:#0a2927;z-index:2;padding:12px 0;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+button,select{font:inherit;border:0;border-radius:18px;padding:10px 16px;background:#ffeabe;color:#05342d}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:14px}
+article{text-align:center;background:#153f37;padding-bottom:10px;border-radius:16px;overflow:hidden}
+section{aspect-ratio:1;background-color:var(--bg,#835638);position:relative;margin-bottom:8px}
+img{width:51%;left:24.5%;top:30.375%;position:absolute}
+div{position:absolute;inset:0;background-size:400% 400%}
+small{color:#addcc7}
+</style>
+<header><b>Cờ Cá Ngựa · 18 hiệu ứng</b>
+<select aria-label="Nền" id="color"><option value="#835638">Nâu</option><option value="#e0453a">Đỏ</option><option value="#3b7de0">Xanh biển</option><option value="#f2b632">Vàng</option><option value="#3fae5a">Xanh lá</option></select>
+<button id="play">Tạm dừng</button><input id="frame" aria-label="Khung" type="range" min="0" max="15" value="7"><label><input id="show" type="checkbox" checked> Hiện ngựa</label></header><main></main>
+<script>
+const list=[["fire","Ảo Lửa",1000],["ice","Đóng Băng",1100],["wind","Thuận Gió",900],["stone","Giáp Đá",1000],["cloud","Mây Đổi",1000],["lightning","Sấm Giật",800],["roots","Rễ Cuốn",1000],["wave","Sóng Ngược",1100],["capture","Đá quân",800],["trap","Sập bẫy",900],["talisman","Bùa Hộ Mệnh",1000],["grass","Cỏ Non",900],["firecracker","Pháo Tép",800],["spikes","Bẫy Chông",900],["rope","Dây Thừng",1000],["horseshoe","Móng Sắt",1000],["bell","Chuông Ngủ",1100],["fortune","Túi Thần Tài",1000]]
+const $=id=>document.getElementById(id)
+const parts=list.map(([name,title,ms])=>{
+ let card=document.createElement('article')
+ card.innerHTML='<section><img alt="" src="../runtime/piece/horse_base/v1/horse.png"><div></div></section>'+title+'<br><small>'+name+' · '+ms+' ms</small>'
+ document.querySelector('main').append(card)
+ let fx=card.querySelector('div')
+ fx.style.backgroundImage='url(../runtime/vfx/fx_'+name+'/v1/fx_'+name+'.webp)'
+ return [fx,ms]
+})
+let active=!matchMedia('(prefers-reduced-motion: reduce)').matches,start=performance.now(),timer
+function draw(now){
+ for(let [el,ms] of parts){
+ let n=active?Math.min(15,Math.floor((now-start)%1450/ms*16)):+$('frame').value
+ el.style.backgroundPosition=(n%4*100/3)+'% '+((n>>2)*100/3)+'%'
+ }
+ if(active)timer=requestAnimationFrame(draw)
+}
+function update(){cancelAnimationFrame(timer);$('play').textContent=active?'Tạm dừng':'Phát lại';draw(performance.now())}
+$('color').onchange=e=>document.body.style.setProperty('--bg',e.target.value)
+$('show').onchange=e=>document.querySelectorAll('img').forEach(i=>i.hidden=!e.target.checked)
+$('frame').oninput=()=>{active=false;update()}
+$('play').onclick=()=>{active=!active;start=performance.now();update()}
+update()
+</script></html>

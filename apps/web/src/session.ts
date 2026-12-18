@@ -1,10 +1,11 @@
-import { targetProg, type Action, type StampedEvent } from '@ccn/engine';
+import { targetFor, type Action, type StampedEvent } from '@ccn/engine';
 import { api, connectSocket, deviceLabel, emit, getSocket, nextSeq, refreshToken, setToken, type Profile } from './net';
 import { applySnapshot, onConnection, onEnded, onEvents, onMatchStarted, onTurn } from './feed';
 import { localAction, stopLocal } from './local';
+import { savedOutfit } from './outfit';
 import { resetPlayback } from './playback';
 import { sfx } from './sound';
-import { useGame, type RoomView } from './store';
+import { activeDie, useGame, type RoomView } from './store';
 
 const set = useGame.setState;
 const get = useGame.getState;
@@ -61,6 +62,16 @@ export async function logout(all = false) {
   set({ profile: null, room: null, match: null, result: null, pieces: [], turn: null, ui: { ...get().ui, profileOpen: false } });
 }
 
+let outfitSentTo: string | null = null;
+/** Vào phòng mới thì gửi áo khoác đã chọn trên máy này; server giữ nó qua kết nối lại và đấu lại. */
+function offerOutfit(r: RoomView) {
+  const mine = r.seats.find((s) => s.pid === get().profile?.publicId);
+  if (r.status !== 'LOBBY' || !mine || outfitSentTo === r.roomId) return;
+  outfitSentTo = r.roomId;
+  const outfitId = savedOutfit(0);
+  if (outfitId && !mine.outfit) void emit('room:outfit', { outfitId });
+}
+
 export function startSession() {
   const s = connectSocket();
   startRefreshLoop();
@@ -79,9 +90,15 @@ export function startSession() {
   s.on('room:state', (r: RoomView) => {
     const prev = get().room;
     set({ room: r });
+    offerOutfit(r);
     if (!get().localSeats && r.status === 'LOBBY' && (prev?.status === 'CLOSED' || prev?.status === 'PLAYING')) set({ match: null, result: null, turn: null, pieces: [] });
   });
-  s.on('room:none', () => { set({ room: null }); if (!get().localSeats) set({ match: null, result: null, turn: null }); });
+  s.on('room:none', () => {
+    set({ room: null });
+    if (get().localSeats) return;
+    resetPlayback(); // bỏ hoạt ảnh còn dở của trận vừa rời
+    set({ match: null, result: null, turn: null, pieces: [] });
+  });
   s.on('room:kicked', (m: { reason?: string }) => {
     set({ room: null });
     if (!get().localSeats) set({ match: null, result: null });
@@ -127,18 +144,40 @@ async function act(action: Action) {
   }
 }
 export const roll = () => act({ type: 'roll' });
-export const move = (pieceId: number) => act({ type: 'move', pieceId });
+/** viên đang chọn; `undefined` = đi bằng tổng */
+function chosenDie(): number | undefined {
+  const { turn, dieChoice } = get();
+  if (!turn) return undefined;
+  const die = activeDie(turn, dieChoice);
+  return die === 'sum' ? undefined : die;
+}
+export const move = (pieceId: number) => {
+  const die = chosenDie();
+  set({ dieChoice: null });
+  return act({ type: 'move', pieceId, die });
+};
 export const pass = () => act({ type: 'pass' });
-export const castSkill = (target?: number) => { set({ targeting: null }); return act({ type: 'use_skill', target }); };
-export const playItem = (slot: number, target?: number) => { set({ targeting: null }); return act({ type: 'use_item', slot, target }); };
+export const castSkill = (target?: number, target2?: number) => { set({ targeting: null, firstTarget: null }); return act({ type: 'use_skill', target, target2 }); };
+export const playItem = (slot: number, target?: number, target2?: number) => { set({ targeting: null, firstTarget: null }); return act({ type: 'use_item', slot, target, target2 }); };
+/** Chọn một quân hoặc một mặt xúc xắc cho kỹ năng / vật phẩm đang ngắm. */
+export function chooseTarget(value: number) {
+  const { targeting, firstTarget, turn } = get();
+  if (targeting === null) return;
+  const option = targeting === 'skill' ? turn?.skill : turn?.itemOptions.find((o) => o.slot === targeting);
+  const use = (a: number, b?: number) => void (targeting === 'skill' ? castSkill(a, b) : playItem(targeting, a, b));
+  if (!option?.targets2) use(value);
+  else if (firstTarget === null) set({ firstTarget: value });
+  else use(firstTarget, value);
+}
 
 /** prog đích của một quân theo luật hiện tại (để hiện vòng đích trước khi xác nhận) */
 export function targetOf(pieceId: number): number | null {
   const st = get();
-  if (!st.match || !st.turn?.dice) return null;
+  if (!st.match || !st.turn?.dice || !st.turn.natural) return null;
   const piece = st.pieces.find((p) => p.id === pieceId);
   if (!piece) return null;
-  return targetProg({ config: st.match.ruleConfig, mapId: st.match.mapId, pieces: st.pieces, effects: st.turn.shields.map((x) => ({ kind: 'shield', ...x })) } as any, piece as any, st.turn.dice);
+  const state = { config: st.match.ruleConfig, mapId: st.match.mapId, pieces: st.pieces, effects: st.turn.shields.map((x) => ({ kind: 'shield', ...x })) };
+  return targetFor(state as any, piece as any, { dice: st.turn.dice, natural: st.turn.natural, reverse: st.turn.reverse }, chosenDie());
 }
 
 /** Rời trận offline; nếu có hồ sơ thì nối lại để đồng bộ phòng online. */

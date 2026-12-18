@@ -7,7 +7,7 @@ export type { CharacterDef, ItemDef, ItemRules, MapDef, PlayerMapDef, RuleConfig
 export { CHARACTERS, ITEMS, ITEM_RULES, RULE_PRESETS, SKILLS } from '@ccn/content';
 
 /** Hiệu ứng đang tồn tại. `turns`: số lần tới lượt chủ quân trước khi hết. */
-export interface Effect { kind: 'shield'; pieceId: number; turns: number }
+export interface Effect { kind: 'shield' | 'sleep'; pieceId: number; turns: number }
 
 /** Bẫy ẩn trên đường vòng: chỉ chủ bẫy được biết. */
 export interface Trap { tile: number; owner: Seat; back: number }
@@ -39,10 +39,21 @@ export interface MatchState {
   seats: SeatInfo[];
   pieces: Piece[];
   turn: {
-    seat: Seat; phase: Phase; dice: number | null; sixes: number; legal: number[];
-    /** mặt xúc xắc thật (quyết định được đi thêm lượt), `dice` có thể đã được kỹ năng cộng thêm */
-    natural: number | null;
-    priorSixes: number;
+    seat: Seat; phase: Phase;
+    /** số còn chưa dùng (có thể đã được kỹ năng cộng thêm) */
+    dice: number[] | null;
+    /** số lần được thêm lượt liên tiếp tính tới lần tung này */
+    chain: number;
+    /** các nước đi được, và danh sách quân của chúng */
+    moves: MoveOption[];
+    legal: number[];
+    /** mặt xúc xắc thật (quyết định thêm lượt) */
+    natural: number[] | null;
+    priorChain: number;
+    /** lần tung này đã đá được quân: tung thêm, không tính vào chuỗi ba lần */
+    bonus: boolean;
+    /** nước sắp đi là đi lùi */
+    reverse: boolean;
     skillUsed: boolean;
     itemUsed: boolean;
   };
@@ -71,34 +82,40 @@ export interface MatchState {
   stats: Record<number, { captures: number; captured: number; sixes: number; distance: number }>;
 }
 
+/** `die`: dùng một viên theo chỉ số; bỏ trống = dùng hết số còn lại (tổng). */
+export interface MoveOption { pieceId: number; die?: number }
+
 export type Action =
   | { type: 'roll' }
-  | { type: 'move'; pieceId: number }
-  | { type: 'use_skill'; target?: number }
-  | { type: 'use_item'; slot: number; target?: number }
+  | { type: 'move'; pieceId: number; die?: number }
+  | { type: 'use_skill'; target?: number; target2?: number }
+  | { type: 'use_item'; slot: number; target?: number; target2?: number }
   | { type: 'pass' } // không còn quân đi được và không muốn dùng kỹ năng
   | { type: 'forfeit'; seat: Seat } // người rời trận
   | { type: 'timeup' }; // hết giờ trận (chế độ có giới hạn thời gian)
 
 export type GameEvent =
-  | { type: 'rolled'; seat: Seat; value: number; sixes: number }
+  | { type: 'rolled'; seat: Seat; values: number[]; chain: number }
   | { type: 'moved'; seat: Seat; pieceId: number; from: number; to: number; spawn?: boolean; path: number[] }
   | { type: 'captured'; seat: Seat; victimSeat: Seat; pieceId: number; fromProg: number }
   | { type: 'entered_home'; seat: Seat; pieceId: number; step: number }
-  | { type: 'no_moves'; seat: Seat; value: number }
+  | { type: 'no_moves'; seat: Seat; values: number[]; partial?: boolean }
   | { type: 'skill_used'; seat: Seat; skillId: string; target?: number }
-  | { type: 'die_changed'; seat: Seat; from: number; to: number }
+  | { type: 'die_changed'; seat: Seat; from: number[]; to: number[] }
   | { type: 'shielded'; seat: Seat; pieceId: number }
   | { type: 'shield_ended'; pieceId: number }
   | { type: 'pushed'; seat: Seat; pieceId: number; from: number; to: number; path: number[] }
   | { type: 'item_gained'; seat: Seat; itemId: string | null; tile: number }
   | { type: 'item_used'; seat: Seat; itemId: string | null; target?: number }
+  | { type: 'swapped'; seat: Seat; pieceId: number; from: number; to: number; otherId: number; otherFrom: number; otherTo: number }
+  | { type: 'slept'; seat: Seat; pieceId: number }
+  | { type: 'woke'; pieceId: number }
   | { type: 'box_spawned'; tile: number }
   | { type: 'trap_placed'; seat: Seat; tile: number }
   | { type: 'trap_triggered'; seat: Seat; owner: Seat; pieceId: number; from: number; to: number; path: number[] }
   | { type: 'hidden' } // thay cho sự kiện người xem không được biết, để số thứ tự vẫn liền
   | { type: 'extra_turn'; seat: Seat }
-  | { type: 'triple_six'; seat: Seat }
+  | { type: 'triple_extra'; seat: Seat }
   | { type: 'turn'; seat: Seat; phase: Phase; round: number }
   | { type: 'finished'; seat: Seat; rank: number }
   | { type: 'match_ended'; reason: NonNullable<MatchState['endReason']>; ranking: Seat[] };

@@ -1,0 +1,31 @@
+import { useState } from 'react';
+import { CHARACTERS, SKILLS } from '@ccn/engine';
+import { THEME } from './theme';
+import { Glyph, Icon, Modal, Portrait } from './ui';
+
+/** Chọn nhân vật; `value` rỗng = ngẫu nhiên. Không có `onConfirm` thì chỉ để xem. */
+export function CharacterPicker({ value, allowRandom, onConfirm, onClose }: { value: string; allowRandom?: boolean; onConfirm?: (id: string) => void; onClose: () => void }) {
+  const [picked, setPicked] = useState(value || (allowRandom ? '' : Object.keys(CHARACTERS)[0]));
+  const character = picked ? CHARACTERS[picked] : null;
+  const skill = character ? SKILLS[character.skill] : null;
+  return (
+    <Modal title={onConfirm ? 'Chọn nhân vật' : 'Nhân vật'} onClose={onClose} className="sheet">
+      <div className="preview char-preview">{character ? <Portrait id={character.id} size={180} /> : <span className="random big">?</span>}</div>
+      <div className="info-card" aria-live="polite">
+        <h3>{character?.name ?? 'Ngẫu nhiên'}</h3>
+        {skill && <span className="skill-chip"><Icon from={THEME.assets.skillIcons} name={skill.presentation.icon} fallback="" /> {skill.name}</span>}
+        <p>{skill?.description ?? 'Vào trận mới biết mình là ai.'}</p>
+      </div>
+      <div className="char-grid" role="radiogroup" aria-label="Nhân vật">
+        {allowRandom && <button type="button" role="radio" aria-checked={!picked} aria-label="Ngẫu nhiên" className="coat" onClick={() => setPicked('')}><span className="random">?</span></button>}
+        {Object.values(CHARACTERS).map((c) => (
+          <button key={c.id} type="button" role="radio" aria-checked={picked === c.id} aria-label={c.name} className="coat" onClick={() => setPicked(c.id)}>
+            <Portrait id={c.id} size={72} />
+            {picked === c.id && <span className="tick"><Glyph name="check" /></span>}
+          </button>
+        ))}
+      </div>
+      {onConfirm && <button className="btn primary big sticky-foot" onClick={() => { onConfirm(picked); onClose(); }}>Chọn ngay</button>}
+    </Modal>
+  );
+}

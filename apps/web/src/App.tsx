@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useImage } from './assets';
 import { boot } from './session';
 import { Home } from './screens/Home';
 import { LocalSetup } from './screens/LocalSetup';
@@ -7,11 +8,16 @@ import { Profile } from './screens/Profile';
 import { RecoveryModal } from './screens/RecoveryModal';
 import { Room } from './screens/Room';
 import { Welcome } from './screens/Welcome';
+import { setSoundEnabled } from './sound';
 import { useGame } from './store';
+import { THEME } from './theme';
 
 export default function App() {
   const { booted, profile, room, match, connected, toast, ui, localSeats, localSetup } = useGame();
   useEffect(() => { void boot(); }, []);
+  useEffect(() => setSoundEnabled(ui.sound), [ui.sound]);
+  // chưa tải được thì styles.css vẽ nền tạm
+  const bg = useImage(THEME.assets.lobbyBackground);
 
   if (!booted) return <div className="center">Đang tải…</div>;
   let screen;
@@ -24,6 +30,7 @@ export default function App() {
 
   return (
     <>
+      <div className="backdrop" style={bg ? { ['--bg-image' as any]: `url(${bg})` } : undefined} aria-hidden />
       {screen}
       {profile && !connected && !match && !localSetup && <div className="offline">Đang kết nối máy chủ…</div>}
       {profile && ui.profileOpen && <Profile />}

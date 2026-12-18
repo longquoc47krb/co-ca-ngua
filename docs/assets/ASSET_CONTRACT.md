@@ -1,4 +1,4 @@
-# Shared Asset Contract v1.1
+# Shared Asset Contract v1.2
 
 Thỏa thuận giữa **Claude Code** (game) và **Codex** (asset). Đổi contract = sửa file này, tăng `contractVersion` trong hai file JSON và ghi vào CHANGELOG.
 
@@ -73,7 +73,7 @@ Nếu request không làm được hoặc thiếu thông tin, Codex tạo entry 
 
 **Sprite quân cờ (`piece.*`, `character.*.sprite`):** billboard luôn quay về camera. Một hướng nhìn 3/4 quay phải; code lật ngang khi đi sang trái. Canvas 512×512, `anchor` [0.5, 0.875]. Hai file cùng kích thước: `main` (PNG RGBA) và `tint_mask` (trắng = vùng tô). Trong `main`, vùng tô là xám trung tính sáng; game nhân màu ghế vào vùng đó. Không bake bóng đổ (code vẽ). Nhún, nhảy, bị đá, ăn mừng đều do code tạo, không cần spritesheet.
 
-**Model (bàn, đạo cụ):** `.glb` (glTF 2.0), Y-up, mặt trước +X (khớp renderer hiện tại), gốc tọa độ ở **tâm đáy**. Đơn vị thế giới: một ô cờ rộng 0.94, quân cờ cao ~1.0, đế đường kính ≤ 0.72. Không nhúng camera/đèn. Không dùng nén cần decoder ngoài (Draco, KTX2) ở v1. Texture ≤ 1024².
+**Model (bàn, đạo cụ):** `.glb` (glTF 2.0), Y-up, mặt trước +X (khớp renderer hiện tại), gốc tọa độ ở **tâm đáy**. Đơn vị thế giới: một ô cờ rộng 0.94, quân cờ cao ~1.0, đế đường kính ≤ 0.72. Không nhúng camera/đèn. Không dùng nén cần decoder ngoài (Draco, KTX2) ở v1. Texture ≤ 1024², riêng thân bàn (`board.*`) ≤ 2048² (v1.2, Owner ưu tiên đẹp).
 
 **Animation (model):** do code điều khiển, model không cần clip.
 

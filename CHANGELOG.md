@@ -1,6 +1,58 @@
 # Changelog
 
 ## [Unreleased]
+### Hiệu ứng
+- 18 spritesheet hiệu ứng của Codex thay hiệu ứng vẽ bằng code cho kỹ năng, vật phẩm, đá quân và sập bẫy; thiếu ảnh thì vẫn vẽ bằng code.
+### Giao diện mới
+- Giao diện xanh rêu – kem – vàng cho mọi màn, bố cục riêng cho màn dọc và màn ngang.
+- Chơi offline: bốn hàng ghế gọn, chạm để chọn người / máy, nhân vật, màu áo; nút “Bắt đầu trận” luôn ở đáy.
+- Sảnh mới: “Chơi nhanh” một chạm, tạo phòng, vào phòng, chơi chung máy, xem nhân vật, hướng dẫn.
+- Tủ đồ ngựa và bảng chọn nhân vật có xem trước.
+- Phòng chờ dạng thẻ ghế; trò chuyện mở riêng.
+- Trong trận: thẻ người chơi gọn (chạm xem chi tiết), khung “Lượt của bạn”, camera lùi vừa đủ để không cắt bàn trên khung hẹp.
+- Màn kết quả có bục nhất – nhì – ba; hồ sơ chia ba mục Hồ sơ, Lịch sử, Tài khoản.
+- Ghép tranh giao diện của Codex: nền sảnh, icon điều hướng, tranh sảnh, chữ chiến thắng và bục, logo v2. Thiếu tranh thì game vẽ tạm.
+### Cân bằng và áo khoác
+- Dùng kỹ năng / vật phẩm: băng lớn lướt qua màn hình và hiệu ứng riêng tại quân; đóng băng, đi lùi, sập bẫy, đá quân có dấu hiệu riêng.
+- Sửa lỗi bấm "Rời trận" online mà vẫn kẹt ở bàn cờ.
+- Quân bị đá không còn làm hai quân thu nhỏ trước khi đá.
+- Chọn được màu áo cho quân máy (chơi nhanh, chơi trên máy, phòng online do chủ phòng chọn).
+- Quân đi được có mũi tên trên đầu. Chọn màu áo bằng hàng ô màu luôn hiện.
+- Biểu cảm dùng chung một lớp nét mặt cho mọi ngựa (`piece.horse.emote_overlay` của Codex).
+- Ảo Lửa đổi được quân phía trước trong 14 ô (Dây Thừng giữ 12).
+- Màu người chơi theo áo khoác đã chọn: chuồng, đường về đích, huy hiệu, thẻ. Hai người không chọn trùng áo; ghế dùng ngựa mặc định nhường màu nếu trùng.
+- Ảo Lửa và Dây Thừng chỉ đổi với quân phía trước trong 12 ô. Rễ Cuốn hồi 3, lùi 6. Đóng Băng hồi 3. Ảo Lửa hồi 6.
+- Thẻ người chơi: chân dung nằm trong vòng đồng hồ, chữ không còn bị cắt.
+- 10 áo khoác ngựa của Codex đã dùng được.
+### Tám nhân vật nguyên tố
+- Phong, Thạch, Vân, Lôi, Mộc, Băng, Thủy, Hỏa; bốn kỹ năng mới (gài bẫy, đóng băng, đi lùi, đổi chỗ).
+- Chân dung trên thẻ người chơi (chưa có ảnh thì hiện vòng màu). Hủy sprite nhân vật.
+### Bàn đồng quê tre nứa
+- Ghép asset của Codex: thân bàn, ô, bậc đích, sân chuồng, tâm bàn, vật trang trí góc, nền, xúc xắc, hộp quà, bẫy và bộ icon mới.
+- Quân đổi nét mặt khi đá, bị đá, bị đẩy, giẫm bẫy, được thêm lượt, lên chuồng và khi người chơi gửi biểu cảm.
+- Bỏ quân ngựa cắt tạm; thiếu asset quân thì dùng hình dựng sẵn.
+### Vật phẩm mới (engine v4)
+- Đá được quân đối thủ thì tung tiếp (`extraOnCapture` trong luật).
+- Dây Thừng, Móng Sắt, Chuông Ngủ, Túi Thần Tài; khai báo trong `items.json`, bot biết dùng.
+
+### Đồ họa
+- Bỏ emoji của máy trong giao diện; chưa có atlas thì hiện chữ.
+- Asset Contract 1.2: thân bàn dùng texture tới 2048². Yêu cầu Codex làm bàn đồng quê tre nứa và vẽ lại bộ icon.
+### Luật mới và chế độ 2 xúc xắc (engine v3)
+- "Chuẩn Việt" theo `docs/design/RULES.md`: ra quân bằng 1 hoặc 6 (được thêm lượt), không cản, cặp quân cùng màu không bị đá.
+- Chế độ 2 xúc xắc cho cả hai preset: đi từng viên hoặc cộng tổng, ra quân bằng đôi hoặc 1-6, ra đôi được thêm lượt, "Chuẩn Việt" lên chuồng bằng tổng; bản đồ 56 ô.
+- Chọn số xúc xắc ở màn chính, chơi trên máy và phòng online; nút chọn viên/tổng khi đi; quân chung ô được xếp lệch.
+- Bản ghi trận của engine v2 không phát lại được; golden replay đã tạo lại.
+### Áo khoác ngựa
+- Chọn 10 màu áo cho ngựa cơ bản ở màn chính, màn chơi trên máy và phòng online; nhớ theo máy, server chỉ nhận mã có trong theme.
+- Vòng màu ghế dưới chân quân để hai người cùng màu áo vẫn phân biệt được.
+- Sprite áo chỉ tải khi cần (không tải sẵn). Chưa có sprite nào nên mọi lựa chọn ngoài "Mặc định" đang tắt.
+- Thêm 10 asset request `piece.horse.courier_*`; `piece.horse.base` đã ghép (`INTEGRATED`).
+
+### Quy trình
+- `TASKS.md`: phân công Claude Code / Codex / Owner và chia task M5, M6.
+- Đánh dấu `INTEGRATED` cho các asset request đã ghép.
+
 ### M4 — Vật phẩm (nội dung tạm, chờ duyệt)
 - Hộp vật phẩm trên đường đua, túi 2 món, bốn vật phẩm khai báo bằng JSON, gồm bẫy ẩn.
 - Server gửi riêng cho từng người: đối thủ và bot không nhận được bẫy hay túi đồ của người khác.

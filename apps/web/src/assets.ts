@@ -45,4 +45,5 @@ function useAsync<T>(get: () => Promise<T | null>, key: string): T | null {
 export const useImage = (id: string) => useAsync(() => imageUrl(id), id);
 export const useAtlas = (id: string) => useAsync(() => atlas(id), id);
 
-export const preloadTheme = () => assetsReady().then(() => assets.preload(Object.values(THEME.assets)));
+// ảnh mừng thắng chỉ tải khi có kết quả trận
+export const preloadTheme = () => assetsReady().then(() => assets.preload(Object.values(THEME.assets).filter((id) => id !== THEME.assets.victoryArt)));

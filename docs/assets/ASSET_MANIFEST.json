@@ -1,6 +1,6 @@
 {
-  "contractVersion": "1.0",
-  "updatedAt": "2026-12-17",
+  "contractVersion": "1.2",
+  "updatedAt": "2026-12-18",
   "assets": [
     {
       "id": "ui.app_icon",
@@ -38,15 +38,15 @@
     },
     {
       "id": "ui.logo",
-      "version": 1,
+      "version": 2,
       "status": "READY",
       "type": "image",
       "files": [
         {
-          "path": "ui/logo/v1/logo.png",
+          "path": "ui/logo/v2/logo.webp",
           "role": "main",
-          "bytes": 116790,
-          "sha256": "921de32716d01912b0e4303355c3271957c029f926d19c00ebfae43f765d44c9"
+          "bytes": 113328,
+          "sha256": "773275c073813748a1058923b632670695f97c3a190ab520af54ddfc054b970e"
         }
       ],
       "meta": {
@@ -57,26 +57,26 @@
           0.5
         ]
       },
-      "updatedAt": "2026-12-17",
-      "notes": "Original lettering composition rendered with Arial Bold (Windows)."
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen artwork from assets/source/ui_kit."
     },
     {
       "id": "ui.icon_atlas",
-      "version": 1,
+      "version": 2,
       "status": "READY",
       "type": "atlas",
       "files": [
         {
-          "path": "ui/icon_atlas/v1/icon_atlas.png",
           "role": "main",
-          "bytes": 9341,
-          "sha256": "03b18eb75620a033e44a0e4a7e8786a1b25bfe29d60d28814bddfbc3b57dd022"
+          "path": "ui/icon_atlas/v2/icon_atlas.png",
+          "bytes": 76836,
+          "sha256": "a5aef5efcf637742a13e0a6bbf5238a3329e6c93d409ee1811161362a4edb1fc"
         },
         {
-          "path": "ui/icon_atlas/v1/icon_atlas.json",
           "role": "atlas_data",
-          "bytes": 1107,
-          "sha256": "c8bc6bf58d5ab86e321fe29807a13838a561ef187fbeae46b3ce72ac81d68060"
+          "path": "ui/icon_atlas/v2/icon_atlas.json",
+          "bytes": 596,
+          "sha256": "6dd6ced44215ad0d0fa09d392b3180ab5ad7fb5ccc63aff3b225e380b5666449"
         }
       ],
       "meta": {
@@ -88,7 +88,7 @@
         ]
       },
       "updatedAt": "2026-12-17",
-      "notes": "Original procedural artwork."
+      "notes": "Original procedural artwork, bamboo series."
     },
     {
       "id": "ui.seat_emblem_atlas",
@@ -122,67 +122,73 @@
     },
     {
       "id": "board.san_dinh",
-      "version": 1,
+      "version": 2,
       "status": "READY",
       "type": "model",
       "files": [
         {
-          "path": "board/san_dinh/v1/san_dinh.glb",
           "role": "main",
-          "bytes": 70312,
-          "sha256": "e42c8ff40c54137cdc417989ab54944386bd9b03bf0ab9b815e400aecbbac51e"
+          "path": "board/san_dinh/v2/san_dinh.glb",
+          "bytes": 1377080,
+          "sha256": "7aba7cc010f08a04223524b860d6302bc4810bafffa72c2d2622f43d7f2b58fa"
         }
       ],
       "meta": {
-        "triangles": 906,
-        "origin": "tâm mặt trên tại (0,0,0)"
+        "triangles": 12740,
+        "origin": "tâm mặt trên tại (0,0,0)",
+        "materials": [
+          "natural"
+        ]
       },
       "updatedAt": "2026-12-17",
-      "notes": "Original procedural artwork."
+      "notes": "Original procedural artwork, bamboo series."
     },
     {
       "id": "prop.dice",
-      "version": 1,
+      "version": 2,
       "status": "READY",
       "type": "model",
       "files": [
         {
-          "path": "prop/dice/v1/dice.glb",
           "role": "main",
-          "bytes": 34300,
-          "sha256": "d39f9378d8ecc5ab508c7a50ddd56bf5de701e64171af82c8bdde139da685561"
+          "path": "prop/dice/v2/dice.glb",
+          "bytes": 112612,
+          "sha256": "20a0ffff54829a4b4edd2a7715e04a0b8d23b4a81cb3021bd102c45a8251c45d"
         }
       ],
       "meta": {
-        "triangles": 444,
-        "origin": "tâm khối"
+        "triangles": 1032,
+        "origin": "tâm khối",
+        "materials": [
+          "natural"
+        ]
       },
       "updatedAt": "2026-12-17",
-      "notes": "Original procedural artwork."
+      "notes": "Original procedural artwork, bamboo series."
     },
     {
       "id": "background.san_dinh",
-      "version": 1,
+      "version": 2,
       "status": "READY",
       "type": "image",
       "files": [
         {
-          "path": "background/san_dinh/v1/san_dinh.webp",
           "role": "main",
-          "bytes": 199546,
-          "sha256": "8896af60d82478d55e6a585e01176f13ec356805480c40284e1de239ee5b6846"
+          "path": "background/san_dinh/v2/san_dinh.webp",
+          "bytes": 757250,
+          "sha256": "1d8beaefb161cc7470dbe3b352042eadc39b9c08aed936c8cb22869578847e8f"
         }
       ],
       "meta": {
-        "width": 2048,
-        "height": 1024,
+        "width": 4096,
+        "height": 2048,
         "anchor": [
           0.5,
           0.5
         ]
       },
       "updatedAt": "2026-12-17",
-      "notes": "OpenAI ImageGen original panorama, blurred and seam matched."
+      "notes": "Original OpenAI ImageGen rice village, blurred and seam matched."
     },
     {
       "id": "vfx.capture",
@@ -282,23 +288,1561 @@
     },
     {
       "id": "prop.item_box",
+      "version": 2,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/item_box/v2/item_box.glb",
+          "bytes": 51248,
+          "sha256": "ed9e633795f7453080632f6b76e28eab8cbedf39253bcd0fd5d99aeeeaf3ffb8"
+        }
+      ],
+      "meta": {
+        "triangles": 464,
+        "origin": "tâm đáy",
+        "materials": [
+          "natural"
+        ]
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "Original procedural artwork, bamboo series."
+    },
+    {
+      "id": "piece.horse.base",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "path": "piece/horse_base/v1/horse.png",
+          "role": "main",
+          "bytes": 192849,
+          "sha256": "99758d818e37f4ca786f6aa8e77c08f99052ab6e0248febdec64f4a866116cc1"
+        },
+        {
+          "path": "piece/horse_base/v1/horse_mask.png",
+          "role": "tint_mask",
+          "bytes": 19157,
+          "sha256": "f31c01243a39144fe68c7627355fc182b6cd4d9d0e1bf17e788e9b81dcd497d3"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ]
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "OpenAI ImageGen adaptation of assets/source/horse.png. White mask covers scarf and pedestal enamel."
+    },
+    {
+      "id": "ui.skill_icon_atlas",
+      "version": 2,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/skill_icon_atlas/v2/skill_icon_atlas.png",
+          "bytes": 54159,
+          "sha256": "0b0add588e8d35764933ce90319e167f0654ab848debe69335dc2fad0754c8df"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/skill_icon_atlas/v2/skill_icon_atlas.json",
+          "bytes": 690,
+          "sha256": "586302fca47aca7662766699c8a8836c889022ecfd1f6a6d2d35cf7d9aa99085"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original hand-authored vector paths in assets/source/elements.cjs. White alpha masks."
+    },
+    {
+      "id": "ui.item_icon_atlas",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/item_icon_atlas/v1/item_icon_atlas.png",
+          "bytes": 62615,
+          "sha256": "35e902408417a725133d0cd6a4642e765be80ef28e3f8a28110fc60b477edb08"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/item_icon_atlas/v1/item_icon_atlas.json",
+          "bytes": 348,
+          "sha256": "8f923c9a9435f9908c13c6bb5cc39424efd1b03fca0dbdf2b205ce8b472af395"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "Original procedural artwork, bamboo series."
+    },
+    {
+      "id": "ui.emote_atlas",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/emote_atlas/v1/emote_atlas.png",
+          "bytes": 345678,
+          "sha256": "c9619a76b0b06050e25a5ce39783c9dfa532a2fb2c128a9d8d990b843634e3b4"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/emote_atlas/v1/emote_atlas.json",
+          "bytes": 334,
+          "sha256": "bdb0c4e036966cfda28f69af2ac6e4b70e294ff01252cd2c76f88698c4945094"
+        },
+        {
+          "role": "tint_mask",
+          "path": "ui/emote_atlas/v1/emote_atlas.mask.png",
+          "bytes": 16652,
+          "sha256": "59b61274caba5bf1a616df8ff5aede02f6656a2cd2b6d24bdf2a88edca76ea93"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "frameAnchor": [
+          0.5,
+          0.875
+        ]
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "Original OpenAI ImageGen horse emotes. Full-color frames on pawn. Optional scarf and base mask, see STYLE_GUIDE.md."
+    },
+    {
+      "id": "prop.tile_path",
       "version": 1,
       "status": "READY",
       "type": "model",
       "files": [
         {
-          "path": "prop/item_box/v1/item_box.glb",
           "role": "main",
-          "bytes": 27604,
-          "sha256": "89bb284dff8a386268d33864789d68b4faee515566ed314dd7cda08405d5c39c"
+          "path": "prop/tile_path/v1/tile_path.glb",
+          "bytes": 12788,
+          "sha256": "ca2323364b81ae55524bc6f0a452ea71f662f1c256ff2af05ca2cb8a01863856"
         }
       ],
       "meta": {
-        "triangles": 352,
-        "origin": "tâm đáy"
+        "triangles": 108,
+        "origin": "tâm đáy",
+        "materials": [
+          "natural"
+        ]
       },
       "updatedAt": "2026-12-17",
-      "notes": "Original geometry. Idle rotation supplied by engine."
+      "notes": "Original procedural artwork, bamboo series."
+    },
+    {
+      "id": "prop.tile_spawn",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/tile_spawn/v1/tile_spawn.glb",
+          "bytes": 15844,
+          "sha256": "370088c3448e565e6bd8ebe3135c6be0c2c4af810f6513cc725313f5de6aff59"
+        }
+      ],
+      "meta": {
+        "triangles": 128,
+        "origin": "tâm đáy",
+        "materials": [
+          "tint_primary",
+          "natural"
+        ]
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "Original procedural artwork, bamboo series."
+    },
+    {
+      "id": "prop.tile_gate",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/tile_gate/v1/tile_gate.glb",
+          "bytes": 15196,
+          "sha256": "9ecfd8b4e29ef61ca8440188461d169caa85fb056d38a115f833d84a64b0f53f"
+        }
+      ],
+      "meta": {
+        "triangles": 122,
+        "origin": "tâm đáy",
+        "materials": [
+          "tint_primary",
+          "natural"
+        ]
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "Original procedural artwork, bamboo series."
+    },
+    {
+      "id": "prop.tile_home",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/tile_home/v1/tile_home.glb",
+          "bytes": 12764,
+          "sha256": "dedb01fa4cdabc25e6c59e806ea68e0f6c67f39dd517f6cffa16902337884054"
+        }
+      ],
+      "meta": {
+        "triangles": 108,
+        "origin": "tâm đáy",
+        "materials": [
+          "tint_primary"
+        ]
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "Original procedural artwork, bamboo series."
+    },
+    {
+      "id": "prop.yard",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/yard/v1/yard.glb",
+          "bytes": 189496,
+          "sha256": "fe81c07911ff1c35a2022deb9a8d1bfefcd87900271aa265d99c3c9f8b57b855"
+        }
+      ],
+      "meta": {
+        "triangles": 1736,
+        "origin": "tâm đáy",
+        "materials": [
+          "natural",
+          "tint_primary"
+        ]
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "Original procedural artwork, bamboo series."
+    },
+    {
+      "id": "prop.center_emblem",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/center_emblem/v1/center_emblem.glb",
+          "bytes": 151260,
+          "sha256": "11d387153189f85cfb0767aebb36a2cbc2ca0823d6cff632618731585c6f0c13"
+        }
+      ],
+      "meta": {
+        "triangles": 1390,
+        "origin": "tâm đáy",
+        "materials": [
+          "natural"
+        ]
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "Original procedural artwork, bamboo series."
+    },
+    {
+      "id": "prop.corner_decor",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/corner_decor/v1/corner_decor.glb",
+          "bytes": 144544,
+          "sha256": "995073a75bdac9794db8ef0aedf442caa77d73d848989dc260974a854c3d462e"
+        }
+      ],
+      "meta": {
+        "triangles": 1320,
+        "origin": "tâm đáy",
+        "materials": [
+          "natural",
+          "tint_primary"
+        ]
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "Original procedural artwork, bamboo series."
+    },
+    {
+      "id": "prop.trap",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/trap/v1/trap.glb",
+          "bytes": 60748,
+          "sha256": "f225a12a822d0249d1ad7f4150de9a8eb2f591ba943407e72e417198e433fa7d"
+        }
+      ],
+      "meta": {
+        "triangles": 544,
+        "origin": "tâm đáy",
+        "materials": [
+          "natural",
+          "tint_primary"
+        ]
+      },
+      "updatedAt": "2026-12-17",
+      "notes": "Original procedural artwork, bamboo series."
+    },
+    {
+      "id": "piece.horse.courier_yellow",
+      "status": "READY",
+      "version": 1,
+      "type": "image",
+      "files": [
+        {
+          "path": "piece/horse_courier_yellow/v1/yellow.png",
+          "role": "main",
+          "bytes": 218255,
+          "sha256": "5636656790ea761e81eed7888925a2be18bcc5f8b6da75b9f285151fa0e9fba7"
+        },
+        {
+          "path": "piece/horse_courier_yellow/v1/yellow_mask.png",
+          "role": "tint_mask",
+          "bytes": 10351,
+          "sha256": "cb1c33fec08690e6084f7168a84c84df22074aed18535eb5c9c77a3df715f3a4"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ],
+        "primary": "#FFCE00",
+        "secondary": "#1427A4"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen courier horse and custom material mask. Multiply jacket and base by #FFCE00 independently of seat."
+    },
+    {
+      "id": "piece.horse.courier_teal",
+      "status": "READY",
+      "version": 1,
+      "type": "image",
+      "files": [
+        {
+          "path": "piece/horse_courier_teal/v1/teal.png",
+          "role": "main",
+          "bytes": 241961,
+          "sha256": "e099025b312ff2819a8b8c08c47a6746a594306e81ecae65026295bac5cc2904"
+        },
+        {
+          "path": "piece/horse_courier_teal/v1/teal_mask.png",
+          "role": "tint_mask",
+          "bytes": 21864,
+          "sha256": "0dd0312913411538f733f1e1c858a6b53f9b661f2c9dad4568f5793954f61c8f"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ],
+        "primary": "#12CDBA",
+        "secondary": "#006B70"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen courier horse and custom material mask. Multiply jacket and base by #12CDBA independently of seat."
+    },
+    {
+      "id": "piece.horse.courier_green",
+      "status": "READY",
+      "version": 1,
+      "type": "image",
+      "files": [
+        {
+          "path": "piece/horse_courier_green/v1/green.png",
+          "role": "main",
+          "bytes": 240392,
+          "sha256": "c60f029cc5d37fe5c70c9936a95ea4d3ffcd3970c5964d07e5f4a7db73d56911"
+        },
+        {
+          "path": "piece/horse_courier_green/v1/green_mask.png",
+          "role": "tint_mask",
+          "bytes": 21962,
+          "sha256": "9322aebfa883340c3c10d990221be6eec631b6098167ca1aa32bf3b2052bfc16"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ],
+        "primary": "#009447",
+        "secondary": "#00522D"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen courier horse and custom material mask. Multiply jacket and base by #009447 independently of seat."
+    },
+    {
+      "id": "piece.horse.courier_orange",
+      "status": "READY",
+      "version": 1,
+      "type": "image",
+      "files": [
+        {
+          "path": "piece/horse_courier_orange/v1/orange.png",
+          "role": "main",
+          "bytes": 244984,
+          "sha256": "6fd17f51d443e176313c412dfe5d77e9cb0fb75e60ffe004ebf8346b1b74d429"
+        },
+        {
+          "path": "piece/horse_courier_orange/v1/orange_mask.png",
+          "role": "tint_mask",
+          "bytes": 15501,
+          "sha256": "c68272bb87c05609750611be2ac0e293bc56445c57b6855ee09d22672ca1934b"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ],
+        "primary": "#FF531D",
+        "secondary": "#35343C"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen courier horse and custom material mask. Multiply jacket and base by #FF531D independently of seat."
+    },
+    {
+      "id": "piece.horse.courier_violet",
+      "status": "READY",
+      "version": 1,
+      "type": "image",
+      "files": [
+        {
+          "path": "piece/horse_courier_violet/v1/violet.png",
+          "role": "main",
+          "bytes": 243042,
+          "sha256": "d9daddc6fdecc805fafa975fdf9513feaa112cfccc39318f2e4723b65fbdc63e"
+        },
+        {
+          "path": "piece/horse_courier_violet/v1/violet_mask.png",
+          "role": "tint_mask",
+          "bytes": 21864,
+          "sha256": "0dd0312913411538f733f1e1c858a6b53f9b661f2c9dad4568f5793954f61c8f"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ],
+        "primary": "#AD58F5",
+        "secondary": "#63216F"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen courier horse and custom material mask. Multiply jacket and base by #AD58F5 independently of seat."
+    },
+    {
+      "id": "piece.horse.courier_pink",
+      "status": "READY",
+      "version": 1,
+      "type": "image",
+      "files": [
+        {
+          "path": "piece/horse_courier_pink/v1/pink.png",
+          "role": "main",
+          "bytes": 242627,
+          "sha256": "0653752771568b7c05bacea4755b0bfe225c4b2b8666605bb1955280097407f1"
+        },
+        {
+          "path": "piece/horse_courier_pink/v1/pink_mask.png",
+          "role": "tint_mask",
+          "bytes": 21864,
+          "sha256": "0dd0312913411538f733f1e1c858a6b53f9b661f2c9dad4568f5793954f61c8f"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ],
+        "primary": "#FF72B0",
+        "secondary": "#C41561"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen courier horse and custom material mask. Multiply jacket and base by #FF72B0 independently of seat."
+    },
+    {
+      "id": "piece.horse.courier_red",
+      "status": "READY",
+      "version": 1,
+      "type": "image",
+      "files": [
+        {
+          "path": "piece/horse_courier_red/v1/red.png",
+          "role": "main",
+          "bytes": 242466,
+          "sha256": "9f2994c9638403a0b6530057f845a2098deda78226e928959ca98a3938fd4ac0"
+        },
+        {
+          "path": "piece/horse_courier_red/v1/red_mask.png",
+          "role": "tint_mask",
+          "bytes": 21864,
+          "sha256": "0dd0312913411538f733f1e1c858a6b53f9b661f2c9dad4568f5793954f61c8f"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ],
+        "primary": "#DF1538",
+        "secondary": "#830F2E"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen courier horse and custom material mask. Multiply jacket and base by #DF1538 independently of seat."
+    },
+    {
+      "id": "piece.horse.courier_sky",
+      "status": "READY",
+      "version": 1,
+      "type": "image",
+      "files": [
+        {
+          "path": "piece/horse_courier_sky/v1/sky.png",
+          "role": "main",
+          "bytes": 242948,
+          "sha256": "b95508443678a60aa55f07d16452dcff55aa876eab1e5221ae581e139538a003"
+        },
+        {
+          "path": "piece/horse_courier_sky/v1/sky_mask.png",
+          "role": "tint_mask",
+          "bytes": 21864,
+          "sha256": "0dd0312913411538f733f1e1c858a6b53f9b661f2c9dad4568f5793954f61c8f"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ],
+        "primary": "#079FF5",
+        "secondary": "#103883"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen courier horse and custom material mask. Multiply jacket and base by #079FF5 independently of seat."
+    },
+    {
+      "id": "piece.horse.courier_lime",
+      "status": "READY",
+      "version": 1,
+      "type": "image",
+      "files": [
+        {
+          "path": "piece/horse_courier_lime/v1/lime.png",
+          "role": "main",
+          "bytes": 242515,
+          "sha256": "3cabeea7a321916e65c4068bee54d14f660ca567916316536791c4c5bc41feb9"
+        },
+        {
+          "path": "piece/horse_courier_lime/v1/lime_mask.png",
+          "role": "tint_mask",
+          "bytes": 21864,
+          "sha256": "0dd0312913411538f733f1e1c858a6b53f9b661f2c9dad4568f5793954f61c8f"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ],
+        "primary": "#BAE800",
+        "secondary": "#607D08"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen courier horse and custom material mask. Multiply jacket and base by #BAE800 independently of seat."
+    },
+    {
+      "id": "piece.horse.courier_graphite",
+      "status": "READY",
+      "version": 1,
+      "type": "image",
+      "files": [
+        {
+          "path": "piece/horse_courier_graphite/v1/graphite.png",
+          "role": "main",
+          "bytes": 241518,
+          "sha256": "21b49ad7961cabd8a31325da15e9883d33381f9833c90079a8e476edbeddb86c"
+        },
+        {
+          "path": "piece/horse_courier_graphite/v1/graphite_mask.png",
+          "role": "tint_mask",
+          "bytes": 43500,
+          "sha256": "d36b10172c9b4954fd66c65ebf6e88bc09fc1986182801be9c67681c7d164541"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ],
+        "primary": "#303139",
+        "secondary": "#BEC1C7"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen courier horse and custom material mask. Multiply jacket and base by #303139 independently of seat."
+    },
+    {
+      "id": "character.c01.portrait",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c01_portrait/v1/portrait.webp",
+          "bytes": 36836,
+          "sha256": "c8cac639784e01b97fa9e7ac91a555d7ded0d33c5088c143c6524f384788de24"
+        }
+      ],
+      "meta": {
+        "width": 256,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen elemental portrait. Circular crop preview in assets/source/elements_preview.png."
+    },
+    {
+      "id": "character.c05.portrait",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c05_portrait/v1/portrait.webp",
+          "bytes": 35480,
+          "sha256": "1980172cdafc5dc80c168b4372829e2ff62c7570d66104949298e672254ee050"
+        }
+      ],
+      "meta": {
+        "width": 256,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen elemental portrait. Circular crop preview in assets/source/elements_preview.png."
+    },
+    {
+      "id": "character.c02.portrait",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c02_portrait/v1/portrait.webp",
+          "bytes": 30240,
+          "sha256": "e0bbd255deaac580c35ddd159617dc69dda4b07ab93c6b5c5ec465ff1b09f369"
+        }
+      ],
+      "meta": {
+        "width": 256,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen elemental portrait. Circular crop preview in assets/source/elements_preview.png."
+    },
+    {
+      "id": "character.c03.portrait",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c03_portrait/v1/portrait.webp",
+          "bytes": 37304,
+          "sha256": "62c2b293eb47bde48552350b9397f81ac41b2c1a8d5335f355f1d1d8aa9b39e6"
+        }
+      ],
+      "meta": {
+        "width": 256,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen elemental portrait. Circular crop preview in assets/source/elements_preview.png."
+    },
+    {
+      "id": "character.c04.portrait",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c04_portrait/v1/portrait.webp",
+          "bytes": 34078,
+          "sha256": "c7edaffef73b2d1fe54b71c41288bc8b46dda13fd0c1b45ff0ef39c654ff4341"
+        }
+      ],
+      "meta": {
+        "width": 256,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen elemental portrait. Circular crop preview in assets/source/elements_preview.png."
+    },
+    {
+      "id": "character.c06.portrait",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c06_portrait/v1/portrait.webp",
+          "bytes": 34588,
+          "sha256": "fe935c37352d840b174b927f4747142c162864db368d256037b89bc521871bf7"
+        }
+      ],
+      "meta": {
+        "width": 256,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen elemental portrait. Circular crop preview in assets/source/elements_preview.png."
+    },
+    {
+      "id": "character.c07.portrait",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c07_portrait/v1/portrait.webp",
+          "bytes": 38724,
+          "sha256": "809ebeb826b01a2677e9296133174107586ae2816dc2e45427a0c4023c3baeee"
+        }
+      ],
+      "meta": {
+        "width": 256,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen elemental portrait. Circular crop preview in assets/source/elements_preview.png."
+    },
+    {
+      "id": "character.c08.portrait",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c08_portrait/v1/portrait.webp",
+          "bytes": 38784,
+          "sha256": "3a005db5971e5d93fc7737eb7c525ec2f2a43ecbec9f719cd277a0fc7a0b64ee"
+        }
+      ],
+      "meta": {
+        "width": 256,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen elemental portrait. Circular crop preview in assets/source/elements_preview.png."
+    },
+    {
+      "id": "piece.horse.emote_overlay",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "piece/horse_emote_overlay/v1/emote_overlay.png",
+          "bytes": 170062,
+          "sha256": "30267cf46591b2bc02bc34c4ce7a260a289448bc021c3381819f33f27e5d54ee"
+        },
+        {
+          "role": "atlas_data",
+          "path": "piece/horse_emote_overlay/v1/emote_overlay.json",
+          "bytes": 863,
+          "sha256": "e0b0077bdba09bd323fc153fb9f4200d99f11f608e3493af7df0851661e29f5e"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "anchor": [
+          0.5,
+          0.875
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "OpenAI ImageGen edit of original courier_teal with original vector expressions. Composite optional _back, tinted piece, then front. Lower muzzle rim below y=112 remains from original sprite on all three fits. No doubled eyes or ears seen in assets/source/overlay_preview.png."
+    },
+    {
+      "id": "background.lobby",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "path": "background/lobby/v1/lobby.webp",
+          "role": "main",
+          "bytes": 487306,
+          "sha256": "9c8f8dad448c2d4f6f9c8e1795ad8bbd4d671f9c5aecf17b95ba605344658720"
+        }
+      ],
+      "meta": {
+        "width": 2560,
+        "height": 1440,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen artwork from assets/source/ui_kit."
+    },
+    {
+      "id": "ui.navigation_atlas",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "path": "ui/navigation_atlas/v1/navigation_atlas.png",
+          "role": "main",
+          "bytes": 49476,
+          "sha256": "6bbd19cab835bf4378ec625aa7dc2c6a096a7f400148645aef30554c1ae42b10"
+        },
+        {
+          "path": "ui/navigation_atlas/v1/navigation_atlas.json",
+          "role": "atlas_data",
+          "bytes": 2035,
+          "sha256": "9f559a1c5bebabb74253eed0d7bba7eb02e5efa4d44e2179a71c974399e92ebe"
+        }
+      ],
+      "meta": {
+        "width": 768,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original Canvas paths from ui_kit/pack.cjs."
+    },
+    {
+      "id": "ui.lobby_art",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "path": "ui/lobby_art/v1/lobby_art.webp",
+          "role": "main",
+          "bytes": 420784,
+          "sha256": "edb2bc0dd781f85dec2e768a29604bf81d59641dc79e282cdaca66b7adf8ce33"
+        },
+        {
+          "path": "ui/lobby_art/v1/lobby_art.json",
+          "role": "atlas_data",
+          "bytes": 619,
+          "sha256": "edc691c70ade0109426c9931bc18cde91e91f7c07934cf566cc3ba0739f307dc"
+        }
+      ],
+      "meta": {
+        "width": 2048,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen artwork from assets/source/ui_kit."
+    },
+    {
+      "id": "ui.victory_art",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "path": "ui/victory_art/v1/victory_art.webp",
+          "role": "main",
+          "bytes": 391836,
+          "sha256": "85c218e82c6cdab22d76247351e3607c3591b32a8a91a6c61d155ae2197d69a9"
+        },
+        {
+          "path": "ui/victory_art/v1/victory_art.json",
+          "role": "atlas_data",
+          "bytes": 361,
+          "sha256": "73d0ba144175660cff1bc50113c35c7fc51bcdd5a3cb4e7020a0e65a58e521aa"
+        }
+      ],
+      "meta": {
+        "width": 2048,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen artwork from assets/source/ui_kit."
+    },
+    {
+      "id": "vfx.fx_fire",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_fire/v1/fx_fire.webp",
+          "role": "main",
+          "bytes": 156814,
+          "sha256": "c98c4ac0fdfa687ca0d70d6b5a20467f0b78427cddb333ded23a0f906d315a09"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 16.0,
+        "loop": false,
+        "durationMs": 1000,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_ice",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_ice/v1/fx_ice.webp",
+          "role": "main",
+          "bytes": 149604,
+          "sha256": "f643d65cb35b0a19d805c429b145add28099eb38f322e97c5e80c827a77b2d32"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 14.545454545454545,
+        "loop": false,
+        "durationMs": 1100,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_wind",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_wind/v1/fx_wind.webp",
+          "role": "main",
+          "bytes": 132054,
+          "sha256": "61af7f2e05406da2d4a5a47499e703761882ce720cc58259ccb8b9890ceca083"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 17.77777777777778,
+        "loop": false,
+        "durationMs": 900,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_stone",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_stone/v1/fx_stone.webp",
+          "role": "main",
+          "bytes": 111202,
+          "sha256": "0771c670e9413975c28879c359cbd6ffda80a681305a37fa0f8beff4dabd9277"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 16.0,
+        "loop": false,
+        "durationMs": 1000,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_cloud",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_cloud/v1/fx_cloud.webp",
+          "role": "main",
+          "bytes": 84700,
+          "sha256": "fd6417e9671fdb3c69f1ce592f0ce6d5495359d2ca3dd4ea148d4a1b04f02816"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 16.0,
+        "loop": false,
+        "durationMs": 1000,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_lightning",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_lightning/v1/fx_lightning.webp",
+          "role": "main",
+          "bytes": 149636,
+          "sha256": "ae9844639ac736059db76b2fae4a2da48cbcb1cbe81a7547eb4cd785c35e24ed"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 20.0,
+        "loop": false,
+        "durationMs": 800,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_roots",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_roots/v1/fx_roots.webp",
+          "role": "main",
+          "bytes": 126146,
+          "sha256": "80029f55dc2c3fc46672d778faa99cbab105fafef2815717699f95189d498953"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 16.0,
+        "loop": false,
+        "durationMs": 1000,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_wave",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_wave/v1/fx_wave.webp",
+          "role": "main",
+          "bytes": 146870,
+          "sha256": "6fa2e581bb4f03dfe358ab1414c29f6847b40ffb4c80fb534edc99eb1a4cc165"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 14.545454545454545,
+        "loop": false,
+        "durationMs": 1100,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_capture",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_capture/v1/fx_capture.webp",
+          "role": "main",
+          "bytes": 145692,
+          "sha256": "87862d50f77256af53989cf6b770d329520e199a620a3fcbfd086d6ebe65b655"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 20.0,
+        "loop": false,
+        "durationMs": 800,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_trap",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_trap/v1/fx_trap.webp",
+          "role": "main",
+          "bytes": 144612,
+          "sha256": "1ebb95f865d06e97678ec20b01b2e40eaef48a5b26992f8ad3cbc5fbe62edad5"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 17.77777777777778,
+        "loop": false,
+        "durationMs": 900,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_talisman",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_talisman/v1/fx_talisman.webp",
+          "role": "main",
+          "bytes": 126232,
+          "sha256": "6ed52b3afedb6c72b17821d62d9a1a471bf3a171d5688b45b9f5d442316a422f"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 16.0,
+        "loop": false,
+        "durationMs": 1000,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_grass",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_grass/v1/fx_grass.webp",
+          "role": "main",
+          "bytes": 153176,
+          "sha256": "3559bf15ea27f173d9fcbc638c77217d0ffa482b70ca442932e3b6af3e713871"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 17.77777777777778,
+        "loop": false,
+        "durationMs": 900,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_firecracker",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_firecracker/v1/fx_firecracker.webp",
+          "role": "main",
+          "bytes": 75930,
+          "sha256": "b76f37ef024f8a435bbffc9086b9d292833cc22c12f22d6b2bda09cb7ff33762"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 20.0,
+        "loop": false,
+        "durationMs": 800,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_spikes",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_spikes/v1/fx_spikes.webp",
+          "role": "main",
+          "bytes": 120896,
+          "sha256": "412c5ede9409dee8b1d8716f58d7f67ef584eaf35e400f395a79a6c0174eff57"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 17.77777777777778,
+        "loop": false,
+        "durationMs": 900,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_rope",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_rope/v1/fx_rope.webp",
+          "role": "main",
+          "bytes": 78326,
+          "sha256": "10c8e574b3698a0e3d7e3715e3d9cb1caca6d999163a0d7f312d0d59b1a8d897"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 16.0,
+        "loop": false,
+        "durationMs": 1000,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_horseshoe",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_horseshoe/v1/fx_horseshoe.webp",
+          "role": "main",
+          "bytes": 47110,
+          "sha256": "1b0502325ff2b7b21142dc7d743672a28351156d6614b1b6fb0ae36b0cf19797"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 16.0,
+        "loop": false,
+        "durationMs": 1000,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_bell",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_bell/v1/fx_bell.webp",
+          "role": "main",
+          "bytes": 99480,
+          "sha256": "f8871b85ef55d554e4fa91cf1cce9d0f071cf6d27963e57ada50bfa5c3ce515b"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 14.545454545454545,
+        "loop": false,
+        "durationMs": 1100,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_fortune",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_fortune/v1/fx_fortune.webp",
+          "role": "main",
+          "bytes": 86634,
+          "sha256": "59c1d09f9bbe6dbd264145fcb36acb676861137b4d9266a608507622fd5cb66d"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 16.0,
+        "loop": false,
+        "durationMs": 1000,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
     }
   ]
 }

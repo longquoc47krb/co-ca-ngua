@@ -1,27 +1,57 @@
 {
   "chuan-viet": {
     "preset": "chuan-viet",
-    "spawnRolls": [
-      6
-    ],
-    "blocking": true,
-    "exactHome": true,
-    "winMinStep": 3,
-    "turnSeconds": 20,
-    "maxMatchSeconds": null,
-    "stopOnFirstWinner": false
-  },
-  "nhanh": {
-    "preset": "nhanh",
+    "dice": 1,
+    "mapId": "san-dinh",
     "spawnRolls": [
       1,
       6
     ],
+    "extraRolls": [
+      1,
+      6
+    ],
+    "spawnPairs": [
+      [
+        1,
+        6
+      ]
+    ],
+    "pairs": true,
+    "blocking": false,
+    "exactHome": true,
+    "homeBySum": false,
+    "winMinStep": 3,
+    "turnSeconds": 20,
+    "maxMatchSeconds": null,
+    "stopOnFirstWinner": false,
+    "extraOnCapture": true
+  },
+  "nhanh": {
+    "preset": "nhanh",
+    "dice": 1,
+    "mapId": "san-dinh",
+    "spawnRolls": [
+      1,
+      6
+    ],
+    "extraRolls": [
+      6
+    ],
+    "spawnPairs": [
+      [
+        1,
+        6
+      ]
+    ],
+    "pairs": false,
     "blocking": false,
     "exactHome": false,
+    "homeBySum": false,
     "winMinStep": 1,
     "turnSeconds": 15,
     "maxMatchSeconds": 900,
-    "stopOnFirstWinner": false
+    "stopOnFirstWinner": false,
+    "extraOnCapture": true
   }
 }
