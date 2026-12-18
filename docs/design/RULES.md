@@ -25,7 +25,7 @@ Ghi ngày 17/12/2026. **Luật đường đua, xúc xắc và bàn cờ đã và
 - Chỉ dùng được một trong hai số thì đi số đó, bỏ số còn lại.
 - **Ra quân:** khi ra đôi hoặc cặp 1 và 6. Tốn cả hai viên, chỉ ra một quân.
 - **Thêm lượt:** chỉ khi ra đôi.
-- **Lên chuồng:** chỉ tính tổng hai viên, cho cả bước vào chuồng lẫn leo bậc.
+- **Lên chuồng:** dùng được tổng hai viên hoặc từng viên riêng, cho cả bước vào chuồng lẫn leo bậc (Owner chốt 18/12/2026, thay luật "chỉ tính tổng"). Đổ quá số bậc còn lại thì không đi được.
 
 ## Bàn cờ
 

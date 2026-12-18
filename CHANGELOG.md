@@ -1,6 +1,23 @@
 # Changelog
 
 ## [Unreleased]
+### Vật phẩm
+- Hai hộp vật phẩm không bao giờ cùng nằm trong phần vòng của một đội (`zoneOf` trong engine). Đổi cách chọn ô sinh hộp nên `ENGINE_VERSION` lên 5: bản ghi trận có vật phẩm của bản cũ không phát lại được nữa, và trận đang dở lưu trước đó (T505) bị bỏ khi server khởi động.
+- Sửa: thanh cuộn dọc ở khu vực nút hành động khi có thêm nút kỹ năng đang hồi (bố cục ngang xếp nút thành một cột).
+### Kỹ năng và vật phẩm
+- Đổi tên kỹ năng sang tiếng Việt rõ nghĩa, bỏ Hán Việt: Thêm Một Điểm, Khiên Đá, Tung Lại, Đẩy Lùi, Bẫy Rễ, Đóng Băng, Đi Ngược, Đổi Chỗ; vật phẩm tương ứng là "Bùa" + tên kỹ năng.
+- Gỡ 7 vật phẩm gốc trùng với Phù (chỉ còn Túi Thần Tài); các Phù đổi tên thành "Bùa …" bằng tiếng Việt thuần.
+- Thêm 8 vật phẩm "Phù Kỹ Năng": mỗi cái sao chép đúng kỹ năng của một nhân vật để người chơi khác dùng một lần (dữ liệu thuần, dùng lại hiệu ứng hạt của kỹ năng; icon `scroll` chờ Codex). `ENGINE_VERSION` lên 7.
+- Hướng dẫn trong game bổ sung cách dùng kỹ năng (hồi chiêu, thời điểm), quy tắc vật phẩm và ghi chú nhật ký.
+- Cut-in: Codex đã giao `ui.cutin_frame` và 8 ảnh `character.cNN.cutin` (READY); thẻ cut-in dân gian đã dùng ảnh thật.
+- Luật 2 xúc xắc (Owner chốt 18/12/2026): lên chuồng dùng được cả tổng lẫn từng viên ở cả Chuẩn Việt và Nhanh (bỏ `homeBySum` của Chuẩn Việt). `ENGINE_VERSION` lên 6.
+- Nhật ký góc trái dưới: dòng dùng kỹ năng (✦) và vật phẩm (◆) có viền màu theo ghế, giữ lại 2 dòng gần nhất dù có nhiều dòng tung xúc xắc/đi quân xen vào.
+- Cut-in kỹ năng dạng thẻ dân gian (`ui.cutin_frame` + `character.cNN.cutin`, yêu cầu A12 gửi Codex); chưa có ảnh thì dùng dải màu cũ.
+- Băng giới thiệu kỹ năng / vật phẩm có thêm câu kết quả cụ thể ("Quân 2 của An bị đẩy lùi 4 ô", "Xúc xắc 3 thành 4") lấy số thật từ sự kiện; nhật ký ghi cùng câu đó; quân bị ảnh hưởng nảy lên và có sao nhấp nháy. Vật phẩm bí mật vẫn giữ kín.
+- Quân đang có khiên hoặc ngủ có huy hiệu nổi trên đầu, khiên kèm số vòng còn lại.
+- Nút kỹ năng khi đang hồi hiện mờ kèm số lượt còn lại; bảng chọn nhân vật ghi "Dùng lại sau N lượt".
+- Cân bằng (Owner chốt 18/12/2026): Khiên Đá 1 vòng, hồi 3; Đóng Băng hồi 4; Đổi Chỗ đổi chỗ tối đa 12 ô.
+- Sửa: rê chuột vào nút không còn làm hiện thanh cuộn ngang (nút không phóng to nữa).
 ### Khôi phục trận
 - Server khởi động lại thì các trận đang chơi được dựng lại từ seed và danh sách hành động (bảng `live_matches`, ghi trễ ≤ 0,4 giây). Người chơi nối lại vào đúng phòng và trận; có 10 giây trước khi máy đi thay. Trận của engine phiên bản khác bị bỏ. Tắt server bằng SIGTERM giữ trận; hủy phòng hoặc kết thúc trận thì xóa.
 ### Tài liệu API

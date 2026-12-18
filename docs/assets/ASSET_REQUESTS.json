@@ -1699,6 +1699,273 @@
         "Nền trong suốt"
       ],
       "status": "INTEGRATED"
+    },
+    {
+      "id": "ui.cutin_frame",
+      "category": "ui",
+      "description": "Khung băng giới thiệu kỹ năng (cut-in), phong cách dân gian Việt Nam: sơn mài đỏ - vàng đồng, họa tiết trống đồng, mây xoắn, diềm hoa văn kiểu tranh Đông Hồ. Phần trái (0–34% chiều ngang) để trống cho ảnh nhân vật chồng lên; phần phải là bảng tên tối, phẳng, để game tự điền tên kỹ năng và câu mô tả. KHÔNG vẽ chữ.",
+      "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png; bố cục cut-in theo docs/assets/ASSET_CONTRACT.md §5 (Cut-in kỹ năng). Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
+      "format": "png hoặc webp",
+      "resolution": "2048x512",
+      "aspectRatio": "4:1",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không (code tạo chuyển động lướt vào/ra)",
+      "colorCustomization": "không; viền đồng vàng trung tính, code phủ ánh sáng màu ghế bên ngoài",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "milestone": "M3",
+      "acceptanceCriteria": [
+        "Nền ngoài khung trong suốt hoàn toàn",
+        "Vùng chữ [x 0.36–0.93, y 0.14–0.86 của ảnh] phẳng, tối, không họa tiết chính, chữ trắng đọc rõ (tương phản ≥ 7:1)",
+        "Vùng nhân vật [x 0–0.34] không có chi tiết nặng; phần đó có thể trong suốt một phần",
+        "Không có chữ, không có tên kỹ năng, không bake bóng đổ ra ngoài khung",
+        "Ghép tốt khi thu nhỏ còn rộng 360px"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "character.c01.cutin",
+      "category": "character",
+      "description": "Ảnh nhân vật Phong (gió, tăng tốc) cho băng giới thiệu kỹ năng Thêm Một Điểm. Nửa người, nhìn sang phải, tư thế sắp ra chiêu. Có biểu tượng nguyên tố và hiệu ứng đặc trưng quanh nhân vật: dải gió xoắn kiểu mây Việt, lá tre bay, vệt tốc độ màu ngọc lam #7fd6c2. Giữ đúng ngoại hình với character.c01.portrait. Ảnh được đặt chồng lên bên trái ui.cutin_frame và được phép trồi lên khỏi mép trên khung.",
+      "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png; bố cục cut-in theo docs/assets/ASSET_CONTRACT.md §5 (Cut-in kỹ năng). Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
+      "format": "png hoặc webp",
+      "resolution": "768x768",
+      "aspectRatio": "1:1",
+      "cameraAngle": "chính diện 2D, nhân vật nhìn sang phải",
+      "anchor": "[0.5, 1.0] (đáy ảnh đặt sát đáy khung)",
+      "animation": "không (code tạo chuyển động)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P2",
+      "milestone": "M3",
+      "acceptanceCriteria": [
+        "Nền trong suốt hoàn toàn",
+        "Đầu nhân vật nằm trong 60% phía trên của ảnh, thân kết thúc ở đáy ảnh (cắt phẳng được)",
+        "Nhận ra đúng nhân vật so với chân dung cùng ID khi thu nhỏ còn 160px",
+        "Hiệu ứng nguyên tố không che mặt, không lấn sang phải quá 85% chiều ngang",
+        "Khác biệt rõ với 7 nhân vật còn lại về màu và silhouette hiệu ứng",
+        "Không có chữ, không bake khung"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "character.c02.cutin",
+      "category": "character",
+      "description": "Ảnh nhân vật Thạch (đá, che chở) cho băng giới thiệu kỹ năng Khiên Đá. Nửa người, nhìn sang phải, tư thế sắp ra chiêu. Có biểu tượng nguyên tố và hiệu ứng đặc trưng quanh nhân vật: khối đá phủ rêu, vân đá, mảnh khiên đá, màu đất #a89279. Giữ đúng ngoại hình với character.c02.portrait. Ảnh được đặt chồng lên bên trái ui.cutin_frame và được phép trồi lên khỏi mép trên khung.",
+      "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png; bố cục cut-in theo docs/assets/ASSET_CONTRACT.md §5 (Cut-in kỹ năng). Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
+      "format": "png hoặc webp",
+      "resolution": "768x768",
+      "aspectRatio": "1:1",
+      "cameraAngle": "chính diện 2D, nhân vật nhìn sang phải",
+      "anchor": "[0.5, 1.0] (đáy ảnh đặt sát đáy khung)",
+      "animation": "không (code tạo chuyển động)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P2",
+      "milestone": "M3",
+      "acceptanceCriteria": [
+        "Nền trong suốt hoàn toàn",
+        "Đầu nhân vật nằm trong 60% phía trên của ảnh, thân kết thúc ở đáy ảnh (cắt phẳng được)",
+        "Nhận ra đúng nhân vật so với chân dung cùng ID khi thu nhỏ còn 160px",
+        "Hiệu ứng nguyên tố không che mặt, không lấn sang phải quá 85% chiều ngang",
+        "Khác biệt rõ với 7 nhân vật còn lại về màu và silhouette hiệu ứng",
+        "Không có chữ, không bake khung"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "character.c03.cutin",
+      "category": "character",
+      "description": "Ảnh nhân vật Vân (mây, đổi số) cho băng giới thiệu kỹ năng Tung Lại. Nửa người, nhìn sang phải, tư thế sắp ra chiêu. Có biểu tượng nguyên tố và hiệu ứng đặc trưng quanh nhân vật: mây cuộn kiểu mây Đông Hồ, xúc xắc nhỏ xoay trong mây, màu trắng xanh #cfd8ea. Giữ đúng ngoại hình với character.c03.portrait. Ảnh được đặt chồng lên bên trái ui.cutin_frame và được phép trồi lên khỏi mép trên khung.",
+      "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png; bố cục cut-in theo docs/assets/ASSET_CONTRACT.md §5 (Cut-in kỹ năng). Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
+      "format": "png hoặc webp",
+      "resolution": "768x768",
+      "aspectRatio": "1:1",
+      "cameraAngle": "chính diện 2D, nhân vật nhìn sang phải",
+      "anchor": "[0.5, 1.0] (đáy ảnh đặt sát đáy khung)",
+      "animation": "không (code tạo chuyển động)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P2",
+      "milestone": "M3",
+      "acceptanceCriteria": [
+        "Nền trong suốt hoàn toàn",
+        "Đầu nhân vật nằm trong 60% phía trên của ảnh, thân kết thúc ở đáy ảnh (cắt phẳng được)",
+        "Nhận ra đúng nhân vật so với chân dung cùng ID khi thu nhỏ còn 160px",
+        "Hiệu ứng nguyên tố không che mặt, không lấn sang phải quá 85% chiều ngang",
+        "Khác biệt rõ với 7 nhân vật còn lại về màu và silhouette hiệu ứng",
+        "Không có chữ, không bake khung"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "character.c04.cutin",
+      "category": "character",
+      "description": "Ảnh nhân vật Lôi (sấm sét, đẩy lùi) cho băng giới thiệu kỹ năng Đẩy Lùi. Nửa người, nhìn sang phải, tư thế sắp ra chiêu. Có biểu tượng nguyên tố và hiệu ứng đặc trưng quanh nhân vật: tia sét, lôi văn (hoa văn sấm vuông xoắn), mây giông, màu tím #b58cf0. Giữ đúng ngoại hình với character.c04.portrait. Ảnh được đặt chồng lên bên trái ui.cutin_frame và được phép trồi lên khỏi mép trên khung.",
+      "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png; bố cục cut-in theo docs/assets/ASSET_CONTRACT.md §5 (Cut-in kỹ năng). Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
+      "format": "png hoặc webp",
+      "resolution": "768x768",
+      "aspectRatio": "1:1",
+      "cameraAngle": "chính diện 2D, nhân vật nhìn sang phải",
+      "anchor": "[0.5, 1.0] (đáy ảnh đặt sát đáy khung)",
+      "animation": "không (code tạo chuyển động)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P2",
+      "milestone": "M3",
+      "acceptanceCriteria": [
+        "Nền trong suốt hoàn toàn",
+        "Đầu nhân vật nằm trong 60% phía trên của ảnh, thân kết thúc ở đáy ảnh (cắt phẳng được)",
+        "Nhận ra đúng nhân vật so với chân dung cùng ID khi thu nhỏ còn 160px",
+        "Hiệu ứng nguyên tố không che mặt, không lấn sang phải quá 85% chiều ngang",
+        "Khác biệt rõ với 7 nhân vật còn lại về màu và silhouette hiệu ứng",
+        "Không có chữ, không bake khung"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "character.c05.cutin",
+      "category": "character",
+      "description": "Ảnh nhân vật Mộc (cây cỏ, bẫy rễ) cho băng giới thiệu kỹ năng Bẫy Rễ. Nửa người, nhìn sang phải, tư thế sắp ra chiêu. Có biểu tượng nguyên tố và hiệu ứng đặc trưng quanh nhân vật: rễ cây quấn, lá đa, mầm non, màu xanh lá #6fbf5a. Giữ đúng ngoại hình với character.c05.portrait. Ảnh được đặt chồng lên bên trái ui.cutin_frame và được phép trồi lên khỏi mép trên khung.",
+      "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png; bố cục cut-in theo docs/assets/ASSET_CONTRACT.md §5 (Cut-in kỹ năng). Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
+      "format": "png hoặc webp",
+      "resolution": "768x768",
+      "aspectRatio": "1:1",
+      "cameraAngle": "chính diện 2D, nhân vật nhìn sang phải",
+      "anchor": "[0.5, 1.0] (đáy ảnh đặt sát đáy khung)",
+      "animation": "không (code tạo chuyển động)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P2",
+      "milestone": "M3",
+      "acceptanceCriteria": [
+        "Nền trong suốt hoàn toàn",
+        "Đầu nhân vật nằm trong 60% phía trên của ảnh, thân kết thúc ở đáy ảnh (cắt phẳng được)",
+        "Nhận ra đúng nhân vật so với chân dung cùng ID khi thu nhỏ còn 160px",
+        "Hiệu ứng nguyên tố không che mặt, không lấn sang phải quá 85% chiều ngang",
+        "Khác biệt rõ với 7 nhân vật còn lại về màu và silhouette hiệu ứng",
+        "Không có chữ, không bake khung"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "character.c06.cutin",
+      "category": "character",
+      "description": "Ảnh nhân vật Băng (băng, đóng băng) cho băng giới thiệu kỹ năng Đóng Băng. Nửa người, nhìn sang phải, tư thế sắp ra chiêu. Có biểu tượng nguyên tố và hiệu ứng đặc trưng quanh nhân vật: tinh thể băng, hơi lạnh, bông tuyết cách điệu, màu xanh băng #6fc4f2. Giữ đúng ngoại hình với character.c06.portrait. Ảnh được đặt chồng lên bên trái ui.cutin_frame và được phép trồi lên khỏi mép trên khung.",
+      "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png; bố cục cut-in theo docs/assets/ASSET_CONTRACT.md §5 (Cut-in kỹ năng). Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
+      "format": "png hoặc webp",
+      "resolution": "768x768",
+      "aspectRatio": "1:1",
+      "cameraAngle": "chính diện 2D, nhân vật nhìn sang phải",
+      "anchor": "[0.5, 1.0] (đáy ảnh đặt sát đáy khung)",
+      "animation": "không (code tạo chuyển động)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P2",
+      "milestone": "M3",
+      "acceptanceCriteria": [
+        "Nền trong suốt hoàn toàn",
+        "Đầu nhân vật nằm trong 60% phía trên của ảnh, thân kết thúc ở đáy ảnh (cắt phẳng được)",
+        "Nhận ra đúng nhân vật so với chân dung cùng ID khi thu nhỏ còn 160px",
+        "Hiệu ứng nguyên tố không che mặt, không lấn sang phải quá 85% chiều ngang",
+        "Khác biệt rõ với 7 nhân vật còn lại về màu và silhouette hiệu ứng",
+        "Không có chữ, không bake khung"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "character.c07.cutin",
+      "category": "character",
+      "description": "Ảnh nhân vật Thủy (nước, đảo chiều) cho băng giới thiệu kỹ năng Đi Ngược. Nửa người, nhìn sang phải, tư thế sắp ra chiêu. Có biểu tượng nguyên tố và hiệu ứng đặc trưng quanh nhân vật: sóng nước cuộn kiểu Việt, bọt nước, vòng xoáy ngược, màu xanh dương #3b7fd0. Giữ đúng ngoại hình với character.c07.portrait. Ảnh được đặt chồng lên bên trái ui.cutin_frame và được phép trồi lên khỏi mép trên khung.",
+      "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png; bố cục cut-in theo docs/assets/ASSET_CONTRACT.md §5 (Cut-in kỹ năng). Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
+      "format": "png hoặc webp",
+      "resolution": "768x768",
+      "aspectRatio": "1:1",
+      "cameraAngle": "chính diện 2D, nhân vật nhìn sang phải",
+      "anchor": "[0.5, 1.0] (đáy ảnh đặt sát đáy khung)",
+      "animation": "không (code tạo chuyển động)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P2",
+      "milestone": "M3",
+      "acceptanceCriteria": [
+        "Nền trong suốt hoàn toàn",
+        "Đầu nhân vật nằm trong 60% phía trên của ảnh, thân kết thúc ở đáy ảnh (cắt phẳng được)",
+        "Nhận ra đúng nhân vật so với chân dung cùng ID khi thu nhỏ còn 160px",
+        "Hiệu ứng nguyên tố không che mặt, không lấn sang phải quá 85% chiều ngang",
+        "Khác biệt rõ với 7 nhân vật còn lại về màu và silhouette hiệu ứng",
+        "Không có chữ, không bake khung"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "character.c08.cutin",
+      "category": "character",
+      "description": "Ảnh nhân vật Hỏa (lửa, đổi chỗ) cho băng giới thiệu kỹ năng Đổi Chỗ. Nửa người, nhìn sang phải, tư thế sắp ra chiêu. Có biểu tượng nguyên tố và hiệu ứng đặc trưng quanh nhân vật: ngọn lửa cách điệu, tàn lửa, ảo ảnh nóng, màu cam đỏ #f0663a. Giữ đúng ngoại hình với character.c08.portrait. Ảnh được đặt chồng lên bên trái ui.cutin_frame và được phép trồi lên khỏi mép trên khung.",
+      "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png; bố cục cut-in theo docs/assets/ASSET_CONTRACT.md §5 (Cut-in kỹ năng). Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
+      "format": "png hoặc webp",
+      "resolution": "768x768",
+      "aspectRatio": "1:1",
+      "cameraAngle": "chính diện 2D, nhân vật nhìn sang phải",
+      "anchor": "[0.5, 1.0] (đáy ảnh đặt sát đáy khung)",
+      "animation": "không (code tạo chuyển động)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P2",
+      "milestone": "M3",
+      "acceptanceCriteria": [
+        "Nền trong suốt hoàn toàn",
+        "Đầu nhân vật nằm trong 60% phía trên của ảnh, thân kết thúc ở đáy ảnh (cắt phẳng được)",
+        "Nhận ra đúng nhân vật so với chân dung cùng ID khi thu nhỏ còn 160px",
+        "Hiệu ứng nguyên tố không che mặt, không lấn sang phải quá 85% chiều ngang",
+        "Khác biệt rõ với 7 nhân vật còn lại về màu và silhouette hiệu ứng",
+        "Không có chữ, không bake khung"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.item_icon_atlas_b",
+      "category": "ui",
+      "description": "Icon cuộn phù kỹ năng: một frame `scroll` dùng chung cho 8 vật phẩm \"Phù Kỹ Năng\" (code tô màu theo nguyên tố).",
+      "visualReference": "Cùng bộ với ui.item_icon_atlas: nét đậm, bo tròn, cùng độ dày, hình đặc một màu trắng.",
+      "format": "png + atlas JSON",
+      "resolution": "256x256 (một ô)",
+      "aspectRatio": "n/a",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "trắng, code tô màu",
+      "budget": {
+        "maxBytes": 40960
+      },
+      "priority": "P2",
+      "milestone": "M4",
+      "acceptanceCriteria": [
+        "Một frame tên scroll",
+        "Đọc được ở 20px",
+        "Nền trong suốt",
+        "Hình đặc một màu trắng (dùng làm mask)"
+      ],
+      "status": "REQUESTED"
     }
   ]
 }

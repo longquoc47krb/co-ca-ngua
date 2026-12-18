@@ -6,10 +6,10 @@ import { setBoard } from '../playback';
 import { pauseLocal, rematchLocal } from '../local';
 import { castSkill, chooseTarget, leaveLocal, move, pass, playItem, roll, targetOf } from '../session';
 import { sfx } from '../sound';
-import { activeDie, canAct, dieOf, movableNow, mySeatOf, useGame, type DieChoice } from '../store';
-import { preloadTheme } from '../assets';
+import { activeDie, canAct, dieOf, movableNow, mySeatOf, useGame, type DieChoice, type LogLine } from '../store';
+import { preloadTheme, useImage } from '../assets';
 import { Looks, useLooks } from '../looks';
-import { THEME } from '../theme';
+import { THEME, SEAT_CSS } from '../theme';
 import { Board3D } from '../three/Board3D';
 import { EMOTES, Emote, Glyph, Icon, Modal, Portrait, SeatBadge, SoundButton, useNow } from '../ui';
 import { Result } from './Result';
@@ -85,6 +85,12 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
   useEffect(() => { boardRef.current?.setPieces(useGame.getState().pieces, activeSeats); }, [snap, activeSeats]);
   useEffect(() => { boardRef.current?.setShields(turn?.shields.map((x) => x.pieceId) ?? []); }, [turn, snap]);
   useEffect(() => { boardRef.current?.setSleeping(turn?.sleeping ?? []); }, [turn, snap]);
+  useEffect(() => {
+    boardRef.current?.setStatuses([
+      ...(turn?.shields ?? []).map((x) => ({ pieceId: x.pieceId, kind: 'shield' as const, turns: x.turns })),
+      ...(turn?.sleeping ?? []).map((pieceId) => ({ pieceId, kind: 'sleep' as const })),
+    ]);
+  }, [turn, snap]);
   useEffect(() => {
     boardRef.current?.setReversing(turn?.reverse ? useGame.getState().pieces.filter((p) => p.seat === turn.seat && p.prog >= 0).map((p) => p.id) : []);
   }, [turn, snap]);
@@ -222,6 +228,8 @@ function ActionBar() {
   const name = info?.name ?? '';
   const targeting = useGame((s) => s.targeting);
   const skill = mine && !busy && turn?.skill && info?.character ? SKILLS[CHARACTERS[info.character].skill] : null;
+  // đang hồi chiêu: kỹ năng chưa dùng được nên `turn.skill` rỗng, vẫn hiện nút mờ kèm số lượt còn lại
+  const cooling = mine && !busy && !turn?.skill && info?.character && (turn?.cooldowns[turn.seat] ?? 0) > 0 ? SKILLS[CHARACTERS[info.character].skill] : null;
   const stuck = mine && !busy && turn?.phase === 'MOVE' && turn.moves.length === 0;
   // 2 xúc xắc: chọn đi bằng viên nào hoặc bằng tổng
   const values = turn?.dice ?? [];
@@ -233,7 +241,7 @@ function ActionBar() {
     ]
     : [];
   const firstTarget = useGame((s) => s.firstTarget);
-  const happening = useGame((s) => s.log[s.log.length - 1]);
+  const happening = useGame((s) => s.log[s.log.length - 1]?.text);
   const facing = !!turn && picksFace(turn, targeting);
   const faces = facing && mine && !busy ? targetsOf(turn!, targeting!, firstTarget) : [];
   const prompt = facing
@@ -276,6 +284,11 @@ function ActionBar() {
       {skill && (
         <button className={`btn skill ${targeting === 'skill' ? 'on' : ''}`} title={`${skill.description} (phím K)`} onClick={toggleSkill}>
           <Icon from={THEME.assets.skillIcons} name={skill.presentation.icon} fallback={skill.presentation.fallback} /> {targeting === 'skill' ? 'Hủy chọn' : skill.name}
+        </button>
+      )}
+      {cooling && (
+        <button className="btn skill" disabled title={`${cooling.description} Dùng lại sau ${turn!.cooldowns[turn!.seat]} lượt.`}>
+          <Icon from={THEME.assets.skillIcons} name={cooling.presentation.icon} fallback={cooling.presentation.fallback} /> {cooling.name} · chờ {turn!.cooldowns[turn!.seat]} lượt
         </button>
       )}
       {bag.map((id, slot) => {
@@ -321,21 +334,45 @@ function CutIn() {
   const cutin = useGame((s) => s.cutin);
   const match = useGame((s) => s.match);
   const looks = useLooks();
+  const ownerChar = cutin && match ? match.seats.find((s) => s.seat === cutin.seat)?.character : undefined;
+  const frameUrl = useImage(THEME.assets.cutinFrame);
+  const artUrl = useImage(ownerChar ? CHARACTERS[ownerChar].assets.cutin : '');
   if (!cutin || !match) return null;
   const owner = match.seats.find((s) => s.seat === cutin.seat);
   const skill = cutin.kind === 'skill' ? SKILLS[cutin.defId!] : null;
   const item = cutin.kind === 'item' && cutin.defId ? ITEMS[cutin.defId] : null;
+  // Có khung Codex làm -> thẻ cut-in dân gian; chưa có -> dải màu cũ.
+  if (skill && frameUrl) {
+    return (
+      <div key={cutin.id} className="cutin-card" role="status" style={{ ['--c' as any]: looks[cutin.seat].color, ['--d' as any]: cutin.text ? '1.7s' : '1.1s', backgroundImage: `url(${frameUrl})` }}>
+        {artUrl && <img className="cutin-art" src={artUrl} alt="" />}
+        <div className="cutin-body">
+          <b>{skill.name}</b>
+          <span className="cutin-owner">{owner?.name}</span>
+          {cutin.text && <span className="cutin-text">{cutin.text}</span>}
+        </div>
+      </div>
+    );
+  }
   return (
-    <div key={cutin.id} className="cutin" role="status" style={{ ['--c' as any]: looks[cutin.seat].color }}>
+    <div key={cutin.id} className="cutin" role="status" style={{ ['--c' as any]: looks[cutin.seat].color, ...(cutin.text ? { ['--d' as any]: '1.7s' } : {}) }}>
       {skill && owner?.character
         ? <Portrait id={owner.character} size={96} />
         : <span className="cutin-icon">{item ? <Icon from={THEME.assets.itemIcons} name={item.presentation.icon} fallback={item.presentation.fallback} /> : <SeatBadge seat={cutin.seat as Seat} size={56} />}</span>}
       <span>
         <b>{skill?.name ?? item?.name ?? 'Vật phẩm bí mật'}</b>
         <span>{owner?.name}</span>
+        {cutin.text && <span className="cutin-text">{cutin.text}</span>}
       </span>
     </div>
   );
+}
+
+/** 3 dòng thường gần nhất + 2 dòng kỹ năng/vật phẩm gần nhất (giữ lâu hơn), theo thứ tự thời gian. */
+function visibleLog(log: LogLine[]) {
+  const all = log.map((l, i) => ({ ...l, i }));
+  const keep = new Set([...all.filter((l) => l.kind === 'normal').slice(-3), ...all.filter((l) => l.kind !== 'normal').slice(-2)].map((l) => l.i));
+  return all.filter((l) => keep.has(l.i));
 }
 
 export function Match() {
@@ -374,7 +411,7 @@ export function Match() {
 
       <div className="board-area">
         <BoardCanvas key={match.matchId} mySeat={mySeat} />
-        <div className="log" aria-live="polite">{log.slice(-4).map((l, i) => <div key={i}>{l}</div>)}</div>
+        <div className="log" aria-live="polite">{visibleLog(log).map((l) => <div key={l.i} className={`log-${l.kind}`} style={l.seat !== undefined ? { '--c': SEAT_CSS[l.seat] } as React.CSSProperties : undefined}>{l.kind === 'skill' ? '✦ ' : l.kind === 'item' ? '◆ ' : ''}{l.text}</div>)}</div>
         {banner && <div key={banner.id} className={`banner ${banner.kind}`}>{banner.text}</div>}
         {low && <div className="lowq">Đã giảm chất lượng đồ họa để mượt hơn</div>}
       </div>

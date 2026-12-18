@@ -1,0 +1,38 @@
+import type { AbilityDef } from '@ccn/content';
+import type { GameEvent } from './types';
+
+/** Một câu mô tả tác động đã xảy ra của kỹ năng hay vật phẩm, kèm các quân bị ảnh hưởng. */
+export interface EffectLine { text: string; pieceIds: number[] }
+
+/** Các sự kiện là hệ quả của một lần dùng kỹ năng / vật phẩm (đi ngay sau `skill_used` / `item_used`). */
+export const EFFECT_EVENTS = new Set<GameEvent['type']>(['die_changed', 'shielded', 'pushed', 'slept', 'swapped', 'trap_placed']);
+
+const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const stripPhase = (s: string) => s.replace(/^(Trước|Sau) khi tung:\s*/u, '');
+
+/**
+ * Câu kết quả cụ thể ("Quân #2 của An bị đẩy lùi 4 ô"), lấy con số thật từ các sự kiện.
+ * Kỹ năng không sinh sự kiện riêng (vd đổi chiều) thì dùng phần mô tả chung của nó.
+ * `label` đặt tên một quân cho người đọc.
+ */
+export function describeEffect(def: AbilityDef | undefined, followUps: readonly GameEvent[], label: (pieceId: number) => string): EffectLine {
+  const parts: string[] = [];
+  const pieceIds: number[] = [];
+  const shieldTurns = def?.effects.find((e) => e.op === 'shield');
+  const trap = def?.effects.find((e) => e.op === 'place_trap');
+  for (const e of followUps) {
+    switch (e.type) {
+      case 'die_changed': parts.push(`xúc xắc ${e.from.join(', ')} thành ${e.to.join(', ')}`); break;
+      case 'shielded':
+        parts.push(`${label(e.pieceId)} không bị đá${shieldTurns?.op === 'shield' ? ` trong ${shieldTurns.turns} vòng` : ''}`);
+        pieceIds.push(e.pieceId); break;
+      case 'pushed': parts.push(`${label(e.pieceId)} bị đẩy lùi ${e.from - e.to} ô`); pieceIds.push(e.pieceId); break;
+      case 'slept': parts.push(`${label(e.pieceId)} không đi được trong lượt kế`); pieceIds.push(e.pieceId); break;
+      case 'swapped': parts.push(`${label(e.pieceId)} đổi chỗ với ${label(e.otherId)}`); pieceIds.push(e.pieceId, e.otherId); break;
+      case 'trap_placed': parts.push(`giấu bẫy${trap?.op === 'place_trap' ? `, ai dừng ở đó bị lùi ${trap.back} ô` : ''}`); break;
+      default: break;
+    }
+  }
+  if (parts.length === 0) return { text: def ? upper(stripPhase(def.description).replace(/\.$/, '')) : 'Dùng một vật phẩm bí mật', pieceIds };
+  return { text: upper(parts.join('; ')), pieceIds };
+}

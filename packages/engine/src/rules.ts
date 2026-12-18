@@ -65,11 +65,23 @@ function lootInt(state: MatchState, n: number): number {
   return r.value;
 }
 
-/** Đặt một hộp lên ô trống ngẫu nhiên (không đặt ở ô xuất quân). */
+/**
+ * Phần vòng của một đội: từ ô xuất quân của ghế đó tới ô xuất quân của ghế kế tiếp.
+ * Trả về ghế sở hữu phần chứa ô `tile`.
+ */
+export function zoneOf(map: ReturnType<typeof getMap>, tile: number): Seat {
+  const starts = Object.keys(map.players).map((k) => ({ seat: Number(k) as Seat, at: map.players[Number(k) as Seat].spawnIndex })).sort((a, b) => a.at - b.at);
+  let owner = starts[starts.length - 1]!.seat; // ô trước ô xuất quân đầu tiên thuộc phần của ghế cuối (vòng quay lại)
+  for (const s of starts) if (s.at <= tile) owner = s.seat;
+  return owner;
+}
+
+/** Đặt một hộp lên ô trống ngẫu nhiên: không ở ô xuất quân, và mỗi đội có tối đa một hộp trong phần vòng của mình. */
 function spawnBox(state: MatchState, events?: GameEvent[]) {
   const map = getMap(state.mapId);
   const taken = new Set([...state.boxes, ...state.pieces.filter((p) => p.prog >= 0 && p.prog < map.loopLength).map((p) => tileIndex(map, p.seat, p.prog))]);
-  const free = map.tiles.map((t, i) => (t.type === 'spawn' || taken.has(i) ? -1 : i)).filter((i) => i >= 0);
+  const crowded = new Set(state.boxes.map((t) => zoneOf(map, t)));
+  const free = map.tiles.map((t, i) => (t.type === 'spawn' || taken.has(i) || crowded.has(zoneOf(map, i)) ? -1 : i)).filter((i) => i >= 0);
   if (!free.length) return;
   const tile = free[lootInt(state, free.length)];
   state.boxes.push(tile);

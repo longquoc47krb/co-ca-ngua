@@ -3,6 +3,8 @@ import type { Seat, StampedEvent } from '@ccn/engine';
 import type { MatchEnded, MatchMeta, RoomView, TurnInfo } from '@ccn/protocol';
 import type { Profile } from './net';
 
+export interface LogLine { text: string; kind: 'normal' | 'skill' | 'item'; seat?: number }
+
 export type { MatchEnded, MatchMeta, RoomView, TurnInfo };
 
 export type DieChoice = 0 | 1 | 'sum';
@@ -35,7 +37,7 @@ interface GameStore {
   /** 2 xúc xắc: người chơi đang chọn đi bằng viên nào */
   dieChoice: DieChoice | null;
   banner: { text: string; kind: 'info' | 'good' | 'bad'; id: number } | null;
-  log: string[];
+  log: LogLine[];
   chat: ChatMsg[];
   emotes: { seat: number; emoteId: number; id: number }[];
   conn: Record<number, string>;
@@ -53,7 +55,7 @@ interface GameStore {
   toast: string | null;
   lowQuality: boolean;
   /** băng giới thiệu khi ai đó dùng kỹ năng / vật phẩm; `itemId` null = vật phẩm giấu */
-  cutin: { kind: 'skill' | 'item'; defId: string | null; seat: number; id: number } | null;
+  cutin: { kind: 'skill' | 'item'; defId: string | null; seat: number; id: number; /** câu mô tả tác động cụ thể */ text: string } | null;
   ui: { profileOpen: boolean; sound: boolean; fast: boolean; chatOpen: boolean; menuOpen: boolean };
   set: (p: Partial<GameStore>) => void;
   setUi: (p: Partial<GameStore['ui']>) => void;

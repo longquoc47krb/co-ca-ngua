@@ -7,3 +7,4 @@ export * from './rules';
 export * from './view';
 export * from './bot';
 export * from './replay';
+export * from './describe';

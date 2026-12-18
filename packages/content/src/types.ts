@@ -72,7 +72,7 @@ export interface ThemeDef {
   /** tên hiệu ứng (`presentation.fx`) → spritesheet; chưa có asset thì vẽ bằng code */
   fx: Record<string, string>;
   /** vai trò hiển thị → Asset ID */
-  assets: Record<'board' | 'background' | 'dice' | 'piece' | 'captureVfx' | 'skillVfx' | 'shieldVfx' | 'skillIcons' | 'itemIcons' | 'emotes' | 'emoteOverlay' | 'itemBox' | 'trap' | 'tilePath' | 'tileSpawn' | 'tileGate' | 'tileHome' | 'yard' | 'centerEmblem' | 'cornerDecor' | 'logo' | 'icons' | 'emblems' | 'appIcon' | 'lobbyBackground' | 'navIcons' | 'lobbyArt' | 'victoryArt', string>;
+  assets: Record<'board' | 'background' | 'dice' | 'piece' | 'captureVfx' | 'skillVfx' | 'shieldVfx' | 'skillIcons' | 'itemIcons' | 'emotes' | 'emoteOverlay' | 'itemBox' | 'trap' | 'tilePath' | 'tileSpawn' | 'tileGate' | 'tileHome' | 'yard' | 'centerEmblem' | 'cornerDecor' | 'logo' | 'icons' | 'emblems' | 'appIcon' | 'lobbyBackground' | 'navIcons' | 'lobbyArt' | 'victoryArt' | 'cutinFrame', string>;
 }
 
 export type SkillOp =
@@ -119,5 +119,5 @@ export interface CharacterDef {
   name: string;
   color: string; // màu nguyên tố, dùng khi chưa có chân dung
   skill: string;
-  assets: { portrait: string };
+  assets: { portrait: string; cutin: string };
 }

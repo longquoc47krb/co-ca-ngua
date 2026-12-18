@@ -5,7 +5,8 @@
     "color": "#7fd6c2",
     "skill": "skill.thuc_ngua",
     "assets": {
-      "portrait": "character.c01.portrait"
+      "portrait": "character.c01.portrait",
+      "cutin": "character.c01.cutin"
     }
   },
   "c02": {
@@ -14,7 +15,8 @@
     "color": "#a89279",
     "skill": "skill.khien_men",
     "assets": {
-      "portrait": "character.c02.portrait"
+      "portrait": "character.c02.portrait",
+      "cutin": "character.c02.cutin"
     }
   },
   "c03": {
@@ -23,7 +25,8 @@
     "color": "#cfd8ea",
     "skill": "skill.gieo_lai",
     "assets": {
-      "portrait": "character.c03.portrait"
+      "portrait": "character.c03.portrait",
+      "cutin": "character.c03.cutin"
     }
   },
   "c04": {
@@ -32,7 +35,8 @@
     "color": "#b58cf0",
     "skill": "skill.hat_lui",
     "assets": {
-      "portrait": "character.c04.portrait"
+      "portrait": "character.c04.portrait",
+      "cutin": "character.c04.cutin"
     }
   },
   "c05": {
@@ -41,7 +45,8 @@
     "color": "#6fbf5a",
     "skill": "skill.re_cuon",
     "assets": {
-      "portrait": "character.c05.portrait"
+      "portrait": "character.c05.portrait",
+      "cutin": "character.c05.cutin"
     }
   },
   "c06": {
@@ -50,7 +55,8 @@
     "color": "#6fc4f2",
     "skill": "skill.dong_bang",
     "assets": {
-      "portrait": "character.c06.portrait"
+      "portrait": "character.c06.portrait",
+      "cutin": "character.c06.cutin"
     }
   },
   "c07": {
@@ -59,7 +65,8 @@
     "color": "#3b7fd0",
     "skill": "skill.song_nguoc",
     "assets": {
-      "portrait": "character.c07.portrait"
+      "portrait": "character.c07.portrait",
+      "cutin": "character.c07.cutin"
     }
   },
   "c08": {
@@ -68,7 +75,8 @@
     "color": "#f0663a",
     "skill": "skill.ao_lua",
     "assets": {
-      "portrait": "character.c08.portrait"
+      "portrait": "character.c08.portrait",
+      "cutin": "character.c08.cutin"
     }
   }
 }

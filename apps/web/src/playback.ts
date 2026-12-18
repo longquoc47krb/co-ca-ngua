@@ -1,8 +1,8 @@
-import { ITEMS, SKILLS, type Seat, type StampedEvent } from '@ccn/engine';
+import { describeEffect, EFFECT_EVENTS, ITEMS, SKILLS, type Seat, type StampedEvent } from '@ccn/engine';
 import type { Board3D } from './three/Board3D';
 import { sfx } from './sound';
 import { SPEED } from './speed';
-import { useGame } from './store';
+import { useGame, type LogLine } from './store';
 import { SEAT_NAME } from './theme';
 
 let board: Board3D | null = null;
@@ -23,15 +23,30 @@ function banner(text: string, kind: 'info' | 'good' | 'bad' = 'info') {
 }
 let cutinId = 0;
 /** Băng lớn giữa màn hình; trả về khi đã lướt xong. */
-async function cutIn(kind: 'skill' | 'item', defId: string | null, seat: number, speed: number) {
+async function cutIn(kind: 'skill' | 'item', defId: string | null, seat: number, speed: number, text = '') {
   const id = ++cutinId;
-  useGame.setState({ cutin: { kind, defId, seat, id } });
-  await sleep(1100 / speed);
+  useGame.setState({ cutin: { kind, defId, seat, id, text } });
+  await sleep((text ? 1700 : 1100) / speed);
   if (useGame.getState().cutin?.id === id) useGame.setState({ cutin: null });
 }
-function pushLog(text: string) {
-  useGame.setState((s) => ({ log: [...s.log.slice(-60), text] }));
+function pushLog(text: string, kind: LogLine['kind'] = 'normal', seat?: number) {
+  useGame.setState((s) => ({ log: [...s.log.slice(-60), { text, kind, seat }] }));
 }
+/** "quân 2 của An": số thứ tự theo vị trí trong bộ quân của ghế */
+function pieceLabel(pieceId: number): string {
+  const pieces = useGame.getState().pieces;
+  const p = pieces.find((x) => x.id === pieceId);
+  if (!p) return 'một quân';
+  return `quân ${pieces.filter((x) => x.seat === p.seat).findIndex((x) => x.id === pieceId) + 1} của ${nameOf(p.seat)}`;
+}
+/** Các sự kiện hệ quả đứng ngay sau lần dùng kỹ năng / vật phẩm (cùng một bước, đã nằm trong hàng đợi). */
+function followUps(): StampedEvent[] {
+  const out: StampedEvent[] = [];
+  for (const e of queue) { if (!EFFECT_EVENTS.has(e.type)) break; out.push(e); }
+  return out;
+}
+/** Sự kiện đã được câu mô tả của cut-in nêu rồi: không ghi nhật ký lần nữa. */
+const summarized = new Set<number>();
 const nameOf = (seat: number) => useGame.getState().match?.seats.find((x) => x.seat === seat)?.name ?? SEAT_NAME[seat];
 
 function setPiece(id: number, prog: number) {
@@ -45,7 +60,7 @@ export function enqueue(events: StampedEvent[]) {
 }
 /** Tăng mỗi lần reset: hoạt ảnh dở dang của trạng thái cũ không được ghi đè trạng thái mới. */
 let generation = 0;
-export function resetPlayback() { generation++; queue.length = 0; useGame.setState({ busy: running }); }
+export function resetPlayback() { generation++; queue.length = 0; summarized.clear(); useGame.setState({ busy: running }); }
 
 async function run() {
   if (running) return;
@@ -115,8 +130,12 @@ async function handle(ev: StampedEvent, speed: number) {
     case 'skill_used': {
       const skill = SKILLS[ev.skillId];
       sfx.turn();
-      pushLog(`${nameOf(ev.seat)} dùng ${skill.name}`);
-      await cutIn('skill', ev.skillId, ev.seat, speed);
+      const after = followUps();
+      const eff = describeEffect(skill, after, pieceLabel);
+      for (const e of after) summarized.add(e.seq);
+      pushLog(`${nameOf(ev.seat)} dùng kỹ năng ${skill.name}: ${eff.text}`, 'skill', ev.seat);
+      board?.highlight(eff.pieceIds, 1700 / speed);
+      await cutIn('skill', ev.skillId, ev.seat, speed, eff.text);
       if (gen !== generation) break;
       lastFx = skill.presentation.fx;
       await board?.playFx(skill.presentation.fx, ev.seat, ev.target, speed);
@@ -124,19 +143,20 @@ async function handle(ev: StampedEvent, speed: number) {
     }
     case 'die_changed': {
       useGame.setState({ diceValue: ev.to });
-      pushLog(`Xúc xắc ${ev.from.join(', ')} → ${ev.to.join(', ')}`);
+      if (!summarized.delete(ev.seq)) pushLog(`Xúc xắc ${ev.from.join(', ')} → ${ev.to.join(', ')}`);
       await sleep(400 / speed);
       break;
     }
     case 'pushed': {
       sfx.capture();
-      pushLog(`Quân của ${nameOf(ev.seat)} bị đẩy lùi ${ev.from - ev.to} ô`);
+      if (!summarized.delete(ev.seq)) pushLog(`Quân của ${nameOf(ev.seat)} bị đẩy lùi ${ev.from - ev.to} ô`);
       board?.react(ev.pieceId, 'angry');
       if (board) await board.animateMove(ev.pieceId, ev.path, speed); else await sleep(400 / speed);
       if (gen === generation) setPiece(ev.pieceId, ev.to);
       break;
     }
-    case 'shielded': case 'shield_ended': break; // khiên vẽ theo trạng thái lượt
+    case 'shielded': summarized.delete(ev.seq); break;
+    case 'shield_ended': break; // khiên vẽ theo trạng thái lượt
     case 'no_moves': {
       const text = ev.partial ? `Bỏ số ${ev.values.join(', ')}` : 'Không có nước đi';
       banner(text, 'info');
@@ -155,8 +175,12 @@ async function handle(ev: StampedEvent, speed: number) {
     case 'item_used': {
       const name = ev.itemId ? ITEMS[ev.itemId].name : 'một vật phẩm';
       sfx.turn();
-      pushLog(`${nameOf(ev.seat)} dùng ${name}`);
-      await cutIn('item', ev.itemId, ev.seat, speed);
+      const after = followUps();
+      const eff = describeEffect(ev.itemId ? ITEMS[ev.itemId] : undefined, after, pieceLabel);
+      for (const e of after) summarized.add(e.seq);
+      pushLog(`${nameOf(ev.seat)} dùng vật phẩm ${name}: ${eff.text}`, 'item', ev.seat);
+      board?.highlight(eff.pieceIds, 1700 / speed);
+      await cutIn('item', ev.itemId, ev.seat, speed, eff.text);
       if (gen !== generation) break;
       lastFx = ev.itemId ? ITEMS[ev.itemId].presentation.fx : null;
       // vật phẩm giấu (bẫy của người khác) không được lộ vị trí hay loại
@@ -174,10 +198,10 @@ async function handle(ev: StampedEvent, speed: number) {
     }
     case 'slept':
       if (lastFx === 'ice') board?.markFrozen(ev.pieceId);
-      pushLog(`Một quân của ${nameOf(ev.seat)} ngủ mất lượt tới`);
+      if (!summarized.delete(ev.seq)) pushLog(`Một quân của ${nameOf(ev.seat)} ngủ mất lượt tới`);
       break;
     case 'woke': break; // dấu ngủ vẽ theo trạng thái lượt
-    case 'trap_placed': pushLog('Đã giấu bẫy'); break;
+    case 'trap_placed': if (!summarized.delete(ev.seq)) pushLog('Đã giấu bẫy'); break;
     case 'trap_triggered': {
       sfx.capture();
       const blocked = ev.from === ev.to;

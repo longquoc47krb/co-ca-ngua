@@ -67,6 +67,7 @@
     "lobbyBackground": "background.lobby",
     "navIcons": "ui.navigation_atlas",
     "lobbyArt": "ui.lobby_art",
-    "victoryArt": "ui.victory_art"
+    "victoryArt": "ui.victory_art",
+    "cutinFrame": "ui.cutin_frame"
   }
 }

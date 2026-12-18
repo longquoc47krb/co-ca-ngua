@@ -32,7 +32,7 @@ describe('tám nguyên tố', () => {
   it('Đóng Băng: quân đối thủ bị ghi là đang ngủ', () => {
     const r = apply(setup('c06', { 0: 5, 4: 12 }), { type: 'use_skill', target: 4 });
     expect(r.state.effects).toEqual([{ kind: 'sleep', pieceId: 4, turns: 1 }]);
-    expect(r.state.cooldowns[0]).toBe(3);
+    expect(r.state.cooldowns[0]).toBe(SKILLS['skill.dong_bang'].activation.cooldownTurns);
   });
 
   it('Ảo Lửa: chọn đủ hai quân mới đổi được', () => {

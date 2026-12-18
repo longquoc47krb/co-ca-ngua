@@ -82,7 +82,7 @@ describe('MatchController', () => {
 });
 
 // seed cho ra một trận có bot đặt bẫy
-const TRAP_SEED = 'de'.repeat(32);
+const TRAP_SEED = 'ab'.repeat(32); // seed có đặt bẫy; đổi quy tắc sinh hộp thì tìm lại
 
 describe('thông tin ẩn', () => {
   beforeEach(() => { vi.useFakeTimers(); });

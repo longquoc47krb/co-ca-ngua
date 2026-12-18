@@ -64,6 +64,15 @@ Nếu request không làm được hoặc thiếu thông tin, Codex tạo entry 
 
 **Ảnh 2D:** PNG-32 hoặc WebP, sRGB, alpha không premultiply, padding ≥ 2px trong atlas. Atlas tối đa 2048×2048.
 
+**Cut-in kỹ năng (`ui.cutin_frame`, `character.*.cutin`):** băng lướt ngang màn hình khi ai đó dùng kỹ năng. Game ghép hai lớp: khung (`ui.cutin_frame`, 2048×512, tỉ lệ 4:1) rồi ảnh nhân vật (`character.cNN.cutin`, 768×768) chồng lên bên trái. Mọi vị trí tính theo tỉ lệ của khung:
+
+| Vùng | x | y | Ghi chú |
+|---|---|---|---|
+| Nhân vật | 0 – 0.34 | đáy ảnh sát đáy khung; cao 1.5× khung, trồi lên khỏi mép trên | đáy ảnh nhân vật cắt phẳng |
+| Chữ | 0.36 – 0.93 | 0.14 – 0.86 | phẳng, tối; game điền tên kỹ năng và câu mô tả bằng chữ trắng |
+
+Khung và ảnh nhân vật không chứa chữ. Cả hai nền trong suốt. Thiếu một trong hai thì game vẽ băng tạm bằng CSS.
+
 **Atlas data:** JSON
 ```json
 { "frames": { "dice": { "x": 0, "y": 0, "w": 128, "h": 128 } } }

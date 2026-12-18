@@ -5,166 +5,6 @@
     "respawnTurns": 16
   },
   "items": {
-    "item.bua_ho_menh": {
-      "id": "item.bua_ho_menh",
-      "name": "Bùa Hộ Mệnh",
-      "description": "Trước khi tung: một quân của bạn không bị đá trong 1 vòng.",
-      "activation": {
-        "phase": "pre_roll"
-      },
-      "target": "own_piece",
-      "effects": [
-        {
-          "op": "shield",
-          "turns": 1
-        }
-      ],
-      "ai": {
-        "min": 3
-      },
-      "presentation": {
-        "fx": "talisman",
-        "icon": "amulet",
-        "fallback": ""
-      }
-    },
-    "item.co_non": {
-      "id": "item.co_non",
-      "name": "Cỏ Non",
-      "description": "Sau khi tung: cộng 2 vào xúc xắc.",
-      "activation": {
-        "phase": "post_roll"
-      },
-      "target": "self",
-      "effects": [
-        {
-          "op": "modify_die",
-          "amount": 2
-        }
-      ],
-      "ai": {
-        "min": 15
-      },
-      "presentation": {
-        "fx": "grass",
-        "icon": "grass",
-        "fallback": ""
-      }
-    },
-    "item.phao_tep": {
-      "id": "item.phao_tep",
-      "name": "Pháo Tép",
-      "description": "Trước khi tung: đẩy một quân đối thủ lùi 3 ô.",
-      "activation": {
-        "phase": "pre_roll"
-      },
-      "target": "enemy_piece",
-      "effects": [
-        {
-          "op": "move_by",
-          "steps": -3
-        }
-      ],
-      "ai": {
-        "min": 8
-      },
-      "presentation": {
-        "fx": "firecracker",
-        "icon": "firecracker",
-        "fallback": ""
-      }
-    },
-    "item.bay_chong": {
-      "id": "item.bay_chong",
-      "name": "Bẫy Chông",
-      "description": "Trước khi tung: giấu bẫy tại ô một quân của bạn đang đứng. Đối thủ dừng ở đó bị lùi 6 ô.",
-      "activation": {
-        "phase": "pre_roll"
-      },
-      "target": "own_piece",
-      "effects": [
-        {
-          "op": "place_trap",
-          "back": 6
-        }
-      ],
-      "ai": {
-        "min": 1
-      },
-      "presentation": {
-        "fx": "spikes",
-        "icon": "trap",
-        "fallback": ""
-      }
-    },
-    "item.day_thung": {
-      "id": "item.day_thung",
-      "name": "Dây Thừng",
-      "description": "Trước khi tung: đổi chỗ một quân của bạn với một quân đối thủ ở phía trước, cách tối đa 12 ô.",
-      "activation": {
-        "phase": "pre_roll"
-      },
-      "target": "swap",
-      "effects": [
-        {
-          "op": "swap",
-          "range": 12
-        }
-      ],
-      "ai": {
-        "min": 20
-      },
-      "presentation": {
-        "fx": "rope",
-        "icon": "rope",
-        "fallback": ""
-      }
-    },
-    "item.mong_sat": {
-      "id": "item.mong_sat",
-      "name": "Móng Sắt",
-      "description": "Sau khi tung: nước này đi lùi đúng số vừa tung, đá được quân phía sau.",
-      "activation": {
-        "phase": "post_roll"
-      },
-      "target": "self",
-      "effects": [
-        {
-          "op": "reverse"
-        }
-      ],
-      "ai": {
-        "min": 25
-      },
-      "presentation": {
-        "fx": "horseshoe",
-        "icon": "horseshoe",
-        "fallback": ""
-      }
-    },
-    "item.chuong_ngu": {
-      "id": "item.chuong_ngu",
-      "name": "Chuông Ngủ",
-      "description": "Trước khi tung: một quân đối thủ không đi được trong lượt kế của họ.",
-      "activation": {
-        "phase": "pre_roll"
-      },
-      "target": "enemy_piece",
-      "effects": [
-        {
-          "op": "sleep",
-          "turns": 1
-        }
-      ],
-      "ai": {
-        "min": 10
-      },
-      "presentation": {
-        "fx": "bell",
-        "icon": "bell",
-        "fallback": ""
-      }
-    },
     "item.tui_than_tai": {
       "id": "item.tui_than_tai",
       "name": "Túi Thần Tài",
@@ -185,6 +25,188 @@
         "fx": "fortune",
         "icon": "lucky_bag",
         "fallback": ""
+      }
+    },
+    "item.phu_thuc_ngua": {
+      "id": "item.phu_thuc_ngua",
+      "name": "Bùa Thêm Một Điểm",
+      "description": "Sau khi tung: cộng 1 vào xúc xắc. (sao chép kỹ năng Thêm Một Điểm)",
+      "activation": {
+        "phase": "post_roll"
+      },
+      "target": "self",
+      "effects": [
+        {
+          "op": "modify_die",
+          "amount": 1
+        }
+      ],
+      "ai": {
+        "min": 20
+      },
+      "presentation": {
+        "fx": "wind",
+        "icon": "scroll",
+        "fallback": "📜"
+      }
+    },
+    "item.phu_khien_men": {
+      "id": "item.phu_khien_men",
+      "name": "Bùa Khiên Đá",
+      "description": "Trước khi tung: một quân của bạn không bị đá trong 1 vòng. (sao chép kỹ năng Khiên Đá)",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "own_piece",
+      "effects": [
+        {
+          "op": "shield",
+          "turns": 1
+        }
+      ],
+      "ai": {
+        "min": 3
+      },
+      "presentation": {
+        "fx": "stone",
+        "icon": "scroll",
+        "fallback": "📜"
+      }
+    },
+    "item.phu_gieo_lai": {
+      "id": "item.phu_gieo_lai",
+      "name": "Bùa Tung Lại",
+      "description": "Sau khi tung: bỏ kết quả và tung lại. (sao chép kỹ năng Tung Lại)",
+      "activation": {
+        "phase": "post_roll"
+      },
+      "target": "self",
+      "effects": [
+        {
+          "op": "reroll_die"
+        }
+      ],
+      "ai": {
+        "min": 10
+      },
+      "presentation": {
+        "fx": "cloud",
+        "icon": "scroll",
+        "fallback": "📜"
+      }
+    },
+    "item.phu_hat_lui": {
+      "id": "item.phu_hat_lui",
+      "name": "Bùa Đẩy Lùi",
+      "description": "Trước khi tung: đẩy một quân đối thủ lùi 4 ô. (sao chép kỹ năng Đẩy Lùi)",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "enemy_piece",
+      "effects": [
+        {
+          "op": "move_by",
+          "steps": -4
+        }
+      ],
+      "ai": {
+        "min": 12
+      },
+      "presentation": {
+        "fx": "lightning",
+        "icon": "scroll",
+        "fallback": "📜"
+      }
+    },
+    "item.phu_re_cuon": {
+      "id": "item.phu_re_cuon",
+      "name": "Bùa Bẫy Rễ",
+      "description": "Trước khi tung: giấu bẫy tại ô một quân của bạn. Đối thủ dừng ở đó bị lùi 6 ô. (sao chép kỹ năng Bẫy Rễ)",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "own_piece",
+      "effects": [
+        {
+          "op": "place_trap",
+          "back": 6
+        }
+      ],
+      "ai": {
+        "min": 1
+      },
+      "presentation": {
+        "fx": "roots",
+        "icon": "scroll",
+        "fallback": "📜"
+      }
+    },
+    "item.phu_dong_bang": {
+      "id": "item.phu_dong_bang",
+      "name": "Bùa Đóng Băng",
+      "description": "Trước khi tung: một quân đối thủ đứng yên trong lượt kế của họ. (sao chép kỹ năng Đóng Băng)",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "enemy_piece",
+      "effects": [
+        {
+          "op": "sleep",
+          "turns": 1
+        }
+      ],
+      "ai": {
+        "min": 10
+      },
+      "presentation": {
+        "fx": "ice",
+        "icon": "scroll",
+        "fallback": "📜"
+      }
+    },
+    "item.phu_song_nguoc": {
+      "id": "item.phu_song_nguoc",
+      "name": "Bùa Đi Ngược",
+      "description": "Sau khi tung: nước này đi lùi đúng số vừa tung, đá được quân phía sau. (sao chép kỹ năng Đi Ngược)",
+      "activation": {
+        "phase": "post_roll"
+      },
+      "target": "self",
+      "effects": [
+        {
+          "op": "reverse"
+        }
+      ],
+      "ai": {
+        "min": 15
+      },
+      "presentation": {
+        "fx": "wave",
+        "icon": "scroll",
+        "fallback": "📜"
+      }
+    },
+    "item.phu_ao_lua": {
+      "id": "item.phu_ao_lua",
+      "name": "Bùa Đổi Chỗ",
+      "description": "Trước khi tung: đổi chỗ một quân của bạn với một quân đối thủ ở phía trước, cách tối đa 12 ô. (sao chép kỹ năng Đổi Chỗ)",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "swap",
+      "effects": [
+        {
+          "op": "swap",
+          "range": 12
+        }
+      ],
+      "ai": {
+        "min": 20
+      },
+      "presentation": {
+        "fx": "fire",
+        "icon": "scroll",
+        "fallback": "📜"
       }
     }
   }

@@ -1,8 +1,7 @@
 {
   "chuan-viet": {
     "dice": 2,
-    "mapId": "san-dinh-56",
-    "homeBySum": true
+    "mapId": "san-dinh-56"
   },
   "nhanh": {
     "dice": 2,

@@ -62,7 +62,7 @@ function checkPrivacy(event: string, p: any, me: number) {
   for (const e of p?.events ?? []) {
     if (e.type === 'trap_placed') assert.equal(e.seat, me, 'lộ sự kiện đặt bẫy');
     if (e.type === 'item_gained' && e.seat !== me) { assert.equal(e.itemId, null, 'lộ vật phẩm nhặt được'); hiddenGains++; }
-    if (e.type === 'item_used' && e.seat !== me) assert.notEqual(e.itemId, 'item.bay_chong', 'lộ việc đặt bẫy');
+    if (e.type === 'item_used' && e.seat !== me) assert.notEqual(e.itemId, 'item.phu_re_cuon', 'lộ việc đặt bẫy');
   }
 }
 

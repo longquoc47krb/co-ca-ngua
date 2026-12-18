@@ -1843,6 +1843,222 @@
       },
       "updatedAt": "2026-12-18",
       "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "ui.cutin_frame",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/cutin_frame/v1/frame.png",
+          "bytes": 76753,
+          "sha256": "440c3623046d2ad090e127258f2fe13bd2ae2a0d506f5fedb86d37d7685b2c60"
+        }
+      ],
+      "meta": {
+        "width": 2048,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original SVG artwork from assets/source/cutin/frame.svg. Text area #32151b."
+    },
+    {
+      "id": "character.c01.cutin",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c01_cutin/v1/cutin.webp",
+          "bytes": 211260,
+          "sha256": "81336d715876c208cce2b775e75df5c8e808e1d8525c9c60169d144f54784d74"
+        }
+      ],
+      "meta": {
+        "width": 768,
+        "height": 768,
+        "anchor": [
+          0.5,
+          1
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original ImageGen artwork based on character.c01.portrait. Source assets/source/cutin/c01.png"
+    },
+    {
+      "id": "character.c02.cutin",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c02_cutin/v1/cutin.webp",
+          "bytes": 213474,
+          "sha256": "f6646a3f8c977188e683fb33ebeaa2e7870cb06a8fe403b0b7e7e48c07c53d84"
+        }
+      ],
+      "meta": {
+        "width": 768,
+        "height": 768,
+        "anchor": [
+          0.5,
+          1
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original ImageGen artwork based on character.c02.portrait. Source assets/source/cutin/c02.png"
+    },
+    {
+      "id": "character.c03.cutin",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c03_cutin/v1/cutin.webp",
+          "bytes": 163988,
+          "sha256": "3ffce15e476079f3ebe320d0d87ad48588095c9f5d59c69d3df5dc54ac8e6a25"
+        }
+      ],
+      "meta": {
+        "width": 768,
+        "height": 768,
+        "anchor": [
+          0.5,
+          1
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original ImageGen artwork based on character.c03.portrait. Source assets/source/cutin/c03.png"
+    },
+    {
+      "id": "character.c04.cutin",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c04_cutin/v1/cutin.webp",
+          "bytes": 182012,
+          "sha256": "8499c288ecd0390706a3287b3add0b1571ed94bdca23eecfd712baf049224f79"
+        }
+      ],
+      "meta": {
+        "width": 768,
+        "height": 768,
+        "anchor": [
+          0.5,
+          1
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original ImageGen artwork based on character.c04.portrait. Source assets/source/cutin/c04.png"
+    },
+    {
+      "id": "character.c05.cutin",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c05_cutin/v1/cutin.webp",
+          "bytes": 203160,
+          "sha256": "23d909b055dae09b6e3cb2d455b1d91a4d62bde791115e9aa299f6065d970f7c"
+        }
+      ],
+      "meta": {
+        "width": 768,
+        "height": 768,
+        "anchor": [
+          0.5,
+          1
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original ImageGen artwork based on character.c05.portrait. Source assets/source/cutin/c05.png"
+    },
+    {
+      "id": "character.c06.cutin",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c06_cutin/v1/cutin.webp",
+          "bytes": 227678,
+          "sha256": "75552738e373b39081f1ab03379c3eb3e0748965c45efd627d9462950f4f2900"
+        }
+      ],
+      "meta": {
+        "width": 768,
+        "height": 768,
+        "anchor": [
+          0.5,
+          1
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original ImageGen artwork based on character.c06.portrait. Source assets/source/cutin/c06.png"
+    },
+    {
+      "id": "character.c07.cutin",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c07_cutin/v1/cutin.webp",
+          "bytes": 209300,
+          "sha256": "1920338209cf95f72a6bb8bf1a1faad457a5e37ed34b398807aaa28c2dc0eaaf"
+        }
+      ],
+      "meta": {
+        "width": 768,
+        "height": 768,
+        "anchor": [
+          0.5,
+          1
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original ImageGen artwork based on character.c07.portrait. Source assets/source/cutin/c07.png"
+    },
+    {
+      "id": "character.c08.cutin",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c08_cutin/v1/cutin.webp",
+          "bytes": 194398,
+          "sha256": "eab1aae82989f185cac5b28b591ef80b805ce879ac2c389099e3077faf4c7c71"
+        }
+      ],
+      "meta": {
+        "width": 768,
+        "height": 768,
+        "anchor": [
+          0.5,
+          1
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original ImageGen artwork based on character.c08.portrait. Source assets/source/cutin/c08.png"
     }
   ]
 }

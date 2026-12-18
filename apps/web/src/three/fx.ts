@@ -119,3 +119,29 @@ export function createFx(name: string, to?: THREE.Vector3): Fx | null {
   update(0);
   return { node, seconds: recipe.seconds, update, dispose: () => { materials.forEach((m) => m.dispose()); geometries.forEach((g) => g.dispose()); node.removeFromParent(); } };
 }
+
+const statusTextures = new Map<string, THREE.Texture>();
+/** Huy hiệu tròn: khiên (xanh) hoặc ngủ (tím), có số vòng còn lại ở góc. Vẽ bằng canvas, không dùng emoji. */
+export function statusTexture(kind: 'shield' | 'sleep', turns?: number): THREE.Texture {
+  const key = `${kind}:${turns ?? ''}`;
+  let t = statusTextures.get(key);
+  if (t) return t;
+  const c = document.createElement('canvas'); c.width = c.height = 96;
+  const g = c.getContext('2d')!;
+  const color = kind === 'shield' ? '#6fc0ff' : '#c7a4ff';
+  g.beginPath(); g.arc(48, 48, 42, 0, Math.PI * 2); g.fillStyle = 'rgba(20, 32, 43, .92)'; g.fill();
+  g.lineWidth = 6; g.strokeStyle = color; g.stroke();
+  g.fillStyle = color; g.strokeStyle = color; g.lineJoin = g.lineCap = 'round';
+  if (kind === 'shield') {
+    g.beginPath(); g.moveTo(48, 20); g.lineTo(70, 29); g.quadraticCurveTo(68, 58, 48, 72); g.quadraticCurveTo(28, 58, 26, 29); g.closePath(); g.fill();
+  } else {
+    g.font = 'bold 40px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Zz', 48, 50);
+  }
+  if (turns !== undefined) {
+    g.beginPath(); g.arc(74, 74, 17, 0, Math.PI * 2); g.fillStyle = '#ffd34a'; g.fill();
+    g.fillStyle = '#1d2b3a'; g.font = 'bold 26px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(turns), 74, 76);
+  }
+  t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  statusTextures.set(key, t);
+  return t;
+}

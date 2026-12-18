@@ -1,7 +1,7 @@
 {
   "skill.thuc_ngua": {
     "id": "skill.thuc_ngua",
-    "name": "Thuận Gió",
+    "name": "Thêm Một Điểm",
     "description": "Sau khi tung: cộng 1 vào xúc xắc.",
     "activation": {
       "phase": "post_roll",
@@ -25,17 +25,17 @@
   },
   "skill.khien_men": {
     "id": "skill.khien_men",
-    "name": "Giáp Đá",
-    "description": "Trước khi tung: một quân của bạn không bị đá trong 2 vòng.",
+    "name": "Khiên Đá",
+    "description": "Trước khi tung: một quân của bạn không bị đá trong 1 vòng.",
     "activation": {
       "phase": "pre_roll",
-      "cooldownTurns": 2
+      "cooldownTurns": 3
     },
     "target": "own_piece",
     "effects": [
       {
         "op": "shield",
-        "turns": 2
+        "turns": 1
       }
     ],
     "ai": {
@@ -49,7 +49,7 @@
   },
   "skill.gieo_lai": {
     "id": "skill.gieo_lai",
-    "name": "Mây Đổi",
+    "name": "Tung Lại",
     "description": "Sau khi tung: bỏ kết quả và tung lại.",
     "activation": {
       "phase": "post_roll",
@@ -72,7 +72,7 @@
   },
   "skill.hat_lui": {
     "id": "skill.hat_lui",
-    "name": "Sấm Giật",
+    "name": "Đẩy Lùi",
     "description": "Trước khi tung: đẩy một quân đối thủ lùi 4 ô.",
     "activation": {
       "phase": "pre_roll",
@@ -96,7 +96,7 @@
   },
   "skill.re_cuon": {
     "id": "skill.re_cuon",
-    "name": "Rễ Cuốn",
+    "name": "Bẫy Rễ",
     "description": "Trước khi tung: giấu bẫy tại ô một quân của bạn. Đối thủ dừng ở đó bị lùi 6 ô.",
     "activation": {
       "phase": "pre_roll",
@@ -124,7 +124,7 @@
     "description": "Trước khi tung: một quân đối thủ đứng yên trong lượt kế của họ.",
     "activation": {
       "phase": "pre_roll",
-      "cooldownTurns": 3
+      "cooldownTurns": 4
     },
     "target": "enemy_piece",
     "effects": [
@@ -144,7 +144,7 @@
   },
   "skill.song_nguoc": {
     "id": "skill.song_nguoc",
-    "name": "Sóng Ngược",
+    "name": "Đi Ngược",
     "description": "Sau khi tung: nước này đi lùi đúng số vừa tung, đá được quân phía sau.",
     "activation": {
       "phase": "post_roll",
@@ -167,8 +167,8 @@
   },
   "skill.ao_lua": {
     "id": "skill.ao_lua",
-    "name": "Ảo Lửa",
-    "description": "Trước khi tung: đổi chỗ một quân của bạn với một quân đối thủ ở phía trước, cách tối đa 14 ô.",
+    "name": "Đổi Chỗ",
+    "description": "Trước khi tung: đổi chỗ một quân của bạn với một quân đối thủ ở phía trước, cách tối đa 12 ô.",
     "activation": {
       "phase": "pre_roll",
       "cooldownTurns": 6
@@ -177,7 +177,7 @@
     "effects": [
       {
         "op": "swap",
-        "range": 14
+        "range": 12
       }
     ],
     "ai": {

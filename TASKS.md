@@ -71,6 +71,8 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 | A09 | P2 | `piece.horse.emote_overlay` — một bộ nét mặt chung cho mọi ngựa (`docs/assets/CODEX_PROMPT_EMOTES.md`); code đã ghép sẵn | A08 | DONE |
 | A10 | P3 | `vfx.fx_*` — 18 spritesheet hiệu ứng (`docs/assets/CODEX_PROMPT_FX.md`); code đã ghép sẵn, chưa có thì vẽ bằng code | — | DONE |
 | A11 | P2 | `background.lobby`, `ui.navigation_atlas`, `ui.lobby_art`, `ui.victory_art`, `ui.logo` v2 (`docs/assets/CODEX_PROMPT_UI.md`) | — | DONE |
+| A12 | P2 | `ui.cutin_frame` + `character.c01..c08.cutin` (`docs/assets/CODEX_PROMPT_CUTIN.md`) | — | REQUESTED |
+| A13 | P2 | `ui.item_icon_atlas_b` (1 icon `scroll` cho 8 Phù Kỹ Năng) | — | REQUESTED |
 | A02 | P2 | `character.c01`–`c04.sprite` | O1 | CANCELLED |
 | A03 | P2 | `character.c01`–`c04.portrait` | O1 | DONE |
 | A04 | P2 | `ui.skill_icon_atlas` | O1 | DONE |

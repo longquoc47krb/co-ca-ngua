@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { getMap, progPosition, tileIndex, type FaceFit, type MapDef, type Seat, type SeatLook } from '@ccn/engine';
 import { THEME } from '../theme';
-import { createFx, shapeTexture } from './fx';
+import { createFx, shapeTexture, statusTexture } from './fx';
 import { loadBadgeTexture, loadEmoteTextures, loadFrameTexture, loadModel, loadPieceTextures, loadSharedEmoteTextures, loadSheet, loadTexture, type Sheet } from './loaders';
 
 /** màu ghế của bàn đang hiện (mỗi lúc chỉ có một bàn), đặt trong constructor */
@@ -232,6 +232,8 @@ export class Board3D {
   private sleepMarks = new Map<number, THREE.Sprite>();
   private sleepTex: THREE.Texture | null = null;
   private shieldFx = new Map<number, { node: THREE.Sprite; map: THREE.Texture | null }>();
+  private statuses: { pieceId: number; kind: 'shield' | 'sleep'; turns?: number }[] = [];
+  private statusMarks: THREE.Sprite[] = [];
   private badges: (THREE.Texture | null)[] = [];
   private boxModel: THREE.Object3D = placeholderBox();
   private trapModel: THREE.Object3D | null = null;
@@ -663,6 +665,7 @@ export class Board3D {
     this.reversing.clear();
     this.sleepMarks.clear();
     this.refreshSleeping();
+    this.refreshStatuses();
   }
 
   // ---------- hộp vật phẩm và bẫy ----------
@@ -715,6 +718,51 @@ export class Board3D {
       mark.userData = { fx: true, pieceId: id };
       pv.group.add(mark);
       this.sleepMarks.set(id, mark);
+    }
+  }
+
+  // ---------- huy hiệu trạng thái ----------
+  /** Huy hiệu nhỏ nổi trên đầu quân đang chịu hiệu ứng (khiên, ngủ), kèm số vòng còn lại nếu có. */
+  setStatuses(list: { pieceId: number; kind: 'shield' | 'sleep'; turns?: number }[]) {
+    this.statuses = list;
+    this.refreshStatuses();
+  }
+  private refreshStatuses() {
+    for (const m of this.statusMarks) { m.removeFromParent(); m.material.map?.dispose(); m.material.dispose(); }
+    this.statusMarks = [];
+    const byPiece = new Map<number, typeof this.statuses>();
+    for (const s of this.statuses) byPiece.set(s.pieceId, [...(byPiece.get(s.pieceId) ?? []), s]);
+    for (const [id, list] of byPiece) {
+      const pv = this.pieces.get(id); if (!pv) continue;
+      list.forEach((s, i) => {
+        const mark = new THREE.Sprite(new THREE.SpriteMaterial({ map: statusTexture(s.kind, s.turns), transparent: true, depthTest: false }));
+        mark.scale.setScalar(0.55);
+        mark.position.set((i - (list.length - 1) / 2) * 0.55, 1.7, 0);
+        mark.renderOrder = 4;
+        mark.userData = { fx: true, pieceId: id };
+        pv.group.add(mark);
+        this.statusMarks.push(mark);
+      });
+    }
+  }
+
+  /** Nhấn vào các quân vừa bị kỹ năng / vật phẩm tác động: sao nhấp nháy trên đầu và quân nảy lên. */
+  highlight(ids: number[], ms: number) {
+    for (const id of ids) {
+      const pv = this.pieces.get(id); if (!pv) continue;
+      const star = new THREE.Sprite(new THREE.SpriteMaterial({ map: shapeTexture('star'), color: 0xffd34a, transparent: true, depthTest: false }));
+      star.position.y = 1.35; star.renderOrder = 5; star.userData = { fx: true, pieceId: id };
+      pv.group.add(star);
+      const start = performance.now();
+      const tick = () => {
+        const t = (performance.now() - start) / ms;
+        if (t >= 1 || !star.parent) { star.removeFromParent(); star.material.dispose(); return; }
+        star.scale.setScalar(0.5 + 0.18 * Math.sin(t * Math.PI * 8));
+        star.material.opacity = 1 - t * t * 0.6;
+        requestAnimationFrame(tick);
+      };
+      tick();
+      void this.pop(id);
     }
   }
 

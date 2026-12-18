@@ -26,7 +26,7 @@ function setRoll(s: MatchState, seat: Seat, d: number) {
 
 describe('Dây Thừng', () => {
   it('đổi chỗ hai quân theo đúng ô trên bàn', () => {
-    const s = setup('item.day_thung', { 0: 5 });
+    const s = setup('item.phu_ao_lua', { 0: 5 });
     s.pieces[4].prog = forSeat1(s, 15);
     const r = apply(s, { type: 'use_item', slot: 0, target: 0, target2: 4 });
     expect(r.state.pieces[0].prog).toBe(15);
@@ -36,7 +36,7 @@ describe('Dây Thừng', () => {
   });
 
   it('không đổi quân trong cặp, và từ chối mục tiêu thiếu', () => {
-    const s = setup('item.day_thung', { 0: 5, 1: 5, 2: 9 });
+    const s = setup('item.phu_ao_lua', { 0: 5, 1: 5, 2: 9 });
     s.pieces[4].prog = forSeat1(s, 17);
     expect(itemOptions(s)[0].targets).toEqual([2]);
     expect(() => validateAction(s, 0, { type: 'use_item', slot: 0, target: 2 })).toThrow();
@@ -44,7 +44,7 @@ describe('Dây Thừng', () => {
   });
 
   it('chỉ đổi với quân phía trước trong 12 ô', () => {
-    const s = setup('item.day_thung', { 0: 10 });
+    const s = setup('item.phu_ao_lua', { 0: 10 });
     for (const [at, ok] of [[22, true], [23, false], [6, false]] as const) {
       s.pieces[4].prog = forSeat1(s, at);
       expect(itemOptions(s).length > 0).toBe(ok);
@@ -54,7 +54,7 @@ describe('Dây Thừng', () => {
 
 describe('Móng Sắt', () => {
   it('đi lùi đúng số vừa tung và đá quân phía sau', () => {
-    const s = setup('item.mong_sat', { 0: 10 });
+    const s = setup('item.phu_song_nguoc', { 0: 10 });
     s.pieces[4].prog = forSeat1(s, 7);
     setRoll(s, 0, 3);
     const used = apply(s, { type: 'use_item', slot: 0 }).state;
@@ -65,7 +65,7 @@ describe('Móng Sắt', () => {
   });
 
   it('không lùi quá ô xuất quân', () => {
-    const s = setup('item.mong_sat', { 0: 2 });
+    const s = setup('item.phu_song_nguoc', { 0: 2 });
     setRoll(s, 0, 5);
     expect(itemOptions(s)).toEqual([]);
   });
@@ -73,7 +73,7 @@ describe('Móng Sắt', () => {
 
 describe('Chuông Ngủ', () => {
   it('quân bị ru ngủ đứng yên đúng một lượt của chủ nó', () => {
-    const s = setup('item.chuong_ngu', { 0: 5, 4: 10 });
+    const s = setup('item.phu_dong_bang', { 0: 5, 4: 10 });
     let next = apply(s, { type: 'use_item', slot: 0, target: 4 }).state;
     setRoll(next, 0, 2);
     next = apply(next, { type: 'move', pieceId: 0 }).state;

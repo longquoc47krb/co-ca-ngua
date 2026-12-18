@@ -11,11 +11,12 @@ export function Guide({ onClose }: { onClose: () => void }) {
       )))}
       <p className="muted">Chơi offline thì không giới hạn thời gian mỗi lượt.</p>
       <h3>Nhân vật và kỹ năng</h3>
+      <p>Mỗi người chọn một nhân vật và có một kỹ năng riêng. Dùng bằng nút kỹ năng ở khung hành động, một lần mỗi lượt, sau đó phải chờ vài lượt mới dùng lại (số lượt chờ hiện trên nút). Kỹ năng "trước khi tung" bấm trước khi tung xúc xắc, kỹ năng "sau khi tung" bấm sau khi có kết quả. Khi dùng, một băng giới thiệu hiện ra, ghi rõ quân nào bị ảnh hưởng và chịu tác động gì; quân có khiên hoặc đang ngủ có huy hiệu trên đầu.</p>
       <ul className="guide-list">
-        {Object.values(CHARACTERS).map((c) => <li key={c.id}><Portrait id={c.id} size={40} /><span><b>{c.name} · {SKILLS[c.skill].name}</b><br />{SKILLS[c.skill].description}</span></li>)}
+        {Object.values(CHARACTERS).map((c) => <li key={c.id}><Portrait id={c.id} size={40} /><span><b>{c.name} · {SKILLS[c.skill].name}</b><br />{SKILLS[c.skill].description} <span className="muted">Dùng lại sau {SKILLS[c.skill].activation.cooldownTurns} lượt.</span></span></li>)}
       </ul>
       <h3>Vật phẩm</h3>
-      <p>Dừng đúng ô có hộp thì nhặt được một vật phẩm (giữ tối đa 2, dùng một cái mỗi lượt).</p>
+      <p>Dừng đúng ô có hộp thì nhặt được một vật phẩm (giữ tối đa 2, dùng nhiều nhất một cái mỗi lượt, tách biệt với kỹ năng). Mỗi đội chỉ có tối đa một hộp trong phần vòng của mình; hộp mới xuất hiện sau một số lượt. Vật phẩm giữ kín cho đến lúc dùng. Nhật ký góc trái dưới ghi lại mọi lần dùng kỹ năng (✦) và vật phẩm (◆).</p>
       <ul className="guide-list">
         {Object.values(ITEMS).map((i) => <li key={i.id}><span className="guide-icon"><Icon from={THEME.assets.itemIcons} name={i.presentation.icon} fallback="" /></span><span><b>{i.name}</b><br />{i.description}</span></li>)}
       </ul>

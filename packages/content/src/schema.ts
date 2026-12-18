@@ -66,7 +66,7 @@ export const themeSchema = z.strictObject({
     itemIcons: assetId, emotes: assetId, emoteOverlay: assetId, itemBox: assetId, trap: assetId,
     tilePath: assetId, tileSpawn: assetId, tileGate: assetId, tileHome: assetId, yard: assetId, centerEmblem: assetId, cornerDecor: assetId,
     logo: assetId, icons: assetId, emblems: assetId, appIcon: assetId,
-    lobbyBackground: assetId, navIcons: assetId, lobbyArt: assetId, victoryArt: assetId,
+    lobbyBackground: assetId, navIcons: assetId, lobbyArt: assetId, victoryArt: assetId, cutinFrame: assetId,
   }),
 });
 
@@ -107,5 +107,5 @@ export const characterSchema = z.strictObject({
   name: z.string(),
   color: z.string().regex(/^#[0-9a-f]{6}$/),
   skill: z.string(),
-  assets: z.strictObject({ portrait: assetId }),
+  assets: z.strictObject({ portrait: assetId, cutin: assetId }),
 });

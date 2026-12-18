@@ -59,21 +59,19 @@ describe('2 xúc xắc', () => {
     expect(apply(s, { type: 'move', pieceId: 0 }).state.pieces[4].prog).toBeGreaterThanOrEqual(0);
   });
 
-  it('chuồng chỉ tính tổng ở Chuẩn Việt; Nhanh giữ luật cũ', () => {
-    const s = fresh();
-    s.pieces[0].prog = 55;
-    setRoll(s, 2, 3);
-    expect(s.turn.moves).toEqual([{ pieceId: 0 }]); // bậc 5
-    s.pieces[0].prog = 57; // bậc 2: cần tổng 3
-    setRoll(s, 3, 1);
-    expect(s.turn.moves).toEqual([]);
-    setRoll(s, 2, 1);
-    expect(s.turn.moves).toEqual([{ pieceId: 0 }]);
-
-    const fast = fresh('nhanh');
-    fast.pieces[0].prog = 55;
-    setRoll(fast, 2, 3);
-    expect(fast.turn.moves).toHaveLength(3);
+  it('lên chuồng dùng được cả tổng lẫn từng viên ở cả hai chế độ (Owner chốt 18/12/2026)', () => {
+    for (const preset of ['chuan-viet', 'nhanh'] as const) {
+      const s = fresh(preset);
+      s.pieces[0].prog = 55;
+      setRoll(s, 2, 3);
+      expect(s.turn.moves).toHaveLength(3); // tổng, viên 2, viên 3
+      s.pieces[0].prog = 57; // bậc 2: cần tổng 3 hoặc một viên 3
+      setRoll(s, 3, 1);
+      expect(s.turn.moves.length).toBeGreaterThan(0);
+      s.pieces[0].prog = 58; // bậc 3: vượt quá thì không đi được
+      setRoll(s, 6, 5);
+      expect(s.turn.moves).toEqual([]);
+    }
   });
 
   it('chỉ dùng được một số thì đi số đó rồi bỏ số còn lại', () => {
