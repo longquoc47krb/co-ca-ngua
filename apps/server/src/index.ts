@@ -5,6 +5,7 @@ import Fastify from 'fastify';
 import { Server } from 'socket.io';
 import { registerAuth } from './auth.js';
 import { config } from './config.js';
+import { HTTP_LIMIT, limiter } from './ratelimit.js';
 import { setupSockets } from './sockets.js';
 import { Store } from './store.js';
 
@@ -13,6 +14,14 @@ export async function startServer(port = config.port) {
   await app.register(cookie);
   await app.register(cors, { origin: config.corsOrigin, credentials: true });
   const store = new Store();
+  if (!config.fast) {
+    app.addHook('onRequest', async (req, reply) => {
+      if (req.url === '/api/health') return;
+      if (limiter.limited(`http:${req.ip}`, ...HTTP_LIMIT)) {
+        return reply.code(429).header('retry-after', '60').send({ ok: false, code: 'RATE_LIMITED', message: 'Quá nhiều yêu cầu, thử lại sau' });
+      }
+    });
+  }
 
   let sockets: ReturnType<typeof setupSockets> | undefined;
   registerAuth(app, store, { onSessionRevoked: (sid) => sockets?.disconnectSession(sid) });

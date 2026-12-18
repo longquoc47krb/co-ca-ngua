@@ -43,7 +43,7 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 | ID | P | Task | Phụ thuộc | Status |
 |---|---|---|---|---|
 | T401 | P0 | Túi đồ, board object, lọc view + event theo ghế | T301 | DONE |
-| T402 | P0 | Content vật phẩm (bản đề xuất, chờ Owner duyệt: `docs/design/M4_ITEMS.md`) | T401, D3 | DOING |
+| T402 | P0 | Content vật phẩm (Owner đã duyệt: `docs/design/M4_ITEMS.md`) | T401, D3 | DONE |
 
 ## Giao diện mới (`assets/source/CLAUDE_UI_HANDOFF.md`)
 | ID | P | Task | Phụ thuộc | Status |
@@ -81,7 +81,7 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 | ID | P | Task | Phụ thuộc | Status |
 |---|---|---|---|---|
 | T501 | P1 | Quân ngựa chính thức đã chạy trong game; còn bỏ bản cắt tạm (`apps/web/public/placeholder`) | A01 | DONE |
-| T502 | P2 | Ghép sprite nhân vật, icon kỹ năng, icon vật phẩm, bẫy (code đã gọi sẵn theo ID) | A02, A04–A06 | BLOCKED |
+| T502 | P2 | Ghép icon kỹ năng, icon vật phẩm, bẫy (đã ghép). Sprite nhân vật bỏ vì A02 bị hủy: nhân vật dùng chân dung và áo ngựa | A04–A06 | DONE |
 | T503 | P2 | Hiển thị chân dung nhân vật (chưa có code) | — | DONE |
 | T511 | P1 | Luật mới + chế độ 2 xúc xắc + bàn 56 ô (`docs/design/RULES.md`) | — | DONE |
 | T512 | P1 | Bốn vật phẩm mới (Dây Thừng, Móng Sắt, Chuông Ngủ, Túi Thần Tài) | — | DONE |
@@ -103,7 +103,7 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 |---|---|---|---|---|
 | T504 | P1 | PostgreSQL sau lớp `Store` | — | TODO |
 | T505 | P1 | Khôi phục trận sau restart | T504 | TODO |
-| T506 | P1 | Rate limit | — | TODO |
+| T506 | P1 | Rate limit | — | DONE |
 | T507 | P2 | Log và metrics | — | TODO |
 | T508 | P2 | Docker, triển khai, sao lưu | T504, D5 | BLOCKED |
 

@@ -4,6 +4,7 @@ import type { z } from 'zod';
 import { verifyAccessToken } from './auth.js';
 import { config } from './config.js';
 import { Lobby, LobbyError, type Player } from './lobby.js';
+import { limiter, SOCKET_CONNECT_LIMIT, SOCKET_DEFAULT, SOCKET_LIMITS } from './ratelimit.js';
 import type { Store } from './store.js';
 
 const BAD_WORDS = ['đm', 'dm', 'đéo', 'địt', 'lồn', 'cặc', 'fuck', 'shit'];
@@ -35,6 +36,7 @@ export function setupSockets(io: Server, store: Store) {
   );
 
   io.use((socket, next) => {
+    if (!config.fast && limiter.limited(`conn:${socket.handshake.address}`, ...SOCKET_CONNECT_LIMIT)) return next(new Error('RATE_LIMITED'));
     const claims = verifyAccessToken(socket.handshake.auth?.token as string | undefined);
     const session = claims && store.getSession(claims.sid);
     const user = claims && store.getUser(claims.uid);
@@ -71,6 +73,10 @@ export function setupSockets(io: Server, store: Store) {
       const schema = clientMessages[event];
       socket.on(event as string, async (raw: unknown, ack?: Ack) => {
         const reply: Ack = typeof ack === 'function' ? ack : () => {};
+        const [max, windowMs] = SOCKET_LIMITS[event as string] ?? SOCKET_DEFAULT;
+        if (!config.fast && limiter.limited(`ev:${userId}:${event as string}`, max, windowMs)) {
+          return reply({ ok: false, code: 'RATE_LIMITED', message: 'Thao tác quá nhanh' });
+        }
         const parsed = schema.safeParse(raw ?? {});
         if (!parsed.success) return reply({ ok: false, code: 'BAD_REQUEST', message: 'Dữ liệu không hợp lệ' });
         try { await fn(parsed.data as z.infer<(typeof clientMessages)[E]>, reply); }

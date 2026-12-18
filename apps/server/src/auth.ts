@@ -1,3 +1,4 @@
+import { limiter } from './ratelimit.js';
 import { createHmac, randomBytes, scryptSync, timingSafeEqual, randomUUID } from 'node:crypto';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
@@ -76,15 +77,7 @@ export const profileOf = (u: UserRow): PublicProfile => ({
   stats: u.stats,
 });
 
-// giới hạn tần suất đơn giản theo IP + khóa
-const hits = new Map<string, number[]>();
-function limited(key: string, max: number, windowMs: number): boolean {
-  const now = Date.now();
-  const arr = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
-  arr.push(now);
-  hits.set(key, arr);
-  return arr.length > max;
-}
+const limited = (key: string, max: number, windowMs: number) => limiter.limited(key, max, windowMs);
 
 const COOKIE = 'ccn_rt';
 
