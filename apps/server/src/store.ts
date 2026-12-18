@@ -1,7 +1,5 @@
-import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
 import type { RuleConfig, Seat } from '@ccn/engine';
-import { config } from './config.js';
+import { HISTORY_CACHE, openPersistence, type Persistence } from './persistence.js';
 
 export interface UserRow {
   id: string;
@@ -46,42 +44,69 @@ export interface HistoryRow {
   reason: string;
   actions: unknown[];
 }
-interface DbShape {
+export interface DbShape {
   users: Record<string, UserRow>;
   sessions: Record<string, SessionRow>;
   history: HistoryRow[];
 }
 
 /**
- * Lưu trữ tệp JSON cho V1 (một tiến trình). Giao diện này là chỗ để thay bằng PostgreSQL + Redis
- * khi chạy nhiều tiến trình (mục 12/14 của GDD) — không nơi nào khác đụng tới tệp.
+ * Bản sao trong RAM (đọc đồng bộ) + ghi theo lô xuống `Persistence` (JSON hoặc Postgres/Supabase).
+ * Một tiến trình duy nhất sở hữu dữ liệu; không nơi nào khác đụng tới nơi lưu.
+ * Sửa một hàng xong phải gọi `touchUser(u)` / `touchSession(s)`, nếu không thay đổi chỉ nằm trong RAM.
  */
 export class Store {
-  private db: DbShape = { users: {}, sessions: {}, history: [] };
-  private file = join(config.dataDir, 'db.json');
-  private timer: NodeJS.Timeout | null = null;
   private byPublic = new Map<string, string>();
   private byRecovery = new Map<string, string>();
+  private dirtyUsers = new Set<string>();
+  private dirtySessions = new Set<string>();
+  private pendingHistory: HistoryRow[] = [];
+  private timer: NodeJS.Timeout | null = null;
+  private writing: Promise<void> = Promise.resolve();
 
-  constructor() {
-    if (config.persist && existsSync(this.file)) {
-      try { this.db = JSON.parse(readFileSync(this.file, 'utf8')); } catch { /* bỏ qua tệp hỏng */ }
-    }
-    for (const u of Object.values(this.db.users)) {
+  private constructor(private db: DbShape, private persistence: Persistence) {
+    for (const u of Object.values(db.users)) {
       this.byPublic.set(u.publicId, u.id);
       this.byRecovery.set(u.recoveryKey, u.id);
     }
   }
 
-  private dirty() {
-    if (!config.persist || this.timer) return;
-    this.timer = setTimeout(() => { this.timer = null; this.flush(); }, 400);
+  static async open(persistence?: Persistence) {
+    const p = persistence ?? await openPersistence();
+    return new Store(await p.load(), p);
   }
-  flush() {
-    if (!config.persist) return;
-    const tmp = this.file + '.tmp';
-    writeFileSync(tmp, JSON.stringify(this.db));
-    renameSync(tmp, this.file);
+
+  private schedule() {
+    if (this.timer) return;
+    this.timer = setTimeout(() => { this.timer = null; void this.flush(); }, 400);
+  }
+
+  /** Ghi mọi thay đổi chưa ghi. Lỗi thì giữ lại để lần sau ghi tiếp. */
+  flush(): Promise<void> {
+    if (this.timer) { clearTimeout(this.timer); this.timer = null; }
+    this.writing = this.writing.then(async () => {
+      const batch = {
+        users: [...this.dirtyUsers].map((id) => this.db.users[id]).filter((x): x is UserRow => !!x),
+        sessions: [...this.dirtySessions].map((id) => this.db.sessions[id]).filter((x): x is SessionRow => !!x),
+        history: this.pendingHistory,
+      };
+      if (!batch.users.length && !batch.sessions.length && !batch.history.length) return;
+      this.dirtyUsers = new Set(); this.dirtySessions = new Set(); this.pendingHistory = [];
+      try { await this.persistence.save(batch); }
+      catch (e) {
+        console.error('[store] ghi thất bại, sẽ thử lại:', (e as Error).message);
+        for (const u of batch.users) this.dirtyUsers.add(u.id);
+        for (const s of batch.sessions) this.dirtySessions.add(s.id);
+        this.pendingHistory = [...batch.history, ...this.pendingHistory];
+        this.schedule();
+      }
+    });
+    return this.writing;
+  }
+
+  async close() {
+    await this.flush();
+    await this.persistence.close();
   }
 
   // users
@@ -89,7 +114,7 @@ export class Store {
     this.db.users[u.id] = u;
     this.byPublic.set(u.publicId, u.id);
     this.byRecovery.set(u.recoveryKey, u.id);
-    this.dirty();
+    this.touchUser(u);
   }
   getUser(id: string) { return this.db.users[id]; }
   userByPublicId(p: string) { const id = this.byPublic.get(p); return id ? this.db.users[id] : undefined; }
@@ -98,21 +123,22 @@ export class Store {
     this.byRecovery.delete(u.recoveryKey);
     u.recoveryKey = key; u.recoveryLast4 = last4; u.recoveryConfirmed = false;
     this.byRecovery.set(key, u.id);
-    this.dirty();
+    this.touchUser(u);
   }
-  touchUser() { this.dirty(); }
+  touchUser(u: UserRow) { this.dirtyUsers.add(u.id); this.schedule(); }
 
   // sessions
-  addSession(s: SessionRow) { this.db.sessions[s.id] = s; this.dirty(); }
+  addSession(s: SessionRow) { this.db.sessions[s.id] = s; this.touchSession(s); }
   getSession(id: string) { return this.db.sessions[id]; }
   sessionsOf(userId: string) { return Object.values(this.db.sessions).filter((s) => s.userId === userId && !s.revoked); }
-  touchSession() { this.dirty(); }
+  touchSession(...ss: SessionRow[]) { for (const s of ss) this.dirtySessions.add(s.id); this.schedule(); }
 
   // history
   addHistory(h: HistoryRow) {
     this.db.history.push(h);
-    if (this.db.history.length > 2000) this.db.history.splice(0, this.db.history.length - 2000);
-    this.dirty();
+    if (this.db.history.length > HISTORY_CACHE) this.db.history.splice(0, this.db.history.length - HISTORY_CACHE);
+    this.pendingHistory.push(h);
+    this.schedule();
   }
   historyOf(userId: string, limit = 30) {
     return this.db.history.filter((h) => h.players.some((p) => p.userId === userId)).slice(-limit).reverse();

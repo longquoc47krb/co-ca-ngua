@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+### Lưu trữ
+- Đặt `DATABASE_URL` thì server lưu người dùng, phiên và lịch sử trận vào Postgres (Supabase), tự tạo bảng và bật RLS; không đặt thì vẫn dùng file JSON. `Store` ghi theo lô nên không chặn lượt chơi.
 ### Chuyển động
 - Nút nảy dẻo khi rê, nhấn và thả; hộp thoại trượt lên có độ nảy; ô nhân vật nhô lên, viền sáng nhấp nháy, dấu chọn bật ra, chân dung và thẻ thông tin hiện lại mỗi lần chọn. Tắt khi máy bật “giảm chuyển động”.
 - Tiếng bấm chung cho mọi nút, tiếng riêng khi chọn nhân vật hoặc áo (`apps/web/src/feedback.ts`), theo công tắc âm thanh có sẵn.

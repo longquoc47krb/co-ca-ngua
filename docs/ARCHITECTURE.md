@@ -127,15 +127,23 @@ Easy: ưu tiên theo loại nước. Medium: cùng khung ưu tiên của quân �
 
 ## 8. Backend và Database
 
-`Store` (file JSON) là ranh giới duy nhất với lưu trữ. `[M5]` thay bằng PostgreSQL với cùng interface (chuyển sang async):
+`Store` là ranh giới duy nhất với lưu trữ: bản sao trong RAM (đọc đồng bộ) và ghi theo lô, trễ ~0,4 giây, xuống một `Persistence` (`apps/server/src/persistence.ts`). Chọn theo môi trường:
+
+| Điều kiện | Nơi lưu |
+|---|---|
+| có `DATABASE_URL` | Postgres (Supabase), dùng `pg`, tự tạo bảng khi khởi động |
+| không có | tệp JSON `apps/server/data/db.json` |
+| `CCN_PERSIST=0` | chỉ RAM (test) |
+
+**Supabase:** lấy chuỗi kết nối ở Project Settings → Database → Connection string, chọn *Session pooler* (cổng 5432). Đặt vào biến môi trường `DATABASE_URL`, không commit. Khi khởi động server tạo bảng và bật RLS không có policy, nên khóa `anon`/`authenticated` của Supabase không đọc được dữ liệu; chỉ server (vai trò chủ) truy cập.
 
 | Bảng | Nội dung chính |
 |---|---|
 | `users` | publicId, displayName, recovery/password hash, stats |
-| `sessions` | refresh hash, thiết bị, thu hồi |
-| `matches` | ruleset, map, seed, engineVersion, contentHash, ranking |
-| `match_players` | match, seat, user, bot, character |
-| `match_actions` | match, thứ tự, seat, action |
+| `sessions` | refresh hash, thiết bị, thu hồi (chỉ nạp phiên chưa thu hồi) |
+| `history` | một trận: `data` jsonb gồm seed, engineVersion, contentHash, ranking, người chơi, `actions`; RAM giữ 2000 trận gần nhất |
+
+Sửa một hàng xong phải gọi `touchUser(u)` / `touchSession(s)`; không gọi thì thay đổi chỉ nằm trong RAM. `[M5]` T505 (khôi phục trận đang chơi) sẽ thêm bảng cho trận chưa kết thúc.
 
 Redis chỉ thêm khi cần chạy nhiều tiến trình; MVP một tiến trình.
 

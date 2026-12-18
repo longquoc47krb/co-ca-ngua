@@ -18,5 +18,5 @@ Mô phỏng bot: `pnpm --filter @ccn/engine exec tsx test/simulate.ts 2000 chuan
 Smoke test server: `pnpm --filter @ccn/server exec tsx test/smoke.ts`
 
 ## Khác biệt so với GDD
-- Lưu trữ bằng file JSON (`apps/server/data/db.json`) thay cho PostgreSQL + Redis; nằm sau lớp `Store` để thay sau.
+- Lưu trữ: Postgres/Supabase nếu có `DATABASE_URL`, nếu không thì file JSON (`apps/server/data/db.json`); chưa có Redis. Xem `docs/ARCHITECTURE.md` mục 8.
 - Chưa có các tính năng V2 trở đi.

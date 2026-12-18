@@ -13,7 +13,7 @@ export async function startServer(port = config.port) {
   const app = Fastify({ logger: !config.fast });
   await app.register(cookie);
   await app.register(cors, { origin: config.corsOrigin, credentials: true });
-  const store = new Store();
+  const store = await Store.open();
   if (!config.fast) {
     app.addHook('onRequest', async (req, reply) => {
       if (req.url === '/api/health') return;
@@ -37,7 +37,7 @@ export async function startServer(port = config.port) {
     sockets?.lobby.shutdown();
     io.close();
     await app.close();
-    store.flush();
+    await store.close();
   };
   return { app, io, store, close, port: (app.server.address() as { port: number }).port };
 }

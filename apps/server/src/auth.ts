@@ -166,7 +166,7 @@ export function registerAuth(app: FastifyInstance, store: Store, hooks: AuthHook
     const h = hashToken(token);
     if (h !== session.refreshHash) {
       if (h === session.prevRefreshHash) { // dùng lại token cũ → thu hồi cả phiên
-        session.revoked = true; store.touchSession(); hooks.onSessionRevoked(session.id);
+        session.revoked = true; store.touchSession(session); hooks.onSessionRevoked(session.id);
       }
       return fail(reply, 401, 'UNAUTHORIZED', 'Phiên không hợp lệ');
     }
@@ -177,7 +177,7 @@ export function registerAuth(app: FastifyInstance, store: Store, hooks: AuthHook
     session.prevRefreshHash = session.refreshHash;
     session.refreshHash = hashToken(next);
     session.lastSeen = Date.now();
-    store.touchSession();
+    store.touchSession(session);
     reply.setCookie(COOKIE, next, cookieOpts);
     return { ok: true, accessToken: makeAccessToken(user.id, session.id), profile: profileOf(user) };
   });
@@ -187,7 +187,7 @@ export function registerAuth(app: FastifyInstance, store: Store, hooks: AuthHook
     const body = parse(z.object({ allDevices: z.boolean().optional() }), req.body, reply); if (!body) return;
     const targets = body.allDevices ? store.sessionsOf(a.user.id) : [a.session];
     for (const s of targets) { s.revoked = true; hooks.onSessionRevoked(s.id); }
-    store.touchSession();
+    store.touchSession(...targets);
     reply.clearCookie(COOKIE, { path: '/api' });
     return { ok: true };
   });
@@ -201,7 +201,7 @@ export function registerAuth(app: FastifyInstance, store: Store, hooks: AuthHook
     const a = authed(req, reply); if (!a) return;
     const body = parse(z.object({ displayName: z.string().trim().min(2).max(24) }), req.body, reply); if (!body) return;
     a.user.displayName = body.displayName;
-    store.touchUser();
+    store.touchUser(a.user);
     return { ok: true, profile: profileOf(a.user) };
   });
 
@@ -211,7 +211,7 @@ export function registerAuth(app: FastifyInstance, store: Store, hooks: AuthHook
     const body = parse(z.object({ last4: z.string().min(4).max(8) }), req.body, reply); if (!body) return;
     if (normalizeCode(body.last4).slice(-4) !== a.user.recoveryLast4) return fail(reply, 400, 'MISMATCH', '4 ký tự cuối không khớp');
     a.user.recoveryConfirmed = true;
-    store.touchUser();
+    store.touchUser(a.user);
     return { ok: true, profile: profileOf(a.user) };
   });
 
@@ -250,7 +250,7 @@ export function registerAuth(app: FastifyInstance, store: Store, hooks: AuthHook
     if (!checkPassword(user, body.password)) {
       user.pwFails += 1;
       if (user.pwFails >= 5) { user.pwLockUntil = Date.now() + 15 * 60_000; user.pwFails = 0; }
-      store.touchUser();
+      store.touchUser(user);
       return generic();
     }
     user.pwFails = 0;
@@ -267,7 +267,7 @@ export function registerAuth(app: FastifyInstance, store: Store, hooks: AuthHook
     if (!reauthOk(a.user, body.reauth)) return fail(reply, 403, 'REAUTH_FAILED', 'Xác thực lại không đúng');
     if (body.newPassword === null) { a.user.passwordHash = undefined; a.user.passwordSalt = undefined; }
     else { const { salt, hash } = hashPassword(body.newPassword); a.user.passwordHash = hash; a.user.passwordSalt = salt; }
-    store.touchUser();
+    store.touchUser(a.user);
     return { ok: true, profile: profileOf(a.user) };
   });
 
@@ -285,7 +285,7 @@ export function registerAuth(app: FastifyInstance, store: Store, hooks: AuthHook
     const a = authed(req, reply); if (!a) return;
     const s = store.getSession((req.params as { id: string }).id);
     if (!s || s.userId !== a.user.id) return fail(reply, 404, 'NOT_FOUND', 'Không có thiết bị này');
-    s.revoked = true; store.touchSession(); hooks.onSessionRevoked(s.id);
+    s.revoked = true; store.touchSession(s); hooks.onSessionRevoked(s.id);
     return { ok: true };
   });
 

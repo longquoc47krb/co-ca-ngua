@@ -367,8 +367,8 @@ export class Lobby {
       u.stats.games += 1;
       if (r.ranking[0] === s.seat) u.stats.wins += 1;
       u.stats.captures += r.state.stats[s.seat]?.captures ?? 0;
+      this.store.touchUser(u);
     }
-    this.store.touchUser();
     this.hooks.toRoom(room.id, 'match:ended', {
       matchId: r.matchId, ranking: r.ranking, seed: r.seed, replayId: r.matchId, reason: r.reason,
       scores: r.ranking.map((seat, i) => ({ seat, rank: i + 1, ...r.state.stats[seat] })),

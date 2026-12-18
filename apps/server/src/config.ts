@@ -32,4 +32,6 @@ export const config = {
   graceSec: fast ? 2 : 60,
   closedSec: fast ? 2 : 30,
   persist: process.env.CCN_PERSIST !== '0',
+  /** chuỗi kết nối Postgres (Supabase: Project Settings → Database → Connection string, chế độ Session pooler) */
+  databaseUrl: process.env.DATABASE_URL?.trim() || undefined,
 };
