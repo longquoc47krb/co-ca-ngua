@@ -6,7 +6,8 @@ import type { MatchState, Piece, Seat } from './types';
 
 export const skillOf = (state: MatchState, seat: Seat): SkillDef | null => {
   const id = state.characters?.[seat];
-  return id ? SKILLS[CHARACTERS[id].skill] : null;
+  const over = state.skillOverrides?.[seat];
+  return id ? SKILLS[over ?? CHARACTERS[id].skill] : null;
 };
 
 export const isShielded = (state: Pick<MatchState, 'effects'>, pieceId: number): boolean =>
@@ -110,6 +111,10 @@ function usable(state: MatchState, def: AbilityDef, probe: Probe): Usable | unde
   if (def.activation.mainTurnOnly && !state.turn.main) return undefined;
   let candidates: Piece[] | null = null;
   if (def.target === 'delta' && effect.op === 'adjust_die') {
+    if (def.activation.phase === 'pre_roll') {
+      // chọn ±1 trước khi tung; chỉ có ích khi có quân đang trên đường chạy
+      return state.pieces.some((p) => p.seat === seat && p.prog >= 0 && p.prog < L) ? { targets: [-effect.max, effect.max] } : undefined;
+    }
     const base = dice ?? [];
     const two = base.length === 2;
     const targets2: Record<number, number[]> = {};

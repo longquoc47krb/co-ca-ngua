@@ -19,7 +19,7 @@ function setup(c: string, progs: Record<number, number>, dice?: number): MatchSt
 
 describe('V2: bảng thông số', () => {
   it('hồi chiêu đúng bảng, không còn phí năng lượng', () => {
-    const cd: Record<string, number> = { c01: 3, c02: 4, c03: 4, c04: 5, c05: 3, c06: 5, c07: 4, c08: 4 };
+    const cd: Record<string, number> = { c01: 5, c02: 4, c03: 4, c04: 5, c05: 3, c06: 5, c07: 4, c08: 4 };
     for (const [id, n] of Object.entries(cd)) {
       expect(SKILLS[CHARACTERS[id].skill].activation.cooldownTurns, id).toBe(n);
       expect(SKILLS[CHARACTERS[id].skill].activation.energyCost, id).toBe(0);
@@ -107,7 +107,7 @@ describe('V2: Mộc — Bẫy Rễ', () => {
     const s = setup('c05', { 0: 10 });
     expect(skillOption(s)!.targets2).toEqual({ 0: [0, 1, 2, 3] });
     const r = apply(s, { type: 'use_skill', target: 0, target2: 2 });
-    expect(r.state.traps).toEqual([{ tile: (7 + 8) % 48, owner: 0, back: 4, expires: 3 }]);
+    expect(r.state.traps).toEqual([{ tile: (7 + 8) % 48, owner: 0, back: 4, expires: 4 }]);
     // đã có một bẫy thì không đặt tiếp
     const again = { ...r.state, cooldowns: { ...r.state.cooldowns, 0: 0 }, turn: { ...r.state.turn, skillUsed: false } };
     expect(skillOption(again)).toBeNull();
@@ -116,10 +116,10 @@ describe('V2: Mộc — Bẫy Rễ', () => {
     const s = setup('c05', { 0: 2 });
     expect(skillOption(s)!.targets2).toEqual({ 0: [0, 1] }); // ô thứ ba lùi là ô xuất quân
   });
-  it('bẫy hết hạn sau 3 vòng', () => {
+  it('bẫy hết hạn sau 4 vòng', () => {
     let s = setup('c05', { 0: 10 });
     s = apply(s, { type: 'use_skill', target: 0, target2: 0 }).state;
-    expect(s.traps[0].expires).toBe(s.round + 2);
+    expect(s.traps[0].expires).toBe(s.round + 3);
     s.round = s.traps[0].expires; // vòng cuối còn hiệu lực
     s.turn.seat = 1; setRoll(s, 1, 3); // ghế 1 không có quân ra: bỏ lượt, sang vòng mới
     const r = apply(s, { type: 'pass' });
@@ -201,5 +201,19 @@ describe('Bùa theo V2', () => {
     const push = ITEMS['item.phu_hat_lui'].effects[0] as any;
     expect(trap.lifetimeRounds).toBe(3);
     expect(push.range).toBe((SKILLS['skill.hat_lui'].effects[0] as any).range);
+  });
+});
+
+describe('V3: Lôi Kích (thử nghiệm) và Hỏa tầm 8', () => {
+  it('Lôi Kích: tầm 8, hất lùi 3, hồi chiêu 4; chỉ bật qua skillOverrides', () => {
+    const k = SKILLS['skill.loi_kich'];
+    expect(k.activation.cooldownTurns).toBe(4);
+    expect(k.effects[0]).toMatchObject({ op: 'move_by', steps: -3, range: 8 });
+    const s = createMatch({ seats: [0, 1], config: RULE_PRESETS['chuan-viet'], seed: 1, characters: { 0: 'c04', 1: 'c01' }, skillOverrides: { 0: 'skill.loi_kich' } });
+    expect(s.skillOverrides?.[0]).toBe('skill.loi_kich');
+    expect(createMatch({ seats: [0, 1], config: RULE_PRESETS['chuan-viet'], seed: 1, characters: { 0: 'c04', 1: 'c01' } }).skillOverrides).toEqual({});
+  });
+  it('Hỏa hoán vị tầm 8', () => {
+    expect((SKILLS['skill.ao_lua'].effects[0] as any).range).toBe(8);
   });
 });

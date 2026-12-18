@@ -681,27 +681,49 @@ export class Board3D {
     this.itemTiles = list;
     this.drawBoxes();
   }
-  /** Ô chuồng cao nhất còn trống của người đang tới lượt: viền vàng phát sáng nhẹ và nhãn "+1 TURN". */
+  /** Ô chuồng cao nhất còn trống của người đang tới lượt: vòng sáng vàng nằm trên ô và huy hiệu "+1 LƯỢT" nổi phía trên. */
   setHomeTarget(target: { seat: Seat; step: number } | null) {
-    if (this.homeTarget) { this.homeTarget.removeFromParent(); this.homeTarget.traverse((o) => { const m = (o as THREE.Sprite).material as THREE.SpriteMaterial | undefined; m?.map?.dispose(); m?.dispose(); }); this.homeTarget = null; }
+    if (this.homeTarget) {
+      this.homeTarget.removeFromParent();
+      this.homeTarget.traverse((o) => {
+        const m = (o as THREE.Mesh | THREE.Sprite).material as (THREE.Material & { map?: THREE.Texture | null }) | undefined;
+        m?.map?.dispose(); m?.dispose(); (o as THREE.Mesh).geometry?.dispose();
+      });
+      this.homeTarget = null;
+    }
     const g = target && this.map.players[target.seat].homePos[target.step - 1];
     if (!target || !g) return;
     const group = new THREE.Group();
-    const ring = document.createElement('canvas'); ring.width = ring.height = 128;
-    const c = ring.getContext('2d')!;
-    const grad = c.createRadialGradient(64, 64, 34, 64, 64, 62);
-    grad.addColorStop(0, 'rgba(255,212,94,0)'); grad.addColorStop(0.55, 'rgba(255,212,94,0.9)'); grad.addColorStop(1, 'rgba(255,212,94,0)');
-    c.fillStyle = grad; c.fillRect(0, 0, 128, 128);
-    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(ring), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
-    glow.name = 'glow'; glow.scale.setScalar(1.5); glow.position.y = 0.12; glow.renderOrder = 5;
-    const tag = document.createElement('canvas'); tag.width = 192; tag.height = 64;
-    const t = tag.getContext('2d')!;
-    t.font = '800 34px system-ui, sans-serif'; t.textAlign = 'center'; t.textBaseline = 'middle';
-    t.lineWidth = 8; t.strokeStyle = 'rgba(40,25,0,0.9)'; t.strokeText('+1 TURN', 96, 34);
-    t.fillStyle = '#ffe28a'; t.fillText('+1 TURN', 96, 34);
-    const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(tag), transparent: true, depthTest: false }));
-    label.name = 'label'; label.scale.set(1.5, 0.5, 1); label.position.y = 0.95; label.renderOrder = 6;
-    group.add(glow, label);
+    // vòng sáng nằm phẳng trên ô, nhịp thở nhẹ
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.34, 0.52, 48),
+      new THREE.MeshBasicMaterial({ color: 0xffd45e, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }),
+    );
+    ring.name = 'ring'; ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04; ring.renderOrder = 4;
+    const halo = new THREE.Mesh(
+      new THREE.CircleGeometry(0.62, 48),
+      new THREE.MeshBasicMaterial({ color: 0xffc23a, transparent: true, opacity: 0.28, depthWrite: false, blending: THREE.AdditiveBlending }),
+    );
+    halo.name = 'halo'; halo.rotation.x = -Math.PI / 2; halo.position.y = 0.03; halo.renderOrder = 3;
+    // huy hiệu vàng bo tròn có mũi nhọn chỉ xuống ô
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 176;
+    const c = cv.getContext('2d')!;
+    const x = 12, y = 10, w = 232, h = 118, r = 40;
+    c.beginPath();
+    c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+    c.moveTo(108, y + h - 2); c.lineTo(128, 168); c.lineTo(148, y + h - 2);
+    const grad = c.createLinearGradient(0, y, 0, y + h);
+    grad.addColorStop(0, '#fff0b0'); grad.addColorStop(0.5, '#ffd45e'); grad.addColorStop(1, '#f0a400');
+    c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 10; c.shadowOffsetY = 4;
+    c.fillStyle = grad; c.fill();
+    c.shadowColor = 'transparent'; c.lineWidth = 6; c.strokeStyle = '#7a4a00'; c.stroke();
+    c.fillStyle = '#4a2c00'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '900 64px system-ui, "Segoe UI", sans-serif'; c.fillText('+1', 88, 66);
+    c.font = '800 34px system-ui, "Segoe UI", sans-serif'; c.fillText('LƯỢT', 178, 68);
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+    const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+    label.name = 'label'; label.scale.set(1.25, 0.86, 1); label.position.y = 1.15; label.renderOrder = 6;
+    group.add(halo, ring, label);
     group.position.copy(this.worldOf(g, TILE_Y + 0.1));
     this.world.add(group);
     this.homeTarget = group;
@@ -1077,9 +1099,12 @@ export class Board3D {
     }
     for (const crate of this.crates) crate.rotation.y = this.time;
     if (this.homeTarget) {
-      const k = 1 + 0.12 * Math.sin(this.time * 3.2);
-      this.homeTarget.getObjectByName('glow')?.scale.setScalar(1.5 * k);
-      const l = this.homeTarget.getObjectByName('label'); if (l) l.position.y = 0.95 + 0.06 * Math.sin(this.time * 3.2);
+      const k = Math.sin(this.time * 3.2);
+      const ring = this.homeTarget.getObjectByName('ring') as THREE.Mesh | undefined;
+      if (ring) { ring.scale.setScalar(1 + 0.1 * k); (ring.material as THREE.MeshBasicMaterial).opacity = 0.75 + 0.2 * k; }
+      const halo = this.homeTarget.getObjectByName('halo');
+      if (halo) halo.scale.setScalar(1 + 0.15 * k);
+      const l = this.homeTarget.getObjectByName('label'); if (l) l.position.y = 1.15 + 0.07 * k;
     }
     // quân xoay về hướng đi, quân hợp lệ nhấp nhô
     for (const pv of this.pieces.values()) {

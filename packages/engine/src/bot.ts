@@ -11,6 +11,21 @@ export type MoveAction = Extract<Action, { type: 'move' }>;
 const sum = (values: number[]) => values.reduce((a, c) => a + c, 0);
 
 /** Số quân đối thủ đứng sau trong tầm một lần tung (ước lượng nhanh, bỏ qua luật chặn). */
+/** Số quân của `seat` đang nằm trong tầm đá của quân đối thủ `target` ở lượt tới (quân không có khiên). */
+function dangerFrom(state: MatchState, seat: Seat, target: { seat: Seat; prog: number }): number {
+  const map = getMap(state.mapId);
+  const L = map.loopLength;
+  if (target.prog < 0 || target.prog >= L) return 0;
+  const idx = tileIndex(map, target.seat, target.prog);
+  let n = 0;
+  for (const p of state.pieces) {
+    if (p.seat !== seat || p.prog < 0 || p.prog >= L || isShielded(state, p.id)) continue;
+    const dist = (tileIndex(map, seat, p.prog) - idx + L) % L;
+    if (dist >= 1 && dist <= 6 * state.config.dice) n += 1;
+  }
+  return n;
+}
+
 function opponentThreats(state: MatchState, seat: Seat, prog: number): number {
   const map = getMap(state.mapId);
   const L = map.loopLength;
@@ -61,7 +76,7 @@ export function chooseMove(state: MatchState, level: BotLevel, rng: Rng): MoveAc
 
 /** Trọng số của bot Vừa/Khó, chỉnh bằng `pnpm sim`. */
 const MEDIUM_NOISE = 0.1;
-const W = { home: 100, capture: 40, victim: 1, spawn: 40, lead: 0.3, step: 0.5, risk: 2, keep: 10, box: 15, deny: 24, homeBonus: 35 };
+const W = { home: 100, capture: 40, victim: 1, spawn: 40, lead: 0.3, step: 0.5, risk: 2, keep: 10, box: 15, deny: 24, homeBonus: 35, danger: 10 };
 
 /** Mọi kết quả tung có thể, kèm xác suất. */
 function rolls(count: 1 | 2): { dice: number[]; p: number }[] {
@@ -175,6 +190,10 @@ function judge(state: MatchState, level: BotLevel, def: AbilityDef, choices: Cho
     const gain = bestScore(state, seat, lossOf) - Math.max(...state.turn.legal.map((id) => state.pieces[id].prog * W.lead)) - sum(dice) * W.step;
     return sum(dice) <= 3 * dice.length && gain < min ? make({}) : null;
   }
+  if (effect.op === 'adjust_die' && state.turn.phase === 'ROLL') {
+    // chọn trước khi tung nên không biết kết quả: +1 để tiến nhanh hơn (đơn giản, chưa tính rủi ro)
+    return choices.some((c) => c.target === 1) ? make({ target: 1 }) : null;
+  }
   if (effect.op === 'adjust_die') {
     // thử từng cách chỉnh, chọn cách cho nước đi tốt nhất
     const now = state.turn.moves.length ? bestScore(state, seat, lossOf) : -min;
@@ -214,7 +233,9 @@ function judge(state: MatchState, level: BotLevel, def: AbilityDef, choices: Cho
         value = 8;
       } else if (effect.op === 'sleep') {
         // điểm hữu dụng: tự cứu quân + kìm hãm quân đang dẫn đầu của đối thủ (tỉ lệ theo quãng đường đã đi)
-        value = saved() + state.pieces[target].prog / 4 + W.deny * Math.max(0, state.pieces[target].prog) / getMap(state.mapId).loopLength;
+        // chọn mục tiêu theo tiến độ (quân đang dẫn đầu) và mức nguy hiểm (số quân mình nằm trong tầm đá của nó); quân chưa ra hay đã vào chuồng thì vô ích
+        const t = state.pieces[target];
+        value = t.prog < 0 || t.prog >= getMap(state.mapId).loopLength ? -Infinity : saved() + t.prog / 4 + W.deny * t.prog / getMap(state.mapId).loopLength + W.danger * dangerFrom(state, seat, t);
       } else if (effect.op === 'move_by') {
         const piece = state.pieces[target];
         value = piece.prog - after.pieces[target].prog + piece.prog / 2 + saved();

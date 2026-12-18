@@ -89,6 +89,8 @@ export interface MatchState {
     itemUsed: boolean;
     /** xúc xắc đã được kỹ năng chỉnh ±1 */
     adjusted: boolean;
+    /** ±1 đã chọn trước khi tung, áp dụng cho lần tung kế tiếp (Phong) */
+    pendingDelta?: number;
     /** lượt chính (false = lượt tung thưởng) */
     main: boolean;
     /** nhóm hiệu ứng đã dùng trong lượt chính này (kỹ năng + vật phẩm không cộng dồn cùng nhóm) */
@@ -111,6 +113,8 @@ export interface MatchState {
   /** RNG riêng cho hộp và vật phẩm — bí mật như `rng` */
   loot: RngState;
   characters: Partial<Record<Seat, string>>;
+  /** kỹ năng thử nghiệm thay thế theo ghế (rỗng khi chơi thường) */
+  skillOverrides?: Partial<Record<Seat, string>>;
   /** số lượt của chính mình còn phải chờ trước khi dùng lại kỹ năng */
   cooldowns: Record<number, number>;
   /** quân vừa bị đóng băng ở lần dùng kỹ năng trước của từng ghế (chống khóa lặp một quân) */
@@ -179,6 +183,8 @@ export type GameEvent =
   | { type: 'status_blocked'; pieceId: number; status: string; reason: 'immune' | 'dr' | 'cap' }
   | { type: 'hidden' } // thay cho sự kiện người xem không được biết, để số thứ tự vẫn liền
   | { type: 'extra_turn'; seat: Seat }
+  /** ±1 trước khi tung không có nước đi hợp lệ nên dùng kết quả gốc */
+  | { type: 'adjust_failed'; seat: Seat }
   /** lên bậc chuồng cao nhất còn trống: thưởng thêm lượt */
   | { type: 'home_bonus'; seat: Seat; pieceId: number; step: number }
   | { type: 'triple_extra'; seat: Seat }

@@ -1,4 +1,4 @@
-import { BALANCE, CHARACTERS, DEFAULT_MAP_ID, ENERGY, ITEM_CONFIG, type AbilityDef } from '@ccn/content';
+import { BALANCE, CHARACTERS, DEFAULT_MAP_ID, ENERGY, ITEM_CONFIG, SKILLS, type AbilityDef } from '@ccn/content';
 import { claimTile, draftChoices, draftPickAllowed, emptyPity, endPersonalTurn, initialItemTiles, maybePityDraft, noteCaptured, resolveDraft, respawnTiles } from './items';
 import { getMap, tileIndex } from './map';
 import { deriveState, randomInt, rollDie, seedState } from './rng';
@@ -16,6 +16,8 @@ export interface CreateMatchOptions {
   seed: number | string; // xem seedState()
   characters?: Partial<Record<Seat, string>>;
   items?: boolean;
+  /** phương án thử nghiệm: ghế → mã kỹ năng thay cho kỹ năng của nhân vật (chỉ dùng để mô phỏng/thử, không hiện ở giao diện) */
+  skillOverrides?: Partial<Record<Seat, string>>;
 }
 
 export function createMatch(opts: CreateMatchOptions): MatchState {
@@ -39,6 +41,10 @@ export function createMatch(opts: CreateMatchOptions): MatchState {
       const id = opts.characters?.[seat];
       if (id && !CHARACTERS[id]) throw new Error(`Không có nhân vật ${id}`);
       return id ? [[seat, id]] : [];
+    })),
+    skillOverrides: Object.fromEntries(Object.entries(opts.skillOverrides ?? {}).map(([seat, id]) => {
+      if (!SKILLS[id as string]) throw new Error(`Không có kỹ năng ${id}`);
+      return [seat, id];
     })),
     // hồi chiêu ban đầu; ghế đi đầu coi như đã qua đầu lượt đầu tiên nên giảm 1 như các ghế khác
     cooldowns: Object.fromEntries(SEATS.map((seat) => [seat, Math.max(0, BALANCE.skills.initialCooldown - (seat === startSeat ? 1 : 0))])),
@@ -128,6 +134,8 @@ export function targetFor(state: MatchState, piece: Piece, roll: Roll, die?: num
       if (t > last) return null;
     }
   }
+  // xúc xắc đã chỉnh chỉ dùng cho quân trên đường chạy: không lên chuồng, không đi trong chuồng
+  if (roll.adjusted && p >= 0 && t >= L) return null;
   // chuồng chỉ tính tổng hai viên
   if (cfg.homeBySum && roll.natural.length === 2 && t > GATE && (die !== undefined || roll.dice.length !== 2)) return null;
 
@@ -391,6 +399,29 @@ function setDice(s: MatchState, seat: Seat, dice: number[]) {
   s.turn = { ...s.turn, phase: 'MOVE', dice, moves, legal: piecesOf(moves) };
 }
 
+/**
+ * ±1 chọn trước khi tung: chỉ chỉnh xúc xắc trong 1–6 và chỉ cho quân đang trên đường chạy (không ra quân, không lên chuồng;
+ * quyền ra quân và lượt thưởng vẫn theo mặt gốc). Không có nước đi hợp lệ thì dùng kết quả gốc.
+ */
+function applyPendingDelta(s: MatchState, seat: Seat, values: number[], delta: number, events: GameEvent[]) {
+  let to = values;
+  for (const i of values.length === 2 ? [0, 1] : [0]) {
+    const v = Math.min(6, Math.max(1, values[i] + delta));
+    if (v !== values[i]) { to = values.map((d, k) => (k === i ? v : d)); break; }
+  }
+  if (to === values) { setDice(s, seat, values); return; }
+  s.turn.adjusted = true;
+  const trial = movesFor(s, seat, { dice: to, natural: values, adjusted: true });
+  if (trial.length) {
+    setDice(s, seat, to);
+    events.push({ type: 'die_changed', seat, from: values, to });
+  } else {
+    s.turn.adjusted = false;
+    setDice(s, seat, values);
+    events.push({ type: 'adjust_failed', seat });
+  }
+}
+
 /** Xử lý sau khi biết mặt xúc xắc (tung lần đầu hoặc tung lại). */
 function resolveRoll(s: MatchState, seat: Seat, values: number[], events: GameEvent[]) {
   const chain = isExtra(s.config, values) ? s.turn.priorChain + 1 : 0;
@@ -401,8 +432,9 @@ function resolveRoll(s: MatchState, seat: Seat, values: number[], events: GameEv
     advanceTurn(s, events);
     return;
   }
-  s.turn = { ...s.turn, natural: values, chain, reverse: false, adjusted: false, bonus: false };
-  setDice(s, seat, values);
+  const delta = s.turn.pendingDelta;
+  s.turn = { ...s.turn, natural: values, chain, reverse: false, adjusted: false, bonus: false, pendingDelta: undefined };
+  if (delta) applyPendingDelta(s, seat, values, delta, events); else setDice(s, seat, values);
   // không có nước đi nhưng còn kỹ năng cứu được thì để người chơi quyết định
   if (s.turn.moves.length === 0 && !skillOption(s) && !itemOptions(s).length) {
     events.push({ type: 'no_moves', seat, values });
@@ -508,6 +540,8 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
       const to = from.map((d) => d + effect.amount);
       setDice(s, seat, to);
       events.push({ type: 'die_changed', seat, from, to });
+    } else if (effect.op === 'adjust_die' && s.turn.phase === 'ROLL') {
+      s.turn.pendingDelta = target!; // chọn trước khi tung, không đổi được sau khi biết kết quả
     } else if (effect.op === 'adjust_die') {
       // target = +1/-1, target2 = viên nào (2 xúc xắc); `natural` giữ nguyên nên quyền ra quân và thưởng không đổi
       const from = s.turn.dice as number[];

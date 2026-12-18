@@ -54,33 +54,54 @@ describe('khiên', () => {
 });
 
 describe('xúc xắc', () => {
-  it('Phong: chọn +1 hoặc -1, kết quả trong 1–6, không thêm lượt', () => {
-    const s = setup({ 0: 'c01' }, { 0: 10 }, 3);
+  /** Ghế 0 (Phong) ở đầu lượt, chưa tung; ép mặt xúc xắc kế tiếp bằng cách dò RNG. */
+  function withNext(face: number, progs: Record<number, number>): MatchState {
+    for (let k = 0; k < 400; k++) {
+      const s = setup({ 0: 'c01' }, progs);
+      s.rng = { ...s.rng, counter: k };
+      const r = apply(JSON.parse(JSON.stringify(s)), { type: 'roll' });
+      const v = (r.events.find((e) => e.type === 'rolled') as any).values[0];
+      if (v === face) return s;
+    }
+    throw new Error('không tìm được mặt ' + face);
+  }
+
+  it('Phong V3: chọn ±1 trước khi tung, áp dụng cho lần tung kế tiếp, không đổi được sau đó', () => {
+    const s = withNext(3, { 0: 10 });
     expect(skillOption(s)!.targets).toEqual([-1, 1]);
-    const up = apply(s, { type: 'use_skill', target: 1 }).state;
-    expect(up.turn).toMatchObject({ dice: [4], natural: [3] });
-    const moved = apply(up, { type: 'move', pieceId: 0 });
+    const used = apply(s, { type: 'use_skill', target: 1 });
+    expect(used.state.turn.pendingDelta).toBe(1);
+    expect(used.state.turn.phase).toBe('ROLL');
+    const rolled = apply(used.state, { type: 'roll' });
+    expect(rolled.state.turn).toMatchObject({ dice: [4], natural: [3], adjusted: true });
+    expect(types(rolled.events)).toContain('die_changed');
+    // sau khi biết kết quả không còn dùng được kỹ năng
+    expect(skillOption(rolled.state)).toBeNull();
+    const moved = apply(rolled.state, { type: 'move', pieceId: 0 });
     expect(moved.state.pieces[0].prog).toBe(14);
     expect(types(moved.events)).not.toContain('extra_turn');
-    // mặt 6: không cộng thêm được, mặt 1: không trừ được
-    expect(skillOption(setup({ 0: 'c01' }, { 0: 10 }, 6))!.targets).toEqual([-1]);
-    expect(skillOption(setup({ 0: 'c01' }, { 0: 10 }, 1))!.targets).toEqual([1]);
   });
 
-  it('Phong: chỉnh xúc xắc không tạo quyền ra quân hay thưởng', () => {
-    // chuồng đầy, mặt 5: +1 thành 6 cũng không ra quân được (quyền ra quân theo mặt gốc)
-    const s = setup({ 0: 'c01' }, {}, 5);
-    expect(s.turn.legal).toEqual([]);
-    expect(skillOption(s)).toBeNull();
-    // mặt gốc 1 (được ra quân): chỉnh thành 2 vẫn ra quân được
-    const one = setup({ 0: 'c01' }, {}, 1);
-    const r = apply(one, { type: 'use_skill', target: 1 }).state;
-    expect(r.turn).toMatchObject({ dice: [2], natural: [1] });
-    expect(r.turn.legal).toHaveLength(4);
-    // mặt gốc 6 trừ còn 5: vẫn được thưởng theo mặt gốc 6, nhưng không phải vì mặt 5
-    const six = setup({ 0: 'c01' }, { 0: 10 }, 6);
-    const down = apply(six, { type: 'use_skill', target: -1 }).state;
-    expect(apply(down, { type: 'move', pieceId: 0 }).state.turn.chain).toBeGreaterThanOrEqual(0);
+  it('Phong V3: giới hạn 1–6 và không có quân trên đường chạy thì không dùng được', () => {
+    const six = withNext(6, { 0: 10 });
+    const r = apply(apply(six, { type: 'use_skill', target: 1 }).state, { type: 'roll' });
+    expect(r.state.turn.dice).toEqual([6]); // 6 + 1 vẫn là 6
+    expect(skillOption(setup({ 0: 'c01' }, {}))).toBeNull(); // cả 4 quân trong chuồng xuất quân
+  });
+
+  it('Phong V3: không dùng điểm đã chỉnh để ra quân, lên chuồng hay tạo lượt thưởng', () => {
+    // mặt gốc 5, +1 = 6: không ra quân được (quyền ra quân theo mặt gốc); chỉ quân 0 trên đường chạy đi được
+    const s = withNext(5, { 0: 10 });
+    const r = apply(apply(s, { type: 'use_skill', target: 1 }).state, { type: 'roll' });
+    expect(r.state.turn.dice).toEqual([6]);
+    expect(r.state.turn.legal).toEqual([0]);
+    expect(r.state.turn.chain).toBe(0); // thưởng theo mặt gốc, không theo mặt 6 đã chỉnh
+    // quân sát chuồng: +1 sẽ đẩy vào chuồng nên không hợp lệ → dùng kết quả gốc
+    const home = withNext(3, { 0: 44 });
+    const h = apply(apply(home, { type: 'use_skill', target: 1 }).state, { type: 'roll' });
+    expect(h.state.turn.dice).toEqual([3]);
+    expect(h.state.turn.adjusted).toBe(false);
+    expect(types(h.events)).toContain('adjust_failed');
   });
 
   it('không có nước đi: còn kỹ năng thì chờ, bỏ lượt bằng pass', () => {

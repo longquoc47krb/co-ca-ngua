@@ -2,10 +2,10 @@
   "skill.thuc_ngua": {
     "id": "skill.thuc_ngua",
     "name": "Thêm Một Điểm",
-    "description": "Sau khi tung: cộng hoặc trừ 1 vào một viên xúc xắc (kết quả vẫn trong 1–6). Quyền ra quân và lượt thưởng vẫn tính theo mặt gốc.",
+    "description": "Trước khi tung: chọn +1 hoặc −1 cho lần tung kế tiếp (kết quả vẫn trong 1–6, không đổi được sau khi biết kết quả). Chỉ dùng cho quân đang trên đường chạy: không ra quân, không lên chuồng; ra quân và lượt thưởng vẫn tính theo mặt gốc. Không có nước đi hợp lệ thì dùng kết quả gốc.",
     "activation": {
-      "phase": "post_roll",
-      "cooldownTurns": 3,
+      "phase": "pre_roll",
+      "cooldownTurns": 5,
       "energyCost": 0
     },
     "target": "delta",
@@ -103,7 +103,7 @@
   "skill.re_cuon": {
     "id": "skill.re_cuon",
     "name": "Bẫy Rễ",
-    "description": "Trước khi tung: giấu bẫy tại ô một quân của bạn hoặc 1–3 ô phía sau nó. Đối thủ dừng đúng ô đó bị lùi 4 ô. Bẫy tồn tại 3 vòng, mỗi người chỉ có 1 bẫy.",
+    "description": "Trước khi tung: giấu bẫy tại ô một quân của bạn hoặc 1–3 ô phía sau nó. Đối thủ dừng đúng ô đó bị lùi 4 ô. Bẫy tồn tại 4 vòng, mỗi người chỉ có 1 bẫy.",
     "activation": {
       "phase": "pre_roll",
       "cooldownTurns": 3,
@@ -114,7 +114,7 @@
       {
         "op": "place_trap",
         "back": 4,
-        "lifetimeRounds": 3,
+        "lifetimeRounds": 4,
         "behind": 3,
         "maxActive": 1
       }
@@ -182,7 +182,7 @@
   "skill.ao_lua": {
     "id": "skill.ao_lua",
     "name": "Đổi Chỗ",
-    "description": "Trước khi tung: đổi chỗ một quân của bạn với một quân đối thủ ở phía trước, cách tối đa 6 ô. Không đá quân, nhặt vật phẩm hay dính bẫy khi đổi.",
+    "description": "Trước khi tung: đổi chỗ một quân của bạn với một quân đối thủ ở phía trước, cách tối đa 8 ô. Không đá quân, nhặt vật phẩm hay dính bẫy khi đổi.",
     "activation": {
       "phase": "pre_roll",
       "cooldownTurns": 4,
@@ -192,7 +192,7 @@
     "effects": [
       {
         "op": "swap",
-        "range": 6
+        "range": 8
       }
     ],
     "ai": {
@@ -201,6 +201,32 @@
     "presentation": {
       "fx": "fire",
       "icon": "mirage",
+      "fallback": ""
+    }
+  },
+  "skill.loi_kich": {
+    "id": "skill.loi_kich",
+    "name": "Lôi Kích",
+    "description": "(Thử nghiệm V3) Trước khi tung: một quân đối thủ cách quân của bạn tối đa 8 ô bị hất lùi 3 ô. Không đá quân hay nhặt vật phẩm khi bị hất.",
+    "activation": {
+      "phase": "pre_roll",
+      "cooldownTurns": 4,
+      "energyCost": 0
+    },
+    "target": "enemy_piece",
+    "effects": [
+      {
+        "op": "move_by",
+        "steps": -3,
+        "range": 8
+      }
+    ],
+    "ai": {
+      "min": 12
+    },
+    "presentation": {
+      "fx": "lightning",
+      "icon": "push",
       "fallback": ""
     }
   }
