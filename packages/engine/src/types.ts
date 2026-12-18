@@ -3,11 +3,40 @@ import type { RngState } from './rng';
 
 import type { RuleConfig, Seat } from '@ccn/content';
 
-export type { CharacterDef, ItemDef, ItemRules, MapDef, PlayerMapDef, RuleConfig, RulePreset, Seat, SkillDef, SkillOp, TileDef, TileType } from '@ccn/content';
-export { CHARACTERS, ITEMS, ITEM_RULES, RULE_PRESETS, SKILLS } from '@ccn/content';
+export type { CharacterDef, ItemDef, MapDef, PlayerMapDef, RuleConfig, RulePreset, Seat, SkillDef, SkillOp, TileDef, TileType } from '@ccn/content';
+export { CHARACTERS, ENERGY, STATUSES, STATUS_RULES, ITEMS, ITEM_CONFIG, RULE_PRESETS, SKILLS } from '@ccn/content';
 
 /** Hiệu ứng đang tồn tại. `turns`: số lần tới lượt chủ quân trước khi hết. */
-export interface Effect { kind: 'shield' | 'sleep'; pieceId: number; turns: number }
+export interface Effect { kind: string; pieceId: number; turns: number; /** mức độ, với trạng thái xếp chồng kiểu `add` */ amount?: number }
+
+/** Ô vật phẩm cố định. AVAILABLE: nhặt được; CLAIMED: đã có người nhận, đang chọn; RESPAWNING: chờ hồi (tới `readyRound`); DISABLED: tắt. */
+export type ItemTileStatus = 'AVAILABLE' | 'CLAIMED' | 'RESPAWNING' | 'DISABLED';
+export interface ItemTile { tile: number; status: ItemTileStatus; readyRound?: number }
+
+/** Lựa chọn 1 trong N sau khi nhặt (hoặc từ hỗ trợ Pity). Chỉ chủ lượt thấy `choices`. */
+export interface Draft {
+  id: string; // mã giao dịch: tạo một lần, chọn một lần
+  seat: Seat;
+  source: 'pickup' | 'pity';
+  tile: number | null;
+  choices: string[];
+  /** tự chọn khi hết giờ: lựa chọn đầu tiên (nếu túi đầy thì bỏ qua, giữ nguyên túi) */
+  autoPick: string | null;
+  seconds: number;
+  /** viên xúc xắc vừa đi khi nhặt, để tiếp tục lượt sau khi chọn xong */
+  resume: { die?: number } | null;
+}
+
+/** Bộ đếm hỗ trợ của từng ghế (Pity). Chỉ tính lượt cá nhân hoàn chỉnh. */
+export interface PityState {
+  turnsWithoutItem: number;
+  capturedStreak: number;
+  turnsWithoutSpawn: number;
+  points: number;
+  lastCompensationRound: number;
+  /** có bị đá kể từ cuối lượt trước không */
+  capturedSince: boolean;
+}
 
 /** Bẫy ẩn trên đường vòng: chỉ chủ bẫy được biết. */
 export interface Trap { tile: number; owner: Seat; back: number }
@@ -56,21 +85,31 @@ export interface MatchState {
     reverse: boolean;
     skillUsed: boolean;
     itemUsed: boolean;
+    /** số vật phẩm đã nhận trong lượt cá nhân này (giữ qua các lượt thêm) */
+    pickups: number;
   };
   /** trận có vật phẩm */
   itemsOn: boolean;
   inventory: Record<number, string[]>;
-  /** chỉ số ô đường vòng đang có hộp vật phẩm */
-  boxes: number[];
-  /** `turnCount` lúc mỗi hộp đã nhặt được sinh lại */
-  boxDue: number[];
+  /** các ô vật phẩm cố định đối xứng và trạng thái của chúng */
+  itemTiles: ItemTile[];
+  /** lựa chọn đang chờ; trận dừng ở đây cho tới khi chọn xong hoặc hết giờ */
+  draft: Draft | null;
+  draftSeq: number;
+  pity: Record<number, PityState>;
+  /** tiến độ (0–100) cuối các lượt cá nhân gần nhất, để chống khai thác tụt hạng */
+  progressHistory: Record<number, number[]>;
   traps: Trap[];
   /** RNG riêng cho hộp và vật phẩm — bí mật như `rng` */
   loot: RngState;
   characters: Partial<Record<Seat, string>>;
   /** số lượt của chính mình còn phải chờ trước khi dùng lại kỹ năng */
   cooldowns: Record<number, number>;
+  /** năng lượng của từng ghế (công khai) */
+  energy: Record<number, number>;
   effects: Effect[];
+  /** giảm dần khống chế cứng: tới `until` (turnCount) ghế này miễn nhiễm khống chế cứng khác */
+  ccDr: Record<number, { until: number }>;
   round: number;
   turnCount: number;
   moveCount: number;
@@ -90,6 +129,8 @@ export type Action =
   | { type: 'move'; pieceId: number; die?: number }
   | { type: 'use_skill'; target?: number; target2?: number }
   | { type: 'use_item'; slot: number; target?: number; target2?: number }
+  | { type: 'draft_pick'; draftId: string; itemId: string | null; replaceSlot?: number } // itemId null = bỏ qua (chỉ khi túi đầy)
+  | { type: 'draft_timeout'; draftId: string }
   | { type: 'pass' } // không còn quân đi được và không muốn dùng kỹ năng
   | { type: 'forfeit'; seat: Seat } // người rời trận
   | { type: 'timeup' }; // hết giờ trận (chế độ có giới hạn thời gian)
@@ -110,9 +151,21 @@ export type GameEvent =
   | { type: 'swapped'; seat: Seat; pieceId: number; from: number; to: number; otherId: number; otherFrom: number; otherTo: number }
   | { type: 'slept'; seat: Seat; pieceId: number }
   | { type: 'woke'; pieceId: number }
-  | { type: 'box_spawned'; tile: number }
+  | { type: 'item_tile_spawned'; tile: number }
+  | { type: 'item_tile_claimed'; seat: Seat; tile: number }
+  | { type: 'item_tile_respawning'; tile: number; readyRound: number }
+  | { type: 'item_draft_created'; seat: Seat; draftId: string; source: 'pickup' | 'pity'; choices: string[] }
+  | { type: 'item_draft_selected'; seat: Seat; draftId: string; itemId: string | null; replaced?: string | null }
+  | { type: 'item_draft_timeout'; seat: Seat; draftId: string }
+  | { type: 'item_replaced'; seat: Seat; slot: number; oldItemId: string | null; newItemId: string | null }
+  | { type: 'item_discarded'; seat: Seat; itemId: string | null }
+  | { type: 'pity_reward'; seat: Seat; kind: 'draft' | 'bonus' | 'defense' | 'mobility' }
   | { type: 'trap_placed'; seat: Seat; tile: number }
   | { type: 'trap_triggered'; seat: Seat; owner: Seat; pieceId: number; from: number; to: number; path: number[] }
+  | { type: 'energy'; seat: Seat; amount: number; total: number; reason: 'turn' | 'spawn' | 'capture' | 'goal' | 'skill' | 'item' }
+  | { type: 'status_applied'; seat: Seat; pieceId: number; status: string; turns: number; amount?: number }
+  | { type: 'status_ended'; pieceId: number; status: string }
+  | { type: 'status_blocked'; pieceId: number; status: string; reason: 'immune' | 'dr' | 'cap' }
   | { type: 'hidden' } // thay cho sự kiện người xem không được biết, để số thứ tự vẫn liền
   | { type: 'extra_turn'; seat: Seat }
   | { type: 'triple_extra'; seat: Seat }

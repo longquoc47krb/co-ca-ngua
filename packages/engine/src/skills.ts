@@ -1,6 +1,7 @@
 // Truy vấn kỹ năng: khiên, điều kiện dùng, mục tiêu hợp lệ. Không biết tên nhân vật hay kỹ năng cụ thể.
-import { CHARACTERS, ITEMS, SKILLS, type AbilityDef, type ItemDef, type SkillDef } from '@ccn/content';
+import { CHARACTERS, ENERGY, ITEMS, SKILLS, type AbilityDef, type ItemDef, type SkillDef } from '@ccn/content';
 import { getMap, tileIndex } from './map';
+import { blockReason, hasRemovable, hasStatus, seatHasStatus } from './status';
 import type { MatchState, Piece, Seat } from './types';
 
 export const skillOf = (state: MatchState, seat: Seat): SkillDef | null => {
@@ -96,6 +97,8 @@ function usable(state: MatchState, def: AbilityDef, probe: Probe): Usable | unde
     candidates = state.pieces.filter((p) => {
       if (p.seat !== seat || p.prog < 0 || p.prog >= L) return false;
       if (effect.op === 'shield') return !isShielded(state, p.id);
+      if (effect.op === 'status') return blockReason(state, p.id, effect.status) === null && !hasStatus(state, p.id, effect.status);
+      if (effect.op === 'cleanse') return hasRemovable(state, p.id, 'cleanse');
       if (effect.op !== 'place_trap') return true;
       const idx = tileIndex(map, seat, p.prog);
       // chỉ xét bẫy của chính mình: lựa chọn không được làm lộ bẫy người khác
@@ -105,6 +108,8 @@ function usable(state: MatchState, def: AbilityDef, probe: Probe): Usable | unde
     candidates = state.pieces.filter((p) => {
       if (p.seat === seat || state.left.includes(p.seat)) return false;
       if (effect.op === 'move_by') return pushTarget(state, p, effect.steps) !== null;
+      if (effect.op === 'status') return p.prog >= 0 && p.prog < L && blockReason(state, p.id, effect.status) === null && !hasStatus(state, p.id, effect.status);
+      if (effect.op === 'dispel') return hasRemovable(state, p.id, 'dispel');
       if (effect.op === 'sleep') return p.prog >= 0 && p.prog < L && !isAsleep(state, p.id) && !isShielded(state, p.id) && !isPaired(state, p);
       return true;
     });
@@ -112,6 +117,7 @@ function usable(state: MatchState, def: AbilityDef, probe: Probe): Usable | unde
   if (candidates) return candidates.length ? { targets: candidates.map((p) => p.id) } : undefined;
   if (effect.op === 'modify_die' && !probe.movable(effect.amount)) return undefined;
   if (effect.op === 'reverse' && !probe.reversible()) return undefined;
+  if (effect.op === 'energy_restore' && (state.energy?.[seat] ?? 0) >= ENERGY.max) return undefined;
   return { targets: null };
 }
 
@@ -120,7 +126,7 @@ export function skillOptionFor(state: MatchState, probe: Probe): SkillOption | n
   const { seat, skillUsed } = state.turn;
   if (state.status !== 'playing' || skillUsed) return null;
   const skill = skillOf(state, seat);
-  if (!skill || (state.cooldowns?.[seat] ?? 0) > 0) return null;
+  if (!skill || seatHasStatus(state, seat, 'silence') || (state.cooldowns?.[seat] ?? 0) > 0 || (state.energy?.[seat] ?? 0) < skill.activation.energyCost) return null;
   const found = usable(state, skill, probe);
   return found ? { skill, ...found } : null;
 }

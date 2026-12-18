@@ -73,6 +73,8 @@ Nếu request không làm được hoặc thiếu thông tin, Codex tạo entry 
 
 Khung và ảnh nhân vật không chứa chữ. Cả hai nền trong suốt. Thiếu một trong hai thì game vẽ băng tạm bằng CSS.
 
+**Icon vật phẩm bổ sung và icon trạng thái (`ui.item_icon_atlas_b`, `ui.status_icon_atlas`):** cùng quy cách với `ui.item_icon_atlas`: atlas PNG kèm JSON, ô 256×256, hình đặc một màu trắng làm mask (code tô màu), nền trong suốt, đọc được ở 20px. Tên frame (JSON `frames`) là tên icon mà dữ liệu tham chiếu (`presentation.icon` trong `items.json`, tên trạng thái trong `status_effects.json`). Game tìm `presentation.icon` ở `ui.item_icon_atlas` rồi `ui.item_icon_atlas_b`; thiếu frame thì dùng `fallback`.
+
 **Atlas data:** JSON
 ```json
 { "frames": { "dice": { "x": 0, "y": 0, "w": 128, "h": 128 } } }

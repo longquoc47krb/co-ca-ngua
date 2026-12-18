@@ -1,0 +1,8 @@
+{
+  "energy": {
+    "max": 100,
+    "start": 20,
+    "perTurn": 0,
+    "gain": { "spawn": 0, "capture": 15, "goal": 0 }
+  }
+}

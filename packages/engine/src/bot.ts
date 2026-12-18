@@ -1,5 +1,5 @@
 import { getMap, tileIndex } from './map';
-import { ITEM_RULES, type AbilityDef } from '@ccn/content';
+import { ITEMS, ITEM_CONFIG, STATUSES, type AbilityDef } from '@ccn/content';
 import { abilityChoices, apply, itemOptions, movesFor, skillOption, targetFor, targetProg, victimsAt } from './rules';
 import { isShielded } from './skills';
 import type { Action, MatchState, MoveOption, Seat } from './types';
@@ -110,14 +110,16 @@ function moveScore(state: MatchState, seat: Seat, move: MoveOption, lossOf: Loss
   const L = getMap(state.mapId).loopLength;
   const piece = state.pieces[move.pieceId];
   const to = targetProg(state, piece, move.die) as number;
-  const res = apply(state, asMove(move));
+  let res = apply(state, asMove(move));
+  // đang chọn vật phẩm: xem như nhận món đầu để tính tiếp
+  if (res.state.draft) res = { state: apply(res.state, { type: 'draft_timeout', draftId: res.state.draft.id }).state, events: res.events };
   let v = piece.prog * W.lead + (piece.prog < 0 ? 0 : (to - piece.prog) * W.step);
   if (to >= L) v += W.home;
   if (piece.prog === -1) v += W.spawn;
   for (const e of res.events) {
     if (e.type === 'captured') v += W.capture + e.fromProg * W.victim;
     // nhặt được hộp; không quan tâm trong hộp có gì
-    if (e.type === 'item_gained' && state.inventory[seat].length < ITEM_RULES.capacity) v += W.box;
+    if (e.type === 'item_gained' && state.inventory[seat].length < ITEM_CONFIG.inventory.maxSlots) v += W.box;
   }
   if (res.events.some((e) => e.type === 'finished')) v += 10_000;
   if (res.state.status !== 'playing') return v;
@@ -177,6 +179,8 @@ function judge(state: MatchState, level: BotLevel, def: AbilityDef, choices: Cho
     return bestScore(after, seat, lossOf) - now >= min ? make({}) : null;
   }
 
+  if (effect.op === 'energy_restore') return (state.energy[seat] ?? 0) <= 60 ? make({}) : null;
+
   // có lựa chọn: lấy cái lợi nhất
   let best: Choice | null = null, bestValue = min;
   for (const choice of choices) {
@@ -192,6 +196,10 @@ function judge(state: MatchState, level: BotLevel, def: AbilityDef, choices: Cho
       } else if (effect.op === 'swap') {
         const own = state.pieces[target], other = state.pieces[choice.target2!];
         value = after.pieces[own.id].prog - own.prog + (other.prog - after.pieces[other.id].prog) / 2 + saved();
+      } else if (effect.op === 'status' || effect.op === 'dispel') {
+        value = state.pieces[target].prog / 4 + (effect.op === 'status' && STATUSES[effect.status]?.category === 'buff' ? saved() : 0);
+      } else if (effect.op === 'cleanse') {
+        value = 8;
       } else if (effect.op === 'sleep') {
         value = saved() + state.pieces[target].prog / 4;
       } else if (effect.op === 'move_by') {
@@ -206,8 +214,24 @@ function judge(state: MatchState, level: BotLevel, def: AbilityDef, choices: Cho
   return best === null ? null : make(best);
 }
 
+const RARITY_VALUE: Record<string, number> = { common: 1, uncommon: 2, rare: 3, epic: 4, legendary: 5 };
+
+/** Chọn vật phẩm: dễ lấy món đầu; còn lại ưu tiên độ hiếm, tránh món đã có; túi đầy thì thay món kém nhất nếu món mới hơn rõ rệt. */
+function chooseDraft(state: MatchState, level: BotLevel): Action {
+  const d = state.draft!;
+  const bag = state.inventory[d.seat];
+  const full = bag.length >= ITEM_CONFIG.inventory.maxSlots;
+  const value = (id: string) => RARITY_VALUE[ITEMS[id].rarity] - (bag.includes(id) ? 1.5 : 0);
+  const pick = level === 'easy' ? d.choices[0] : d.choices.reduce((a, b) => (value(b) > value(a) ? b : a));
+  if (!full) return { type: 'draft_pick', draftId: d.id, itemId: pick };
+  const worst = bag.reduce((w, id, i) => (RARITY_VALUE[ITEMS[id].rarity] < RARITY_VALUE[ITEMS[bag[w]].rarity] ? i : w), 0);
+  if (level !== 'easy' && value(pick) > RARITY_VALUE[ITEMS[bag[worst]].rarity] + 0.5) return { type: 'draft_pick', draftId: d.id, itemId: pick, replaceSlot: worst };
+  return { type: 'draft_pick', draftId: d.id, itemId: null };
+}
+
 /** Hành động của bot ở bất kỳ pha nào: kỹ năng, vật phẩm, tung, đi quân hoặc bỏ lượt. */
 export function chooseAction(state: MatchState, level: BotLevel, rng: Rng): Action {
+  if (state.draft) return chooseDraft(state, level);
   const ability = chooseAbility(state, level, rng);
   if (ability) return ability;
   if (state.turn.phase === 'ROLL') return { type: 'roll' };

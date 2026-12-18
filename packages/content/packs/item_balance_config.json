@@ -1,0 +1,76 @@
+{
+  "itemSystem": {
+    "enabled": true,
+    "spawn": {
+      "tileCount": 8,
+      "symmetric": true,
+      "respawnRounds": 2,
+      "pickupOnPass": false,
+      "pickupOnSkillMovement": false,
+      "pickupOnItemMovement": false
+    },
+    "draft": {
+      "choiceCount": 3,
+      "timeoutSeconds": 10,
+      "allowDuplicates": false,
+      "allowReroll": false
+    },
+    "inventory": {
+      "maxSlots": 3,
+      "maxDuplicateItems": 2,
+      "maxLegendaryItems": 1,
+      "maxPickupsPerTurn": 1,
+      "maxActiveUsesPerTurn": 1,
+      "maxReactiveUsesPerOpponentTurn": 1
+    },
+    "rarityWeights": {
+      "rank1": [55, 30, 12, 3, 0],
+      "rank2": [40, 35, 18, 6, 1],
+      "rank3": [30, 30, 25, 12, 3],
+      "rank4": [20, 30, 30, 15, 5]
+    },
+    "weighting": {
+      "earlyStageProgress": 15,
+      "earlyHighRarityMultiplier": 0.5,
+      "heldValueThreshold": 4,
+      "heldValueDampPerPoint": 0.05,
+      "heldValueFloor": 0.6,
+      "diversityMultiplier": 0.35,
+      "supportMultiplierCap": 2
+    },
+    "catchUp": {
+      "enabled": true,
+      "lowGap": 10,
+      "mediumGap": 25,
+      "highGap": 45,
+      "raritySlide": [0, 0.03, 0.06, 0.1],
+      "categoryBoost": [1, 1.15, 1.3, 1.5],
+      "boostedCategories": ["defense", "mobility"]
+    },
+    "pity": {
+      "enabled": true,
+      "bonusAfterTurns": 3,
+      "guaranteedDraftAfterTurns": 5,
+      "capturedThreshold": 2,
+      "noSpawnThreshold": 3,
+      "bonusPerPoint": 0.1,
+      "maxPoints": 5,
+      "compensationCooldownRounds": 3,
+      "priorityMultiplier": 2
+    },
+    "antiSnowball": {
+      "enabled": true,
+      "leadGap": 20,
+      "rareMultiplier": 0.8,
+      "highRarityMultiplier": 0.5
+    },
+    "antiExploit": {
+      "enabled": true,
+      "trackProgressHistory": true,
+      "historyLength": 6,
+      "maxDropAllowance": 25,
+      "preventDuplicateClaims": true,
+      "preventReconnectReroll": true
+    }
+  }
+}

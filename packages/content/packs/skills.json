@@ -5,7 +5,8 @@
     "description": "Sau khi tung: cộng 1 vào xúc xắc.",
     "activation": {
       "phase": "post_roll",
-      "cooldownTurns": 8
+      "cooldownTurns": 8,
+      "energyCost": 20
     },
     "target": "self",
     "effects": [
@@ -29,7 +30,8 @@
     "description": "Trước khi tung: một quân của bạn không bị đá trong 1 vòng.",
     "activation": {
       "phase": "pre_roll",
-      "cooldownTurns": 3
+      "cooldownTurns": 3,
+      "energyCost": 20
     },
     "target": "own_piece",
     "effects": [
@@ -53,7 +55,8 @@
     "description": "Sau khi tung: bỏ kết quả và tung lại.",
     "activation": {
       "phase": "post_roll",
-      "cooldownTurns": 4
+      "cooldownTurns": 4,
+      "energyCost": 20
     },
     "target": "self",
     "effects": [
@@ -76,7 +79,8 @@
     "description": "Trước khi tung: đẩy một quân đối thủ lùi 4 ô.",
     "activation": {
       "phase": "pre_roll",
-      "cooldownTurns": 6
+      "cooldownTurns": 6,
+      "energyCost": 20
     },
     "target": "enemy_piece",
     "effects": [
@@ -100,7 +104,8 @@
     "description": "Trước khi tung: giấu bẫy tại ô một quân của bạn. Đối thủ dừng ở đó bị lùi 6 ô.",
     "activation": {
       "phase": "pre_roll",
-      "cooldownTurns": 3
+      "cooldownTurns": 3,
+      "energyCost": 20
     },
     "target": "own_piece",
     "effects": [
@@ -124,7 +129,8 @@
     "description": "Trước khi tung: một quân đối thủ đứng yên trong lượt kế của họ.",
     "activation": {
       "phase": "pre_roll",
-      "cooldownTurns": 4
+      "cooldownTurns": 4,
+      "energyCost": 20
     },
     "target": "enemy_piece",
     "effects": [
@@ -148,7 +154,8 @@
     "description": "Sau khi tung: nước này đi lùi đúng số vừa tung, đá được quân phía sau.",
     "activation": {
       "phase": "post_roll",
-      "cooldownTurns": 4
+      "cooldownTurns": 4,
+      "energyCost": 20
     },
     "target": "self",
     "effects": [
@@ -171,7 +178,8 @@
     "description": "Trước khi tung: đổi chỗ một quân của bạn với một quân đối thủ ở phía trước, cách tối đa 12 ô.",
     "activation": {
       "phase": "pre_roll",
-      "cooldownTurns": 6
+      "cooldownTurns": 6,
+      "energyCost": 20
     },
     "target": "swap",
     "effects": [

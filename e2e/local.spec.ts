@@ -26,6 +26,13 @@ async function setup(page: Page, choices: string[], url = '/?speed=40') {
 
 /** Một thao tác của người chơi nếu đang tới lượt: tung, hoặc chọn quân đầu tiên đi được (phím 1 hai lần). */
 async function act(page: Page): Promise<'roll' | 'move' | 'wait'> {
+  const card = page.locator('.draft-card').first();
+  if (await card.isVisible()) {
+    await card.click({ timeout: 1000 }).catch(() => {});
+    const skipDraft = page.getByRole('button', { name: 'Bỏ qua' });
+    if (await skipDraft.isVisible()) await skipDraft.click({ timeout: 1000 }).catch(() => {});
+    return 'move';
+  }
   const skip = page.getByRole('button', { name: /bỏ lượt/ });
   if (await skip.isVisible()) {
     await skip.click({ timeout: 1000 }).catch(() => {});

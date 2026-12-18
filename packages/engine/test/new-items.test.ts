@@ -8,7 +8,7 @@ import {
 function setup(item: string, progs: Record<number, number>, dice: 1 | 2 = 1): MatchState {
   const s = createMatch({ seats: [0, 1], config: ruleConfig('chuan-viet', dice), seed: 5, items: true });
   s.turn.seat = 0;
-  s.boxes = [];
+  s.itemTiles = [];
   for (const [id, prog] of Object.entries(progs)) s.pieces[Number(id)].prog = prog;
   s.inventory[0] = [item];
   return s;

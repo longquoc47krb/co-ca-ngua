@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { CHARACTERS, ITEMS, SKILLS, getMap, pieceSources, seatLooks, type Seat } from '@ccn/engine';
+import { CHARACTERS, ENERGY, ITEM_CONFIG, ITEMS, SKILLS, getMap, pieceSources, seatLooks, type Seat } from '@ccn/engine';
 import { emit } from '../net';
 import { setBoard } from '../playback';
 import { pauseLocal, rematchLocal } from '../local';
-import { castSkill, chooseTarget, leaveLocal, move, pass, playItem, roll, targetOf } from '../session';
+import { castSkill, chooseTarget, leaveLocal, move, pass, pickDraft, playItem, roll, targetOf } from '../session';
 import { sfx } from '../sound';
 import { activeDie, canAct, dieOf, movableNow, mySeatOf, useGame, type DieChoice, type LogLine } from '../store';
 import { preloadTheme, useImage } from '../assets';
@@ -89,6 +89,7 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
     boardRef.current?.setStatuses([
       ...(turn?.shields ?? []).map((x) => ({ pieceId: x.pieceId, kind: 'shield' as const, turns: x.turns })),
       ...(turn?.sleeping ?? []).map((pieceId) => ({ pieceId, kind: 'sleep' as const })),
+      ...(turn?.statuses ?? []).map((x) => ({ pieceId: x.pieceId, kind: x.status, turns: x.turns, amount: x.amount })),
     ]);
   }, [turn, snap]);
   useEffect(() => {
@@ -229,7 +230,10 @@ function ActionBar() {
   const targeting = useGame((s) => s.targeting);
   const skill = mine && !busy && turn?.skill && info?.character ? SKILLS[CHARACTERS[info.character].skill] : null;
   // đang hồi chiêu: kỹ năng chưa dùng được nên `turn.skill` rỗng, vẫn hiện nút mờ kèm số lượt còn lại
-  const cooling = mine && !busy && !turn?.skill && info?.character && (turn?.cooldowns[turn.seat] ?? 0) > 0 ? SKILLS[CHARACTERS[info.character].skill] : null;
+  const mySkill = info?.character ? SKILLS[CHARACTERS[info.character].skill] : null;
+  const energy = turn?.energy?.[turn.seat] ?? 0;
+  const lacking = !!mySkill && energy < mySkill.activation.energyCost && (turn?.cooldowns[turn!.seat] ?? 0) === 0;
+  const cooling = mine && !busy && !turn?.skill && mySkill && ((turn?.cooldowns[turn.seat] ?? 0) > 0 || lacking) ? mySkill : null;
   const stuck = mine && !busy && turn?.phase === 'MOVE' && turn.moves.length === 0;
   // 2 xúc xắc: chọn đi bằng viên nào hoặc bằng tổng
   const values = turn?.dice ?? [];
@@ -286,16 +290,24 @@ function ActionBar() {
           <Icon from={THEME.assets.skillIcons} name={skill.presentation.icon} fallback={skill.presentation.fallback} /> {targeting === 'skill' ? 'Hủy chọn' : skill.name}
         </button>
       )}
+      {mine && !busy && mySkill && (
+        <div className="energy" title={`Năng lượng ${energy}/${ENERGY.max}. Chỉ tăng khi đá được quân đối thủ (+${ENERGY.gain.capture}).`}>
+          <i className="energy-ghost" style={{ width: `${Math.min(100, (energy / ENERGY.max) * 100)}%` }} />
+          <span style={{ width: `${Math.min(100, (energy / ENERGY.max) * 100)}%` }} />
+          {Array.from({ length: Math.floor(ENERGY.max / (mySkill.activation.energyCost || ENERGY.max)) - 1 }, (_, k) => <u key={k} style={{ left: `${((k + 1) * (mySkill.activation.energyCost || ENERGY.max) / ENERGY.max) * 100}%` }} />)}
+          <small><Icon from={THEME.assets.statusIcons} name="energy" fallback="⚡" /> {energy} / {ENERGY.max}</small>
+        </div>
+      )}
       {cooling && (
-        <button className="btn skill" disabled title={`${cooling.description} Dùng lại sau ${turn!.cooldowns[turn!.seat]} lượt.`}>
-          <Icon from={THEME.assets.skillIcons} name={cooling.presentation.icon} fallback={cooling.presentation.fallback} /> {cooling.name} · chờ {turn!.cooldowns[turn!.seat]} lượt
+        <button className="btn skill" disabled title={`${cooling.description} ${lacking ? `Cần ${cooling.activation.energyCost} năng lượng (đang có ${energy}).` : `Dùng lại sau ${turn!.cooldowns[turn!.seat]} lượt.`}`}>
+          <Icon from={THEME.assets.skillIcons} name={cooling.presentation.icon} fallback={cooling.presentation.fallback} /> {cooling.name} · {lacking ? `thiếu năng lượng (${energy}/${cooling.activation.energyCost})` : `chờ ${turn!.cooldowns[turn!.seat]} lượt`}
         </button>
       )}
       {bag.map((id, slot) => {
         const item = ITEMS[id];
         return item && (
           <button key={slot} className={`btn item ${targeting === slot ? 'on' : ''}`} disabled={!itemOption(slot)} title={`${item.description} (phím ${ITEM_KEYS[slot].slice(3)})`} onClick={() => toggleItem(slot)}>
-            <Icon from={THEME.assets.itemIcons} name={item.presentation.icon} fallback={item.presentation.fallback} /> {targeting === slot ? 'Hủy chọn' : item.name}
+            <Icon from={THEME.assets.itemIcons} alt={THEME.assets.itemIconsB} name={item.presentation.icon} fallback={item.presentation.fallback} /> {targeting === slot ? 'Hủy chọn' : item.name}
           </button>
         );
       })}
@@ -329,6 +341,47 @@ function ActionBar() {
   );
 }
 
+const NO_ITEMS: string[] = [];
+const RARITY_LABEL: Record<string, string> = { common: 'Thường', uncommon: 'Khá', rare: 'Hiếm', epic: 'Sử thi', legendary: 'Huyền thoại' };
+
+/** Nhặt ô vật phẩm: chọn 1 trong 3. Túi đầy thì chọn xong phải nêu ô để thay, hoặc bỏ qua. */
+function DraftPicker() {
+  const draft = useGame((s) => s.turn?.draft);
+  const bag = useGame((s) => s.turn?.items) ?? NO_ITEMS; // không tạo mảng mới trong selector (vòng lặp vô hạn)
+  const [chosen, setChosen] = useState<string | null>(null);
+  const now = useNow(250);
+  useEffect(() => setChosen(null), [draft?.id]);
+  if (!draft) return null;
+  if (!draft.choices.length) return <div className="hint-pill draft-wait">Đang chọn vật phẩm…</div>;
+  const full = bag.length >= ITEM_CONFIG.inventory.maxSlots;
+  const left = draft.deadline ? Math.max(0, Math.ceil((draft.deadline - now) / 1000)) : null;
+  const pick = (id: string) => (full ? setChosen(id) : void pickDraft(draft.id, id));
+  return (
+    <Modal title={`Chọn 1 vật phẩm${left !== null ? ` · ${left}s` : ''}`} className="draft-modal">
+      <div className="draft-cards">
+        {draft.choices.map((id) => {
+          const it = ITEMS[id];
+          return (
+            <button key={id} className={`draft-card r-${it.rarity} ${chosen === id ? 'on' : ''}`} onClick={() => pick(id)}>
+              <Icon from={THEME.assets.itemIcons} alt={THEME.assets.itemIconsB} name={it.presentation.icon} fallback={it.presentation.fallback} />
+              <b>{it.name}</b>
+              <small>{RARITY_LABEL[it.rarity]}</small>
+              <span>{it.description}</span>
+            </button>
+          );
+        })}
+      </div>
+      {full && (
+        <div className="draft-replace">
+          <p>{chosen ? 'Túi đầy — chọn món để thay:' : 'Túi đầy — chọn một món rồi chọn ô thay, hoặc bỏ qua.'}</p>
+          {chosen && bag.map((id, slot) => <button key={slot} className="btn" onClick={() => pickDraft(draft.id, chosen, slot)}>Thay {ITEMS[id]?.name ?? 'món này'}</button>)}
+          <button className="btn ghost" onClick={() => pickDraft(draft.id, null)}>Bỏ qua</button>
+        </div>
+      )}
+    </Modal>
+  );
+}
+
 /** Băng giới thiệu kỹ năng / vật phẩm lướt ngang màn hình. */
 function CutIn() {
   const cutin = useGame((s) => s.cutin);
@@ -358,7 +411,7 @@ function CutIn() {
     <div key={cutin.id} className="cutin" role="status" style={{ ['--c' as any]: looks[cutin.seat].color, ...(cutin.text ? { ['--d' as any]: '1.7s' } : {}) }}>
       {skill && owner?.character
         ? <Portrait id={owner.character} size={96} />
-        : <span className="cutin-icon">{item ? <Icon from={THEME.assets.itemIcons} name={item.presentation.icon} fallback={item.presentation.fallback} /> : <SeatBadge seat={cutin.seat as Seat} size={56} />}</span>}
+        : <span className="cutin-icon">{item ? <Icon from={THEME.assets.itemIcons} alt={THEME.assets.itemIconsB} name={item.presentation.icon} fallback={item.presentation.fallback} /> : <SeatBadge seat={cutin.seat as Seat} size={56} />}</span>}
       <span>
         <b>{skill?.name ?? item?.name ?? 'Vật phẩm bí mật'}</b>
         <span>{owner?.name}</span>
@@ -426,6 +479,7 @@ export function Match() {
 
       <TurnBadge mySeat={mySeat} />
       <CutIn />
+      <DraftPicker />
       {!result && <ActionBar />}
       {!local && !connected && <div className="offline">Mất kết nối — đang thử lại… (máy sẽ chơi thay bạn nếu bạn vắng quá lâu)</div>}
 

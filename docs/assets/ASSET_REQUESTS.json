@@ -1724,7 +1724,7 @@
         "Không có chữ, không có tên kỹ năng, không bake bóng đổ ra ngoài khung",
         "Ghép tốt khi thu nhỏ còn rộng 360px"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "character.c01.cutin",
@@ -1751,7 +1751,7 @@
         "Khác biệt rõ với 7 nhân vật còn lại về màu và silhouette hiệu ứng",
         "Không có chữ, không bake khung"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "character.c02.cutin",
@@ -1778,7 +1778,7 @@
         "Khác biệt rõ với 7 nhân vật còn lại về màu và silhouette hiệu ứng",
         "Không có chữ, không bake khung"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "character.c03.cutin",
@@ -1805,7 +1805,7 @@
         "Khác biệt rõ với 7 nhân vật còn lại về màu và silhouette hiệu ứng",
         "Không có chữ, không bake khung"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "character.c04.cutin",
@@ -1832,7 +1832,7 @@
         "Khác biệt rõ với 7 nhân vật còn lại về màu và silhouette hiệu ứng",
         "Không có chữ, không bake khung"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "character.c05.cutin",
@@ -1859,7 +1859,7 @@
         "Khác biệt rõ với 7 nhân vật còn lại về màu và silhouette hiệu ứng",
         "Không có chữ, không bake khung"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "character.c06.cutin",
@@ -1886,7 +1886,7 @@
         "Khác biệt rõ với 7 nhân vật còn lại về màu và silhouette hiệu ứng",
         "Không có chữ, không bake khung"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "character.c07.cutin",
@@ -1913,7 +1913,7 @@
         "Khác biệt rõ với 7 nhân vật còn lại về màu và silhouette hiệu ứng",
         "Không có chữ, không bake khung"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "character.c08.cutin",
@@ -1940,32 +1940,57 @@
         "Khác biệt rõ với 7 nhân vật còn lại về màu và silhouette hiệu ứng",
         "Không có chữ, không bake khung"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "ui.item_icon_atlas_b",
       "category": "ui",
-      "description": "Icon cuộn phù kỹ năng: một frame `scroll` dùng chung cho 8 vật phẩm \"Phù Kỹ Năng\" (code tô màu theo nguyên tố).",
+      "description": "Icon cho 11 vật phẩm mới: scroll (dùng chung cho 8 Bùa kỹ năng), boot (Giày Thần Tốc), rope_tie (Dây Trói Chân), shackle (Gông Nặng), padlock (Khóa Miệng), gold_armor (Áo Giáp Vàng), purify (Bùa Thanh Tẩy), hammer (Búa Phá Khiên), thick_shield (Khiên Dày), tsunami (Sóng Thần), flask (Bình Năng Lượng).",
       "visualReference": "Cùng bộ với ui.item_icon_atlas: nét đậm, bo tròn, cùng độ dày, hình đặc một màu trắng.",
       "format": "png + atlas JSON",
-      "resolution": "256x256 (một ô)",
+      "resolution": "1024x768 (lưới 4x3, ô 256x256)",
       "aspectRatio": "n/a",
       "cameraAngle": "chính diện 2D",
       "anchor": "[0.5, 0.5]",
       "animation": "không",
       "colorCustomization": "trắng, code tô màu",
       "budget": {
-        "maxBytes": 40960
+        "maxBytes": 184320
       },
       "priority": "P2",
       "milestone": "M4",
       "acceptanceCriteria": [
-        "Một frame tên scroll",
+        "Đủ 11 frame: scroll, boot, rope_tie, shackle, padlock, gold_armor, purify, hammer, thick_shield, tsunami, flask",
         "Đọc được ở 20px",
         "Nền trong suốt",
         "Hình đặc một màu trắng (dùng làm mask)"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "ui.status_icon_atlas",
+      "category": "ui",
+      "description": "Icon sáu trạng thái hiệu ứng hiện trên đầu quân và trong log: shield (Khiên), sleep (Ngủ), slow (Chậm), silence (Câm lặng), cc_immunity (Miễn khống chế), energy (năng lượng ⚡ cho thanh năng lượng).",
+      "visualReference": "Cùng bộ với ui.item_icon_atlas: nét đậm, bo tròn, cùng độ dày, hình đặc một màu trắng. Phân biệt rõ ở 20px: khiên (hình khiên), ngủ (chữ z và trăng), chậm (ốc sên hoặc mũi tên cong xuống), câm lặng (miệng bị khóa), miễn khống chế (khiên có vòng sáng), năng lượng (tia chớp).",
+      "format": "png + atlas JSON",
+      "resolution": "768x512 (lưới 3x2, ô 256x256)",
+      "aspectRatio": "n/a",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "trắng, code tô màu",
+      "budget": {
+        "maxBytes": 122880
+      },
+      "priority": "P2",
+      "milestone": "M4",
+      "acceptanceCriteria": [
+        "Đủ 6 frame: shield, sleep, slow, silence, cc_immunity, energy",
+        "Đọc được ở 20px",
+        "Nền trong suốt",
+        "Hình đặc một màu trắng (dùng làm mask)"
+      ],
+      "status": "INTEGRATED"
     }
   ]
 }

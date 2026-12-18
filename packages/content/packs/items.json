@@ -1,9 +1,4 @@
 {
-  "rules": {
-    "capacity": 2,
-    "boxes": 2,
-    "respawnTurns": 16
-  },
   "items": {
     "item.tui_than_tai": {
       "id": "item.tui_than_tai",
@@ -25,7 +20,9 @@
         "fx": "fortune",
         "icon": "lucky_bag",
         "fallback": ""
-      }
+      },
+      "category": "special",
+      "rarity": "legendary"
     },
     "item.phu_thuc_ngua": {
       "id": "item.phu_thuc_ngua",
@@ -48,7 +45,9 @@
         "fx": "wind",
         "icon": "scroll",
         "fallback": "📜"
-      }
+      },
+      "category": "utility",
+      "rarity": "common"
     },
     "item.phu_khien_men": {
       "id": "item.phu_khien_men",
@@ -71,7 +70,9 @@
         "fx": "stone",
         "icon": "scroll",
         "fallback": "📜"
-      }
+      },
+      "category": "defense",
+      "rarity": "common"
     },
     "item.phu_gieo_lai": {
       "id": "item.phu_gieo_lai",
@@ -93,7 +94,9 @@
         "fx": "cloud",
         "icon": "scroll",
         "fallback": "📜"
-      }
+      },
+      "category": "utility",
+      "rarity": "uncommon"
     },
     "item.phu_hat_lui": {
       "id": "item.phu_hat_lui",
@@ -116,7 +119,9 @@
         "fx": "lightning",
         "icon": "scroll",
         "fallback": "📜"
-      }
+      },
+      "category": "attack",
+      "rarity": "uncommon"
     },
     "item.phu_re_cuon": {
       "id": "item.phu_re_cuon",
@@ -139,7 +144,9 @@
         "fx": "roots",
         "icon": "scroll",
         "fallback": "📜"
-      }
+      },
+      "category": "attack",
+      "rarity": "uncommon"
     },
     "item.phu_dong_bang": {
       "id": "item.phu_dong_bang",
@@ -162,7 +169,9 @@
         "fx": "ice",
         "icon": "scroll",
         "fallback": "📜"
-      }
+      },
+      "category": "control",
+      "rarity": "rare"
     },
     "item.phu_song_nguoc": {
       "id": "item.phu_song_nguoc",
@@ -184,7 +193,9 @@
         "fx": "wave",
         "icon": "scroll",
         "fallback": "📜"
-      }
+      },
+      "category": "mobility",
+      "rarity": "rare"
     },
     "item.phu_ao_lua": {
       "id": "item.phu_ao_lua",
@@ -207,6 +218,261 @@
         "fx": "fire",
         "icon": "scroll",
         "fallback": "📜"
+      },
+      "category": "mobility",
+      "rarity": "rare"
+    },
+    "item.giay_than_toc": {
+      "id": "item.giay_than_toc",
+      "name": "Giày Thần Tốc",
+      "description": "Sau khi tung: cộng 2 vào xúc xắc.",
+      "category": "mobility",
+      "rarity": "uncommon",
+      "activation": {
+        "phase": "post_roll"
+      },
+      "target": "self",
+      "effects": [
+        {
+          "op": "modify_die",
+          "amount": 2
+        }
+      ],
+      "ai": {
+        "min": 15
+      },
+      "presentation": {
+        "fx": "wind",
+        "icon": "boot",
+        "fallback": "👟"
+      }
+    },
+    "item.day_troi_chan": {
+      "id": "item.day_troi_chan",
+      "name": "Dây Trói Chân",
+      "description": "Trước khi tung: một quân đối thủ bị chậm 1 bước mỗi nước trong 2 lượt.",
+      "category": "control",
+      "rarity": "common",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "enemy_piece",
+      "effects": [
+        {
+          "op": "status",
+          "status": "slow",
+          "turns": 2
+        }
+      ],
+      "ai": {
+        "min": 6
+      },
+      "presentation": {
+        "fx": "rope",
+        "icon": "rope_tie",
+        "fallback": "🪢"
+      }
+    },
+    "item.gong_nang": {
+      "id": "item.gong_nang",
+      "name": "Gông Nặng",
+      "description": "Trước khi tung: một quân đối thủ bị chậm 2 bước mỗi nước trong 2 lượt.",
+      "category": "control",
+      "rarity": "uncommon",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "enemy_piece",
+      "effects": [
+        {
+          "op": "status",
+          "status": "slow",
+          "turns": 2,
+          "amount": 2
+        }
+      ],
+      "ai": {
+        "min": 8
+      },
+      "presentation": {
+        "fx": "stone",
+        "icon": "shackle",
+        "fallback": "⛓️"
+      }
+    },
+    "item.khoa_mieng": {
+      "id": "item.khoa_mieng",
+      "name": "Khóa Miệng",
+      "description": "Trước khi tung: chủ của một quân đối thủ không dùng được kỹ năng trong lượt kế của họ.",
+      "category": "control",
+      "rarity": "rare",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "enemy_piece",
+      "effects": [
+        {
+          "op": "status",
+          "status": "silence",
+          "turns": 1
+        }
+      ],
+      "ai": {
+        "min": 7
+      },
+      "presentation": {
+        "fx": "bell",
+        "icon": "padlock",
+        "fallback": "🔒"
+      }
+    },
+    "item.ao_giap_vang": {
+      "id": "item.ao_giap_vang",
+      "name": "Áo Giáp Vàng",
+      "description": "Trước khi tung: một quân của bạn miễn nhiễm khống chế (ngủ, chậm, câm lặng) trong 2 vòng.",
+      "category": "defense",
+      "rarity": "rare",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "own_piece",
+      "effects": [
+        {
+          "op": "status",
+          "status": "cc_immunity",
+          "turns": 2
+        }
+      ],
+      "ai": {
+        "min": 4
+      },
+      "presentation": {
+        "fx": "talisman",
+        "icon": "gold_armor",
+        "fallback": "🛡️"
+      }
+    },
+    "item.bua_thanh_tay": {
+      "id": "item.bua_thanh_tay",
+      "name": "Bùa Thanh Tẩy",
+      "description": "Trước khi tung: xóa hiệu ứng bất lợi (ngủ, chậm, câm lặng) trên một quân của bạn.",
+      "category": "defense",
+      "rarity": "uncommon",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "own_piece",
+      "effects": [
+        {
+          "op": "cleanse"
+        }
+      ],
+      "ai": {
+        "min": 5
+      },
+      "presentation": {
+        "fx": "grass",
+        "icon": "purify",
+        "fallback": "✨"
+      }
+    },
+    "item.bua_pha_khien": {
+      "id": "item.bua_pha_khien",
+      "name": "Búa Phá Khiên",
+      "description": "Trước khi tung: xóa khiên và miễn khống chế trên một quân đối thủ.",
+      "category": "attack",
+      "rarity": "rare",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "enemy_piece",
+      "effects": [
+        {
+          "op": "dispel"
+        }
+      ],
+      "ai": {
+        "min": 6
+      },
+      "presentation": {
+        "fx": "lightning",
+        "icon": "hammer",
+        "fallback": "🔨"
+      }
+    },
+    "item.khien_day": {
+      "id": "item.khien_day",
+      "name": "Khiên Dày",
+      "description": "Trước khi tung: một quân của bạn không bị đá trong 2 vòng.",
+      "category": "defense",
+      "rarity": "epic",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "own_piece",
+      "effects": [
+        {
+          "op": "shield",
+          "turns": 2
+        }
+      ],
+      "ai": {
+        "min": 3
+      },
+      "presentation": {
+        "fx": "talisman",
+        "icon": "thick_shield",
+        "fallback": "🛡"
+      }
+    },
+    "item.song_than": {
+      "id": "item.song_than",
+      "name": "Sóng Thần",
+      "description": "Trước khi tung: đẩy một quân đối thủ lùi 8 ô.",
+      "category": "attack",
+      "rarity": "epic",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "enemy_piece",
+      "effects": [
+        {
+          "op": "move_by",
+          "steps": -8
+        }
+      ],
+      "ai": {
+        "min": 14
+      },
+      "presentation": {
+        "fx": "wave",
+        "icon": "tsunami",
+        "fallback": "🌊"
+      }
+    },
+    "item.binh_nang_luong": {
+      "id": "item.binh_nang_luong",
+      "name": "Bình Năng Lượng",
+      "description": "Trước khi tung: hồi 30 năng lượng.",
+      "category": "utility",
+      "rarity": "common",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "self",
+      "effects": [
+        {
+          "op": "energy_restore",
+          "amount": 30
+        }
+      ],
+      "ai": {
+        "min": 5
+      },
+      "presentation": {
+        "fx": "fortune",
+        "icon": "flask",
+        "fallback": "🧪"
       }
     }
   }

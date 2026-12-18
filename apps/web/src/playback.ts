@@ -1,4 +1,4 @@
-import { describeEffect, EFFECT_EVENTS, ITEMS, SKILLS, type Seat, type StampedEvent } from '@ccn/engine';
+import { describeEffect, EFFECT_EVENTS, ITEMS, SKILLS, STATUSES, type Seat, type StampedEvent } from '@ccn/engine';
 import type { Board3D } from './three/Board3D';
 import { sfx } from './sound';
 import { SPEED } from './speed';
@@ -200,6 +200,13 @@ async function handle(ev: StampedEvent, speed: number) {
       if (lastFx === 'ice') board?.markFrozen(ev.pieceId);
       if (!summarized.delete(ev.seq)) pushLog(`Một quân của ${nameOf(ev.seat)} ngủ mất lượt tới`);
       break;
+    case 'status_applied':
+      if (!summarized.delete(ev.seq)) pushLog(`${pieceLabel(ev.pieceId)} bị ${STATUSES[ev.status]?.name.toLowerCase() ?? ev.status} ${ev.turns} lượt`);
+      break;
+    case 'status_blocked':
+      if (!summarized.delete(ev.seq)) pushLog(`${pieceLabel(ev.pieceId)} không chịu ${STATUSES[ev.status]?.name.toLowerCase() ?? ev.status} (${{ immune: 'đang được bảo vệ', dr: 'vừa bị khống chế liên tiếp', cap: 'quá nhiều quân bị khống chế' }[ev.reason]})`);
+      break;
+    case 'status_ended': break;
     case 'woke': break; // dấu ngủ vẽ theo trạng thái lượt
     case 'trap_placed': if (!summarized.delete(ev.seq)) pushLog('Đã giấu bẫy'); break;
     case 'trap_triggered': {
@@ -214,7 +221,11 @@ async function handle(ev: StampedEvent, speed: number) {
       if (gen === generation) setPiece(ev.pieceId, ev.to);
       break;
     }
-    case 'box_spawned': case 'hidden': break; // hộp vẽ theo trạng thái lượt
+    case 'item_tile_spawned': case 'item_tile_claimed': case 'item_tile_respawning': case 'item_draft_timeout': case 'pity_reward': case 'hidden': break; // ô vẽ theo trạng thái lượt
+    case 'item_draft_created': pushLog(`${nameOf(ev.seat)} đang chọn 1 trong ${ev.choices.length || 3} vật phẩm`); await sleep(300 / speed); break;
+    case 'item_draft_selected': if (ev.itemId) pushLog(`${nameOf(ev.seat)} chọn ${ITEMS[ev.itemId].name}`); break;
+    case 'item_replaced': pushLog(`${nameOf(ev.seat)} thay vật phẩm trong túi`); break;
+    case 'item_discarded': pushLog(`${nameOf(ev.seat)} bỏ qua vật phẩm`); break;
     case 'extra_turn': if (lastMoved !== null) board?.react(lastMoved, 'fire'); banner('Thêm lượt!', 'good'); pushLog(`${nameOf(ev.seat)} được tung tiếp`); await sleep(500 / speed); break;
     case 'triple_extra': banner('Thêm lượt lần thứ 3 — mất lượt', 'bad'); pushLog(`${nameOf(ev.seat)} được thêm lượt ba lần liên tiếp, mất lượt`); await sleep(900 / speed); break;
     case 'turn': {

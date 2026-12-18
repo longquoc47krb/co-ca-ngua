@@ -23,6 +23,7 @@ const action = z.union([
     target: z.number().int().min(0).max(15).optional(), target2: z.number().int().min(0).max(15).optional(),
   }),
   z.object({ type: z.literal('pass') }),
+  z.object({ type: z.literal('draft_pick'), draftId: z.string().max(32), itemId: z.string().max(48).nullable(), replaceSlot: z.number().int().min(0).max(3).optional() }),
 ]);
 
 export const clientMessages = {
@@ -102,13 +103,21 @@ export interface TurnInfo {
   /** kỹ năng ghế đang đi dùng được lúc này */
   skill: { targets: number[] | null; targets2?: Record<number, number[]> } | null;
   cooldowns: Record<number, number>;
+  /** năng lượng từng ghế (công khai) */
+  energy: Record<number, number>;
   shields: { pieceId: number; turns: number }[];
+  /** các trạng thái khác (chậm, câm lặng, miễn khống chế…) đang có trên bàn */
+  statuses: { pieceId: number; status: string; turns: number; amount?: number }[];
   /** quân đang ngủ */
   sleeping: number[];
   /** nước sắp đi là đi lùi */
   reverse: boolean;
   /** ô đang có hộp vật phẩm */
   boxes: number[];
+  /** 8 ô vật phẩm cố định và trạng thái hồi */
+  itemTiles: { tile: number; status: 'AVAILABLE' | 'CLAIMED' | 'RESPAWNING' | 'DISABLED'; readyRound?: number }[];
+  /** lượt chọn 1 trong 3 đang chờ; người ngoài cuộc thấy `choices` rỗng */
+  draft: { id: string; seat: Seat; choices: string[]; seconds: number; source: 'pickup' | 'pity'; deadline: number | null } | null;
   /** bẫy của chính người xem */
   traps: { tile: number; owner: Seat }[];
   /** túi đồ của người xem (ID vật phẩm) */

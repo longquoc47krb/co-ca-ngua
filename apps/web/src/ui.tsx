@@ -134,9 +134,12 @@ function AtlasMask({ sheet, frame, size, color }: { sheet: Atlas; frame: string;
   );
 }
 
-export function Icon({ name, fallback, from = THEME.assets.icons }: { name: string; fallback: string; from?: string }) {
+/** `alt`: atlas thứ hai tìm khi atlas chính không có frame (vd icon vật phẩm nằm ở hai atlas). */
+export function Icon({ name, fallback, from = THEME.assets.icons, alt }: { name: string; fallback: string; from?: string; alt?: string }) {
   const sheet = useAtlas(from);
-  return sheet?.frames[name] ? <AtlasMask sheet={sheet} frame={name} size="1.25em" /> : <span aria-hidden>{fallback}</span>;
+  const second = useAtlas(alt ?? '');
+  const use = sheet?.frames[name] ? sheet : second?.frames[name] ? second : null;
+  return use ? <AtlasMask sheet={use} frame={name} size="1.25em" /> : <span aria-hidden>{fallback}</span>;
 }
 
 /** Chấm màu + họa tiết riêng để người mù màu phân biệt */

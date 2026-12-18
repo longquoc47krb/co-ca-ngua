@@ -193,10 +193,13 @@ export class MatchController {
     const option = this.ended ? null : skillOption(this.state);
     return {
       matchId: this.id, seat: t.seat, phase: t.phase, dice: t.dice, natural: t.natural, moves: t.moves, legal: t.legal, round: this.state.round, deadline: this.deadline,
-      skill: option && { targets: option.targets, targets2: option.targets2 }, cooldowns: { ...this.state.cooldowns },
+      skill: option && { targets: option.targets, targets2: option.targets2 }, cooldowns: { ...this.state.cooldowns }, energy: { ...this.state.energy },
       shields: this.state.effects.filter((e) => e.kind === 'shield').map(({ pieceId, turns }) => ({ pieceId, turns })),
+      statuses: this.state.effects.filter((e) => e.kind !== 'shield' && e.kind !== 'sleep').map(({ kind, pieceId, turns, amount }) => ({ pieceId, status: kind, turns, ...(amount !== undefined ? { amount } : {}) })),
       sleeping: this.state.effects.filter((e) => e.kind === 'sleep').map((e) => e.pieceId), reverse: t.reverse,
-      boxes: [...this.state.boxes],
+      boxes: this.state.itemTiles.filter((t) => t.status === 'AVAILABLE').map((t) => t.tile),
+      itemTiles: this.state.itemTiles.map(({ tile, status, readyRound }) => ({ tile, status, ...(readyRound !== undefined ? { readyRound } : {}) })),
+      draft: view.draft && { id: view.draft.id, seat: view.draft.seat, choices: view.draft.choices, seconds: view.draft.seconds, source: view.draft.source, deadline: this.draftDeadline },
       traps: view.traps.map(({ tile, owner }) => ({ tile, owner })),
       items: viewer === 'spectator' ? [] : [...view.inventory[viewer]],
       itemCounts: Object.fromEntries(Object.entries(this.state.inventory).map(([seat, bag]) => [seat, bag.length])),
@@ -314,7 +317,7 @@ export class MatchController {
       else if (e.type === 'die_changed') ms += 400;
       else if (e.type === 'swapped') ms += 800;
       else if (e.type === 'pushed' || e.type === 'trap_triggered') ms += 700;
-      else if (e.type === 'item_used' || e.type === 'item_gained') ms += 500;
+      else if (e.type === 'item_used' || e.type === 'item_gained' || e.type === 'item_draft_created') ms += 500;
       else if (e.type === 'moved') ms += Math.min(1200, 120 * e.path.length) + 150;
       else if (e.type === 'captured') ms += 900;
       else if (e.type === 'no_moves') ms += 1000;
@@ -327,13 +330,33 @@ export class MatchController {
   private emitTurn() {
     const t = this.state.turn;
     this.deadline = null;
+    this.draftDeadline = null;
     if (this.turnTimer && !this.isAuto(this.seatInfo(t.seat))) this.deadline = Date.now() + this.state.config.turnSeconds * 1000;
     this.publish('game:turn', (v) => this.turnInfo(v));
+  }
+
+  private draftDeadline: number | null = null;
+
+  /** Đang chọn vật phẩm: bot chọn ngay; người chơi có `seconds` giây rồi tự lấy lựa chọn đầu. */
+  private scheduleDraft(gapMs: number) {
+    const d = this.state.draft!;
+    const info = this.seatInfo(d.seat);
+    const auto = this.isAuto(info);
+    if (!auto && !this.turnTimer) return; // không đồng hồ: chờ người chơi chọn
+    const delay = auto ? gapMs + this.delay(900) : gapMs + d.seconds * 1000;
+    if (!auto) { this.draftDeadline = Date.now() + delay; this.deadline = this.draftDeadline; this.publish('game:turn', (v) => this.turnInfo(v)); }
+    const version = this.state.version;
+    this.timer = setTimeout(() => {
+      if (this.ended || this.state.version !== version || !this.state.draft) return;
+      if (info.kind === 'human') this.step({ type: 'draft_timeout', draftId: d.id }, info.seat);
+      else this.step(chooseAction(redactFor(this.state, info.seat), info.level, this.botRng), info.seat);
+    }, delay);
   }
 
   private schedule(gapMs: number) {
     if (this.timer) clearTimeout(this.timer);
     if (this.ended || this.paused) return;
+    if (this.state.draft) { this.scheduleDraft(gapMs); return; }
     const t = this.state.turn;
     const info = this.seatInfo(t.seat);
     const auto = this.isAuto(info);

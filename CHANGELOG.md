@@ -1,10 +1,21 @@
 # Changelog
 
 ## [Unreleased]
+### Năng lượng
+- Năng lượng chỉ tăng khi đá được quân đối thủ (+15; ngoài ra còn vật phẩm Bình Năng Lượng). Khởi đầu 20, bỏ hồi mỗi lượt và thưởng xuất chuồng/về đích. Trần 100.
+### Hệ vật phẩm công bằng (Phase 1–5, engine)
+- Thay hộp ngẫu nhiên bằng 8 ô vật phẩm cố định, đối xứng, chỉ nhặt khi dừng đúng ô bằng xúc xắc; ô hồi sau 2 vòng. Bỏ luật "1 hộp mỗi vùng đội".
+- Nhặt ô → chọn 1 trong 3 (draft, 10 giây, hết giờ tự lấy món đầu). Túi 3 ô, tối đa 2 món trùng, 1 huyền thoại; túi đầy thì thay hoặc bỏ qua. Hành động mới `draft_pick`, `draft_timeout`.
+- Tiến độ người chơi 0–100, hỗ trợ người thua (4 mức), Pity (điểm bù + draft bảo đảm), giảm món hiếm cho người dẫn đầu và đầu trận, chống tụt hạng cố ý. Thông số ở `item_balance_config.json`. Mô tả: `docs/design/ITEM_SYSTEM.md`.
+- Giao diện chọn vật phẩm tối thiểu; bot biết chọn. Chưa mô phỏng cân bằng 10.000 trận. `ENGINE_VERSION` lên 11 (trận đang dở lưu trước đó bị bỏ).
 ### Vật phẩm
 - Hai hộp vật phẩm không bao giờ cùng nằm trong phần vòng của một đội (`zoneOf` trong engine). Đổi cách chọn ô sinh hộp nên `ENGINE_VERSION` lên 5: bản ghi trận có vật phẩm của bản cũ không phát lại được nữa, và trận đang dở lưu trước đó (T505) bị bỏ khi server khởi động.
 - Sửa: thanh cuộn dọc ở khu vực nút hành động khi có thêm nút kỹ năng đang hồi (bố cục ngang xếp nút thành một cột).
 ### Kỹ năng và vật phẩm
+- Ghép icon Codex giao: 11 icon vật phẩm (`ui.item_icon_atlas_b`, tìm sau atlas gốc) và 6 icon trạng thái (`ui.status_icon_atlas`). Huy hiệu Chậm, Câm lặng, Miễn khống chế hiện trên đầu quân cùng Khiên và Ngủ; thanh năng lượng dùng icon tia chớp. Chưa tải được atlas thì huy hiệu vẽ bằng code.
+- Thêm 10 vật phẩm (Giày Thần Tốc, Dây Trói Chân, Gông Nặng, Khóa Miệng, Áo Giáp Vàng, Bùa Thanh Tẩy, Búa Phá Khiên, Khiên Dày, Sóng Thần, Bình Năng Lượng) dùng trạng thái chậm/câm lặng/miễn khống chế, cleanse, dispel và hồi năng lượng. Vật phẩm có nhóm và độ hiếm, bốc theo trọng số; hướng dẫn trong game hiện nhóm và độ hiếm. Tổng 19 vật phẩm. `ENGINE_VERSION` lên 10.
+- Registry trạng thái hiệu ứng (Phase 2 hệ thống kỹ năng V2): `status_effects.json` khai Khiên, Miễn khống chế, Ngủ, Chậm, Câm lặng với xếp chồng, miễn nhiễm, giảm dần khống chế cứng (6 lượt) và trần 2 quân bị khống chế cùng lúc; op mới `status`, `cleanse`, `dispel`; sự kiện `status_*`. Bỏ hệ slot P/Q/W/R khỏi kế hoạch. `ENGINE_VERSION` lên 9.
+- Năng lượng kỹ năng (Phase 3 của hệ thống kỹ năng V2): tối đa 100, khởi đầu 30, hồi 10 mỗi lượt, thưởng khi xuất chuồng (5), đá quân (15), về đích (25); mỗi kỹ năng tốn 20. Thông số ở `balance_config.json`. Thanh năng lượng trong trận. `ENGINE_VERSION` lên 8. Thiết kế và lộ trình: `docs/design/SKILL_SYSTEM.md`, `docs/IMPLEMENTATION_ROADMAP.md`.
 - Đổi tên kỹ năng sang tiếng Việt rõ nghĩa, bỏ Hán Việt: Thêm Một Điểm, Khiên Đá, Tung Lại, Đẩy Lùi, Bẫy Rễ, Đóng Băng, Đi Ngược, Đổi Chỗ; vật phẩm tương ứng là "Bùa" + tên kỹ năng.
 - Gỡ 7 vật phẩm gốc trùng với Phù (chỉ còn Túi Thần Tài); các Phù đổi tên thành "Bùa …" bằng tiếng Việt thuần.
 - Thêm 8 vật phẩm "Phù Kỹ Năng": mỗi cái sao chép đúng kỹ năng của một nhân vật để người chơi khác dùng một lần (dữ liệu thuần, dùng lại hiệu ứng hạt của kỹ năng; icon `scroll` chờ Codex). `ENGINE_VERSION` lên 7.

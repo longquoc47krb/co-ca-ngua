@@ -68,6 +68,8 @@
     "navIcons": "ui.navigation_atlas",
     "lobbyArt": "ui.lobby_art",
     "victoryArt": "ui.victory_art",
-    "cutinFrame": "ui.cutin_frame"
+    "cutinFrame": "ui.cutin_frame",
+    "itemIconsB": "ui.item_icon_atlas_b",
+    "statusIcons": "ui.status_icon_atlas"
   }
 }

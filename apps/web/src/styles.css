@@ -380,3 +380,25 @@ label input, label select, label .row { margin-top: .25rem; }
 @keyframes cutin { 0% { transform: translateX(-100%); opacity: 0; } 18% { transform: translateX(0); opacity: 1; } 80% { transform: translateX(0); opacity: 1; } 100% { transform: translateX(100%); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 .skill-cd { display: block; margin-top: .15rem; font-weight: 700; opacity: .75; }
+
+.energy { position: relative; min-width: 9.5rem; height: 1.5rem; border-radius: 6px; background: linear-gradient(#1b2433, #0c121c); overflow: hidden; border: 2px solid #0a0f18; box-shadow: 0 0 0 1px rgba(255,255,255,.28), inset 0 2px 4px rgba(0,0,0,.6); }
+.energy > span { position: absolute; inset: 0 auto 0 0; background: linear-gradient(#9fe9ff 0 35%, #2f9fe0 36% 70%, #1a6fb8 71%); transition: width .25s ease-out; }
+.energy > .energy-ghost { position: absolute; inset: 0 auto 0 0; background: rgba(255,255,255,.55); transition: width 1s ease-in .35s; }
+.energy > u { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: rgba(0,0,0,.55); text-decoration: none; }
+.energy small { position: relative; display: block; text-align: center; font-weight: 800; font-size: .74rem; line-height: 1.4rem; color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+
+/* chọn 1 trong 3 vật phẩm */
+.draft-cards { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.draft-card { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 150px; padding: 12px 10px; border-radius: 12px; border: 2px solid var(--rc, #8a7a5a); background: rgba(30, 22, 12, .9); color: #fff; cursor: pointer; text-align: center; transition: transform .15s; }
+.draft-card:hover, .draft-card.on { transform: translateY(-4px); }
+.draft-card.on { box-shadow: 0 0 14px var(--rc, #fc6); }
+.draft-card span { font-size: 12px; opacity: .85; }
+.draft-card small { color: var(--rc, #fc6); font-weight: 700; }
+.draft-card.r-common { --rc: #b8b8b8; } .draft-card.r-uncommon { --rc: #5fd16f; } .draft-card.r-rare { --rc: #4aa3ff; }
+.draft-card.r-epic { --rc: #b266ff; } .draft-card.r-legendary { --rc: #ffb020; }
+.draft-replace { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center; }
+.draft-replace p { width: 100%; text-align: center; margin: 0; }
+.draft-wait { top: 18%; }
+.style-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.style-grid .coat { flex-direction: column; gap: 4px; padding-bottom: 6px; }
+.style-grid small { font-weight: 700; }

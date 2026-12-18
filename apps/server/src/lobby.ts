@@ -1,6 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import type { RoomSettings, RoomStatus, RoomView } from '@ccn/protocol';
-import { CHARACTERS, ENGINE_VERSION, RULE_PRESETS, THEMES, contentHash, findOutfit, ruleConfig, type BotLevel, type RulePreset, type Seat } from '@ccn/engine';
+import { CHARACTERS, ENGINE_VERSION, RULE_PRESETS, THEMES, contentHash, findOutfit, outfitColorId, ruleConfig, type BotLevel, type RulePreset, type Seat } from '@ccn/engine';
 import { config } from './config.js';
 import { MatchRuntime, type Emitter, type MatchResult, type MatchSeat, type RestoreData } from './match.js';
 import type { LiveMatchRow, Store } from './store.js';
@@ -260,9 +260,9 @@ export class Lobby {
     const slot = seat === undefined ? room.slots.find((s) => s?.userId === userId) : room.slots[seat];
     if (seat !== undefined && slot?.kind !== 'bot') throw new LobbyError('ILLEGAL_ACTION', 'Chỉ chọn được áo cho ghế máy');
     if (!slot) return;
-    const outfit = findOutfit(THEMES['san-dinh'], outfitId)?.id;
+    const outfit = findOutfit(THEMES['san-dinh'], outfitId)?.id; // kể cả kiểu không áo khoác
     // áo quyết định màu người chơi nên không cho trùng
-    if (outfit && room.slots.some((s) => s && s !== slot && s.outfit === outfit)) throw new LobbyError('ILLEGAL_ACTION', 'Màu áo này đã có người chọn');
+    if (outfit && room.slots.some((s) => s && s !== slot && outfitColorId(s.outfit) === outfitColorId(outfit))) throw new LobbyError('ILLEGAL_ACTION', 'Màu áo này đã có người chọn');
     slot.outfit = outfit;
     this.push(room);
   }

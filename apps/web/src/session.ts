@@ -144,6 +144,7 @@ async function act(action: Action) {
   }
 }
 export const roll = () => act({ type: 'roll' });
+export const pickDraft = (draftId: string, itemId: string | null, replaceSlot?: number) => act({ type: 'draft_pick', draftId, itemId, replaceSlot });
 /** viên đang chọn; `undefined` = đi bằng tổng */
 function chosenDie(): number | undefined {
   const { turn, dieChoice } = get();

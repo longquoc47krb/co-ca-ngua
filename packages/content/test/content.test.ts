@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ITEMS, ITEM_RULES, CHARACTERS, MAPS, RULE_PRESETS, SKILLS, THEMES, findOutfit, pieceSources, seatLooks } from '../src';
-import { characterSchema, itemRulesSchema, itemSchema, mapSchema, ruleSchema, skillSchema, themeSchema } from '../src/schema';
+import { BALANCE, STATUSES, STATUS_RULES, ITEMS, ITEM_CONFIG, CHARACTERS, MAPS, RULE_PRESETS, SKILLS, THEMES, findOutfit, pieceSources, seatLooks } from '../src';
+import { balanceSchema, statusFileSchema, characterSchema, itemBalanceSchema, itemSchema, mapSchema, ruleSchema, skillSchema, themeSchema } from '../src/schema';
 
 describe('content pack', () => {
   it('mọi bản đồ, luật, theme đúng schema', () => {
@@ -18,8 +18,20 @@ describe('content pack', () => {
     }
   });
 
+  it('trạng thái hiệu ứng đúng schema, tham chiếu khớp, và mọi op status trỏ tới trạng thái có thật', () => {
+    statusFileSchema.parse({ rules: STATUS_RULES, statuses: STATUSES });
+    balanceSchema.parse(BALANCE);
+    for (const [id, st] of Object.entries(STATUSES)) {
+      expect(st.id).toBe(id);
+      for (const b of st.blockedBy) expect(STATUSES).toHaveProperty([b]);
+    }
+    for (const def of [...Object.values(SKILLS), ...Object.values(ITEMS)]) {
+      for (const e of def.effects) if (e.op === 'status') expect(STATUSES).toHaveProperty([e.status]);
+    }
+  });
+
   it('vật phẩm đúng schema', () => {
-    itemRulesSchema.parse(ITEM_RULES);
+    itemBalanceSchema.parse({ itemSystem: ITEM_CONFIG });
     for (const [id, item] of Object.entries(ITEMS)) expect(itemSchema.parse(item).id).toBe(id);
   });
 
@@ -58,5 +70,15 @@ describe('content pack', () => {
     expect(looks[0].name).toBe('Vàng');
     expect(looks[2].color).not.toBe(theme.seats[2].color);
     expect(new Set(looks.map((l) => l.color)).size).toBe(4);
+  });
+
+  it('kiểu không áo khoác: cùng màu, dùng ngựa trần, và chiếm màu đó', () => {
+    const theme = Object.values(THEMES)[0];
+    const bare = findOutfit(theme, 'teal:bare')!;
+    expect(bare.color).toBe(findOutfit(theme, 'teal')!.color);
+    expect(bare.asset).toBe(theme.assets.piece);
+    const looks = seatLooks(theme, [{ seat: 0, outfit: 'teal:bare' }, { seat: 1, outfit: 'teal' }]);
+    expect(looks[0].outfit).toBe('teal:bare');
+    expect(looks[1].outfit).toBeUndefined(); // màu teal đã có người dùng
   });
 });

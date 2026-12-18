@@ -6,7 +6,10 @@ import characters from '../packs/characters.json';
 import rulesets from '../packs/rulesets.json';
 import sanDinhTheme from '../packs/theme.san-dinh.json';
 import skills from '../packs/skills.json';
-import type { CharacterDef, ItemDef, ItemRules, MapDef, OutfitDef, RuleConfig, RulePreset, SkillDef, ThemeDef, FaceFit } from './types';
+import balance from '../packs/balance_config.json';
+import statusPack from '../packs/status_effects.json';
+import itemBalance from '../packs/item_balance_config.json';
+import type { StatusDef, StatusRules, BalanceConfig, CharacterDef, ItemBalanceConfig, ItemDef, MapDef, OutfitDef, RuleConfig, RulePreset, SkillDef, ThemeDef, FaceFit } from './types';
 
 export * from './types';
 
@@ -21,11 +24,24 @@ export const THEMES: Record<string, ThemeDef> = { 'san-dinh': sanDinhTheme as Th
 export const SKILLS = skills as unknown as Record<string, SkillDef>;
 export const CHARACTERS = characters as Record<string, CharacterDef>;
 
+export const STATUSES = statusPack.statuses as unknown as Record<string, StatusDef>;
+export const STATUS_RULES: StatusRules = statusPack.rules;
+export const BALANCE = balance as BalanceConfig;
+export const ENERGY = BALANCE.energy;
+
 export const ITEMS = itemPack.items as unknown as Record<string, ItemDef>;
-export const ITEM_RULES: ItemRules = itemPack.rules;
+export const ITEM_CONFIG = itemBalance.itemSystem as unknown as ItemBalanceConfig;
 
 /** Mã thiếu hoặc lạ → undefined (mặc định). */
-export const findOutfit = (theme: ThemeDef, id?: string): OutfitDef | undefined => theme.outfits.find((o) => o.id === id);
+/** Hậu tố của kiểu "không mặc áo khoác": cùng màu, nhưng dùng ngựa trần tô màu đó. */
+export const BARE_SUFFIX = ':bare';
+export const outfitColorId = (id?: string): string | undefined => (id?.endsWith(BARE_SUFFIX) ? id.slice(0, -BARE_SUFFIX.length) : id);
+export const isBareOutfit = (id?: string): boolean => !!id?.endsWith(BARE_SUFFIX);
+export function findOutfit(theme: ThemeDef, id?: string): OutfitDef | undefined {
+  const base = theme.outfits.find((o) => o.id === outfitColorId(id));
+  if (!base || !isBareOutfit(id)) return base;
+  return { id: base.id + BARE_SUFFIX, name: `${base.name} (không áo khoác)`, color: base.color, asset: theme.assets.piece, face: theme.baseFace };
+}
 
 export interface SeatLook { color: string; name: string; ink: string; outfit?: string }
 
@@ -38,11 +54,12 @@ export function seatLooks(theme: ThemeDef, picks: readonly { seat: number; outfi
   const taken = new Set<string>();
   for (const { seat, outfit: id } of picks) {
     const outfit = findOutfit(theme, id);
-    if (!outfit || taken.has(outfit.id)) continue;
-    taken.add(outfit.id);
+    const colorId = outfitColorId(outfit?.id);
+    if (!outfit || !colorId || taken.has(colorId)) continue;
+    taken.add(colorId);
     const n = parseInt(outfit.color.slice(1), 16);
     const light = 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 140;
-    looks[seat] = { color: outfit.color, name: outfit.name, ink: light ? '#3a2a00' : '#ffffff', outfit: outfit.id };
+    looks[seat] = { color: outfit.color, name: theme.outfits.find((o) => o.id === colorId)?.name ?? outfit.name, ink: light ? '#3a2a00' : '#ffffff', outfit: outfit.id };
   }
   const used = new Set<number>();
   const give = (seat: number, base: number) => {

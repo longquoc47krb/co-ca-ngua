@@ -1309,7 +1309,7 @@
         "frameWidth": 256,
         "frameHeight": 256,
         "frames": 16,
-        "fps": 16.0,
+        "fps": 16,
         "loop": false,
         "durationMs": 1000,
         "order": "row-major"
@@ -1402,7 +1402,7 @@
         "frameWidth": 256,
         "frameHeight": 256,
         "frames": 16,
-        "fps": 16.0,
+        "fps": 16,
         "loop": false,
         "durationMs": 1000,
         "order": "row-major"
@@ -1433,7 +1433,7 @@
         "frameWidth": 256,
         "frameHeight": 256,
         "frames": 16,
-        "fps": 16.0,
+        "fps": 16,
         "loop": false,
         "durationMs": 1000,
         "order": "row-major"
@@ -1464,7 +1464,7 @@
         "frameWidth": 256,
         "frameHeight": 256,
         "frames": 16,
-        "fps": 20.0,
+        "fps": 20,
         "loop": false,
         "durationMs": 800,
         "order": "row-major"
@@ -1495,7 +1495,7 @@
         "frameWidth": 256,
         "frameHeight": 256,
         "frames": 16,
-        "fps": 16.0,
+        "fps": 16,
         "loop": false,
         "durationMs": 1000,
         "order": "row-major"
@@ -1557,7 +1557,7 @@
         "frameWidth": 256,
         "frameHeight": 256,
         "frames": 16,
-        "fps": 20.0,
+        "fps": 20,
         "loop": false,
         "durationMs": 800,
         "order": "row-major"
@@ -1619,7 +1619,7 @@
         "frameWidth": 256,
         "frameHeight": 256,
         "frames": 16,
-        "fps": 16.0,
+        "fps": 16,
         "loop": false,
         "durationMs": 1000,
         "order": "row-major"
@@ -1681,7 +1681,7 @@
         "frameWidth": 256,
         "frameHeight": 256,
         "frames": 16,
-        "fps": 20.0,
+        "fps": 20,
         "loop": false,
         "durationMs": 800,
         "order": "row-major"
@@ -1743,7 +1743,7 @@
         "frameWidth": 256,
         "frameHeight": 256,
         "frames": 16,
-        "fps": 16.0,
+        "fps": 16,
         "loop": false,
         "durationMs": 1000,
         "order": "row-major"
@@ -1774,7 +1774,7 @@
         "frameWidth": 256,
         "frameHeight": 256,
         "frames": 16,
-        "fps": 16.0,
+        "fps": 16,
         "loop": false,
         "durationMs": 1000,
         "order": "row-major"
@@ -1836,7 +1836,7 @@
         "frameWidth": 256,
         "frameHeight": 256,
         "frames": 16,
-        "fps": 16.0,
+        "fps": 16,
         "loop": false,
         "durationMs": 1000,
         "order": "row-major"
@@ -2059,6 +2059,66 @@
       },
       "updatedAt": "2026-12-18",
       "notes": "Original ImageGen artwork based on character.c08.portrait. Source assets/source/cutin/c08.png"
+    },
+    {
+      "id": "ui.item_icon_atlas_b",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/item_icon_atlas_b/v1/item_icon_atlas_b.png",
+          "bytes": 79260,
+          "sha256": "a17f2fdf7f72b37d39b7c37b19e72a70e2e9b0cb17c19f17686edbc6199ba590"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/item_icon_atlas_b/v1/item_icon_atlas_b.json",
+          "bytes": 483,
+          "sha256": "25771df3dcf736e5b4421e4c54c24ab56de433041e433d69079d9dbb2f6ec170"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 768,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original vector artwork for the bamboo series. Source assets/source/item_icon_atlas_b.svg"
+    },
+    {
+      "id": "ui.status_icon_atlas",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/status_icon_atlas/v1/status_icon_atlas.png",
+          "bytes": 43815,
+          "sha256": "e2d225a9ed04a7886a9a2ebccf700e0c98733f73237e0906264d9a8ca33ae805"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/status_icon_atlas/v1/status_icon_atlas.json",
+          "bytes": 263,
+          "sha256": "40eabf4aa2ab244589885caffdf5e3b64999334dd76cb1fab2c26ae4954e6f83"
+        }
+      ],
+      "meta": {
+        "width": 768,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original vector artwork for the bamboo series. Source assets/source/status_icon_atlas.svg"
     }
   ]
 }

@@ -58,9 +58,11 @@ function checkPrivacy(event: string, p: any, me: number) {
   if (event === 'game:turn') {
     for (const t of p.traps) assert.equal(t.owner, me, 'game:turn: lộ bẫy');
     if (p.seat !== me) assert.deepEqual(p.itemOptions, [], 'game:turn: lộ lựa chọn vật phẩm');
+    if (p.draft && p.draft.seat !== me) assert.deepEqual(p.draft.choices, [], 'game:turn: lộ ba lựa chọn của người khác');
   }
   for (const e of p?.events ?? []) {
     if (e.type === 'trap_placed') assert.equal(e.seat, me, 'lộ sự kiện đặt bẫy');
+    if (e.type === 'item_draft_created' && e.seat !== me) assert.deepEqual(e.choices, [], 'lộ lựa chọn draft');
     if (e.type === 'item_gained' && e.seat !== me) { assert.equal(e.itemId, null, 'lộ vật phẩm nhặt được'); hiddenGains++; }
     if (e.type === 'item_used' && e.seat !== me) assert.notEqual(e.itemId, 'item.phu_re_cuon', 'lộ việc đặt bẫy');
   }
@@ -79,7 +81,8 @@ function autoPlayer(s: Socket, label: string, stopAfterEvents = Infinity) {
     await new Promise((r) => setTimeout(r, 1));
     const act = (action: object) => emit(s, 'game:action', { matchId: t.matchId, seq: st.seq++, expectedVersion: st.version, action });
     const item = t.itemOptions[0];
-    if (item) await act({ type: 'use_item', slot: item.slot, target: item.targets?.[0], target2: item.targets ? item.targets2?.[item.targets[0]]?.[0] : undefined }); // server gửi lượt mới sau đó
+    if (t.draft) { if (t.draft.choices.length) await act({ type: 'draft_pick', draftId: t.draft.id, itemId: t.items.length >= 3 ? null : t.draft.choices[0] }); }
+    else if (item) await act({ type: 'use_item', slot: item.slot, target: item.targets?.[0], target2: item.targets ? item.targets2?.[item.targets[0]]?.[0] : undefined }); // server gửi lượt mới sau đó
     else if (t.phase === 'ROLL') await act({ type: 'roll' });
     else if (t.legal.length) await act({ type: 'move', pieceId: t.legal[Math.floor(rng() * t.legal.length)] });
     else await act({ type: 'pass' });

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="768" viewBox="0 0 256 192" fill="white" fill-rule="evenodd">
+<path id="scroll" d="M10 18Q10 7 21 7H48Q58 7 58 18V21Q58 25 54 25H49V44Q49 56 38 56H15Q5 56 5 46Q5 40 10 40H35Q33 48 39 48Q42 48 42 44V18Q42 14 44 13H21Q17 13 17 18V34H10Z M14 10H44V35H14Z M19 20V26H35V20Z" fill-rule="nonzero"/>
+<g transform="translate(64)" id="boot">
+<path d="M18 9Q18 6 22 6H44Q49 6 47 12L41 33Q57 36 58 48Q58 55 51 55H15Q10 55 11 49L16 31H24L26 25H17Q14 25 12 22L5 13Q3 9 8 9Z"/>
+<path d="M6 30H17L15 37Q7 37 6 30Z"/>
+</g>
+<g id="rope_tie" transform="translate(128)" fill="none" stroke="white" stroke-width="8" stroke-linecap="round">
+<path d="M23 29C-3 32 5 5 17 12Q23 15 31 33L49 54M41 29C67 32 59 5 47 12Q41 15 33 33L15 54"/>
+<circle cx="32" cy="31" r="7" fill="white"/>
+</g>
+<g id="shackle" transform="translate(192)">
+<path d="M6 22A16 16 0 1 1 38 22A16 16 0 1 1 6 22M15 22A7 7 0 1 0 29 22A7 7 0 1 0 15 22"/>
+<circle cx="45" cy="45" r="14"/><path d="M24 33L33 24L45 37L37 45Z"/>
+</g>
+<g id="padlock" transform="translate(0 64)">
+<path d="M15 26V22A17 17 0 0 1 49 22V26Q56 26 56 33V50Q56 57 49 57H15Q8 57 8 50V33Q8 26 15 26M24 26H40V22A8 8 0 0 0 24 22ZM28 43V48Q28 51 32 51T36 48V43A6 6 0 1 0 28 43"/>
+</g>
+<path id="gold_armor" transform="translate(64 64)" d="M4 22L9 11Q11 7 21 6Q32 27 43 6Q53 7 55 11L60 22Q62 26 57 28L51 30L49 48Q49 53 32 59Q15 53 15 48L13 30L7 28Q2 26 4 22M32 24L24 35L32 46L40 35Z"/>
+<g id="purify" transform="translate(128 64)">
+<path d="M26 10Q29 4 32 10Q35 28 51 31Q57 34 51 37Q35 40 32 56Q29 62 26 56Q23 40 7 37Q1 34 7 31Q23 28 26 10"/>
+<path d="M50 3L54 11L62 15L54 19L50 27L46 19L38 15L46 11Z"/>
+</g>
+<g id="hammer" transform="translate(192 72) scale(.86) rotate(42 32 32)">
+<rect x="26" y="21" width="12" height="42" rx="5"/>
+<rect x="6" y="9" width="52" height="18" rx="5"/>
+<rect x="5" y="5" width="10" height="26" rx="4"/><rect x="49" y="5" width="10" height="26" rx="4"/>
+</g>
+<path id="thick_shield" transform="translate(0 128)" d="M8 17Q8 12 13 11L32 5L51 11Q56 12 56 17Q56 49 32 59Q8 49 8 17M18 20Q18 39 32 48Q46 39 46 20L32 15ZM25 25L32 22L39 25Q38 34 32 39Q26 34 25 25"/>
+<path id="tsunami" transform="translate(64 128)" d="M5 49C17 41 12 10 37 8Q55 6 59 25Q59 30 54 27C40 19 35 44 55 47Q61 48 57 54Q46 59 36 52Q26 60 18 54Q3 60 5 49M16 47Q31 43 34 22Q27 25 25 33Z"/>
+<path id="flask" transform="translate(128 128)" d="M20 14Q14 5 23 5H41Q50 5 44 14H42V24L57 47Q62 57 50 57H14Q2 57 7 47L22 24V14ZM28 14V26L23 34H41L36 26V14Z"/>
+</svg>
+
+

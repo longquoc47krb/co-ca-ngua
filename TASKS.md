@@ -71,8 +71,9 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 | A09 | P2 | `piece.horse.emote_overlay` — một bộ nét mặt chung cho mọi ngựa (`docs/assets/CODEX_PROMPT_EMOTES.md`); code đã ghép sẵn | A08 | DONE |
 | A10 | P3 | `vfx.fx_*` — 18 spritesheet hiệu ứng (`docs/assets/CODEX_PROMPT_FX.md`); code đã ghép sẵn, chưa có thì vẽ bằng code | — | DONE |
 | A11 | P2 | `background.lobby`, `ui.navigation_atlas`, `ui.lobby_art`, `ui.victory_art`, `ui.logo` v2 (`docs/assets/CODEX_PROMPT_UI.md`) | — | DONE |
-| A12 | P2 | `ui.cutin_frame` + `character.c01..c08.cutin` (`docs/assets/CODEX_PROMPT_CUTIN.md`) | — | REQUESTED |
-| A13 | P2 | `ui.item_icon_atlas_b` (1 icon `scroll` cho 8 Phù Kỹ Năng) | — | REQUESTED |
+| A12 | P2 | `ui.cutin_frame` + `character.c01..c08.cutin` (`docs/assets/CODEX_PROMPT_CUTIN.md`); đã giao và ghép vào thẻ cut-in | — | DONE |
+| A13 | P2 | `ui.item_icon_atlas_b` — 11 icon: `scroll` cho 8 Bùa kỹ năng + 10 vật phẩm mới (`docs/assets/CODEX_PROMPT_ITEMS.md`); chưa có thì dùng emoji dự phòng | — | DONE |
+| A14 | P2 | `ui.status_icon_atlas` — 6 icon trạng thái: shield, sleep, slow, silence, cc_immunity, energy (`docs/assets/CODEX_PROMPT_ITEMS.md`) | — | DONE |
 | A02 | P2 | `character.c01`–`c04.sprite` | O1 | CANCELLED |
 | A03 | P2 | `character.c01`–`c04.portrait` | O1 | DONE |
 | A04 | P2 | `ui.skill_icon_atlas` | O1 | DONE |
@@ -91,6 +92,9 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 | T515 | P1 | Không dùng emoji của máy trong giao diện | — | DONE |
 | T513 | P2 | Biểu cảm nhân vật tự hiện theo trận; đặt asset request cho Codex | — | DONE |
 | T509 | P1 | Chọn áo khoác ngựa (offline, online), vòng màu ghế dưới chân | A01 | DONE |
+| T516 | P2 | Ghép `ui.item_icon_atlas_b` (icon 8 Bùa + 10 vật phẩm) và `ui.status_icon_atlas` (huy hiệu Chậm/Câm lặng/Miễn khống chế trên quân, icon thanh năng lượng) khi Codex giao READY | A13, A14 | DONE |
+| T517 | P1 | Hệ vật phẩm công bằng Phase 1–5: 8 ô cố định, draft 1/3, túi 3 ô, tiến độ, catch-up, Pity, anti-snowball (engine + UI chọn tối thiểu) | — | DONE |
+| T518 | P2 | Hệ vật phẩm Phase 6–10: UI/VFX hộp & độ hiếm, AI, mô phỏng 10.000 trận, cân bằng | T517 | TODO |
 | T510 | P1 | So 10 áo ở 64 px, hai hướng, bốn ghế; đối chiếu HEX; đo draw call trên điện thoại | A07, A08 | TODO |
 
 ## Project Owner

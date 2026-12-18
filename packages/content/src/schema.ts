@@ -63,7 +63,7 @@ export const themeSchema = z.strictObject({
   fx: z.record(z.string(), assetId),
   assets: z.strictObject({
     board: assetId, background: assetId, dice: assetId, piece: assetId, captureVfx: assetId, skillVfx: assetId, shieldVfx: assetId, skillIcons: assetId,
-    itemIcons: assetId, emotes: assetId, emoteOverlay: assetId, itemBox: assetId, trap: assetId,
+    itemIcons: assetId, itemIconsB: assetId, statusIcons: assetId, emotes: assetId, emoteOverlay: assetId, itemBox: assetId, trap: assetId,
     tilePath: assetId, tileSpawn: assetId, tileGate: assetId, tileHome: assetId, yard: assetId, centerEmblem: assetId, cornerDecor: assetId,
     logo: assetId, icons: assetId, emblems: assetId, appIcon: assetId,
     lobbyBackground: assetId, navIcons: assetId, lobbyArt: assetId, victoryArt: assetId, cutinFrame: assetId,
@@ -74,7 +74,7 @@ export const skillSchema = z.strictObject({
   id: z.string().regex(/^skill\.[a-z0-9_]+$/),
   name: z.string(),
   description: z.string(),
-  activation: z.strictObject({ phase: z.enum(['pre_roll', 'post_roll']), cooldownTurns: z.number().int().min(1) }),
+  activation: z.strictObject({ phase: z.enum(['pre_roll', 'post_roll']), cooldownTurns: z.number().int().min(1), energyCost: z.number().int().min(0).max(100) }),
   target: z.enum(['self', 'own_piece', 'enemy_piece', 'swap', 'face']),
   effects: z.array(z.discriminatedUnion('op', [
     z.strictObject({ op: z.literal('modify_die'), amount: z.number().int().min(1).max(3) }),
@@ -86,21 +86,22 @@ export const skillSchema = z.strictObject({
     z.strictObject({ op: z.literal('reverse') }),
     z.strictObject({ op: z.literal('sleep'), turns: z.number().int().min(1) }),
     z.strictObject({ op: z.literal('choose_die') }),
+    z.strictObject({ op: z.literal('status'), status: z.string(), turns: z.number().int().min(1), amount: z.number().int().min(1).optional() }),
+    z.strictObject({ op: z.literal('cleanse') }),
+    z.strictObject({ op: z.literal('dispel') }),
+    z.strictObject({ op: z.literal('energy_restore'), amount: z.number().int().min(1).max(100) }),
   ])).min(1),
   ai: z.strictObject({ min: z.number() }),
   presentation: z.strictObject({ fx: z.string(), icon: z.string(), fallback: z.string() }),
 });
 
 export const itemSchema = skillSchema.extend({
+  category: z.enum(['attack', 'defense', 'mobility', 'control', 'utility', 'special']),
+  rarity: z.enum(['common', 'uncommon', 'rare', 'epic', 'legendary']),
   id: z.string().regex(/^item\.[a-z0-9_]+$/),
   activation: z.strictObject({ phase: z.enum(['pre_roll', 'post_roll']) }),
 });
 
-export const itemRulesSchema = z.strictObject({
-  capacity: z.number().int().min(1).max(4),
-  boxes: z.number().int().min(1),
-  respawnTurns: z.number().int().min(1),
-});
 
 export const characterSchema = z.strictObject({
   id: z.string(),
@@ -108,4 +109,49 @@ export const characterSchema = z.strictObject({
   color: z.string().regex(/^#[0-9a-f]{6}$/),
   skill: z.string(),
   assets: z.strictObject({ portrait: assetId, cutin: assetId }),
+});
+
+export const balanceSchema = z.strictObject({
+  energy: z.strictObject({
+    max: z.number().int().min(1),
+    start: z.number().int().min(0),
+    perTurn: z.number().int().min(0),
+    gain: z.strictObject({ spawn: z.number().int().min(0), capture: z.number().int().min(0), goal: z.number().int().min(0) }),
+  }),
+});
+
+export const statusSchema = z.strictObject({
+  id: z.string().regex(/^[a-z_]+$/),
+  name: z.string(),
+  description: z.string(),
+  category: z.enum(['buff', 'debuff']),
+  scope: z.enum(['piece', 'seat']),
+  stacking: z.enum(['refresh', 'add', 'ignore']),
+  maxAmount: z.number().int().min(1).optional(),
+  hardCc: z.boolean(),
+  dispellable: z.boolean(),
+  cleansable: z.boolean(),
+  tick: z.enum(['owner_turn_start', 'owner_turn_end']),
+  blockedBy: z.array(z.string()),
+});
+export const statusFileSchema = z.strictObject({
+  rules: z.strictObject({ drWindowTurns: z.number().int().min(0), maxHardCcPerSeat: z.number().int().min(1) }),
+  statuses: z.record(z.string(), statusSchema),
+});
+
+const n5 = z.array(z.number().min(0)).length(5).refine((a) => a.reduce((x, y) => x + y, 0) === 100, 'tổng phải bằng 100');
+const cats = z.enum(['attack', 'defense', 'mobility', 'control', 'utility', 'special']);
+export const itemBalanceSchema = z.strictObject({
+  itemSystem: z.strictObject({
+    enabled: z.boolean(),
+    spawn: z.strictObject({ tileCount: z.number().int().min(4).max(16), symmetric: z.boolean(), respawnRounds: z.number().int().min(1), pickupOnPass: z.boolean(), pickupOnSkillMovement: z.boolean(), pickupOnItemMovement: z.boolean() }),
+    draft: z.strictObject({ choiceCount: z.number().int().min(1).max(5), timeoutSeconds: z.number().int().min(3), allowDuplicates: z.boolean(), allowReroll: z.boolean() }),
+    inventory: z.strictObject({ maxSlots: z.number().int().min(1).max(6), maxDuplicateItems: z.number().int().min(1), maxLegendaryItems: z.number().int().min(0), maxPickupsPerTurn: z.number().int().min(1), maxActiveUsesPerTurn: z.number().int().min(1), maxReactiveUsesPerOpponentTurn: z.number().int().min(0) }),
+    rarityWeights: z.strictObject({ rank1: n5, rank2: n5, rank3: n5, rank4: n5 }),
+    weighting: z.strictObject({ earlyStageProgress: z.number().min(0).max(100), earlyHighRarityMultiplier: z.number().min(0).max(1), heldValueThreshold: z.number().min(0), heldValueDampPerPoint: z.number().min(0).max(1), heldValueFloor: z.number().min(0).max(1), diversityMultiplier: z.number().min(0).max(1), supportMultiplierCap: z.number().min(1) }),
+    catchUp: z.strictObject({ enabled: z.boolean(), lowGap: z.number().min(0), mediumGap: z.number().min(0), highGap: z.number().min(0), raritySlide: z.array(z.number().min(0).max(0.5)).length(4), categoryBoost: z.array(z.number().min(1)).length(4), boostedCategories: z.array(cats) }),
+    pity: z.strictObject({ enabled: z.boolean(), bonusAfterTurns: z.number().int().min(1), guaranteedDraftAfterTurns: z.number().int().min(1), capturedThreshold: z.number().int().min(1), noSpawnThreshold: z.number().int().min(1), bonusPerPoint: z.number().min(0), maxPoints: z.number().int().min(1), compensationCooldownRounds: z.number().int().min(0), priorityMultiplier: z.number().min(1) }),
+    antiSnowball: z.strictObject({ enabled: z.boolean(), leadGap: z.number().min(0), rareMultiplier: z.number().min(0).max(1), highRarityMultiplier: z.number().min(0).max(1) }),
+    antiExploit: z.strictObject({ enabled: z.boolean(), trackProgressHistory: z.boolean(), historyLength: z.number().int().min(1), maxDropAllowance: z.number().min(0), preventDuplicateClaims: z.boolean(), preventReconnectReroll: z.boolean() }),
+  }),
 });

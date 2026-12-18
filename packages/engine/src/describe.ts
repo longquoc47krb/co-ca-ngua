@@ -1,11 +1,11 @@
-import type { AbilityDef } from '@ccn/content';
+import { STATUSES, type AbilityDef } from '@ccn/content';
 import type { GameEvent } from './types';
 
 /** Một câu mô tả tác động đã xảy ra của kỹ năng hay vật phẩm, kèm các quân bị ảnh hưởng. */
 export interface EffectLine { text: string; pieceIds: number[] }
 
 /** Các sự kiện là hệ quả của một lần dùng kỹ năng / vật phẩm (đi ngay sau `skill_used` / `item_used`). */
-export const EFFECT_EVENTS = new Set<GameEvent['type']>(['die_changed', 'shielded', 'pushed', 'slept', 'swapped', 'trap_placed']);
+export const EFFECT_EVENTS = new Set<GameEvent['type']>(['die_changed', 'shielded', 'pushed', 'slept', 'swapped', 'trap_placed', 'status_applied', 'status_blocked', 'status_ended', 'energy']);
 
 const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const stripPhase = (s: string) => s.replace(/^(Trước|Sau) khi tung:\s*/u, '');
@@ -30,6 +30,10 @@ export function describeEffect(def: AbilityDef | undefined, followUps: readonly 
       case 'slept': parts.push(`${label(e.pieceId)} không đi được trong lượt kế`); pieceIds.push(e.pieceId); break;
       case 'swapped': parts.push(`${label(e.pieceId)} đổi chỗ với ${label(e.otherId)}`); pieceIds.push(e.pieceId, e.otherId); break;
       case 'trap_placed': parts.push(`giấu bẫy${trap?.op === 'place_trap' ? `, ai dừng ở đó bị lùi ${trap.back} ô` : ''}`); break;
+      case 'status_applied': parts.push(`${label(e.pieceId)} bị ${STATUSES[e.status]?.name.toLowerCase() ?? e.status}${e.amount && e.amount > 1 ? ` (mức ${e.amount})` : ''} trong ${e.turns} lượt`); pieceIds.push(e.pieceId); break;
+      case 'status_blocked': parts.push(`${label(e.pieceId)} không chịu ${STATUSES[e.status]?.name.toLowerCase() ?? e.status}: ${({ immune: 'đang được bảo vệ', dr: 'vừa bị khống chế liên tiếp', cap: 'đã có quá nhiều quân bị khống chế' } as const)[e.reason]}`); pieceIds.push(e.pieceId); break;
+      case 'status_ended': parts.push(`${label(e.pieceId)} hết ${STATUSES[e.status]?.name.toLowerCase() ?? e.status}`); pieceIds.push(e.pieceId); break;
+      case 'energy': if (e.reason === 'item') parts.push(`hồi ${e.amount} năng lượng`); break;
       default: break;
     }
   }

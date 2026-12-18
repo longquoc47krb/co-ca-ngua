@@ -9,6 +9,31 @@ Repo chưa có GDD, nên tên, tác dụng và con số dưới đây là đề 
 - Hộp mới xuất hiện sau 16 lượt.
 - Dùng nhiều nhất một vật phẩm mỗi lượt, độc lập với kỹ năng.
 
+## Hệ nhóm và độ hiếm (Owner yêu cầu 18/12/2026)
+
+Mỗi vật phẩm có `category` (tấn công, phòng thủ, di chuyển, khống chế, tiện ích, đặc biệt) và `rarity`. Bốc hộp theo trọng số `rarityWeights` trong `items.json`: thường 50, khá 30, hiếm 14, sử thi 5, huyền thoại 1. `ENGINE_VERSION` lên 10.
+
+Phù Kỹ Năng: thường (Thêm Một Điểm, Khiên Đá), khá (Tung Lại, Đẩy Lùi, Bẫy Rễ), hiếm (Đóng Băng, Đi Ngược, Đổi Chỗ). Túi Thần Tài: huyền thoại.
+
+Mười vật phẩm mới dùng các trạng thái của Phase 2 (`docs/design/SKILL_SYSTEM.md`):
+
+| Vật phẩm | Nhóm | Độ hiếm | Tác dụng |
+|---|---|---|---|
+| Giày Thần Tốc | di chuyển | khá | sau khi tung: cộng 2 vào xúc xắc |
+| Dây Trói Chân | khống chế | thường | một quân đối thủ chậm 1 bước mỗi nước, 2 lượt |
+| Gông Nặng | khống chế | khá | một quân đối thủ chậm 2 bước mỗi nước, 2 lượt |
+| Khóa Miệng | khống chế | hiếm | chủ một quân đối thủ không dùng được kỹ năng lượt kế |
+| Áo Giáp Vàng | phòng thủ | hiếm | một quân của bạn miễn nhiễm khống chế 2 vòng |
+| Bùa Thanh Tẩy | phòng thủ | khá | xóa hiệu ứng bất lợi trên một quân của bạn |
+| Búa Phá Khiên | tấn công | hiếm | xóa khiên và miễn khống chế trên một quân đối thủ |
+| Khiên Dày | phòng thủ | sử thi | một quân của bạn không bị đá trong 2 vòng |
+| Sóng Thần | tấn công | sử thi | đẩy một quân đối thủ lùi 8 ô |
+| Bình Năng Lượng | tiện ích | thường | hồi 30 năng lượng |
+
+Tổng 19 vật phẩm (đề bài tối thiểu 30). Còn thiếu các cơ chế chưa có hook trong engine: kéo, ẩn thân, phản đòn, dịch chuyển tới điểm, đồng hồ cát, gương. Mỗi cái cần thêm một trạng thái hoặc `op` rồi mới thêm vật phẩm.
+
+Icon: `ui.item_icon_atlas_b` gồm 11 frame (A13), chờ Codex; chờ thì dùng biểu tượng chữ dự phòng.
+
 ## Tám Phù Kỹ Năng (Owner yêu cầu 18/12/2026)
 
 Mỗi nhân vật có một vật phẩm "Phù" sao chép đúng kỹ năng của họ (cùng thời điểm dùng, mục tiêu, số liệu, hiệu ứng hạt), để người chơi khác dùng được kỹ năng của nhân vật không chọn. Dùng một lần, không bị cooldown, vẫn tính vào giới hạn một vật phẩm mỗi lượt, độc lập với kỹ năng của chính mình.

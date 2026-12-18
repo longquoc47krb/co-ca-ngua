@@ -5,11 +5,13 @@ import type { GameEvent, MatchState, PlayerView, Seat } from './types';
 type Viewer = Seat | 'spectator';
 
 /** Che bẫy và túi đồ của người khác (vẫn giữ số món trong túi, là thông tin công khai). */
-function conceal<T extends Pick<MatchState, 'inventory' | 'traps'>>(state: T, viewer: Viewer): T {
+function conceal<T extends Pick<MatchState, 'inventory' | 'traps' | 'draft'>>(state: T, viewer: Viewer): T {
   return {
     ...state,
     inventory: Object.fromEntries(Object.entries(state.inventory).map(([seat, items]) => [seat, Number(seat) === viewer ? items : items.map(() => '')])),
     traps: state.traps.filter((t) => t.owner === viewer),
+    // người khác chỉ biết có ai đó đang chọn, không thấy ba món
+    draft: state.draft && state.draft.seat !== viewer ? { ...state.draft, choices: [] } : state.draft,
   };
 }
 
@@ -29,6 +31,10 @@ const isTrap = (def: { effects: { op: string }[] } | undefined) => !!def?.effect
 export function filterEvents<E extends GameEvent>(events: E[], viewer: Viewer): E[] {
   return events.map((e) => {
     if (e.type === 'item_gained' && e.seat !== viewer) return { ...e, itemId: null };
+    if (e.type === 'item_draft_created' && e.seat !== viewer) return { ...e, choices: [] };
+    if (e.type === 'item_draft_selected' && e.seat !== viewer) return { ...e, itemId: null, replaced: null };
+    if (e.type === 'item_replaced' && e.seat !== viewer) return { ...e, oldItemId: null, newItemId: null };
+    if (e.type === 'item_discarded' && e.seat !== viewer) return { ...e, itemId: null };
     // đối thủ biết đã gài bẫy, không biết gài ở đâu
     if (e.type === 'skill_used' && e.seat !== viewer && isTrap(SKILLS[e.skillId])) return { ...e, target: undefined };
     if (e.type === 'item_used' && e.seat !== viewer && e.itemId && isTrap(ITEMS[e.itemId])) return { ...e, itemId: null, target: undefined };

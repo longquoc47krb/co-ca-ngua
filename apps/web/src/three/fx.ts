@@ -1,5 +1,7 @@
 // Hiệu ứng vẽ bằng code (hạt + vòng sáng). Dữ liệu chỉ nêu tên hiệu ứng (`presentation.fx`); cách vẽ nằm ở đây.
 import * as THREE from 'three';
+import { atlas } from '../assets';
+import { THEME } from '../theme';
 
 type Shape = 'dot' | 'star' | 'leaf' | 'rock' | 'bolt' | 'flake' | 'drop' | 'flame' | 'cloud' | 'spike' | 'link' | 'note' | 'coin' | 'streak' | 'shield' | 'shoe';
 type Motion = 'rise' | 'fall' | 'burst' | 'orbit' | 'gather' | 'strike' | 'trail';
@@ -121,25 +123,57 @@ export function createFx(name: string, to?: THREE.Vector3): Fx | null {
 }
 
 const statusTextures = new Map<string, THREE.Texture>();
-/** Huy hiệu tròn: khiên (xanh) hoặc ngủ (tím), có số vòng còn lại ở góc. Vẽ bằng canvas, không dùng emoji. */
-export function statusTexture(kind: 'shield' | 'sleep', turns?: number): THREE.Texture {
-  const key = `${kind}:${turns ?? ''}`;
+const STATUS_COLOR: Record<string, string> = { shield: '#6fc0ff', sleep: '#c7a4ff', slow: '#ffb266', silence: '#ff8a9a', cc_immunity: '#9ff0c0' };
+
+/** Atlas icon trạng thái do Codex làm (ui.status_icon_atlas); chưa tải được thì huy hiệu vẽ bằng code. */
+let statusIcons: { img: HTMLImageElement; frames: Record<string, { x: number; y: number; w: number; h: number }> } | null = null;
+export async function loadStatusIcons(): Promise<boolean> {
+  if (statusIcons) return false;
+  const sheet = await atlas(THEME.assets.statusIcons);
+  if (!sheet) return false;
+  const img = new Image();
+  img.src = sheet.url;
+  await img.decode();
+  statusIcons = { img, frames: sheet.frames };
+  statusTextures.clear();
+  return true;
+}
+
+/** Hình đơn sắc từ atlas, tô màu `color`, vẽ vào giữa huy hiệu 96×96. */
+function drawIcon(g: CanvasRenderingContext2D, kind: string, color: string): boolean {
+  const f = statusIcons?.frames[kind];
+  if (!statusIcons || !f) return false;
+  const tmp = document.createElement('canvas'); tmp.width = tmp.height = 64;
+  const t = tmp.getContext('2d')!;
+  t.drawImage(statusIcons.img, f.x, f.y, f.w, f.h, 0, 0, 64, 64);
+  t.globalCompositeOperation = 'source-in'; t.fillStyle = color; t.fillRect(0, 0, 64, 64);
+  g.drawImage(tmp, 16, 16, 64, 64);
+  return true;
+}
+
+/** Huy hiệu tròn của một trạng thái, có số vòng còn lại (hoặc mức độ) ở góc. Icon từ atlas, không dùng emoji. */
+export function statusTexture(kind: string, turns?: number, amount?: number): THREE.Texture {
+  const key = `${kind}:${turns ?? ''}:${amount ?? ''}:${statusIcons ? 1 : 0}`;
   let t = statusTextures.get(key);
   if (t) return t;
   const c = document.createElement('canvas'); c.width = c.height = 96;
   const g = c.getContext('2d')!;
-  const color = kind === 'shield' ? '#6fc0ff' : '#c7a4ff';
+  const color = STATUS_COLOR[kind] ?? '#ffffff';
   g.beginPath(); g.arc(48, 48, 42, 0, Math.PI * 2); g.fillStyle = 'rgba(20, 32, 43, .92)'; g.fill();
   g.lineWidth = 6; g.strokeStyle = color; g.stroke();
   g.fillStyle = color; g.strokeStyle = color; g.lineJoin = g.lineCap = 'round';
-  if (kind === 'shield') {
-    g.beginPath(); g.moveTo(48, 20); g.lineTo(70, 29); g.quadraticCurveTo(68, 58, 48, 72); g.quadraticCurveTo(28, 58, 26, 29); g.closePath(); g.fill();
-  } else {
-    g.font = 'bold 40px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Zz', 48, 50);
+  if (!drawIcon(g, kind, color)) {
+    if (kind === 'shield') {
+      g.beginPath(); g.moveTo(48, 20); g.lineTo(70, 29); g.quadraticCurveTo(68, 58, 48, 72); g.quadraticCurveTo(28, 58, 26, 29); g.closePath(); g.fill();
+    } else {
+      const glyph = ({ sleep: 'Zz', slow: '~', silence: 'x', cc_immunity: 'O' } as Record<string, string>)[kind] ?? '?';
+      g.font = 'bold 40px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(glyph, 48, 50);
+    }
   }
-  if (turns !== undefined) {
+  const badge = turns ?? undefined;
+  if (badge !== undefined) {
     g.beginPath(); g.arc(74, 74, 17, 0, Math.PI * 2); g.fillStyle = '#ffd34a'; g.fill();
-    g.fillStyle = '#1d2b3a'; g.font = 'bold 26px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(turns), 74, 76);
+    g.fillStyle = '#1d2b3a'; g.font = 'bold 26px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(badge), 74, 76);
   }
   t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   statusTextures.set(key, t);

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { getMap, progPosition, tileIndex, type FaceFit, type MapDef, type Seat, type SeatLook } from '@ccn/engine';
 import { THEME } from '../theme';
-import { createFx, shapeTexture, statusTexture } from './fx';
+import { createFx, loadStatusIcons, shapeTexture, statusTexture } from './fx';
 import { loadBadgeTexture, loadEmoteTextures, loadFrameTexture, loadModel, loadPieceTextures, loadSharedEmoteTextures, loadSheet, loadTexture, type Sheet } from './loaders';
 
 /** màu ghế của bàn đang hiện (mỗi lúc chỉ có một bàn), đặt trong constructor */
@@ -232,7 +232,7 @@ export class Board3D {
   private sleepMarks = new Map<number, THREE.Sprite>();
   private sleepTex: THREE.Texture | null = null;
   private shieldFx = new Map<number, { node: THREE.Sprite; map: THREE.Texture | null }>();
-  private statuses: { pieceId: number; kind: 'shield' | 'sleep'; turns?: number }[] = [];
+  private statuses: { pieceId: number; kind: string; turns?: number; amount?: number }[] = [];
   private statusMarks: THREE.Sprite[] = [];
   private badges: (THREE.Texture | null)[] = [];
   private boxModel: THREE.Object3D = placeholderBox();
@@ -254,6 +254,7 @@ export class Board3D {
   private shakeT = 0;
 
   constructor(private canvas: HTMLCanvasElement, private opts: BoardOptions) {
+    void loadStatusIcons().then((changed) => { if (changed) this.refreshStatuses(); });
     opts.looks.forEach((l, seat) => { SEAT_HEX[seat] = new THREE.Color(l.color).getHex(); });
     this.map = getMap(opts.mapId);
     this.grow = this.map.size / BASE_SIZE;
@@ -723,7 +724,7 @@ export class Board3D {
 
   // ---------- huy hiệu trạng thái ----------
   /** Huy hiệu nhỏ nổi trên đầu quân đang chịu hiệu ứng (khiên, ngủ), kèm số vòng còn lại nếu có. */
-  setStatuses(list: { pieceId: number; kind: 'shield' | 'sleep'; turns?: number }[]) {
+  setStatuses(list: { pieceId: number; kind: string; turns?: number; amount?: number }[]) {
     this.statuses = list;
     this.refreshStatuses();
   }
@@ -735,7 +736,7 @@ export class Board3D {
     for (const [id, list] of byPiece) {
       const pv = this.pieces.get(id); if (!pv) continue;
       list.forEach((s, i) => {
-        const mark = new THREE.Sprite(new THREE.SpriteMaterial({ map: statusTexture(s.kind, s.turns), transparent: true, depthTest: false }));
+        const mark = new THREE.Sprite(new THREE.SpriteMaterial({ map: statusTexture(s.kind, s.turns, s.amount), transparent: true, depthTest: false }));
         mark.scale.setScalar(0.55);
         mark.position.set((i - (list.length - 1) / 2) * 0.55, 1.7, 0);
         mark.renderOrder = 4;
