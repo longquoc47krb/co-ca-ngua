@@ -69,8 +69,10 @@ export interface ThemeDef {
   outfits: OutfitDef[];
   /** vị trí đầu của ngựa mặc định */
   baseFace: FaceFit;
+  /** tên hiệu ứng (`presentation.fx`) → spritesheet; chưa có asset thì vẽ bằng code */
+  fx: Record<string, string>;
   /** vai trò hiển thị → Asset ID */
-  assets: Record<'board' | 'background' | 'dice' | 'piece' | 'captureVfx' | 'skillVfx' | 'shieldVfx' | 'skillIcons' | 'itemIcons' | 'emotes' | 'emoteOverlay' | 'itemBox' | 'trap' | 'tilePath' | 'tileSpawn' | 'tileGate' | 'tileHome' | 'yard' | 'centerEmblem' | 'cornerDecor' | 'logo' | 'icons' | 'emblems' | 'appIcon', string>;
+  assets: Record<'board' | 'background' | 'dice' | 'piece' | 'captureVfx' | 'skillVfx' | 'shieldVfx' | 'skillIcons' | 'itemIcons' | 'emotes' | 'emoteOverlay' | 'itemBox' | 'trap' | 'tilePath' | 'tileSpawn' | 'tileGate' | 'tileHome' | 'yard' | 'centerEmblem' | 'cornerDecor' | 'logo' | 'icons' | 'emblems' | 'appIcon' | 'lobbyBackground' | 'navIcons' | 'lobbyArt' | 'victoryArt', string>;
 }
 
 export type SkillOp =

@@ -5,13 +5,14 @@ import { emit } from '../net';
 import { setBoard } from '../playback';
 import { pauseLocal, rematchLocal } from '../local';
 import { castSkill, chooseTarget, leaveLocal, move, pass, playItem, roll, targetOf } from '../session';
-import { setSoundEnabled, sfx } from '../sound';
+import { sfx } from '../sound';
 import { activeDie, canAct, dieOf, movableNow, mySeatOf, useGame, type DieChoice } from '../store';
 import { preloadTheme } from '../assets';
 import { Looks, useLooks } from '../looks';
 import { THEME } from '../theme';
 import { Board3D } from '../three/Board3D';
-import { EMOTES, Emote, Icon, Modal, Portrait, SeatBadge, useNow } from '../ui';
+import { EMOTES, Emote, Glyph, Icon, Modal, Portrait, SeatBadge, SoundButton, useNow } from '../ui';
+import { Result } from './Result';
 
 const PHRASES = ['Ngựa nhà ai mà chậm thế?', 'Đá nhẹ thôi mà!', 'Cho tôi xin số 6!', 'Hên xui thôi!', 'Tới công chuyện rồi!', 'Chơi hay lắm!', 'Đợi tôi với!', 'Hẹn trận sau nhé!'];
 
@@ -71,9 +72,13 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
     setBoard(b);
     const reset = () => b.resetCamera(mySeat);
     window.addEventListener('ccn:reset-camera', reset);
+    // khung bàn đổi cỡ (xoay máy, thu cửa sổ) thì đặt lại góc nhìn để vẫn thấy đủ bốn góc
+    let frame = 0;
+    const fit = new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(reset); });
+    fit.observe(ref.current!.parentElement!);
     const st = useGame.getState();
     b.setPieces(st.pieces, activeSeats);
-    return () => { window.removeEventListener('ccn:reset-camera', reset); setBoard(null); b.dispose(); boardRef.current = null; };
+    return () => { fit.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('ccn:reset-camera', reset); setBoard(null); b.dispose(); boardRef.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [match.matchId]);
 
@@ -123,7 +128,7 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
   return <canvas ref={ref} className="board-canvas" aria-label="Bàn cờ 3D" />;
 }
 
-function PlayerCard({ seat, mySeat }: { seat: Seat; mySeat: Seat }) {
+function PlayerCard({ seat, mySeat, onOpen }: { seat: Seat; mySeat: Seat; onOpen: () => void }) {
   const look = useLooks()[seat];
   const match = useGame((s) => s.match)!;
   const turn = useGame((s) => s.turn);
@@ -136,28 +141,70 @@ function PlayerCard({ seat, mySeat }: { seat: Seat; mySeat: Seat }) {
   const info = match.seats.find((s) => s.seat === seat)!;
   const active = turn?.seat === seat;
   const character = info.character ? CHARACTERS[info.character] : null;
-  const skill = character ? SKILLS[character.skill] : null;
-  const cooldown = turn?.cooldowns[seat] ?? 0;
   const home = pieces.filter((p) => p.seat === seat && p.prog >= getMap(match.mapId).loopLength).length;
-  const yard = pieces.filter((p) => p.seat === seat && p.prog === -1).length;
   const total = match.ruleConfig.turnSeconds * 1000;
   const frac = active && turn?.deadline && !busy ? Math.max(0, Math.min(1, (turn.deadline - now) / total)) : 0;
   const secs = active && turn?.deadline && !busy ? Math.max(0, Math.ceil((turn.deadline - now) / 1000)) : null;
   const status = conn ?? info.status;
+  const away = info.kind === 'bot' ? null : status === 'offline' ? 'Mất kết nối' : status === 'bot' ? 'Máy giữ chỗ' : null;
+  const bag = match.items ? turn?.itemCounts[seat] ?? 0 : 0;
+  const cooldown = turn?.cooldowns[seat] ?? 0;
   return (
-    <div className={`pcard ${active ? 'active' : ''} ${seat === mySeat && !hotSeat ? 'me' : ''}`} style={{ ['--c' as any]: look.color }}>
-      <div className="ring" style={{ background: `conic-gradient(${look.color} ${frac * 360}deg, rgba(255,255,255,.12) 0)` }}><div className="ring-in">{character ? <Portrait id={character.id} size={34} /> : <SeatBadge seat={seat} size={26} />}</div>
+    <button type="button" className={`pcard ${active ? 'active' : ''} ${seat === mySeat && !hotSeat ? 'me' : ''}`} style={{ ['--c' as any]: look.color }}
+      onClick={onOpen} aria-label={`${info.name}, ${look.name}, ${home}/4 quân về đích${active ? ', đang tới lượt' : ''}. Xem chi tiết`}>
+      <span className="ring" style={{ background: `conic-gradient(${look.color} ${frac * 360}deg, var(--cream-2) 0)` }}>
+        <span className="ring-in">{character ? <Portrait id={character.id} size={40} /> : <SeatBadge seat={seat} size={32} />}</span>
         {/* có chân dung thì huy hiệu ghế thu nhỏ ở góc, vẫn nhận ra ghế bằng họa tiết */}
         {character && <span className="ring-badge"><SeatBadge seat={seat} size={18} /></span>}
-      </div>
-      <div className="pinfo">
-        <b>{info.name}{seat === mySeat && !hotSeat ? ' (bạn)' : ''}</b>
-        {character && <span className="muted" title={skill!.description}>{character.name} · {skill!.name}{cooldown ? ` (chờ ${cooldown})` : ''}</span>}
-        {match.items && !!turn?.itemCounts[seat] && <span className="muted">Túi: {turn.itemCounts[seat]} vật phẩm</span>}
-        <span className="muted">{info.kind === 'bot' ? 'Máy' : status === 'offline' ? 'Mất kết nối' : status === 'bot' ? 'Máy giữ chỗ' : look.name} · chuồng {yard} · đích {home}/4</span>
-      </div>
+      </span>
+      <span className="pinfo">
+        <b>{info.name}</b>
+        <span className="dots" aria-hidden>{[0, 1, 2, 3].map((i) => <i key={i} className={i < home ? 'on' : ''} />)}</span>
+        {(away || bag > 0 || cooldown > 0) && <small>{[away, bag > 0 && `Túi ${bag}`, cooldown > 0 && `Chờ ${cooldown}`].filter(Boolean).join(' · ')}</small>}
+      </span>
       {secs !== null && <span className={`secs ${secs <= 5 ? 'low' : ''}`}>{secs}</span>}
-      {emotes.map((e) => <div className="bubble" key={e.id}>{e.emoteId < 8 ? <Emote id={e.emoteId} /> : PHRASES[e.emoteId - 8]}</div>)}
+      {emotes.map((e) => <span className="bubble" key={e.id}>{e.emoteId < 8 ? <Emote id={e.emoteId} /> : PHRASES[e.emoteId - 8]}</span>)}
+    </button>
+  );
+}
+
+function PlayerDetails({ seat, onClose }: { seat: Seat; onClose: () => void }) {
+  const look = useLooks()[seat];
+  const match = useGame((s) => s.match)!;
+  const turn = useGame((s) => s.turn);
+  const pieces = useGame((s) => s.pieces);
+  const info = match.seats.find((s) => s.seat === seat)!;
+  const character = info.character ? CHARACTERS[info.character] : null;
+  const skill = character ? SKILLS[character.skill] : null;
+  const home = pieces.filter((p) => p.seat === seat && p.prog >= getMap(match.mapId).loopLength).length;
+  const yard = pieces.filter((p) => p.seat === seat && p.prog === -1).length;
+  return (
+    <Modal title={info.name} onClose={onClose}>
+      <p><SeatBadge seat={seat} /> {look.name} · {info.kind === 'bot' ? 'Máy' : 'Người chơi'}</p>
+      {character && (
+        <div className="info-card">
+          <Portrait id={character.id} size={72} />
+          <h3>{character.name}</h3>
+          <span className="skill-chip">{skill!.name}{turn?.cooldowns[seat] ? ` · chờ ${turn.cooldowns[seat]} lượt` : ''}</span>
+          <p>{skill!.description}</p>
+        </div>
+      )}
+      <p>Trong chuồng: {yard} · Về đích: {home}/4{match.items ? ` · Túi: ${turn?.itemCounts[seat] ?? 0} vật phẩm` : ''}</p>
+    </Modal>
+  );
+}
+
+/** Nhãn lượt và chân dung người đang đi (khung bên phải trên màn rộng). */
+function TurnBadge({ mySeat }: { mySeat: Seat }) {
+  const turn = useGame((s) => s.turn);
+  const match = useGame((s) => s.match)!;
+  const hotSeat = useGame((s) => (s.localSeats?.length ?? 0) > 1);
+  const info = match.seats.find((s) => s.seat === turn?.seat);
+  if (!info) return <div className="turnpanel" />;
+  return (
+    <div className="turnpanel">
+      {info.character ? <Portrait id={info.character} size={150} /> : <SeatBadge seat={info.seat as Seat} size={72} />}
+      <p className="title-pill" role="status">{info.seat === mySeat && !hotSeat ? 'Lượt của bạn' : `Lượt của ${info.name}`}</p>
     </div>
   );
 }
@@ -186,6 +233,7 @@ function ActionBar() {
     ]
     : [];
   const firstTarget = useGame((s) => s.firstTarget);
+  const happening = useGame((s) => s.log[s.log.length - 1]);
   const facing = !!turn && picksFace(turn, targeting);
   const faces = facing && mine && !busy ? targetsOf(turn!, targeting!, firstTarget) : [];
   const prompt = facing
@@ -260,58 +308,13 @@ function ActionBar() {
       ) : stuck ? (
         <button className="btn" onClick={() => pass()}>Không có nước đi — bỏ lượt</button>
       ) : canRoll ? (
-        <button className="btn primary huge pulse" onClick={() => roll()}><Icon name="dice" fallback="" /> {hotSeat ? `${name}: ` : ''}Tung xúc xắc</button>
+        <button className="btn primary huge roll pulse" onClick={() => roll()}><Glyph name="dice" /> {hotSeat ? `${name}: ` : ''}Tung xúc xắc</button>
       ) : mine && !busy && turn?.phase === 'MOVE' ? (
         <div className="hint-pill">{hotSeat ? `${name}: ` : ''}Chạm quân đang nhấp nhô để xem đích, chạm lần nữa để đi{turn.reverse ? ' · đi lùi' : ''}{values.length === 1 ? ` (${values[0]} ô)` : ''}</div>
       ) : (
-        <div className="hint-pill">{busy ? 'Đang diễn…' : turn ? `Đến lượt ${name}` : 'Đang chờ…'}{dice && !busy ? ` · vừa tung ${dice.join(' + ')}` : ''}</div>
+        <div className="hint-pill">{busy ? happening ?? 'Quân đang đi' : turn ? `Đến lượt ${name}` : 'Đang chờ máy chủ…'}{dice && !busy ? ` · vừa tung ${dice.join(' + ')}` : ''}</div>
       )}
     </div>
-  );
-}
-
-function Result({ mySeat }: { mySeat: Seat }) {
-  const looks = useLooks();
-  const result = useGame((s) => s.result)!;
-  const match = useGame((s) => s.match)!;
-  const now = useNow(500);
-  const [voted, setVoted] = useState(false);
-  const local = useGame((s) => !!s.localSeats);
-  const hotSeat = useGame((s) => (s.localSeats?.length ?? 0) > 1);
-  const nameOf = (seat: number) => match.seats.find((s) => s.seat === seat)?.name ?? looks[seat].name;
-  const myRank = result.ranking.indexOf(mySeat) + 1;
-  useEffect(() => { if (myRank === 1 || hotSeat) sfx.win(); }, [myRank, hotSeat]);
-  const secs = Math.max(0, Math.ceil((result.closesAt - now) / 1000));
-  const reasons: Record<string, string> = { 'all-done': 'Mọi người đã về đích', 'first-winner': 'Có người thắng', time: 'Hết giờ', 'last-standing': 'Những người khác đã rời trận' };
-  return (
-    <Modal title={hotSeat ? `${nameOf(result.ranking[0])} thắng!` : myRank === 1 ? 'Bạn thắng!' : `Bạn về hạng ${myRank}`}>
-      <p className="muted"><Icon name="trophy" fallback="" /> {reasons[result.reason] ?? ''}</p>
-      <ol className="ranking">
-        {result.ranking.map((seat, i) => {
-          const sc = result.scores.find((x) => x.seat === seat);
-          return (
-            <li key={seat} className={seat === mySeat && !hotSeat ? 'me' : ''}>
-              <span className="rk">{i + 1}</span><SeatBadge seat={seat} /> <b>{nameOf(seat)}</b>
-              <span className="muted">đá {sc?.captures ?? 0} · bị đá {sc?.captured ?? 0} · {sc?.sixes ?? 0} lần 6</span>
-            </li>
-          );
-        })}
-      </ol>
-      {!local && <p className="muted small">Seed trận (đối chiếu xúc xắc): <span style={{ wordBreak: 'break-all' }}>{result.seed}</span></p>}
-      <div className="row">
-        {local ? (
-          <>
-            <button className="btn primary" onClick={rematchLocal}>Đấu lại</button>
-            <button className="btn" onClick={leaveLocal}>Thoát</button>
-          </>
-        ) : (
-          <>
-            <button className="btn primary" disabled={voted} onClick={() => { setVoted(true); void emit('room:rematch'); }}>{voted ? 'Đang chờ người khác…' : `Đấu lại (${secs}s)`}</button>
-            <button className="btn" onClick={() => emit('room:leave')}>Về sảnh</button>
-          </>
-        )}
-      </div>
-    </Modal>
   );
 }
 
@@ -351,9 +354,10 @@ export function Match() {
   const connected = useGame((s) => s.connected);
   const low = useGame((s) => s.lowQuality);
   const [text, setText] = useState('');
+  const [detail, setDetail] = useState<Seat | null>(null);
+  const turnSeat = useGame((s) => s.turn?.seat);
   const mySeat = mySeatOf({ profile, match, room, localSeats });
   const looks = useMemo(() => seatLooks(THEME, match?.seats ?? []), [match]);
-  useEffect(() => setSoundEnabled(ui.sound), [ui.sound]);
   useEffect(() => { void preloadTheme(); }, []);
   // mở menu khi chơi offline thì trận dừng lại
   useEffect(() => { if (local) pauseLocal(ui.menuOpen); }, [local, ui.menuOpen]);
@@ -361,27 +365,34 @@ export function Match() {
 
   const send = async () => { const t = text.trim(); if (!t) return; setText(''); await emit('chat:send', { text: t }); };
   const order = [...match.seats.map((s) => s.seat)].sort((a, b) => ((a - mySeat + 4) % 4) - ((b - mySeat + 4) % 4));
+  // người đang cầm máy nằm cạnh nút chính; chơi chung máy thì theo lượt
+  const self = (localSeats?.length ?? 0) > 1 && turnSeat !== undefined && localSeats!.includes(turnSeat) ? turnSeat : mySeat;
 
   return (
     <Looks.Provider value={looks}>
     <div className="match">
-      <BoardCanvas key={match.matchId} mySeat={mySeat} />
-      <div className="players">{order.map((s) => <PlayerCard key={s} seat={s} mySeat={mySeat} />)}</div>
+      <div className="self"><PlayerCard seat={self} mySeat={mySeat} onOpen={() => setDetail(self)} /></div>
+      <div className="players">{order.filter((s) => s !== self).map((s) => <PlayerCard key={s} seat={s} mySeat={mySeat} onOpen={() => setDetail(s)} />)}</div>
 
-      <div className="tools">
-        <button className="icon" title="Về góc nhìn mặc định" onClick={() => window.dispatchEvent(new Event('ccn:reset-camera'))}><Icon name="camera" fallback="Góc" /></button>
-        <button className={`icon ${ui.fast ? 'on' : ''}`} title="Tua nhanh hoạt ảnh ×2" onClick={() => useGame.getState().setUi({ fast: !ui.fast })}><Icon name="fast_forward" fallback="x2" /></button>
-        <button className="icon" title={ui.sound ? 'Tắt âm thanh' : 'Bật âm thanh'} onClick={() => useGame.getState().setUi({ sound: !ui.sound })}><Icon key={String(ui.sound)} name={ui.sound ? 'sound_on' : 'sound_off'} fallback={ui.sound ? 'Âm' : 'Tắt'} /></button>
-        {!local && <button className={`icon ${ui.chatOpen ? 'on' : ''}`} title="Trò chuyện & biểu cảm" onClick={() => useGame.getState().setUi({ chatOpen: !ui.chatOpen })}><Icon name="chat" fallback="Chat" /></button>}
-        <button className="icon" title="Menu" onClick={() => useGame.getState().setUi({ menuOpen: true })}><Icon name="menu" fallback="Menu" /></button>
+      <div className="board-area">
+        <BoardCanvas key={match.matchId} mySeat={mySeat} />
+        <div className="log" aria-live="polite">{log.slice(-4).map((l, i) => <div key={i}>{l}</div>)}</div>
+        {banner && <div key={banner.id} className={`banner ${banner.kind}`}>{banner.text}</div>}
+        {low && <div className="lowq">Đã giảm chất lượng đồ họa để mượt hơn</div>}
       </div>
 
-      <div className="log" aria-live="polite">{log.slice(-5).map((l, i) => <div key={i}>{l}</div>)}</div>
+      <div className="tools">
+        <button className="icon-btn" aria-label="Về góc nhìn mặc định" title="Về góc nhìn mặc định" onClick={() => window.dispatchEvent(new Event('ccn:reset-camera'))}><Icon name="camera" fallback="Góc" /></button>
+        <button className={`icon-btn ${ui.fast ? 'on' : ''}`} aria-label="Tua nhanh hoạt ảnh ×2" aria-pressed={ui.fast} title="Tua nhanh hoạt ảnh ×2" onClick={() => useGame.getState().setUi({ fast: !ui.fast })}><Icon name="fast_forward" fallback="x2" /></button>
+        <SoundButton />
+        {!local && <button className={`icon-btn ${ui.chatOpen ? 'on' : ''}`} aria-label="Trò chuyện & biểu cảm" aria-pressed={ui.chatOpen} title="Trò chuyện & biểu cảm" onClick={() => useGame.getState().setUi({ chatOpen: !ui.chatOpen })}><Icon name="chat" fallback="Chat" /></button>}
+        <button className="icon-btn" aria-label="Menu" title="Menu" onClick={() => useGame.getState().setUi({ menuOpen: true })}><Icon name="menu" fallback="Menu" /></button>
+      </div>
+
+      <TurnBadge mySeat={mySeat} />
       <CutIn />
-      {banner && <div key={banner.id} className={`banner ${banner.kind}`}>{banner.text}</div>}
       {!result && <ActionBar />}
       {!local && !connected && <div className="offline">Mất kết nối — đang thử lại… (máy sẽ chơi thay bạn nếu bạn vắng quá lâu)</div>}
-      {low && <div className="lowq">Đã giảm chất lượng đồ họa để mượt hơn</div>}
 
       {ui.chatOpen && (
         <aside className="chatdrawer">
@@ -401,6 +412,7 @@ export function Match() {
           </div>
         </Modal>
       )}
+      {detail !== null && <PlayerDetails seat={detail} onClose={() => setDetail(null)} />}
       {result && <Result mySeat={mySeat} />}
       {!local && room?.status === 'CLOSED' && !result && <div className="hint-pill endhint">Trận đã kết thúc…</div>}
     </div>

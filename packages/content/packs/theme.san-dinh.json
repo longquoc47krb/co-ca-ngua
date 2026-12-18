@@ -19,6 +19,26 @@
     { "id": "graphite", "name": "Đen than", "color": "#303139", "asset": "piece.horse.courier_graphite" }
   ],
   "baseFace": { "x": 6, "y": 5, "scale": 1.02 },
+  "fx": {
+    "wind": "vfx.fx_wind",
+    "stone": "vfx.fx_stone",
+    "cloud": "vfx.fx_cloud",
+    "lightning": "vfx.fx_lightning",
+    "roots": "vfx.fx_roots",
+    "ice": "vfx.fx_ice",
+    "wave": "vfx.fx_wave",
+    "fire": "vfx.fx_fire",
+    "talisman": "vfx.fx_talisman",
+    "grass": "vfx.fx_grass",
+    "firecracker": "vfx.fx_firecracker",
+    "spikes": "vfx.fx_spikes",
+    "rope": "vfx.fx_rope",
+    "horseshoe": "vfx.fx_horseshoe",
+    "bell": "vfx.fx_bell",
+    "fortune": "vfx.fx_fortune",
+    "capture": "vfx.fx_capture",
+    "trap": "vfx.fx_trap"
+  },
   "assets": {
     "board": "board.san_dinh",
     "background": "background.san_dinh",
@@ -43,6 +63,10 @@
     "logo": "ui.logo",
     "icons": "ui.icon_atlas",
     "emblems": "ui.seat_emblem_atlas",
-    "appIcon": "ui.app_icon"
+    "appIcon": "ui.app_icon",
+    "lobbyBackground": "background.lobby",
+    "navIcons": "ui.navigation_atlas",
+    "lobbyArt": "ui.lobby_art",
+    "victoryArt": "ui.victory_art"
   }
 }

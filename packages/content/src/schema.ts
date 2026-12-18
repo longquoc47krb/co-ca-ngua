@@ -60,11 +60,13 @@ export const themeSchema = z.strictObject({
   seats: z.array(z.strictObject({ color: hex, name: z.string(), pattern: z.string(), emblem: z.string(), patternInk: hex, coat: z.string() })).length(4),
   outfits: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9_]+$/).max(32), name: z.string(), color: hex, asset: assetId, face: faceFit.optional() })),
   baseFace: faceFit,
+  fx: z.record(z.string(), assetId),
   assets: z.strictObject({
     board: assetId, background: assetId, dice: assetId, piece: assetId, captureVfx: assetId, skillVfx: assetId, shieldVfx: assetId, skillIcons: assetId,
     itemIcons: assetId, emotes: assetId, emoteOverlay: assetId, itemBox: assetId, trap: assetId,
     tilePath: assetId, tileSpawn: assetId, tileGate: assetId, tileHome: assetId, yard: assetId, centerEmblem: assetId, cornerDecor: assetId,
     logo: assetId, icons: assetId, emblems: assetId, appIcon: assetId,
+    lobbyBackground: assetId, navIcons: assetId, lobbyArt: assetId, victoryArt: assetId,
   }),
 });
 

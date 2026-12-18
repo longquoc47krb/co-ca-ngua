@@ -1,6 +1,17 @@
 # Changelog
 
 ## [Unreleased]
+### Hiệu ứng
+- 18 spritesheet hiệu ứng của Codex thay hiệu ứng vẽ bằng code cho kỹ năng, vật phẩm, đá quân và sập bẫy; thiếu ảnh thì vẫn vẽ bằng code.
+### Giao diện mới
+- Giao diện xanh rêu – kem – vàng cho mọi màn, bố cục riêng cho màn dọc và màn ngang.
+- Chơi offline: bốn hàng ghế gọn, chạm để chọn người / máy, nhân vật, màu áo; nút “Bắt đầu trận” luôn ở đáy.
+- Sảnh mới: “Chơi nhanh” một chạm, tạo phòng, vào phòng, chơi chung máy, xem nhân vật, hướng dẫn.
+- Tủ đồ ngựa và bảng chọn nhân vật có xem trước.
+- Phòng chờ dạng thẻ ghế; trò chuyện mở riêng.
+- Trong trận: thẻ người chơi gọn (chạm xem chi tiết), khung “Lượt của bạn”, camera lùi vừa đủ để không cắt bàn trên khung hẹp.
+- Màn kết quả có bục nhất – nhì – ba; hồ sơ chia ba mục Hồ sơ, Lịch sử, Tài khoản.
+- Ghép tranh giao diện của Codex: nền sảnh, icon điều hướng, tranh sảnh, chữ chiến thắng và bục, logo v2. Thiếu tranh thì game vẽ tạm.
 ### Cân bằng và áo khoác
 - Dùng kỹ năng / vật phẩm: băng lớn lướt qua màn hình và hiệu ứng riêng tại quân; đóng băng, đi lùi, sập bẫy, đá quân có dấu hiệu riêng.
 - Sửa lỗi bấm "Rời trận" online mà vẫn kẹt ở bàn cờ.

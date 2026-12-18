@@ -26,7 +26,9 @@ describe('content pack', () => {
   it('mọi Asset ID trong theme đều đã có asset request', () => {
     const { requests } = JSON.parse(readFileSync(new URL('../../../docs/assets/ASSET_REQUESTS.json', import.meta.url), 'utf8'));
     const known = new Set(requests.map((r: { id: string }) => r.id));
-    for (const t of Object.values(THEMES)) for (const id of Object.values(t.assets)) expect(known).toContain(id);
+    for (const t of Object.values(THEMES)) for (const id of [...Object.values(t.assets), ...Object.values(t.fx)]) expect(known).toContain(id);
+    // hiệu ứng khai trong kỹ năng / vật phẩm phải có chỗ cho spritesheet
+    for (const def of [...Object.values(SKILLS), ...Object.values(ITEMS)]) expect(Object.keys(THEMES['san-dinh'].fx)).toContain(def.presentation.fx);
     for (const c of Object.values(CHARACTERS)) for (const id of Object.values(c.assets)) expect(known).toContain(id);
     for (const t of Object.values(THEMES)) for (const o of t.outfits) expect(known).toContain(o.asset);
   });

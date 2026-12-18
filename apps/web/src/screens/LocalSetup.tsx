@@ -1,18 +1,19 @@
 import { useState } from 'react';
-import { CHARACTERS, ITEMS, SKILLS, type RulePreset, type Seat, seatLooks } from '@ccn/engine';
+import { CHARACTERS, SKILLS, type RulePreset, type Seat, seatLooks } from '@ccn/engine';
+import { CharacterPicker } from '../CharacterPicker';
+import { Guide } from '../Guide';
+import { HorseArt } from '../HorseArt';
 import { startLocal, type LocalPlayer } from '../local';
 import { saveBotOutfit, saveOutfit, savedBotOutfit, savedOutfit } from '../outfit';
-import { OutfitPicker } from '../OutfitPicker';
 import { useGame } from '../store';
 import { Looks } from '../looks';
 import { THEME } from '../theme';
-import { DiceSelect, Icon, Portrait, PRESET_HELP, PRESET_LABEL, SeatBadge } from '../ui';
+import { Glyph, Modal, Portrait, RuleSettings, Screen, SeatBadge, Toggle } from '../ui';
+import { Wardrobe } from '../Wardrobe';
 
 type Choice = LocalPlayer | 'none';
 const LABEL: Record<Choice, string> = { human: 'Người chơi', easy: 'Máy Dễ', medium: 'Máy Vừa', hard: 'Máy Khó', none: 'Để trống' };
 const SEATS: Seat[] = [0, 1, 2, 3];
-// trận offline không có đồng hồ lượt
-const helpText = (preset: RulePreset, dice: 1 | 2) => PRESET_HELP[preset][dice].replace(/, (15|20) giây\/lượt/, '');
 
 export function LocalSetup() {
   const profile = useGame((s) => s.profile);
@@ -26,8 +27,10 @@ export function LocalSetup() {
   // áo khoác nhớ theo người (người thứ mấy trên máy), không theo ghế
   const [outfits, setOutfits] = useState(() => SEATS.map((_, i) => savedOutfit(i)));
   const [botOutfits, setBotOutfits] = useState(() => SEATS.map(savedBotOutfit));
+  const [open, setOpen] = useState<{ seat: Seat; view: 'seat' | 'character' | 'wardrobe' } | null>(null);
+  const [guide, setGuide] = useState(false);
   const humanSeats = SEATS.filter((seat) => choices[seat] === 'human');
-  const humans = choices.filter((c) => c === 'human').length;
+  const humans = humanSeats.length;
   const players = choices.filter((c) => c !== 'none').length;
   const active = SEATS.filter((seat) => choices[seat] !== 'none');
   const outfitOf = (seat: Seat) => (choices[seat] === 'human' ? outfits[humanSeats.indexOf(seat)] : botOutfits[seat]);
@@ -35,6 +38,22 @@ export function LocalSetup() {
   // người chọn trước được giữ màu
   const looks = seatLooks(THEME, [...humanSeats, ...active.filter((s) => choices[s] !== 'human')].map((seat) => ({ seat, outfit: outfitOf(seat) })));
   const problem = players < 2 ? 'Cần ít nhất 2 ghế có người chơi' : humans === 0 ? 'Cần ít nhất 1 người chơi' : null;
+  const nameOf = (seat: Seat) => {
+    const choice = choices[seat];
+    if (choice !== 'human') return LABEL[choice];
+    return humans > 1 ? `Người chơi ${humanSeats.indexOf(seat) + 1}` : profile?.displayName ?? 'Bạn';
+  };
+
+  const setOutfit = (seat: Seat, id: string) => {
+    if (choices[seat] === 'human') {
+      const i = humanSeats.indexOf(seat);
+      saveOutfit(i, id);
+      setOutfits(outfits.map((o, j) => (j === i ? id : o)));
+    } else {
+      saveBotOutfit(seat, id);
+      setBotOutfits(botOutfits.map((o, s) => (s === seat ? id : o)));
+    }
+  };
 
   const start = () => {
     let n = 0;
@@ -52,66 +71,70 @@ export function LocalSetup() {
 
   return (
     <Looks.Provider value={looks}>
-    <div className="page narrow">
-      <header className="topbar">
-        <b>Chơi trên máy này</b>
-        <button className="btn" onClick={() => useGame.getState().set({ localSetup: false })}>Quay lại</button>
-      </header>
-      <section className="card">
-        <p className="hint">Không cần mạng. Chọn nhiều ghế "Người chơi" để chuyền tay nhau trên cùng một máy.</p>
-        <label className="check"><input type="checkbox" checked={skills} onChange={(e) => setSkills(e.target.checked)} /> Nhân vật & kỹ năng</label>
-        <label className="check"><input type="checkbox" checked={items} onChange={(e) => setItems(e.target.checked)} /> Vật phẩm</label>
-        <ul className="seats">
-          {SEATS.map((seat) => (
-            <li key={seat}>
-              <SeatBadge seat={seat} />
-              <span className="grow">{looks[seat].name}</span>
-              <select aria-label={`Ghế ${looks[seat].name}`} value={choices[seat]} onChange={(e) => setChoices(choices.map((c, i) => (i === seat ? (e.target.value as Choice) : c)))}>
-                {(Object.keys(LABEL) as Choice[]).map((k) => <option key={k} value={k}>{LABEL[k]}</option>)}
-              </select>
-              {skills && choices[seat] !== 'none' && (
-                <select aria-label={`Nhân vật ghế ${looks[seat].name}`} title={SKILLS[CHARACTERS[characters[seat]].skill].description} value={characters[seat]} onChange={(e) => setCharacters(characters.map((c, i) => (i === seat ? e.target.value : c)))}>
-                  {Object.values(CHARACTERS).map((c) => <option key={c.id} value={c.id}>{c.name} · {SKILLS[c.skill].name}</option>)}
-                </select>
-              )}
-            </li>
-          ))}
-        </ul>
-        {humanSeats.map((seat, i) => (
-          <OutfitPicker key={seat} seat={seat} title={humans > 1 ? `Người chơi ${i + 1}` : 'Ngựa của bạn'} value={outfits[i]} taken={takenBy(seat)}
-            onChange={(id) => { saveOutfit(i, id); setOutfits(outfits.map((o, j) => (j === i ? id : o))); }} />
+    <Screen title="Chơi offline" className="setup" onBack={() => useGame.getState().set({ localSetup: false })}
+      action={<button className="icon-btn" aria-label="Hướng dẫn" title="Hướng dẫn" onClick={() => setGuide(true)}><Glyph name="info" /></button>}
+      footer={<>
+        {problem && <p className="err" role="alert">{problem}</p>}
+        <button className="btn primary huge" disabled={!!problem} onClick={start}>Bắt đầu trận</button>
+      </>}>
+      <section className="card seat-list" aria-label="Ghế">
+        {SEATS.map((seat) => (
+          <button key={seat} className={`seat-row ${choices[seat] === 'none' ? 'empty' : ''}`} aria-label={`Ghế ${looks[seat].name}`} onClick={() => setOpen({ seat, view: 'seat' })}>
+            <span className="avatar" style={{ ['--c' as any]: looks[seat].color }}>
+              {choices[seat] === 'none' ? <Glyph name="plus" /> : skills ? <Portrait id={characters[seat]} size={44} /> : <HorseArt seat={seat} value={outfitOf(seat)} />}
+            </span>
+            <SeatBadge seat={seat} />
+            <b className="name">{nameOf(seat)}</b>
+            <span className="value">{choices[seat] !== 'none' && (skills ? CHARACTERS[characters[seat]].name : looks[seat].name)}</span>
+            <Glyph name="next" />
+          </button>
         ))}
-        <div className="bot-colors">
-        {active.filter((seat) => choices[seat] !== 'human').map((seat) => (
-          <OutfitPicker key={seat} compact seat={seat} title={`${LABEL[choices[seat]]} (${looks[seat].name})`} value={botOutfits[seat]} taken={takenBy(seat)}
-            onChange={(id) => { saveBotOutfit(seat, id); setBotOutfits(botOutfits.map((o, s) => (s === seat ? id : o))); }} />
-        ))}
-        </div>
-        {skills && (
-          <ul className="plain hint">
-            {Object.values(CHARACTERS).map((c) => <li key={c.id}><Portrait id={c.id} size={28} /><span><b>{c.name} · {SKILLS[c.skill].name}</b> — {SKILLS[c.skill].description}</span></li>)}
-          </ul>
-        )}
-        {items && (
-          <>
-            <p className="hint">Dừng đúng ô có hộp thì nhặt được một vật phẩm (giữ tối đa 2, dùng một cái mỗi lượt).</p>
-            <ul className="plain hint">
-              {Object.values(ITEMS).map((i) => <li key={i.id}><span><b><Icon from={THEME.assets.itemIcons} name={i.presentation.icon} fallback="" /> {i.name}</b> — {i.description}</span></li>)}
-            </ul>
-          </>
-        )}
-        <label>Luật
-          <select value={preset} onChange={(e) => setPreset(e.target.value as RulePreset)}>
-            {(Object.keys(PRESET_LABEL) as RulePreset[]).map((k) => <option key={k} value={k}>{PRESET_LABEL[k]}</option>)}
-          </select>
-        </label>
-        <DiceSelect value={dice} onChange={setDice} />
-        <p className="hint">{helpText(preset, dice)}</p>
-        <label className="check"><input type="checkbox" checked={stopOnFirstWinner} onChange={(e) => setStop(e.target.checked)} /> Kết thúc khi có người thắng đầu tiên</label>
-        {problem && <p className="err">{problem}</p>}
-        <button className="btn primary big" disabled={!!problem} onClick={start}>Bắt đầu</button>
       </section>
-    </div>
+      <section className="card settings">
+        <RuleSettings preset={preset} dice={dice} onPreset={setPreset} onDice={setDice} />
+        <Toggle label="Nhân vật & kỹ năng" icon="bolt" checked={skills} onChange={setSkills} />
+        <Toggle label="Vật phẩm" icon="gift" checked={items} onChange={setItems} />
+        <Toggle label="Kết thúc khi có người thắng đầu tiên" icon="flag" checked={stopOnFirstWinner} onChange={setStop} />
+      </section>
+      <p className="caption">Không cần mạng. Chọn nhiều ghế “Người chơi” để chuyền tay nhau trên cùng một máy.</p>
+
+      {guide && <Guide onClose={() => setGuide(false)} />}
+      {open?.view === 'seat' && (
+        <Modal title={`Ghế ${looks[open.seat].name}`} onClose={() => setOpen(null)}>
+          <div className="choice-grid" role="radiogroup" aria-label="Ai ngồi ghế này">
+            {(Object.keys(LABEL) as Choice[]).map((k) => (
+              <button key={k} role="radio" aria-checked={choices[open.seat] === k} className={`btn ${choices[open.seat] === k ? 'on' : ''}`}
+                onClick={() => setChoices(choices.map((c, i) => (i === open.seat ? k : c)))}>{LABEL[k]}</button>
+            ))}
+          </div>
+          {choices[open.seat] !== 'none' && (
+            <>
+              {skills && (
+                <button className="seat-row" onClick={() => setOpen({ ...open, view: 'character' })}>
+                  <span className="avatar"><Portrait id={characters[open.seat]} size={44} /></span>
+                  <span className="grow"><b>{CHARACTERS[characters[open.seat]].name}</b><small>{SKILLS[CHARACTERS[characters[open.seat]].skill].name}</small></span>
+                  Đổi nhân vật<Glyph name="next" />
+                </button>
+              )}
+              <button className="seat-row" onClick={() => setOpen({ ...open, view: 'wardrobe' })}>
+                <span className="avatar"><HorseArt seat={open.seat} value={outfitOf(open.seat)} /></span>
+                <span className="grow"><b>{looks[open.seat].name}</b><small>Màu áo</small></span>
+                Đổi áo<Glyph name="next" />
+              </button>
+            </>
+          )}
+          <button className="btn primary big" onClick={() => setOpen(null)}>Xong</button>
+        </Modal>
+      )}
+      {open?.view === 'character' && (
+        <CharacterPicker value={characters[open.seat]} onClose={() => setOpen({ ...open, view: 'seat' })}
+          onConfirm={(id) => setCharacters(characters.map((c, i) => (i === open.seat ? id : c)))} />
+      )}
+      {open?.view === 'wardrobe' && (
+        <Wardrobe title={nameOf(open.seat)} seat={open.seat} value={outfitOf(open.seat)} taken={takenBy(open.seat)}
+          onConfirm={(id) => setOutfit(open.seat, id)} onClose={() => setOpen({ ...open, view: 'seat' })} />
+      )}
+    </Screen>
     </Looks.Provider>
   );
 }

@@ -45,6 +45,19 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 | T401 | P0 | Túi đồ, board object, lọc view + event theo ghế | T301 | DONE |
 | T402 | P0 | Content vật phẩm (bản đề xuất, chờ Owner duyệt: `docs/design/M4_ITEMS.md`) | T401, D3 | DOING |
 
+## Giao diện mới (`assets/source/CLAUDE_UI_HANDOFF.md`)
+| ID | P | Task | Phụ thuộc | Status |
+|---|---|---|---|---|
+| UI-01 | P0 | Nền tảng: biến màu, nút, thẻ, modal, khung màn hình; request asset giao diện (`docs/assets/CODEX_PROMPT_UI.md`) | — | DONE |
+| UI-02 | P0 | Chơi offline: 4 ghế, bảng chọn ghế, nút “Bắt đầu trận” luôn hiện | UI-01 | DONE |
+| UI-03 | P1 | Màn chào và sảnh (chơi nhanh một chạm, tạo / vào phòng, hướng dẫn) | UI-01 | DONE |
+| UI-04 | P1 | Tủ đồ ngựa và chọn nhân vật | UI-01 | DONE |
+| UI-05 | P1 | Phòng chờ | UI-04 | DONE |
+| UI-06 | P1 | Trong trận: bố cục dọc / ngang, thẻ người chơi gọn, camera vừa khung | UI-01 | DONE |
+| UI-07 | P2 | Kết quả và hồ sơ | UI-01 | DONE |
+| UI-08 | P0 | Kiểm thử và ảnh chụp (`docs/ui/screens/`) | UI-01–07 | DONE |
+| UI-09 | P2 | Ghép tranh của Codex: nền sảnh, atlas icon, tranh sảnh, tranh chiến thắng, logo v2 (code đã gọi theo ID) | Asset của Codex | DONE |
+
 ## Phân công
 
 **Claude Code** viết code (`apps/**`, `packages/**`, `scripts/**`, `ASSET_REQUESTS.json`). **Codex** làm asset (`assets/**`, `ASSET_MANIFEST.json`). **Project Owner** duyệt. Quy tắc ghi file: `docs/assets/ASSET_CONTRACT.md` §1. Claude cập nhật trạng thái ở đây; trạng thái asset của Codex lấy từ manifest.
@@ -56,6 +69,8 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 | A07 | P1 | `piece.horse.courier_yellow` (mẫu chuẩn, làm trước) | — | DONE |
 | A08 | P2 | 9 áo còn lại `piece.horse.courier_*` (`assets/source/COURIER_HANDOFF.md`) | A07 | DONE |
 | A09 | P2 | `piece.horse.emote_overlay` — một bộ nét mặt chung cho mọi ngựa (`docs/assets/CODEX_PROMPT_EMOTES.md`); code đã ghép sẵn | A08 | DONE |
+| A10 | P3 | `vfx.fx_*` — 18 spritesheet hiệu ứng (`docs/assets/CODEX_PROMPT_FX.md`); code đã ghép sẵn, chưa có thì vẽ bằng code | — | DONE |
+| A11 | P2 | `background.lobby`, `ui.navigation_atlas`, `ui.lobby_art`, `ui.victory_art`, `ui.logo` v2 (`docs/assets/CODEX_PROMPT_UI.md`) | — | DONE |
 | A02 | P2 | `character.c01`–`c04.sprite` | O1 | CANCELLED |
 | A03 | P2 | `character.c01`–`c04.portrait` | O1 | DONE |
 | A04 | P2 | `ui.skill_icon_atlas` | O1 | DONE |

@@ -38,15 +38,15 @@
     },
     {
       "id": "ui.logo",
-      "version": 1,
+      "version": 2,
       "status": "READY",
       "type": "image",
       "files": [
         {
-          "path": "ui/logo/v1/logo.png",
+          "path": "ui/logo/v2/logo.webp",
           "role": "main",
-          "bytes": 116790,
-          "sha256": "921de32716d01912b0e4303355c3271957c029f926d19c00ebfae43f765d44c9"
+          "bytes": 113328,
+          "sha256": "773275c073813748a1058923b632670695f97c3a190ab520af54ddfc054b970e"
         }
       ],
       "meta": {
@@ -57,8 +57,8 @@
           0.5
         ]
       },
-      "updatedAt": "2026-12-17",
-      "notes": "Original lettering composition rendered with Arial Bold (Windows)."
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen artwork from assets/source/ui_kit."
     },
     {
       "id": "ui.icon_atlas",
@@ -1171,6 +1171,678 @@
       },
       "updatedAt": "2026-12-18",
       "notes": "OpenAI ImageGen edit of original courier_teal with original vector expressions. Composite optional _back, tinted piece, then front. Lower muzzle rim below y=112 remains from original sprite on all three fits. No doubled eyes or ears seen in assets/source/overlay_preview.png."
+    },
+    {
+      "id": "background.lobby",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "path": "background/lobby/v1/lobby.webp",
+          "role": "main",
+          "bytes": 487306,
+          "sha256": "9c8f8dad448c2d4f6f9c8e1795ad8bbd4d671f9c5aecf17b95ba605344658720"
+        }
+      ],
+      "meta": {
+        "width": 2560,
+        "height": 1440,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen artwork from assets/source/ui_kit."
+    },
+    {
+      "id": "ui.navigation_atlas",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "path": "ui/navigation_atlas/v1/navigation_atlas.png",
+          "role": "main",
+          "bytes": 49476,
+          "sha256": "6bbd19cab835bf4378ec625aa7dc2c6a096a7f400148645aef30554c1ae42b10"
+        },
+        {
+          "path": "ui/navigation_atlas/v1/navigation_atlas.json",
+          "role": "atlas_data",
+          "bytes": 2035,
+          "sha256": "9f559a1c5bebabb74253eed0d7bba7eb02e5efa4d44e2179a71c974399e92ebe"
+        }
+      ],
+      "meta": {
+        "width": 768,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original Canvas paths from ui_kit/pack.cjs."
+    },
+    {
+      "id": "ui.lobby_art",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "path": "ui/lobby_art/v1/lobby_art.webp",
+          "role": "main",
+          "bytes": 420784,
+          "sha256": "edb2bc0dd781f85dec2e768a29604bf81d59641dc79e282cdaca66b7adf8ce33"
+        },
+        {
+          "path": "ui/lobby_art/v1/lobby_art.json",
+          "role": "atlas_data",
+          "bytes": 619,
+          "sha256": "edc691c70ade0109426c9931bc18cde91e91f7c07934cf566cc3ba0739f307dc"
+        }
+      ],
+      "meta": {
+        "width": 2048,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen artwork from assets/source/ui_kit."
+    },
+    {
+      "id": "ui.victory_art",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "path": "ui/victory_art/v1/victory_art.webp",
+          "role": "main",
+          "bytes": 391836,
+          "sha256": "85c218e82c6cdab22d76247351e3607c3591b32a8a91a6c61d155ae2197d69a9"
+        },
+        {
+          "path": "ui/victory_art/v1/victory_art.json",
+          "role": "atlas_data",
+          "bytes": 361,
+          "sha256": "73d0ba144175660cff1bc50113c35c7fc51bcdd5a3cb4e7020a0e65a58e521aa"
+        }
+      ],
+      "meta": {
+        "width": 2048,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original OpenAI ImageGen artwork from assets/source/ui_kit."
+    },
+    {
+      "id": "vfx.fx_fire",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_fire/v1/fx_fire.webp",
+          "role": "main",
+          "bytes": 156814,
+          "sha256": "c98c4ac0fdfa687ca0d70d6b5a20467f0b78427cddb333ded23a0f906d315a09"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 16.0,
+        "loop": false,
+        "durationMs": 1000,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_ice",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_ice/v1/fx_ice.webp",
+          "role": "main",
+          "bytes": 149604,
+          "sha256": "f643d65cb35b0a19d805c429b145add28099eb38f322e97c5e80c827a77b2d32"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 14.545454545454545,
+        "loop": false,
+        "durationMs": 1100,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_wind",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_wind/v1/fx_wind.webp",
+          "role": "main",
+          "bytes": 132054,
+          "sha256": "61af7f2e05406da2d4a5a47499e703761882ce720cc58259ccb8b9890ceca083"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 17.77777777777778,
+        "loop": false,
+        "durationMs": 900,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_stone",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_stone/v1/fx_stone.webp",
+          "role": "main",
+          "bytes": 111202,
+          "sha256": "0771c670e9413975c28879c359cbd6ffda80a681305a37fa0f8beff4dabd9277"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 16.0,
+        "loop": false,
+        "durationMs": 1000,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_cloud",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_cloud/v1/fx_cloud.webp",
+          "role": "main",
+          "bytes": 84700,
+          "sha256": "fd6417e9671fdb3c69f1ce592f0ce6d5495359d2ca3dd4ea148d4a1b04f02816"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 16.0,
+        "loop": false,
+        "durationMs": 1000,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_lightning",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_lightning/v1/fx_lightning.webp",
+          "role": "main",
+          "bytes": 149636,
+          "sha256": "ae9844639ac736059db76b2fae4a2da48cbcb1cbe81a7547eb4cd785c35e24ed"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 20.0,
+        "loop": false,
+        "durationMs": 800,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_roots",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_roots/v1/fx_roots.webp",
+          "role": "main",
+          "bytes": 126146,
+          "sha256": "80029f55dc2c3fc46672d778faa99cbab105fafef2815717699f95189d498953"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 16.0,
+        "loop": false,
+        "durationMs": 1000,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_wave",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_wave/v1/fx_wave.webp",
+          "role": "main",
+          "bytes": 146870,
+          "sha256": "6fa2e581bb4f03dfe358ab1414c29f6847b40ffb4c80fb534edc99eb1a4cc165"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 14.545454545454545,
+        "loop": false,
+        "durationMs": 1100,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_capture",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_capture/v1/fx_capture.webp",
+          "role": "main",
+          "bytes": 145692,
+          "sha256": "87862d50f77256af53989cf6b770d329520e199a620a3fcbfd086d6ebe65b655"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 20.0,
+        "loop": false,
+        "durationMs": 800,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_trap",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_trap/v1/fx_trap.webp",
+          "role": "main",
+          "bytes": 144612,
+          "sha256": "1ebb95f865d06e97678ec20b01b2e40eaef48a5b26992f8ad3cbc5fbe62edad5"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 17.77777777777778,
+        "loop": false,
+        "durationMs": 900,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_talisman",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_talisman/v1/fx_talisman.webp",
+          "role": "main",
+          "bytes": 126232,
+          "sha256": "6ed52b3afedb6c72b17821d62d9a1a471bf3a171d5688b45b9f5d442316a422f"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 16.0,
+        "loop": false,
+        "durationMs": 1000,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_grass",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_grass/v1/fx_grass.webp",
+          "role": "main",
+          "bytes": 153176,
+          "sha256": "3559bf15ea27f173d9fcbc638c77217d0ffa482b70ca442932e3b6af3e713871"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 17.77777777777778,
+        "loop": false,
+        "durationMs": 900,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_firecracker",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_firecracker/v1/fx_firecracker.webp",
+          "role": "main",
+          "bytes": 75930,
+          "sha256": "b76f37ef024f8a435bbffc9086b9d292833cc22c12f22d6b2bda09cb7ff33762"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 20.0,
+        "loop": false,
+        "durationMs": 800,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_spikes",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_spikes/v1/fx_spikes.webp",
+          "role": "main",
+          "bytes": 120896,
+          "sha256": "412c5ede9409dee8b1d8716f58d7f67ef584eaf35e400f395a79a6c0174eff57"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 17.77777777777778,
+        "loop": false,
+        "durationMs": 900,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_rope",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_rope/v1/fx_rope.webp",
+          "role": "main",
+          "bytes": 78326,
+          "sha256": "10c8e574b3698a0e3d7e3715e3d9cb1caca6d999163a0d7f312d0d59b1a8d897"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 16.0,
+        "loop": false,
+        "durationMs": 1000,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_horseshoe",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_horseshoe/v1/fx_horseshoe.webp",
+          "role": "main",
+          "bytes": 47110,
+          "sha256": "1b0502325ff2b7b21142dc7d743672a28351156d6614b1b6fb0ae36b0cf19797"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 16.0,
+        "loop": false,
+        "durationMs": 1000,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_bell",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_bell/v1/fx_bell.webp",
+          "role": "main",
+          "bytes": 99480,
+          "sha256": "f8871b85ef55d554e4fa91cf1cce9d0f071cf6d27963e57ada50bfa5c3ce515b"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 14.545454545454545,
+        "loop": false,
+        "durationMs": 1100,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+    },
+    {
+      "id": "vfx.fx_fortune",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "path": "vfx/fx_fortune/v1/fx_fortune.webp",
+          "role": "main",
+          "bytes": 86634,
+          "sha256": "59c1d09f9bbe6dbd264145fcb36acb676861137b4d9266a608507622fd5cb66d"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 16.0,
+        "loop": false,
+        "durationMs": 1000,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-18",
+      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
     }
   ]
 }

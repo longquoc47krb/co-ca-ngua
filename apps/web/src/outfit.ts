@@ -1,5 +1,6 @@
 // Áo khoác đã chọn, lưu trên máy theo người chơi (người thứ mấy), tách khỏi mã ghế.
 import { findOutfit } from '@ccn/engine';
+import { create } from 'zustand';
 import { THEME } from './theme';
 
 function read(key: string): string[] {
@@ -26,3 +27,7 @@ function store(key: string) {
 // áo của người nhớ theo người thứ mấy trên máy; áo của máy nhớ theo ghế
 export const { get: savedOutfit, set: saveOutfit } = store('ccn.outfits');
 export const { get: savedBotOutfit, set: saveBotOutfit } = store('ccn.botOutfits');
+
+/** Áo của người chơi chính, dùng chung cho sảnh và hồ sơ nên đổi một nơi là thấy ngay. */
+export const useMyOutfit = create(() => ({ outfit: savedOutfit(0) }));
+export const setMyOutfit = (id: string) => { saveOutfit(0, id); useMyOutfit.setState({ outfit: id }); };

@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 
 const SEATS = ['Đỏ', 'Xanh dương', 'Vàng', 'Xanh lá'];
+const CHOICE: Record<string, string> = { human: 'Người chơi', easy: 'Máy Dễ', medium: 'Máy Vừa', hard: 'Máy Khó', none: 'Để trống' };
 const rollButton = (page: Page) => page.getByRole('button', { name: /Tung xúc xắc/ });
 const result = (page: Page) => page.getByRole('button', { name: 'Đấu lại' });
 
@@ -15,8 +16,12 @@ function collectErrors(page: Page) {
 async function setup(page: Page, choices: string[], url = '/?speed=40') {
   await page.goto(url);
   await page.getByRole('button', { name: /Chơi offline/ }).click();
-  for (let i = 0; i < 4; i++) await page.getByLabel(`Ghế ${SEATS[i]}`, { exact: true }).selectOption(choices[i]);
-  await page.locator('label', { hasText: 'Luật' }).locator('select').selectOption('nhanh');
+  for (let i = 0; i < 4; i++) {
+    await page.getByRole('button', { name: `Ghế ${SEATS[i]}`, exact: true }).click();
+    await page.getByRole('radio', { name: CHOICE[choices[i]], exact: true }).click();
+    await page.getByRole('button', { name: 'Xong' }).click();
+  }
+  await page.getByLabel('Luật chơi').selectOption('nhanh');
 }
 
 /** Một thao tác của người chơi nếu đang tới lượt: tung, hoặc chọn quân đầu tiên đi được (phím 1 hai lần). */

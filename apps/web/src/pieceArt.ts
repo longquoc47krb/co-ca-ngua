@@ -21,14 +21,14 @@ export async function tintedCanvas(mainBytes: ArrayBuffer, maskBytes: ArrayBuffe
 
 const PREVIEW = 128;
 /** Ảnh xem trước thu nhỏ; null khi thiếu hoặc tải lỗi. */
-export async function piecePreview(id: string, color: string): Promise<string | null> {
+export async function piecePreview(id: string, color: string, size = PREVIEW): Promise<string | null> {
   await assetsReady();
   if (!assets.get(id)) return null;
   return assets.load(id, async (f) => {
     const full = await tintedCanvas(f.bytes('main'), f.bytes('tint_mask'), color);
     const small = document.createElement('canvas');
-    small.width = small.height = PREVIEW;
-    small.getContext('2d')!.drawImage(full, 0, 0, PREVIEW, PREVIEW);
+    small.width = small.height = size;
+    small.getContext('2d')!.drawImage(full, 0, 0, size, size);
     return small.toDataURL();
-  }, `preview:${color}`);
+  }, `preview:${color}:${size}`);
 }

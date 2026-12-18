@@ -29,8 +29,8 @@
     {
       "id": "ui.logo",
       "category": "ui",
-      "description": "Logo chữ \"Cờ Cá Ngựa\" cho màn chào và sảnh.",
-      "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
+      "description": "Logo \"Cờ Cá Ngựa\" v2: chữ vàng viền xanh rêu có đầu ngựa, theo assets/source/ui_kit/art/logo.png (tăng version).",
+      "visualReference": "assets/source/ui_kit/ (preview.png, README.md) và ảnh mẫu assets/source/ui_sample_*.png, ui_desktop_*.png; yêu cầu chi tiết trong docs/assets/CODEX_PROMPT_UI.md",
       "format": "png hoặc webp",
       "resolution": "1024x512",
       "aspectRatio": "2:1",
@@ -45,7 +45,7 @@
       "milestone": "M1",
       "acceptanceCriteria": [
         "Đủ dấu tiếng Việt",
-        "Đọc rõ trên nền tối #15202b",
+        "Đọc rõ trên nền trời sáng và nền #073F32",
         "Nền trong suốt"
       ],
       "status": "INTEGRATED"
@@ -1153,6 +1153,550 @@
         "Không vẽ thân, áo, đế; đầu và cổ không xuống dưới y = 112 của ô, mép cổ làm mờ 2–4 px",
         "Ghép lên teal, yellow và horse.base đều không lộ mắt, mõm hay tai cũ",
         "Nền trong suốt; đọc được ở 64px; lật ngang vẫn đúng"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.fx_wind",
+      "category": "vfx",
+      "description": "Hiệu ứng \"Thuận Gió\": vệt gió và lá non xoáy quanh quân rồi bay lên.",
+      "visualReference": "Màu chính #7fd6c2; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "format": "webp spritesheet có alpha",
+      "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.75] (chân quân)",
+      "animation": "16 khung, khoảng 0.9 giây, không lặp",
+      "colorCustomization": "không: vẽ sẵn màu",
+      "budget": {
+        "maxBytes": 163840
+      },
+      "priority": "P3",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "meta có frameWidth, frameHeight, frames, fps, loop=false",
+        "Khung đầu và cuối gần như trống",
+        "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.fx_stone",
+      "category": "vfx",
+      "description": "Hiệu ứng \"Giáp Đá\": đá từ xung quanh tụ lại, hiện khiên đá rồi tan.",
+      "visualReference": "Màu chính #b59a7c; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "format": "webp spritesheet có alpha",
+      "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.75] (chân quân)",
+      "animation": "16 khung, khoảng 1.0 giây, không lặp",
+      "colorCustomization": "không: vẽ sẵn màu",
+      "budget": {
+        "maxBytes": 163840
+      },
+      "priority": "P3",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "meta có frameWidth, frameHeight, frames, fps, loop=false",
+        "Khung đầu và cuối gần như trống",
+        "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.fx_cloud",
+      "category": "vfx",
+      "description": "Hiệu ứng \"Mây Đổi\": mây trắng cuộn một vòng, sao vàng bắn ra.",
+      "visualReference": "Màu chính #e8eefc; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "format": "webp spritesheet có alpha",
+      "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.75] (chân quân)",
+      "animation": "16 khung, khoảng 1.0 giây, không lặp",
+      "colorCustomization": "không: vẽ sẵn màu",
+      "budget": {
+        "maxBytes": 163840
+      },
+      "priority": "P3",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "meta có frameWidth, frameHeight, frames, fps, loop=false",
+        "Khung đầu và cuối gần như trống",
+        "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.fx_lightning",
+      "category": "vfx",
+      "description": "Hiệu ứng \"Sấm Giật\": sét đánh thẳng từ trên xuống, tia tím văng ra.",
+      "visualReference": "Màu chính #fff27a; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "format": "webp spritesheet có alpha",
+      "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.75] (chân quân)",
+      "animation": "16 khung, khoảng 0.8 giây, không lặp",
+      "colorCustomization": "không: vẽ sẵn màu",
+      "budget": {
+        "maxBytes": 163840
+      },
+      "priority": "P3",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "meta có frameWidth, frameHeight, frames, fps, loop=false",
+        "Khung đầu và cuối gần như trống",
+        "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.fx_roots",
+      "category": "vfx",
+      "description": "Hiệu ứng \"Rễ Cuốn\": rễ và dây leo mọc lên quấn chân, lá non bay.",
+      "visualReference": "Màu chính #6fbf5a; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "format": "webp spritesheet có alpha",
+      "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.75] (chân quân)",
+      "animation": "16 khung, khoảng 1.0 giây, không lặp",
+      "colorCustomization": "không: vẽ sẵn màu",
+      "budget": {
+        "maxBytes": 163840
+      },
+      "priority": "P3",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "meta có frameWidth, frameHeight, frames, fps, loop=false",
+        "Khung đầu và cuối gần như trống",
+        "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.fx_ice",
+      "category": "vfx",
+      "description": "Hiệu ứng \"Đóng Băng\": tinh thể băng mọc từ đất, bông tuyết rơi.",
+      "visualReference": "Màu chính #9fe2ff; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "format": "webp spritesheet có alpha",
+      "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.75] (chân quân)",
+      "animation": "16 khung, khoảng 1.1 giây, không lặp",
+      "colorCustomization": "không: vẽ sẵn màu",
+      "budget": {
+        "maxBytes": 163840
+      },
+      "priority": "P3",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "meta có frameWidth, frameHeight, frames, fps, loop=false",
+        "Khung đầu và cuối gần như trống",
+        "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.fx_wave",
+      "category": "vfx",
+      "description": "Hiệu ứng \"Sóng Ngược\": sóng nước cuộn ngược quanh quân, giọt nước bắn.",
+      "visualReference": "Màu chính #5aa8ff; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "format": "webp spritesheet có alpha",
+      "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.75] (chân quân)",
+      "animation": "16 khung, khoảng 1.1 giây, không lặp",
+      "colorCustomization": "không: vẽ sẵn màu",
+      "budget": {
+        "maxBytes": 163840
+      },
+      "priority": "P3",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "meta có frameWidth, frameHeight, frames, fps, loop=false",
+        "Khung đầu và cuối gần như trống",
+        "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.fx_fire",
+      "category": "vfx",
+      "description": "Hiệu ứng \"Ảo Lửa\": cột lửa ảo ảnh bùng lên, tàn lửa bay.",
+      "visualReference": "Màu chính #ff8a3d; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "format": "webp spritesheet có alpha",
+      "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.75] (chân quân)",
+      "animation": "16 khung, khoảng 1.0 giây, không lặp",
+      "colorCustomization": "không: vẽ sẵn màu",
+      "budget": {
+        "maxBytes": 163840
+      },
+      "priority": "P3",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "meta có frameWidth, frameHeight, frames, fps, loop=false",
+        "Khung đầu và cuối gần như trống",
+        "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.fx_talisman",
+      "category": "vfx",
+      "description": "Hiệu ứng \"Bùa Hộ Mệnh\": lá bùa vàng xoay, khiên sáng hiện ra.",
+      "visualReference": "Màu chính #ffd45a; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "format": "webp spritesheet có alpha",
+      "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.75] (chân quân)",
+      "animation": "16 khung, khoảng 1.0 giây, không lặp",
+      "colorCustomization": "không: vẽ sẵn màu",
+      "budget": {
+        "maxBytes": 163840
+      },
+      "priority": "P3",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "meta có frameWidth, frameHeight, frames, fps, loop=false",
+        "Khung đầu và cuối gần như trống",
+        "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.fx_grass",
+      "category": "vfx",
+      "description": "Hiệu ứng \"Cỏ Non\": khóm cỏ non mọc nhanh, lá bay lên.",
+      "visualReference": "Màu chính #9be15a; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "format": "webp spritesheet có alpha",
+      "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.75] (chân quân)",
+      "animation": "16 khung, khoảng 0.9 giây, không lặp",
+      "colorCustomization": "không: vẽ sẵn màu",
+      "budget": {
+        "maxBytes": 163840
+      },
+      "priority": "P3",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "meta có frameWidth, frameHeight, frames, fps, loop=false",
+        "Khung đầu và cuối gần như trống",
+        "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.fx_firecracker",
+      "category": "vfx",
+      "description": "Hiệu ứng \"Pháo Tép\": pháo tép nổ liên tiếp, xác pháo đỏ và khói.",
+      "visualReference": "Màu chính #ff5a4a; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "format": "webp spritesheet có alpha",
+      "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.75] (chân quân)",
+      "animation": "16 khung, khoảng 0.8 giây, không lặp",
+      "colorCustomization": "không: vẽ sẵn màu",
+      "budget": {
+        "maxBytes": 163840
+      },
+      "priority": "P3",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "meta có frameWidth, frameHeight, frames, fps, loop=false",
+        "Khung đầu và cuối gần như trống",
+        "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.fx_spikes",
+      "category": "vfx",
+      "description": "Hiệu ứng \"Bẫy Chông\": chông tre bật lên từ đất.",
+      "visualReference": "Màu chính #d8c39a; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "format": "webp spritesheet có alpha",
+      "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.75] (chân quân)",
+      "animation": "16 khung, khoảng 0.9 giây, không lặp",
+      "colorCustomization": "không: vẽ sẵn màu",
+      "budget": {
+        "maxBytes": 163840
+      },
+      "priority": "P3",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "meta có frameWidth, frameHeight, frames, fps, loop=false",
+        "Khung đầu và cuối gần như trống",
+        "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.fx_rope",
+      "category": "vfx",
+      "description": "Hiệu ứng \"Dây Thừng\": dây thừng quấn một vòng rồi siết (game tự nối hai quân bằng hạt).",
+      "visualReference": "Màu chính #e6c27a; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "format": "webp spritesheet có alpha",
+      "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.75] (chân quân)",
+      "animation": "16 khung, khoảng 1.0 giây, không lặp",
+      "colorCustomization": "không: vẽ sẵn màu",
+      "budget": {
+        "maxBytes": 163840
+      },
+      "priority": "P3",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "meta có frameWidth, frameHeight, frames, fps, loop=false",
+        "Khung đầu và cuối gần như trống",
+        "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.fx_horseshoe",
+      "category": "vfx",
+      "description": "Hiệu ứng \"Móng Sắt\": móng ngựa sắt xoay quanh, tia kim loại.",
+      "visualReference": "Màu chính #aab6c6; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "format": "webp spritesheet có alpha",
+      "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.75] (chân quân)",
+      "animation": "16 khung, khoảng 1.0 giây, không lặp",
+      "colorCustomization": "không: vẽ sẵn màu",
+      "budget": {
+        "maxBytes": 163840
+      },
+      "priority": "P3",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "meta có frameWidth, frameHeight, frames, fps, loop=false",
+        "Khung đầu và cuối gần như trống",
+        "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.fx_bell",
+      "category": "vfx",
+      "description": "Hiệu ứng \"Chuông Ngủ\": chuông đồng lắc, vòng âm lan ra, nốt nhạc bay.",
+      "visualReference": "Màu chính #ffe08a; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "format": "webp spritesheet có alpha",
+      "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.75] (chân quân)",
+      "animation": "16 khung, khoảng 1.1 giây, không lặp",
+      "colorCustomization": "không: vẽ sẵn màu",
+      "budget": {
+        "maxBytes": 163840
+      },
+      "priority": "P3",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "meta có frameWidth, frameHeight, frames, fps, loop=false",
+        "Khung đầu và cuối gần như trống",
+        "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.fx_fortune",
+      "category": "vfx",
+      "description": "Hiệu ứng \"Túi Thần Tài\": túi gấm mở, tiền xu vàng rơi.",
+      "visualReference": "Màu chính #ffc83a; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "format": "webp spritesheet có alpha",
+      "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.75] (chân quân)",
+      "animation": "16 khung, khoảng 1.0 giây, không lặp",
+      "colorCustomization": "không: vẽ sẵn màu",
+      "budget": {
+        "maxBytes": 163840
+      },
+      "priority": "P3",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "meta có frameWidth, frameHeight, frames, fps, loop=false",
+        "Khung đầu và cuối gần như trống",
+        "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.fx_capture",
+      "category": "vfx",
+      "description": "Hiệu ứng \"Đá quân\": cú va chạm: sao vàng và bụi nổ ra.",
+      "visualReference": "Màu chính #ff6a4a; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "format": "webp spritesheet có alpha",
+      "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.75] (chân quân)",
+      "animation": "16 khung, khoảng 0.8 giây, không lặp",
+      "colorCustomization": "không: vẽ sẵn màu",
+      "budget": {
+        "maxBytes": 163840
+      },
+      "priority": "P3",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "meta có frameWidth, frameHeight, frames, fps, loop=false",
+        "Khung đầu và cuối gần như trống",
+        "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.fx_trap",
+      "category": "vfx",
+      "description": "Hiệu ứng \"Sập bẫy\": bẫy sập: chông và rễ bật lên, cảnh báo đỏ.",
+      "visualReference": "Màu chính #d0503a; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "format": "webp spritesheet có alpha",
+      "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.75] (chân quân)",
+      "animation": "16 khung, khoảng 0.9 giây, không lặp",
+      "colorCustomization": "không: vẽ sẵn màu",
+      "budget": {
+        "maxBytes": 163840
+      },
+      "priority": "P3",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "meta có frameWidth, frameHeight, frames, fps, loop=false",
+        "Khung đầu và cuối gần như trống",
+        "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "background.lobby",
+      "category": "background",
+      "description": "Nền bình minh đồng quê cho các màn ngoài trận (type image). Một ảnh ngang, cắt giữa cho màn dọc vẫn còn cảnh.",
+      "visualReference": "assets/source/ui_kit/ (preview.png, README.md) và ảnh mẫu assets/source/ui_sample_*.png, ui_desktop_*.png; yêu cầu chi tiết trong docs/assets/CODEX_PROMPT_UI.md",
+      "format": "webp",
+      "resolution": "2560x1440",
+      "aspectRatio": "16:9",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 614400
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Cắt giữa theo tỉ lệ 9:19.5 vẫn thấy trời, núi, ruộng",
+        "Không có chữ, ngựa hay nút",
+        "Nửa dưới đủ tối/đều để chữ #FFF8E6 đọc được sau lớp phủ #073F32"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "ui.navigation_atlas",
+      "category": "ui",
+      "description": "Atlas 24 icon điều hướng một màu trắng 128px (type atlas, có atlas_data).",
+      "visualReference": "assets/source/ui_kit/ (preview.png, README.md) và ảnh mẫu assets/source/ui_sample_*.png, ui_desktop_*.png; yêu cầu chi tiết trong docs/assets/CODEX_PROMPT_UI.md",
+      "format": "png",
+      "resolution": "768x512",
+      "aspectRatio": "3:2",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 122880
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Đủ frame: back,next,down,plus,check,close,menu,copy,shirt,edit,music,rules,history,profile,lock,settings,play,pause,flag,chat,info,exit,dice,refresh",
+        "Trắng trên nền trong suốt (game tự tô màu)"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "ui.lobby_art",
+      "category": "ui",
+      "description": "Atlas tranh cho màn chào và sảnh (type atlas, có atlas_data).",
+      "visualReference": "assets/source/ui_kit/ (preview.png, README.md) và ảnh mẫu assets/source/ui_sample_*.png, ui_desktop_*.png; yêu cầu chi tiết trong docs/assets/CODEX_PROMPT_UI.md",
+      "format": "webp",
+      "resolution": "2048x1024",
+      "aspectRatio": "2:1",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 716800
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Đủ frame: welcome (ngựa trên bàn gỗ), dice, create_room, join_room, crown, leaves, bag",
+        "Nền trong suốt, không có chữ"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "ui.victory_art",
+      "category": "ui",
+      "description": "Atlas tranh màn kết quả (type atlas, có atlas_data); chỉ tải khi hết trận.",
+      "visualReference": "assets/source/ui_kit/ (preview.png, README.md) và ảnh mẫu assets/source/ui_sample_*.png, ui_desktop_*.png; yêu cầu chi tiết trong docs/assets/CODEX_PROMPT_UI.md",
+      "format": "webp",
+      "resolution": "2048x1024",
+      "aspectRatio": "2:1",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 716800
+      },
+      "priority": "P2",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Đủ frame: victory (chữ \"Chiến thắng!\" đủ dấu), champion, podium (không ngựa), trophy",
+        "Chân ngựa đặt lên bục ở (50%,12%), (18%,38%), (82%,41%)",
+        "Nền trong suốt"
       ],
       "status": "INTEGRATED"
     }

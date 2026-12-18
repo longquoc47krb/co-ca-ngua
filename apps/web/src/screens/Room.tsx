@@ -1,25 +1,36 @@
-import { seatLooks } from '@ccn/engine';
+import { useEffect, useRef, useState } from 'react';
+import { CHARACTERS, seatLooks } from '@ccn/engine';
+import type { RoomSeat } from '@ccn/protocol';
+import { CharacterPicker } from '../CharacterPicker';
+import { HorseArt } from '../HorseArt';
 import { Looks } from '../looks';
-import { THEME } from '../theme';
-import { useRef, useState } from 'react';
-import { CHARACTERS, SKILLS } from '@ccn/engine';
 import { emit } from '../net';
-import { saveOutfit } from '../outfit';
-import { OutfitPicker } from '../OutfitPicker';
-import { mySeatOf, useGame } from '../store';
-import { DiceSelect, SeatBadge, PRESET_HELP, PRESET_LABEL, useCopy, useNow } from '../ui';
+import { setMyOutfit } from '../outfit';
+import { useGame } from '../store';
+import { THEME } from '../theme';
+import { Glyph, Modal, Portrait, PRESET_HELP, RuleSettings, Screen, SeatBadge, Setting, SoundButton, Toggle, useCopy, useNow } from '../ui';
+import { Wardrobe } from '../Wardrobe';
+
+type Sheet = 'character' | 'chat' | { wardrobe: number } | null;
 
 export function Room() {
   const room = useGame((s) => s.room)!;
   const profile = useGame((s) => s.profile)!;
   const chat = useGame((s) => s.chat);
   const say = useGame((s) => s.say);
-  const me = mySeatOf({ profile, match: null, room, localSeats: null });
   const isHost = room.hostPid === profile.publicId;
   const [copied, copy] = useCopy();
-  const [text, setText] = useState('');
+  const [sheet, setSheet] = useState<Sheet>(null);
+  const [seen, setSeen] = useState(chat.length);
+  // màn rộng thì bảng luật mở sẵn
+  const [rulesOpen, setRulesOpen] = useState(() => window.matchMedia('(min-width: 900px)').matches);
+  useEffect(() => {
+    const wide = window.matchMedia('(min-width: 900px)');
+    const change = () => setRulesOpen(wide.matches);
+    wide.addEventListener('change', change);
+    return () => wide.removeEventListener('change', change);
+  }, []);
   const now = useNow(500);
-  const chatRef = useRef<HTMLDivElement>(null);
   const call = async (ev: string, data: object = {}) => { const r = await emit(ev, data); if (!r.ok) say(r.message ?? 'Không thực hiện được'); return r; };
   const mine = room.seats.find((s) => s.pid === profile.publicId);
   const myReady = mine?.ready ?? false;
@@ -27,120 +38,139 @@ export function Room() {
   const filled = room.seats.filter((s) => s.kind).length;
   const checking = room.status === 'READY_CHECK';
   const left = room.readyDeadline ? Math.max(0, Math.ceil((room.readyDeadline - now) / 1000)) : 0;
-
+  const { settings } = room;
+  const locked = !isHost || checking;
   const looks = seatLooks(THEME, room.seats.filter((s) => s.kind));
+  const wardrobe = typeof sheet === 'object' && sheet ? room.seats.find((s) => s.seat === sheet.wardrobe) : undefined;
+  useEffect(() => { if (sheet === 'chat') setSeen(chat.length); }, [sheet, chat.length]);
+  const unread = chat.length - seen;
 
-  const send = async () => { const t = text.trim(); if (!t) return; setText(''); await call('chat:send', { text: t }); setTimeout(() => chatRef.current?.scrollTo(0, 1e6), 50); };
+  function cardClass(s: RoomSeat) {
+    if (!s.kind) return `seat-card ${s.empty === 'closed' ? 'closed' : 'open'}`;
+    return `seat-card ${s.pid === profile.publicId ? 'mine' : ''}`;
+  }
+
+  // hàm thường (không phải component) để thẻ không bị dựng lại mỗi nhịp đồng hồ
+  function seatCard(s: RoomSeat) {
+    if (!s.kind) {
+      if (s.empty === 'closed') return <span className="muted">Ghế đóng</span>;
+      return (
+        <>
+          <span className="avatar big"><Glyph name="plus" /></span>
+          <span className="who"><SeatBadge seat={s.seat} /> <b>Ghế trống</b></span>
+          <span className="card-actions">
+            <button className="btn small" onClick={() => { void copy(room.inviteCode); say(`Đã chép mã mời ${room.inviteCode}`); }}>Mời bạn</button>
+            {isHost && !checking && (
+              <>
+                <button className="btn small" onClick={() => call('room:addBot', { difficulty: 'easy', seat: s.seat })}>+ Máy Dễ</button>
+                <button className="btn small" onClick={() => call('room:addBot', { difficulty: 'medium', seat: s.seat })}>+ Máy Vừa</button>
+              </>
+            )}
+          </span>
+        </>
+      );
+    }
+    const host = s.pid !== undefined && s.pid === room.hostPid;
+    return (
+      <>
+        <span className="avatar big" style={{ ['--c' as any]: looks[s.seat].color }}>
+          {s.character ? <Portrait id={s.character} size={56} /> : <SeatBadge seat={s.seat} size={38} />}
+          {host && <span className="crown" title="Chủ phòng"><Glyph name="crown" /></span>}
+        </span>
+        <span className="who"><SeatBadge seat={s.seat} /> <b>{s.name}</b></span>
+        <HorseArt seat={s.seat} value={s.outfit ?? ''} />
+        <span className="card-tags">
+          {host && <span className="tag">Chủ phòng</span>}
+          {s.pid === profile.publicId && <span className="tag">Bạn</span>}
+          <span className="tag">{s.kind === 'bot' ? `Máy · ${s.level === 'medium' ? 'Vừa' : 'Dễ'}` : s.online ? 'Trực tuyến' : 'Mất kết nối'}</span>
+          {settings.characters && <span className="tag">{s.character ? CHARACTERS[s.character].name : 'Ngẫu nhiên'}</span>}
+          <span className={`ready ${s.ready ? 'on' : ''}`}>{s.ready ? 'Sẵn sàng' : 'Chờ'}</span>
+        </span>
+        <span className="card-actions">
+          {isHost && s.kind === 'bot' && !checking && <button className="btn small" aria-label={`Đổi áo ${s.name}`} onClick={() => setSheet({ wardrobe: s.seat })}><Glyph name="shirt" /> Đổi áo</button>}
+          {isHost && s.pid !== profile.publicId && !checking && <button className="btn small" onClick={() => call('room:kick', { seat: s.seat })}>Mời ra</button>}
+        </span>
+      </>
+    );
+  }
 
   return (
     <Looks.Provider value={looks}>
-    <div className="page">
-      <header className="topbar">
-        <div><b>{room.name}</b></div>
-        <div className="row">
-          <span className="code-chip" title="Mã mời">{room.inviteCode}</span>
-          <button className="btn" onClick={() => copy(room.inviteCode)}>{copied ? 'Đã chép' : 'Chép mã'}</button>
-        </div>
-        <button className="btn" onClick={() => call('room:leave')}>Rời phòng</button>
-      </header>
-
-      <div className="grid2">
-        <section className="card">
-          <h2>Người chơi ({filled}/{room.settings.maxPlayers})</h2>
-          <ul className="seats">
-            {room.seats.map((s) => (
-              <li key={s.seat} className={s.empty === 'closed' ? 'closed' : ''}>
-                <SeatBadge seat={s.seat} size={28} />
-                {s.kind ? (
-                  <>
-                    <div className="grow">
-                      <b>{s.name}</b> {s.pid === room.hostPid && <span className="tag">Chủ phòng</span>} {s.pid === profile.publicId && <span className="tag">Bạn</span>}
-                      <div className="muted">{s.kind === 'bot' ? `Máy · ${s.level === 'medium' ? 'Vừa' : 'Dễ'}` : s.online ? 'Trực tuyến' : 'Mất kết nối'}</div>
-                    </div>
-                    {room.settings.characters && s.pid === profile.publicId && !checking ? (
-                      <select aria-label="Nhân vật của bạn" value={s.character ?? ''} onChange={(e) => call('room:character', { characterId: e.target.value })}>
-                        {!s.character && <option value="">Ngẫu nhiên</option>}
-                        {Object.values(CHARACTERS).map((c) => <option key={c.id} value={c.id} title={SKILLS[c.skill].description}>{c.name} · {SKILLS[c.skill].name}</option>)}
-                      </select>
-                    ) : room.settings.characters && (
-                      <span className="muted">{s.character ? CHARACTERS[s.character].name : 'Ngẫu nhiên'}</span>
-                    )}
-                    <span className={`ready ${s.ready ? 'on' : ''}`}>{s.ready ? 'Sẵn sàng' : 'Chờ'}</span>
-                    {isHost && s.pid !== profile.publicId && !checking && <button className="btn small" onClick={() => call('room:kick', { seat: s.seat })}>Mời ra</button>}
-                  </>
-                ) : s.empty === 'closed' ? (
-                  <div className="grow muted">Ghế đóng</div>
-                ) : (
-                  <>
-                    <div className="grow muted">Ghế trống</div>
-                    {isHost && !checking && (
-                      <>
-                        <button className="btn small" onClick={() => call('room:addBot', { difficulty: 'easy', seat: s.seat })}>+ Máy Dễ</button>
-                        <button className="btn small" onClick={() => call('room:addBot', { difficulty: 'medium', seat: s.seat })}>+ Máy Vừa</button>
-                      </>
-                    )}
-                  </>
-                )}
-              </li>
-            ))}
-          </ul>
-
-          {mine && !checking && (
-            <OutfitPicker seat={mine.seat} title="Ngựa của bạn" value={mine.outfit ?? ''} taken={room.seats.filter((s) => s.seat !== mine.seat).map((s) => s.outfit)}
-              onChange={(id) => { saveOutfit(0, id); void call('room:outfit', { outfitId: id }); }} />
-          )}
-          <div className="bot-colors">
-          {isHost && !checking && room.seats.filter((s) => s.kind === 'bot').map((bot) => (
-            <OutfitPicker key={bot.seat} compact seat={bot.seat} title={bot.name ?? 'Máy'} value={bot.outfit ?? ''} taken={room.seats.filter((s) => s.seat !== bot.seat).map((s) => s.outfit)}
-              onChange={(id) => { void call('room:outfit', { outfitId: id, seat: bot.seat }); }} />
-          ))}
-          </div>
-
-          {checking ? (
-            <div className="readycheck">
-              <p>Mọi người bấm <b>Sẵn sàng</b> trong {left} giây, ai không bấm sẽ bị mời ra.</p>
-              <button className={`btn big ${myReady ? '' : 'primary'}`} onClick={() => call('room:ready', { ready: !myReady })}>{myReady ? 'Hủy sẵn sàng' : 'Sẵn sàng!'}</button>
-            </div>
-          ) : isHost ? (
-            <button className="btn primary big" disabled={filled < 2} onClick={() => call('room:start')}>{filled < 2 ? 'Cần ít nhất 2 người chơi' : humans > 1 ? 'Bắt đầu (kiểm tra sẵn sàng)' : 'Bắt đầu trận'}</button>
+    <Screen title="Phòng chờ" className="room" backLabel="Rời phòng" onBack={() => call('room:leave')} action={<SoundButton />}
+      footer={<>
+        {checking && <p className="countdown" role="status">Mọi người bấm <b>Sẵn sàng</b> trong {left} giây, ai không bấm sẽ bị mời ra.</p>}
+        <div className="foot-row">
+          {mine && !checking && <button className="btn" onClick={() => setSheet({ wardrobe: mine.seat })}><Glyph name="shirt" /> Đổi áo</button>}
+          {mine && !checking && settings.characters && <button className="btn" onClick={() => setSheet('character')}><Glyph name="profile" /> Nhân vật</button>}
+          <button className="btn" onClick={() => setSheet('chat')}><Glyph name="chat" /> Trò chuyện{unread > 0 && <span className="count">{unread}</span>}</button>
+          {checking || !isHost ? (
+            <button className={`btn huge ${myReady ? '' : 'primary'}`} onClick={() => call('room:ready', { ready: !myReady })}>{myReady ? 'Hủy sẵn sàng' : 'Sẵn sàng'}</button>
           ) : (
-            <button className={`btn big ${myReady ? '' : 'primary'}`} onClick={() => call('room:ready', { ready: !myReady })}>{myReady ? 'Hủy sẵn sàng' : 'Sẵn sàng'}</button>
+            <button className="btn primary huge" disabled={filled < 2} onClick={() => call('room:start')}>{filled < 2 ? 'Cần ít nhất 2 người chơi' : humans > 1 ? 'Bắt đầu (kiểm tra sẵn sàng)' : 'Bắt đầu trận'}</button>
           )}
-          {me === null && <p className="muted">Bạn chưa có ghế.</p>}
-        </section>
-
-        <section className="card">
-          <h2>Thiết lập</h2>
-          <label>Luật
-            <select disabled={!isHost || checking} value={room.settings.rulePreset} onChange={(e) => call('room:settings', { rulePreset: e.target.value })}>
-              {Object.entries(PRESET_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-            </select>
-          </label>
-          <DiceSelect disabled={!isHost || checking} value={room.settings.dice} onChange={(dice) => call('room:settings', { dice })} />
-          <p className="hint">{PRESET_HELP[room.settings.rulePreset][room.settings.dice]}</p>
-          <label>Số người tối đa
-            <select disabled={!isHost || checking} value={room.settings.maxPlayers} onChange={(e) => call('room:settings', { maxPlayers: Number(e.target.value) })}>
-              <option value={2}>2</option><option value={3}>3</option><option value={4}>4</option>
-            </select>
-          </label>
-          <label className="check"><input type="checkbox" disabled={!isHost || checking} checked={room.settings.isPrivate} onChange={(e) => call('room:settings', { isPrivate: e.target.checked })} /> Phòng riêng (không hiện trong danh sách)</label>
-          <label className="check"><input type="checkbox" disabled={!isHost || checking} checked={room.settings.stopOnFirstWinner} onChange={(e) => call('room:settings', { stopOnFirstWinner: e.target.checked })} /> Dừng khi có người thắng</label>
-          <label className="check"><input type="checkbox" disabled={!isHost || checking} checked={room.settings.characters} onChange={(e) => call('room:settings', { characters: e.target.checked })} /> Nhân vật & kỹ năng</label>
-          <label className="check"><input type="checkbox" disabled={!isHost || checking} checked={room.settings.items} onChange={(e) => call('room:settings', { items: e.target.checked })} /> Vật phẩm</label>
-          {!isHost && <p className="hint">Chỉ chủ phòng đổi được thiết lập.</p>}
-
-          <h2>Trò chuyện</h2>
-          <div className="chatlog" ref={chatRef}>
-            {chat.length === 0 && <span className="muted">Chưa có tin nhắn.</span>}
-            {chat.map((m, i) => <div key={i}><b>{m.name}:</b> {m.text}</div>)}
-          </div>
-          <div className="row">
-            <input value={text} maxLength={120} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="Nhắn gì đó…" />
-            <button className="btn" onClick={send}>Gửi</button>
-          </div>
-        </section>
+        </div>
+      </>}>
+      <div className="invite">
+        <span className="muted">{room.name} · Mã mời</span>
+        <span className="code-chip" title="Mã mời">{room.inviteCode}</span>
+        <button className="icon-btn" aria-label={copied ? 'Đã chép' : 'Chép mã'} title={copied ? 'Đã chép' : 'Chép mã'} onClick={() => copy(room.inviteCode)}><Glyph name={copied ? 'check' : 'copy'} /></button>
       </div>
-    </div>
+
+      <div className="room-cols">
+        <ul className="seat-cards" aria-label={`Người chơi (${filled}/${settings.maxPlayers})`}>
+          {room.seats.map((s) => <li key={s.seat} className={cardClass(s)}>{seatCard(s)}</li>)}
+        </ul>
+        <details className="card settings rules" open={rulesOpen}>
+          <summary><Glyph name="rules" /> Luật chơi</summary>
+          <RuleSettings preset={settings.rulePreset} dice={settings.dice} disabled={locked}
+            onPreset={(rulePreset) => call('room:settings', { rulePreset })} onDice={(dice) => call('room:settings', { dice })} />
+          <Setting label="Số người tối đa" icon="users" value={settings.maxPlayers} disabled={locked} onChange={(v) => call('room:settings', { maxPlayers: Number(v) })}>
+            <option value={2}>2</option><option value={3}>3</option><option value={4}>4</option>
+          </Setting>
+          <Toggle label="Nhân vật & kỹ năng" icon="bolt" disabled={locked} checked={settings.characters} onChange={(characters) => call('room:settings', { characters })} />
+          <Toggle label="Vật phẩm" icon="gift" disabled={locked} checked={settings.items} onChange={(items) => call('room:settings', { items })} />
+          <Toggle label="Dừng khi có người thắng" icon="flag" disabled={locked} checked={settings.stopOnFirstWinner} onChange={(stopOnFirstWinner) => call('room:settings', { stopOnFirstWinner })} />
+          <Toggle label="Phòng riêng" icon="lock" disabled={locked} checked={settings.isPrivate} onChange={(isPrivate) => call('room:settings', { isPrivate })} />
+          <p className="hint">{PRESET_HELP[settings.rulePreset][settings.dice]}</p>
+          {!isHost && <p className="hint">Chỉ chủ phòng đổi được thiết lập.</p>}
+        </details>
+      </div>
+      {!mine && <p className="muted">Bạn chưa có ghế.</p>}
+
+      {sheet === 'chat' && <Chat onClose={() => setSheet(null)} send={(text) => void call('chat:send', { text })} />}
+      {sheet === 'character' && mine && (
+        <CharacterPicker value={mine.character ?? ''} allowRandom={!mine.character} onClose={() => setSheet(null)}
+          onConfirm={(characterId) => { if (characterId) void call('room:character', { characterId }); }} />
+      )}
+      {wardrobe && !checking && (
+        <Wardrobe title={wardrobe === mine ? 'Ngựa của bạn' : wardrobe.name ?? 'Máy'} seat={wardrobe.seat} value={wardrobe.outfit ?? ''}
+          taken={room.seats.filter((s) => s.seat !== wardrobe.seat).map((s) => s.outfit)} onClose={() => setSheet(null)}
+          onConfirm={(outfitId) => {
+            if (wardrobe === mine) { setMyOutfit(outfitId); void call('room:outfit', { outfitId }); }
+            else void call('room:outfit', { outfitId, seat: wardrobe.seat });
+          }} />
+      )}
+    </Screen>
     </Looks.Provider>
+  );
+}
+
+function Chat({ send, onClose }: { send: (text: string) => void; onClose: () => void }) {
+  const chat = useGame((s) => s.chat);
+  const [text, setText] = useState('');
+  const log = useRef<HTMLDivElement>(null);
+  useEffect(() => { log.current?.scrollTo(0, log.current.scrollHeight); }, [chat.length]);
+  const submit = () => { const t = text.trim(); if (!t) return; setText(''); send(t); };
+  return (
+    <Modal title="Trò chuyện" onClose={onClose}>
+      <div className="chatlog" ref={log}>
+        {chat.length === 0 && <span className="muted">Chưa có tin nhắn.</span>}
+        {chat.map((m, i) => <div key={i}><b>{m.name}:</b> {m.text}</div>)}
+      </div>
+      <div className="row">
+        <input value={text} maxLength={120} aria-label="Tin nhắn" onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submit()} placeholder="Nhắn gì đó…" />
+        <button className="btn primary" onClick={submit}>Gửi</button>
+      </div>
+    </Modal>
   );
 }

@@ -224,6 +224,7 @@ export class Board3D {
   private emotes: (Partial<Record<Mood, [THREE.Texture, THREE.Texture]>> | null)[] = [];
   private pieceTextures: ([THREE.Texture, THREE.Texture] | null)[] = [];
   private captureSheet: Sheet | null = null;
+  private fxSheets = new Map<string, Promise<Sheet | null>>();
   private skillSheet: Sheet | null = null;
   private shieldSheet: Sheet | null = null;
   private shielded = new Set<number>();
@@ -554,8 +555,11 @@ export class Board3D {
   resetCamera(seat: Seat) {
     const theta = [Math.PI, Math.PI / 2, 0, (3 * Math.PI) / 2][seat];
     const aspect = this.canvas.clientWidth / Math.max(1, this.canvas.clientHeight);
-    const dist = (aspect < 1 ? 15 / Math.max(0.55, aspect) + 3 : 21) * this.grow;
-    const polar = 0.82;
+    // đủ xa để mép gần của bàn (nửa bề ngang ~6,8) vẫn lọt trong khung hẹp hoặc vuông
+    // khung dọc thì nhìn gần từ trên xuống để bàn chiếm được nhiều chiều cao hơn
+    const polar = aspect < 0.85 ? 0.55 : 0.82;
+    const dist = Math.max(21, 7.3 / (Math.tan(THREE.MathUtils.degToRad(19)) * Math.max(0.45, aspect)) + 7.3 * Math.sin(polar)) * this.grow;
+    this.controls.maxDistance = Math.max(26 * this.grow, dist);
     this.camera.position.set(Math.sin(polar) * Math.sin(theta) * dist, Math.cos(polar) * dist, Math.sin(polar) * Math.cos(theta) * dist);
     this.controls.target.set(0, 0, 0);
     this.controls.update();
@@ -770,8 +774,10 @@ export class Board3D {
   async playFx(name: string, seat: Seat, pieceId: number | undefined, speed = 1): Promise<void> {
     const pv = pieceId === undefined ? undefined : this.pieces.get(pieceId);
     const at = pv ? pv.group.position : this.yardCenter(seat);
-    this.playEffect(this.skillSheet, at, seat, speed);
-    await this.runFx(name, at, speed);
+    // có spritesheet riêng thì runFx dùng nó, không cần hiệu ứng tung chiêu chung
+    if (!(await this.fxSheet(name))) this.playEffect(this.skillSheet, at, seat, speed);
+    // không nhắm quân nào thì hiệu ứng phủ cả sân chuồng nên to hơn
+    await this.runFx(name, at, speed, undefined, pv ? 2.6 : 4);
   }
 
   /** Hiệu ứng nối hai quân (đổi chỗ); không chờ để quân bay cùng lúc. */
@@ -784,7 +790,17 @@ export class Board3D {
     void this.runFx(name, b.group.position, speed);
   }
 
-  private async runFx(name: string, at: THREE.Vector3, speed: number, to?: THREE.Vector3): Promise<void> {
+  /** Spritesheet riêng của hiệu ứng, nạp khi dùng lần đầu; chưa có asset thì null. */
+  private fxSheet(name: string): Promise<Sheet | null> {
+    const id = THEME.fx[name];
+    let sheet = this.fxSheets.get(name);
+    if (!sheet) this.fxSheets.set(name, (sheet = id ? loadSheet(id).catch(() => null) : Promise.resolve(null)));
+    return sheet;
+  }
+
+  private async runFx(name: string, at: THREE.Vector3, speed: number, to?: THREE.Vector3, size = 2.6): Promise<void> {
+    const sheet = await this.fxSheet(name);
+    if (sheet && !to) return this.playSheet(sheet, at, speed, size);
     const fx = createFx(name, to);
     if (!fx) return;
     fx.node.position.copy(at);
@@ -858,6 +874,20 @@ export class Board3D {
   }
 
   /** Chạy một spritesheet hướng camera tại vị trí cho trước, tô theo màu ghế. */
+  /** Spritesheet vẽ sẵn màu, chân quân ở 75% chiều cao khung. */
+  private async playSheet(sheet: Sheet, at: THREE.Vector3, speed: number, size: number): Promise<void> {
+    const map = sheet.texture.clone();
+    map.repeat.set(1 / sheet.cols, 1 / sheet.rows);
+    const fx = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthTest: false }));
+    fx.center.set(0.5, 0.25); fx.position.copy(at); fx.scale.setScalar(size); fx.renderOrder = 4;
+    this.world.add(fx);
+    await this.tween(sheet.frames / sheet.fps / speed, (k) => {
+      const i = Math.min(sheet.frames - 1, Math.floor(k * sheet.frames));
+      map.offset.set((i % sheet.cols) / sheet.cols, 1 - (Math.floor(i / sheet.cols) + 1) / sheet.rows);
+    }, (k) => k);
+    this.world.remove(fx); fx.material.dispose(); map.dispose();
+  }
+
   private playEffect(sheet: Sheet | null, at: THREE.Vector3, seat: Seat, speed: number) {
     if (!sheet) return;
     const map = sheet.texture.clone();
