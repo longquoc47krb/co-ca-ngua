@@ -1092,8 +1092,34 @@ export class Board3D {
     this.arrange();
   }
 
+  private lastCaptureAt: THREE.Vector3 | null = null;
+  /** Vụ nổ vàng của combo đá liên tiếp; `tier` 1 = Song Cước, 2 = Tam Cước, 3 = Liên Hoàn Cước. */
+  async playComboBurst(pieceId: number, tier: number, speed = 1): Promise<void> {
+    const pv = this.pieces.get(pieceId); if (!pv) return;
+    const sheet = await this.fxSheet('combo_burst');
+    if (sheet) await this.playSheet(sheet, pv.group.position.clone(), speed, 2.6 + tier * 0.7, Math.min(sheet.rows - 1, tier - 1));
+    else await this.runFx('streak', pv.group.position.clone(), speed);
+  }
+  /** Vệt năng lượng nối ô quân bị đá lần trước tới quân bị đá lần này. Gọi trước `animateCapture`. */
+  async playComboTrail(pieceId: number, speed = 1): Promise<void> {
+    const pv = this.pieces.get(pieceId), from = this.lastCaptureAt;
+    const sheet = await this.fxSheet('combo_trail');
+    if (!pv || !from || !sheet) return;
+    const a = from.clone().setY(from.y + 0.6), b = pv.group.position.clone().setY(pv.group.position.y + 0.6);
+    if (a.distanceTo(b) < 0.1) return;
+    const strip = this.boltStrip(sheet, a, b);
+    Board3D.frame(strip.map, sheet, 0);
+    this.world.add(strip.mesh);
+    await this.tween(0.6 / speed, (k) => {
+      Board3D.frame(strip.map, sheet, Math.floor(k * 0.6 * sheet.fps) % sheet.frames);
+      (strip.mesh.material as THREE.MeshBasicMaterial).opacity = k < 0.6 ? 1 : (1 - k) / 0.4;
+    }, (k) => k);
+    strip.mesh.removeFromParent(); strip.mesh.geometry.dispose(); (strip.mesh.material as THREE.Material).dispose(); strip.map.dispose();
+  }
+
   async animateCapture(pieceId: number, speed = 1, attacker?: Seat): Promise<void> {
     const pv = this.pieces.get(pieceId); if (!pv) return;
+    this.lastCaptureAt = pv.group.position.clone();
     this.shakeT = 0.28;
     void this.runFx('capture', pv.group.position.clone(), speed);
     this.playEffect(this.captureSheet, pv.group.position, attacker ?? pv.seat, speed);
@@ -1122,7 +1148,8 @@ export class Board3D {
 
   /** Chạy một spritesheet hướng camera tại vị trí cho trước, tô theo màu ghế. */
   /** Spritesheet vẽ sẵn màu, chân quân ở 75% chiều cao khung. */
-  private async playSheet(sheet: Sheet, at: THREE.Vector3, speed: number, size: number): Promise<void> {
+  /** `row`: chỉ chạy các khung trên một hàng của sheet nhiều hàng (vd 3 mức combo). */
+  private async playSheet(sheet: Sheet, at: THREE.Vector3, speed: number, size: number, row?: number): Promise<void> {
     const map = sheet.texture.clone();
     map.repeat.set(1 / sheet.cols, 1 / sheet.rows);
     const fx = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthTest: false }));
@@ -1130,7 +1157,7 @@ export class Board3D {
     this.world.add(fx);
     await this.tween(sheet.frames / sheet.fps / speed, (k) => {
       const i = Math.min(sheet.frames - 1, Math.floor(k * sheet.frames));
-      map.offset.set((i % sheet.cols) / sheet.cols, 1 - (Math.floor(i / sheet.cols) + 1) / sheet.rows);
+      map.offset.set((i % sheet.cols) / sheet.cols, 1 - ((row ?? Math.floor(i / sheet.cols)) + 1) / sheet.rows);
     }, (k) => k);
     this.world.remove(fx); fx.material.dispose(); map.dispose();
   }

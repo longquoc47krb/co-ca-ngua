@@ -157,6 +157,16 @@ export function SkillIcon({ skill, size = '128' }: { skill: { id: string; presen
   return url ? <img className="skill-art" src={url} alt="" draggable={false} /> : <Icon from={THEME.assets.skillIcons} name={skill.presentation.icon} fallback={skill.presentation.fallback} />;
 }
 
+/** Dải băng nền của biểu ngữ combo (ba mức); chưa có asset thì biểu ngữ giữ kiểu CSS cũ. */
+const RIBBON = ['song_cuoc', 'tam_cuoc', 'lien_hoan_cuoc'];
+export function ComboRibbon({ tier }: { tier: number }) {
+  const sheet = useAtlas('ui.combo_banner');
+  const f = sheet?.frames[RIBBON[Math.min(2, Math.max(0, tier - 1))]];
+  if (!sheet || !f) return null;
+  const css = atlasCss(f, sheet);
+  return <i className="combo-ribbon" aria-hidden style={{ backgroundImage: `url(${sheet.url})`, backgroundSize: css.size, backgroundPosition: css.position }} />;
+}
+
 /** Chấm màu + họa tiết riêng để người mù màu phân biệt */
 /** Biểu cảm gửi trong phòng: hình màu từ atlas, chưa có asset thì hiện chữ. */
 export const EMOTES = [

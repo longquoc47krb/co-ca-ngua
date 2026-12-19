@@ -605,3 +605,10 @@ label input, label select, label .row { margin-top: .25rem; }
 
 .skill-art { display: inline-block; width: 1.9em; height: 1.9em; object-fit: contain; vertical-align: middle; margin: -.3em .1em -.3em 0; filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); pointer-events: none; }
 .btn.skill.cooling .skill-art { filter: grayscale(.8) brightness(.75); }
+
+/* biểu ngữ combo dùng dải băng của Codex (ui.combo_banner); có dải thì bỏ nền CSS */
+.banner.streak { position: absolute; }
+.banner.streak .combo-ribbon { position: absolute; inset: -34% -22%; background-repeat: no-repeat; z-index: -1; filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); }
+.banner.streak:has(.combo-ribbon) { background: none; border: 0; box-shadow: none; padding: 18px 54px; isolation: isolate; }
+.banner.streak span { position: relative; }
+.confetti i.art { width: var(--s, 28px); height: var(--s, 28px); border-radius: 0; background-color: transparent; background-repeat: no-repeat; }

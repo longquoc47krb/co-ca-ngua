@@ -4,6 +4,8 @@ import { sfx } from './sound';
 import { cinematicManager } from './cinematic/manager';
 import { SPEED } from './speed';
 import { itemFloat } from './itemfx';
+import { atlas } from './assets';
+import { atlasCss } from '@ccn/assets';
 import { useGame, type LogLine } from './store';
 import { SEAT_NAME } from './theme';
 
@@ -21,8 +23,10 @@ let bannerId = 0;
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /** Pháo giấy nhẹ bằng DOM (không tốn WebGL); bỏ qua khi người chơi bật giảm chuyển động. */
-function confetti() {
+const CONFETTI_ART = ['gold', 'flame', 'jade', 'spark', 'curl', 'ruby'];
+async function confetti() {
   if (typeof document === 'undefined' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const art = await atlas('vfx.combo_confetti').catch(() => null);
   const box = document.createElement('div');
   box.className = 'confetti';
   const colors = ['#ffd45e', '#ff6b6b', '#5ec8ff', '#7be495', '#d18bff'];
@@ -32,15 +36,24 @@ function confetti() {
     p.style.setProperty('--r', `${Math.round(Math.random() * 720 - 360)}deg`);
     p.style.setProperty('--d', `${0.9 + Math.random() * 0.9}s`);
     p.style.left = `${40 + Math.random() * 20}%`;
-    p.style.background = colors[i % colors.length];
+    const frame = art?.frames[CONFETTI_ART[i % CONFETTI_ART.length]];
+    if (art && frame) {
+      // hạt giấy kim tuyến do Codex vẽ (vfx.combo_confetti)
+      const css = atlasCss(frame, art);
+      p.className = 'art';
+      p.style.setProperty('--s', `${22 + Math.round(Math.random() * 18)}px`);
+      p.style.backgroundImage = `url(${art.url})`;
+      p.style.backgroundSize = css.size;
+      p.style.backgroundPosition = css.position;
+    } else p.style.background = colors[i % colors.length];
     box.appendChild(p);
   }
   document.body.appendChild(box);
   setTimeout(() => box.remove(), 2000);
 }
 
-function banner(text: string, kind: 'info' | 'good' | 'bad' | 'streak' = 'info') {
-  useGame.setState({ banner: { text, kind, id: ++bannerId } });
+function banner(text: string, kind: 'info' | 'good' | 'bad' | 'streak' = 'info', tier?: number) {
+  useGame.setState({ banner: { text, kind, id: ++bannerId, tier } });
   const id = bannerId;
   setTimeout(() => { if (useGame.getState().banner?.id === id) useGame.setState({ banner: null }); }, 1500);
 }
@@ -142,9 +155,10 @@ async function handle(ev: StampedEvent, speed: number) {
       const combo = ev.streak >= 2 ? (['Song Cước', 'Tam Cước'][ev.streak - 2] ?? 'Liên Hoàn Cước') : null;
       if (combo) {
         sfx.streak(ev.streak);
-        banner(`${combo}! ×${ev.streak}`, 'streak');
-        if (lastMoved !== null) void board?.playFx('streak', ev.seat, lastMoved, speed);
-        if (ev.streak >= 3) confetti();
+        banner(`${combo}! ×${ev.streak}`, 'streak', Math.min(3, ev.streak));
+        void board?.playComboTrail(ev.pieceId, speed);
+        void board?.playComboBurst(ev.pieceId, Math.min(3, ev.streak), speed);
+        if (ev.streak >= 3) void confetti();
       } else banner(`${nameOf(ev.seat)} đá ${nameOf(ev.victimSeat)}!`, 'bad');
       pushLog(`${nameOf(ev.seat)} đá quân của ${nameOf(ev.victimSeat)}${combo ? ` — ${combo} ×${ev.streak}` : ''}`);
       // quân vừa đi tới là quân đá: nó cười, quân bị đá khóc

@@ -12,7 +12,7 @@ import { Looks, useLooks } from '../looks';
 import { installHudSkin } from '../hud';
 import { THEME, SEAT_CSS } from '../theme';
 import { Board3D } from '../three/Board3D';
-import { EMOTES, Emote, Glyph, Icon, ItemIcon, Modal, Portrait, SeatBadge, SkillIcon, SoundButton, useNow } from '../ui';
+import { ComboRibbon, EMOTES, Emote, Glyph, Icon, ItemIcon, Modal, Portrait, SeatBadge, SkillIcon, SoundButton, useNow } from '../ui';
 import { Result } from './Result';
 import { TurnCard } from './TurnCard';
 import { CinematicOverlay } from '../cinematic/CinematicOverlay';
@@ -557,7 +557,7 @@ export function Match() {
       <MatchLog />
       <div className="board-area">
         <BoardCanvas key={match.matchId} mySeat={mySeat} />
-        {banner && <div key={banner.id} className={`banner ${banner.kind}`}>{banner.text}</div>}
+        {banner && <div key={banner.id} className={`banner ${banner.kind}${banner.tier ? ` t${banner.tier}` : ''}`}>{banner.tier && <ComboRibbon tier={banner.tier} />}<span>{banner.text}</span></div>}
         {low && <div className="lowq">Đã giảm chất lượng đồ họa để mượt hơn</div>}
       </div>
 

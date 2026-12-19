@@ -39,6 +39,8 @@
     "capture": "vfx.fx_capture",
     "trap": "vfx.fx_trap",
     "streak": "vfx.fx_fortune",
+    "combo_burst": "vfx.combo_burst",
+    "combo_trail": "vfx.combo_trail",
     "quake": "vfx.fx_quake",
     "frost_domain": "vfx.fx_frost_domain",
     "water_dragon": "vfx.fx_water_dragon",

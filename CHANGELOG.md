@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+### Hiệu ứng combo đá liên tiếp dùng art Codex (A23)
+- Biểu ngữ combo có dải băng 3 mức (`ui.combo_banner`), vụ nổ vàng tại ô quân bị đá theo mức (`vfx.combo_burst`), vệt năng lượng nối hai lần đá (`vfx.combo_trail`), pháo giấy dùng hạt kim tuyến (`vfx.combo_confetti`); thiếu asset thì quay về hiệu ứng vẽ bằng code.
 ### Thưởng năng lượng khi đá liên tiếp (ENGINE_VERSION 17)
 - Trong cùng một lượt (gồm cả lượt tung thêm): quân đá thứ 1/2/3 được 15/25/35, từ quân thứ 4 giữ 35; đá bằng kỹ năng có tính. Bảng ở `balance_config.json`. Chưa mô phỏng cân bằng.
 - Từ quân thứ 2 trong lượt: băng rôn Song Cước / Tam Cước / Liên Hoàn Cước, âm thanh tăng dần, tia vàng (tạm dùng `vfx.fx_fortune`), pháo giấy từ quân thứ 3.
