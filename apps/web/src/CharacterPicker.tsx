@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CHARACTERS, SKILLS } from '@ccn/engine';
 import { THEME } from './theme';
-import { Glyph, Icon, Modal, Portrait } from './ui';
+import { Glyph, Icon, Modal, Portrait, SkillIcon } from './ui';
 
 /** Chọn nhân vật; `value` rỗng = ngẫu nhiên. Không có `onConfirm` thì chỉ để xem. */
 export function CharacterPicker({ value, allowRandom, onConfirm, onClose }: { value: string; allowRandom?: boolean; onConfirm?: (id: string) => void; onClose: () => void }) {
@@ -13,7 +13,7 @@ export function CharacterPicker({ value, allowRandom, onConfirm, onClose }: { va
       <div className="preview char-preview" key={picked || 'random'}>{character ? <Portrait id={character.id} size={180} /> : <span className="random big">?</span>}</div>
       <div className="info-card" aria-live="polite" key={`i-${picked || 'random'}`}>
         <h3>{character?.name ?? 'Ngẫu nhiên'}</h3>
-        {skill && <span className="skill-chip"><Icon from={THEME.assets.skillIcons} name={skill.presentation.icon} fallback="" /> {skill.name}</span>}
+        {skill && <span className="skill-chip"><SkillIcon skill={skill} /> {skill.name}</span>}
         <p>{skill?.description ?? 'Vào trận mới biết mình là ai.'}</p>
         {skill && <small className="skill-cd">Dùng lại sau {skill.activation.cooldownTurns} lượt</small>}
       </div>

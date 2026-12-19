@@ -571,15 +571,16 @@ label input, label select, label .row { margin-top: .25rem; }
 .bag-slot:disabled > .item-art { filter: grayscale(.7) brightness(.8); }
 
 /* tooltip túi đồ: hiện khi rê chuột hoặc focus bàn phím, mở lên phía trên */
-.bag-tip { position: absolute; z-index: 30; bottom: calc(100% + 8px); right: 0; width: 15rem; display: none; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 12px; text-align: left; color: #f4efe0; background: linear-gradient(rgba(24, 32, 46, .96), rgba(10, 15, 24, .97)); border: 2px solid rgba(255, 214, 120, .7); box-shadow: 0 8px 24px rgba(0, 0, 0, .55); pointer-events: none; }
-.bag-slot:hover .bag-tip, .bag-slot:focus-visible .bag-tip { display: flex; }
+.bag-cell { min-width: 0; display: flex; }
+.bag-cell > .bag-slot { flex: 1; min-width: 0; }
+.bag-tip { position: fixed; z-index: 200; transform: translate(-50%, calc(-100% - 8px)); width: 15rem; max-width: calc(100vw - 16px); display: none; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 12px; text-align: left; color: #f4efe0; background: linear-gradient(rgba(24, 32, 46, .96), rgba(10, 15, 24, .97)); border: 2px solid rgba(255, 214, 120, .7); box-shadow: 0 8px 24px rgba(0, 0, 0, .55); pointer-events: none; }
+.bag-tip { display: flex; }
 .bag-tip-art { width: 5rem; height: 5rem; align-self: center; }
 .bag-tip b { font-size: .95rem; }
 .bag-tip .rar { font-weight: 800; font-size: .7rem; letter-spacing: .04em; text-transform: uppercase; color: #cfd8e3; }
 .bag-tip .r-uncommon { color: #7be495; } .bag-tip .r-rare { color: #5ec8ff; } .bag-tip .r-epic { color: #d18bff; } .bag-tip .r-legendary { color: #ffd45e; }
 .bag-tip-desc { font-size: .78rem; line-height: 1.35; white-space: normal; }
 .bag-tip-meta { font-size: .7rem; color: #9fd8ff; }
-.bag-slot:first-child .bag-tip { right: auto; left: 0; }
 
 /* hiệu ứng nhặt / dùng vật phẩm trên bàn cờ (lớp phủ DOM, không tốn WebGL) */
 .item-float { position: fixed; z-index: 55; width: 0; height: 0; pointer-events: none; }
@@ -589,3 +590,6 @@ label input, label select, label .row { margin-top: .25rem; }
 @keyframes item-glow { 0% { opacity: 0; transform: scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.9); } }
 @keyframes item-rise { 0% { opacity: 0; transform: translateY(10px) scale(.6); } 20% { opacity: 1; transform: translateY(-8px) scale(1.05); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-48px) scale(1); } }
 @media (prefers-reduced-motion: reduce) { .item-float .glow { display: none; } .item-float .art { animation-duration: 1ms; } }
+
+.skill-art { display: inline-block; width: 1.9em; height: 1.9em; object-fit: contain; vertical-align: middle; margin: -.3em .1em -.3em 0; filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); pointer-events: none; }
+.btn.skill.cooling .skill-art { filter: grayscale(.8) brightness(.75); }

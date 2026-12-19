@@ -12,7 +12,7 @@ import { Looks, useLooks } from '../looks';
 import { installHudSkin } from '../hud';
 import { THEME, SEAT_CSS } from '../theme';
 import { Board3D } from '../three/Board3D';
-import { EMOTES, Emote, Glyph, Icon, ItemIcon, Modal, Portrait, SeatBadge, SoundButton, useNow } from '../ui';
+import { EMOTES, Emote, Glyph, Icon, ItemIcon, Modal, Portrait, SeatBadge, SkillIcon, SoundButton, useNow } from '../ui';
 import { Result } from './Result';
 import { CinematicOverlay } from '../cinematic/CinematicOverlay';
 import { useCinematicSettings, type CinematicMode } from '../cinematic/settings';
@@ -269,6 +269,7 @@ function TurnBadge({ mySeat }: { mySeat: Seat }) {
 }
 
 function ActionBar() {
+  const [tip, setTip] = useState<{ slot: number; x: number; y: number } | null>(null);
   const turn = useGame((s) => s.turn);
   const busy = useGame((s) => s.busy);
   const dice = useGame((s) => s.diceValue);
@@ -342,7 +343,7 @@ function ActionBar() {
     <div className="actionbar">
       {skill && (
         <button className={`btn skill ${targeting === 'skill' ? 'on' : 'ready'}`} title={`${skill.description} (phím K)`} onClick={toggleSkill}>
-          <Icon from={THEME.assets.skillIcons} name={skill.presentation.icon} fallback={skill.presentation.fallback} /> {targeting === 'skill' ? 'Hủy chọn' : skill.name}
+          <SkillIcon skill={skill} /> {targeting === 'skill' ? 'Hủy chọn' : skill.name}
         </button>
       )}
       {mine && !busy && mySkill && (
@@ -355,7 +356,7 @@ function ActionBar() {
       )}
       {cooling && (
         <button className="btn skill cooling" style={lacking ? undefined : ({ ['--cd' as any]: Math.min(1, turn!.cooldowns[turn!.seat] / Math.max(1, cooling.activation.cooldownTurns)) } as React.CSSProperties)} aria-label={`${cooling.name}, hồi chiêu còn ${turn!.cooldowns[turn!.seat]} lượt`} disabled title={`${cooling.description} ${lacking ? `Cần ${cooling.activation.energyCost} năng lượng (đang có ${energy}).` : `Dùng lại sau ${turn!.cooldowns[turn!.seat]} lượt.`}`}>
-          <Icon from={THEME.assets.skillIcons} name={cooling.presentation.icon} fallback={cooling.presentation.fallback} /> {cooling.name} · {lacking ? `thiếu năng lượng (${energy}/${cooling.activation.energyCost})` : `chờ ${turn!.cooldowns[turn!.seat]} lượt`}
+          <SkillIcon skill={cooling} /> {cooling.name} · {lacking ? `thiếu năng lượng (${energy}/${cooling.activation.energyCost})` : `chờ ${turn!.cooldowns[turn!.seat]} lượt`}
         </button>
       )}
       <div className="bag-grid" role="group" aria-label="Túi vật phẩm">
@@ -365,20 +366,24 @@ function ActionBar() {
           const cost = itemEnergyCost(item);
           const lacking = cost > energy;
           return (
-            <button key={slot} className={`bag-slot ${targeting === slot ? 'on' : ''}`} disabled={!itemOption(slot)} onClick={() => toggleItem(slot)}
+            <div key={slot} className="bag-cell" onMouseEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); setTip({ slot, x: r.left + r.width / 2, y: r.top }); }} onMouseLeave={() => setTip(null)}>
+            <button className={`bag-slot ${targeting === slot ? 'on' : ''}`} disabled={!itemOption(slot)} onClick={() => toggleItem(slot)}
               aria-label={`${item.name}${cost ? `, tốn ${cost} năng lượng` : ''}`}>
               <kbd>{ITEM_KEYS[slot].slice(3)}</kbd>
               <ItemIcon item={item} />
               <span className="bag-name">{targeting === slot ? 'Hủy' : item.name}</span>
               {cost > 0 && <em className={lacking ? 'low' : ''}>{cost}</em>}
-              <span className="bag-tip" role="tooltip">
+            </button>
+            {tip?.slot === slot && (
+              <span className="bag-tip" role="tooltip" style={{ left: Math.min(Math.max(tip.x, 128), window.innerWidth - 128), top: tip.y }}>
                 <span className="bag-tip-art"><ItemIcon item={item} size="256" /></span>
                 <b>{item.name}</b>
                 <small className={`rar r-${item.rarity}`}>{RARITY_LABEL[item.rarity] ?? item.rarity}</small>
                 <span className="bag-tip-desc">{item.description}</span>
                 <span className="bag-tip-meta">{cost ? `Tốn ${cost} năng lượng${lacking ? ` — đang có ${energy}` : ''}` : 'Miễn phí năng lượng'} · phím {ITEM_KEYS[slot].slice(3)}</span>
               </span>
-            </button>
+            )}
+          </div>
           );
         })}
       </div>

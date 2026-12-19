@@ -1,6 +1,9 @@
 # Changelog
 
 ## [Unreleased]
+### Icon kỹ năng (A19 `ui.skill_art`) và sửa tooltip túi
+- Nút kỹ năng, thẻ chọn nhân vật dùng art `ui.skill_art` (`SkillIcon`); Lôi Kích thử nghiệm chưa có art nên dùng icon cũ.
+- Sửa tooltip túi đồ bị cắt ở cột phải: đổi sang `position: fixed` định vị theo ô.
 ### Tích hợp art vật phẩm (A18 `ui.item_art`) và yêu cầu icon kỹ năng (A19)
 - Túi, danh sách vật phẩm người chơi, chọn vật phẩm, cut-in và Guide dùng art `ui.item_art` (128 trong túi, 256 trong tooltip); thiếu asset thì quay về atlas mask cũ.
 - Tooltip túi đồ riêng (`.bag-tip`): art lớn, tên, độ hiếm, mô tả, chi phí năng lượng/phím tắt.

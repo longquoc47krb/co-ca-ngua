@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { atlasCss } from '@ccn/assets';
 import { CHARACTERS } from '@ccn/engine';
-import { useAtlas, useImage, useItemArt, type Atlas } from './assets';
+import { useAtlas, useImage, useItemArt, useSkillArt, type Atlas } from './assets';
 import { useLooks } from './looks';
 import { useGame } from './store';
 import { SEAT_PATTERN, THEME } from './theme';
@@ -147,6 +147,13 @@ export function ItemIcon({ item, size = '128' }: { item: { id: string; presentat
   const art = useItemArt();
   const url = art?.url(item.id, size);
   return url ? <img className="item-art" src={url} alt="" draggable={false} /> : <Icon from={THEME.assets.itemIcons} alt={THEME.assets.itemIconsB} name={item.presentation.icon} fallback={item.presentation.fallback} />;
+}
+
+/** Tranh kỹ năng màu; thiếu asset (vd. Lôi Kích thử nghiệm) thì dùng icon mask cũ. */
+export function SkillIcon({ skill, size = '128' }: { skill: { id: string; presentation: { icon: string; fallback: string } }; size?: '128' | '256' }) {
+  const art = useSkillArt();
+  const url = art?.url(skill.id, size);
+  return url ? <img className="skill-art" src={url} alt="" draggable={false} /> : <Icon from={THEME.assets.skillIcons} name={skill.presentation.icon} fallback={skill.presentation.fallback} />;
 }
 
 /** Chấm màu + họa tiết riêng để người mù màu phân biệt */
