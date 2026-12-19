@@ -76,16 +76,17 @@ class Manager {
 
   private async run(o: PlayOptions): Promise<void> {
     const def = o.characterId ? CINEMATICS[o.characterId] : undefined;
-    const { mode, skillSfx } = useCinematicSettings.getState();
+    const { mode: chosen, skillSfx } = useCinematicSettings.getState();
+    // cut-in nhân vật luôn chiếu khi dùng kỹ năng: "tối giản" (cũ) được coi như rút gọn
+    const mode = chosen === 'minimal' ? 'quick' : chosen;
     const reduced = prefersReducedMotion();
     const impact = (points: { x: number; y: number }[]) => {
       o.onImpact();
       cinematicBus.emit({ type: 'SKILL_IMPACT', seat: o.seat, skillId: o.skillId });
       return points;
     };
-    // Tối giản (hoặc thiếu kịch bản): chỉ hiệu ứng trực tiếp trên bàn cờ
-    if (!def || mode === 'minimal') {
-      if (def && skillSfx) { SkillAudio.activation(def.audio); SkillAudio.impact(def.audio); }
+    // thiếu kịch bản: chỉ hiệu ứng trực tiếp trên bàn cờ
+    if (!def) {
       impact([]);
       return;
     }

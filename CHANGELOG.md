@@ -1,6 +1,13 @@
 # Changelog
 
 ## [Unreleased]
+### Character Rework V3.0 (8 kỹ năng mới)
+- Phong Hành (đi thêm 1–2 ô sau nước thường, không đá/nhặt/về đích), Phản Chấn (khiên bật lùi kẻ đá 2 ô, 2 vòng, hồi 4), Song Mệnh (tung hai kết quả, chọn một: hành động `pick_fate`), Lôi Điện Liên Hoàn (sét lan 3 quân, lùi 3/2/2, khiên ngắt chuỗi), Vùng Cấm (vùng 3 ô công khai, 3 vòng, hồi 4), Hàn Ấn (giảm 2 ô nước đi đầu, 2 lượt, hồi 3), Thủy Ảnh (bị đá thì dịch lùi tối đa 6 ô), Hỏa Long Xung Kích (lao tới đá quân trong tầm xúc xắc). Mọi thông số nằm ở `skills.json`; kỹ năng V2 cũ vẫn còn cho `skillOverrides` và test.
+- Kỹ năng chỉ dùng ở lượt chính. Trạng thái mới `frost_mark`, `water_phantom`; khiên chặn một lần.
+- Bot biết dùng cả 8 kỹ năng mới và chọn kết quả Song Mệnh; máy chủ tự chọn khi hết giờ.
+- Ô vật phẩm đã nhận chuyển sang ô thường ngẫu nhiên khác trong cùng đoạn vòng (vẫn 2 ô mỗi đội).
+- Cut-in nhân vật luôn chiếu khi dùng kỹ năng (bỏ chế độ Tối giản; giảm chuyển động mặc định Rút gọn).
+- ENGINE_VERSION 13, golden replay tạo lại. Chưa chạy mô phỏng cân bằng V3 theo yêu cầu.
 ### Icon kỹ năng (A19 `ui.skill_art`) và sửa tooltip túi
 - Nút kỹ năng, thẻ chọn nhân vật dùng art `ui.skill_art` (`SkillIcon`); Lôi Kích thử nghiệm chưa có art nên dùng icon cũ.
 - Sửa tooltip túi đồ bị cắt ở cột phải: đổi sang `position: fixed` định vị theo ô.

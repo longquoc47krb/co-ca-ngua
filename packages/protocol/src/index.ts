@@ -23,6 +23,7 @@ const action = z.union([
     target: z.number().int().min(0).max(15).optional(), target2: z.number().int().min(0).max(15).optional(),
   }),
   z.object({ type: z.literal('pass') }),
+  z.object({ type: z.literal('pick_fate'), index: z.number().int().min(0).max(1) }),
   z.object({ type: z.literal('draft_pick'), draftId: z.string().max(32), itemId: z.string().max(48).nullable(), replaceSlot: z.number().int().min(0).max(3).optional() }),
 ]);
 
@@ -118,6 +119,10 @@ export interface TurnInfo {
   itemTiles: { tile: number; status: 'AVAILABLE' | 'CLAIMED' | 'RESPAWNING' | 'DISABLED'; readyRound?: number }[];
   /** lượt chọn 1 trong 3 đang chờ; người ngoài cuộc thấy `choices` rỗng */
   draft: { id: string; seat: Seat; choices: string[]; seconds: number; source: 'pickup' | 'pity'; deadline: number | null } | null;
+  /** vùng cấm công khai của Mộc */
+  zones: { tiles: number[]; owner: Seat; turns: number }[];
+  /** Song Mệnh đang chờ chọn một trong hai kết quả */
+  fate: number[][] | null;
   /** bẫy của chính người xem */
   traps: { tile: number; owner: Seat }[];
   /** túi đồ của người xem (ID vật phẩm) */

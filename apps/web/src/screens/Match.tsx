@@ -4,7 +4,7 @@ import { CHARACTERS, ENERGY, ITEM_CONFIG, ITEMS, SKILLS, getMap, itemEnergyCost,
 import { emit } from '../net';
 import { setBoard } from '../playback';
 import { pauseLocal, rematchLocal } from '../local';
-import { castSkill, chooseTarget, leaveLocal, move, pass, pickDraft, playItem, roll, targetOf } from '../session';
+import { castSkill, chooseTarget, leaveLocal, move, pass, pickDraft, pickFate, playItem, roll, targetOf } from '../session';
 import { sfx } from '../sound';
 import { activeDie, canAct, dieOf, movableNow, mySeatOf, useGame, type DieChoice, type LogLine } from '../store';
 import { preloadTheme, useImage } from '../assets';
@@ -49,6 +49,13 @@ function choiceButtons(turn: NonNullable<ReturnType<typeof useGame.getState>['tu
     return targetsOf(turn, targeting, first).map((v) => ({ value: v, label: first === null ? (v > 0 ? `+${v}` : `−${-v}`) : twoDice ? `Viên ${v + 1}` : String(v) }));
   }
   if (def.target === 'trap_spot' && first !== null) return targetsOf(turn, targeting, first).map((k) => ({ value: k, label: k === 0 ? 'Tại ô quân' : `Lùi ${k} ô` }));
+  if (def.target === 'stride' && first !== null) return targetsOf(turn, targeting, first).map((e) => ({ value: e, label: `Thêm ${e} ô` }));
+  if (def.target === 'zone' && first !== null) {
+    return targetsOf(turn, targeting, first).map((v) => {
+      const off = v - 4; // mã hóa: lệch + tầm đặt (4)
+      return { value: v, label: off === 0 ? 'Vùng từ ô quân' : off < 0 ? `Vùng lùi ${-off} ô` : `Vùng tiến ${off} ô` };
+    });
+  }
   return [];
 }
 const skillOfTurn = (turn: NonNullable<ReturnType<typeof useGame.getState>['turn']>) => {
@@ -127,7 +134,8 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
   useEffect(() => {
     if (busy || !turn) return;
     boardRef.current?.setItemTiles(turn.itemTiles);
-    boardRef.current?.setTraps(turn.traps);
+    // vùng cấm của Mộc công khai: vẽ như bẫy trên từng ô của vùng
+    boardRef.current?.setTraps([...turn.traps, ...(turn.zones ?? []).flatMap((z) => z.tiles.map((tile) => ({ tile, owner: z.owner })))]);
   }, [turn, busy]);
 
   useEffect(() => {
@@ -277,7 +285,7 @@ function ActionBar() {
   const match = useGame((s) => s.match)!;
   const mine = useGame((s) => !!turn && canAct(s, turn.seat));
   const hotSeat = useGame((s) => (s.localSeats?.length ?? 0) > 1);
-  const canRoll = mine && !busy && turn?.phase === 'ROLL';
+  const canRoll = mine && !busy && turn?.phase === 'ROLL' && !turn.fate;
   const info = match.seats.find((s) => s.seat === turn?.seat);
   const name = info?.name ?? '';
   const targeting = useGame((s) => s.targeting);
@@ -303,11 +311,13 @@ function ActionBar() {
   const choiceList = turn && mine && !busy ? choiceButtons(turn, targeting, firstTarget, match.ruleConfig.dice === 2) : [];
   const prompt = facing
     ? values.length === 0 && match.ruleConfig.dice === 2 ? `Chọn số cho viên thứ ${firstTarget === null ? 'nhất' : 'hai'}` : 'Chọn số muốn tung'
-    : choiceList.length > 0 ? (skill && targeting === 'skill' && skill.target === 'trap_spot' ? 'Chọn ô đặt bẫy' : 'Chọn cách chỉnh')
+    : choiceList.length > 0 ? (skill && targeting === 'skill' && skill.target === 'trap_spot' ? 'Chọn ô đặt bẫy' : skill && targeting === 'skill' && skill.target === 'stride' ? 'Chọn số ô tiến thêm' : skill && targeting === 'skill' && skill.target === 'zone' ? 'Chọn vị trí vùng cấm' : 'Chọn cách chỉnh')
     : (targeting === 'skill' ? skill?.target : ITEMS[turn && typeof targeting === 'number' ? turn.items[targeting] : '']?.target) === 'swap'
       ? firstTarget === null ? 'Chạm quân của bạn muốn đổi chỗ' : 'Chạm quân đối thủ muốn đổi chỗ'
       : skill && targeting === 'skill' && skill.target === 'trap_spot' ? 'Chạm quân của bạn để đặt bẫy tại hoặc sau nó'
       : skill && targeting === 'skill' && skill.target === 'delta' ? 'Chọn +1 hoặc −1 cho xúc xắc'
+      : skill && targeting === 'skill' && (skill.target === 'stride' || skill.target === 'zone') ? 'Chạm quân của bạn'
+      : skill && targeting === 'skill' && (skill.target === 'chain' || skill.target === 'dash') ? (firstTarget === null ? 'Chạm quân của bạn' : 'Chạm quân đối thủ làm mục tiêu')
       : null;
   const toggleSkill = () => {
     if (!skill) return;
@@ -404,6 +414,11 @@ function ActionBar() {
           )}
           <div className="hint-pill">{prompt ?? `Chạm quân đang nhấp nhô để dùng ${targetName}`}</div>
         </>
+      ) : mine && !busy && turn?.fate ? (
+        <div className="dice-choice" role="group" aria-label="Song Mệnh: chọn một kết quả">
+          {turn.fate.map((f, i) => <button key={i} className="btn die primary" onClick={() => void pickFate(i)}>{f.join(' + ')}</button>)}
+          <div className="hint-pill">Song Mệnh: chọn một trong hai kết quả</div>
+        </div>
       ) : stuck ? (
         <button className="btn" onClick={() => pass()}>Không có nước đi — bỏ lượt</button>
       ) : canRoll ? (
@@ -590,7 +605,7 @@ export function Match() {
   );
 }
 
-const MODES: [CinematicMode, string, string][] = [['full', 'Đầy đủ', 'Cảnh tuyệt chiêu khoảng 1,65 giây'], ['quick', 'Rút gọn', 'Khoảng 0,7 giây'], ['minimal', 'Tối giản', 'Chỉ hiệu ứng trên bàn cờ']];
+const MODES: [CinematicMode, string, string][] = [['full', 'Đầy đủ', 'Cảnh tuyệt chiêu khoảng 1,65 giây'], ['quick', 'Rút gọn', 'Khoảng 0,7 giây']];
 /** Cài đặt cut-in kỹ năng: chỉ ảnh hưởng máy của bạn, không đổi tốc độ hay kết quả của người khác. */
 function CinematicSettings() {
   const { mode, skillSfx, skillVolume, set } = useCinematicSettings();

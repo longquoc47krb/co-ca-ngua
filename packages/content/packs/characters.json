@@ -3,7 +3,7 @@
     "id": "c01",
     "name": "Phong",
     "color": "#7fd6c2",
-    "skill": "skill.thuc_ngua",
+    "skill": "skill.wind_stride",
     "assets": {
       "portrait": "character.c01.portrait",
       "cutin": "character.c01.cutin"
@@ -13,7 +13,7 @@
     "id": "c02",
     "name": "Thạch",
     "color": "#a89279",
-    "skill": "skill.khien_men",
+    "skill": "skill.stone_retribution",
     "assets": {
       "portrait": "character.c02.portrait",
       "cutin": "character.c02.cutin"
@@ -23,7 +23,7 @@
     "id": "c03",
     "name": "Vân",
     "color": "#cfd8ea",
-    "skill": "skill.gieo_lai",
+    "skill": "skill.dual_fate",
     "assets": {
       "portrait": "character.c03.portrait",
       "cutin": "character.c03.cutin"
@@ -33,7 +33,7 @@
     "id": "c04",
     "name": "Lôi",
     "color": "#b58cf0",
-    "skill": "skill.hat_lui",
+    "skill": "skill.chain_lightning",
     "assets": {
       "portrait": "character.c04.portrait",
       "cutin": "character.c04.cutin"
@@ -43,7 +43,7 @@
     "id": "c05",
     "name": "Mộc",
     "color": "#6fbf5a",
-    "skill": "skill.re_cuon",
+    "skill": "skill.root_zone",
     "assets": {
       "portrait": "character.c05.portrait",
       "cutin": "character.c05.cutin"
@@ -53,7 +53,7 @@
     "id": "c06",
     "name": "Băng",
     "color": "#6fc4f2",
-    "skill": "skill.dong_bang",
+    "skill": "skill.frost_mark",
     "assets": {
       "portrait": "character.c06.portrait",
       "cutin": "character.c06.cutin"
@@ -63,7 +63,7 @@
     "id": "c07",
     "name": "Thủy",
     "color": "#3b7fd0",
-    "skill": "skill.song_nguoc",
+    "skill": "skill.water_phantom",
     "assets": {
       "portrait": "character.c07.portrait",
       "cutin": "character.c07.cutin"
@@ -73,7 +73,7 @@
     "id": "c08",
     "name": "Hỏa",
     "color": "#f0663a",
-    "skill": "skill.ao_lua",
+    "skill": "skill.flame_dragon_rush",
     "assets": {
       "portrait": "character.c08.portrait",
       "cutin": "character.c08.cutin"

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { LEGACY_SKILL, legacyOverrides } from './legacy';
 import { BALANCE, CHARACTERS, ITEMS, SKILLS } from '@ccn/content';
 import { apply, createMatch, movesFor, RULE_PRESETS, skillOption, type MatchState, type Seat } from '../src';
 
@@ -9,7 +10,7 @@ function setRoll(s: MatchState, seat: Seat, d: number) {
 }
 /** Ghế 0 (nhân vật `c`) đi trước; ghế 1 mang Phong. Hồi chiêu ban đầu bị bỏ để thử từng kỹ năng. */
 function setup(c: string, progs: Record<number, number>, dice?: number): MatchState {
-  const s = createMatch({ seats: [0, 1], config: RULE_PRESETS['chuan-viet'], seed: 1, characters: { 0: c, 1: 'c01' } });
+  const s = createMatch({ seats: [0, 1], config: RULE_PRESETS['chuan-viet'], seed: 1, characters: { 0: c, 1: 'c01' }, skillOverrides: legacyOverrides({ 0: c, 1: 'c01' }) });
   s.cooldowns = { 0: 0, 1: 0, 2: 0, 3: 0 };
   for (const [id, prog] of Object.entries(progs)) s.pieces[Number(id)].prog = prog;
   s.turn.seat = 0;
@@ -18,18 +19,18 @@ function setup(c: string, progs: Record<number, number>, dice?: number): MatchSt
 }
 
 describe('V2: bảng thông số', () => {
-  it('hồi chiêu đúng bảng, không còn phí năng lượng', () => {
+  it('kỹ năng V2 cũ (qua skillOverrides) đúng bảng, không phí năng lượng', () => {
     const cd: Record<string, number> = { c01: 5, c02: 4, c03: 4, c04: 5, c05: 3, c06: 5, c07: 4, c08: 4 };
     for (const [id, n] of Object.entries(cd)) {
-      expect(SKILLS[CHARACTERS[id].skill].activation.cooldownTurns, id).toBe(n);
-      expect(SKILLS[CHARACTERS[id].skill].activation.energyCost, id).toBe(0);
+      expect(SKILLS[LEGACY_SKILL[id]].activation.cooldownTurns, id).toBe(n);
+      expect(SKILLS[LEGACY_SKILL[id]].activation.energyCost, id).toBe(0);
     }
   });
 });
 
 describe('V2: hồi chiêu', () => {
   it('mọi ghế bắt đầu với hồi chiêu 2 lượt chính, dùng được từ lượt thứ ba của mình', () => {
-    const s = createMatch({ seats: [0, 1], config: RULE_PRESETS['chuan-viet'], seed: 1, characters: { 0: 'c02', 1: 'c02' } });
+    const s = createMatch({ seats: [0, 1], config: RULE_PRESETS['chuan-viet'], seed: 1, characters: { 0: 'c02', 1: 'c02' }, skillOverrides: legacyOverrides({ 0: 'c02', 1: 'c02' }) });
     const first = s.turn.seat;
     expect(s.cooldowns[first]).toBe(BALANCE.skills.initialCooldown - 1);
     expect(s.cooldowns[first === 0 ? 1 : 0]).toBe(BALANCE.skills.initialCooldown);

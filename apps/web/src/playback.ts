@@ -247,6 +247,41 @@ async function handle(ev: StampedEvent, speed: number) {
     case 'woke': break; // dấu ngủ vẽ theo trạng thái lượt
     case 'trap_expired': pushLog('Bẫy của bạn đã hết hạn'); break;
     case 'trap_placed': if (!summarized.delete(ev.seq)) pushLog('Đã giấu bẫy'); break;
+    case 'counter_strike': {
+      sfx.capture();
+      banner('Phản chấn!', 'info');
+      pushLog(`Khiên đá của ${nameOf(ev.seat)} phản chấn: quân tấn công bật lùi ${ev.from - ev.to} ô`);
+      board?.react(ev.attackerId, 'angry');
+      board?.react(ev.shieldedId, 'cool');
+      const path = ev.path.filter((q) => q >= 0);
+      if (path.length && board) await board.animateMove(ev.attackerId, path, speed); else await sleep(500 / speed);
+      if (gen === generation) setPiece(ev.attackerId, ev.to);
+      break;
+    }
+    case 'phantom_relocated': {
+      sfx.turn();
+      banner('Thủy Ảnh!', 'info');
+      pushLog(`Quân của ${nameOf(ev.seat)} hóa thành dòng nước, tránh cú đá và lùi ${ev.from - ev.to} ô`);
+      board?.react(ev.pieceId, 'cool');
+      if (ev.path.length && board) await board.animateMove(ev.pieceId, ev.path, speed); else await sleep(500 / speed);
+      if (gen === generation) setPiece(ev.pieceId, ev.to);
+      break;
+    }
+    case 'zone_placed': pushLog(`${nameOf(ev.seat)} dựng vùng cấm ${ev.tiles.length} ô, kéo dài ${ev.turns} vòng`); break;
+    case 'zone_expired': pushLog(`Vùng cấm của ${nameOf(ev.seat)} biến mất`); break;
+    case 'zone_triggered': {
+      sfx.capture();
+      const blocked = !!ev.blocked || ev.from === ev.to;
+      banner(blocked ? 'Khiên chặn rễ cây' : 'Rễ cây kéo lùi!', blocked ? 'info' : 'bad');
+      pushLog(`Quân bị rễ cây của ${nameOf(ev.seat)} ${blocked ? 'chặn lại nhưng không sao' : `kéo lùi ${ev.from - ev.to} ô`}`);
+      board?.react(ev.pieceId, blocked ? 'cool' : 'angry');
+      if (ev.path.length && board) await board.animateMove(ev.pieceId, ev.path, speed); else await sleep(500 / speed);
+      if (gen === generation) setPiece(ev.pieceId, ev.to);
+      break;
+    }
+    case 'fate_rolled': banner(`Song Mệnh: ${ev.options.map((o) => o.join('+')).join(' hoặc ')}`, 'info'); pushLog(`${nameOf(ev.seat)} tung hai kết quả: ${ev.options.map((o) => o.join('+')).join(' / ')}`); await sleep(600 / speed); break;
+    case 'fate_picked': pushLog(`${nameOf(ev.seat)} chọn ${ev.values.join('+')}`); break;
+    case 'lightning_chain': pushLog(`Sét lan qua ${ev.targets.length} quân${ev.blockedBy !== undefined ? ', bị khiên cắt đứt' : ''}`); break;
     case 'trap_triggered': {
       sfx.capture();
       const blocked = ev.from === ev.to;
@@ -261,7 +296,7 @@ async function handle(ev: StampedEvent, speed: number) {
     }
     case 'item_tile_claimed': board?.playItemFx('pickup', ev.tile, 0xffd45a, speed); sfx.home(); break;
     case 'item_tile_spawned': board?.playItemFx('respawn', ev.tile, 0xbfffd0, speed); break;
-    case 'item_tile_respawning': case 'item_draft_timeout': case 'pity_reward': case 'hidden': break; // ô vẽ theo trạng thái lượt
+    case 'item_tile_moved': case 'item_tile_respawning': case 'item_draft_timeout': case 'pity_reward': case 'hidden': break; // ô vẽ theo trạng thái lượt
     case 'item_draft_created': pushLog(`${nameOf(ev.seat)} đang chọn 1 trong ${ev.choices.length || 3} vật phẩm`); await sleep(300 / speed); break;
     case 'item_draft_selected': if (ev.itemId) pushLog(`${nameOf(ev.seat)} chọn ${ITEMS[ev.itemId].name}`); break;
     case 'item_replaced': pushLog(`${nameOf(ev.seat)} thay vật phẩm trong túi`); break;

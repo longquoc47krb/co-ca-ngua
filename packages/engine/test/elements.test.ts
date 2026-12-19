@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { legacyOverrides } from './legacy';
 import {
   apply, CHARACTERS, createMatch, filterEvents, legalActions, ruleConfig, SKILLS, skillOption, validateAction,
   type MatchState,
@@ -6,7 +7,7 @@ import {
 
 /** Ghế 0 mang nhân vật `character`, đang tới lượt tung. */
 function setup(character: string, progs: Record<number, number>): MatchState {
-  const s = createMatch({ seats: [0, 1], config: ruleConfig('chuan-viet'), seed: 4, characters: { 0: character, 1: 'c01' } });
+  const s = createMatch({ seats: [0, 1], config: ruleConfig('chuan-viet'), seed: 4, characters: { 0: character, 1: 'c01' }, skillOverrides: legacyOverrides({ 0: character, 1: 'c01' }) });
   s.cooldowns = { 0: 0, 1: 0, 2: 0, 3: 0 }; // bỏ hồi chiêu ban đầu để thử riêng từng kỹ năng
   s.turn.seat = 0;
   for (const [id, prog] of Object.entries(progs)) s.pieces[Number(id)].prog = prog;

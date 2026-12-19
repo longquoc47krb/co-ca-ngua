@@ -7,7 +7,7 @@
     "shield": {
       "id": "shield",
       "name": "Khiên",
-      "description": "Không bị đá, đẩy lùi hay đổi chỗ.",
+      "description": "Chặn một hiệu ứng bất lợi (đá, đẩy lùi, đổi chỗ, khống chế...).",
       "category": "buff",
       "scope": "piece",
       "stacking": "refresh",
@@ -15,7 +15,9 @@
       "dispellable": true,
       "cleansable": false,
       "tick": "owner_turn_start",
-      "blockedBy": []
+      "blockedBy": [
+        "water_phantom"
+      ]
     },
     "cc_immunity": {
       "id": "cc_immunity",
@@ -84,6 +86,36 @@
         "status": "cc_immunity",
         "turns": 2
       }
+    },
+    "frost_mark": {
+      "id": "frost_mark",
+      "name": "Hàn Ấn",
+      "description": "Nước đi kế tiếp của quân này bị giảm quãng đường (tối thiểu 1 ô).",
+      "category": "debuff",
+      "scope": "piece",
+      "stacking": "ignore",
+      "hardCc": false,
+      "dispellable": false,
+      "cleansable": true,
+      "tick": "owner_turn_end",
+      "blockedBy": [
+        "shield"
+      ]
+    },
+    "water_phantom": {
+      "id": "water_phantom",
+      "name": "Thủy Ảnh",
+      "description": "Khi bị đá, quân dịch chuyển lùi thay vì về chuồng.",
+      "category": "buff",
+      "scope": "piece",
+      "stacking": "ignore",
+      "hardCc": false,
+      "dispellable": true,
+      "cleansable": false,
+      "tick": "owner_turn_start",
+      "blockedBy": [
+        "shield"
+      ]
     }
   }
 }

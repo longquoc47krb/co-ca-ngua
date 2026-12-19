@@ -80,16 +80,21 @@ export type SkillOp =
   | { op: 'modify_die'; amount: number }
   | { op: 'adjust_die'; max: number } // cộng hoặc trừ tối đa `max` vào một viên; kết quả luôn nằm trong 1–6, không đổi quyền xuất quân/thưởng
   | { op: 'reroll_die' }
-  | { op: 'shield'; turns: number }
+  | { op: 'shield'; turns: number; /** khiên phản chấn: kẻ đá quân được bảo vệ bị đẩy lùi chừng này ô, khiên chỉ chặn một lần */ counter?: number }
   | { op: 'move_by'; steps: number; range?: number } // `range`: chỉ nhắm quân cách một quân của mình tối đa chừng này ô
   | { op: 'place_trap'; back: number; lifetimeRounds?: number; behind?: number; maxActive?: number } // `behind`: được đặt tại ô quân hoặc tối đa chừng này ô phía sau
   | { op: 'swap'; range: number } // chỉ đổi với quân đối thủ phía trước, cách tối đa `range` ô
   | { op: 'reverse' }
   | { op: 'sleep'; turns: number; repeatLock?: boolean } // `repeatLock`: không chọn lại đúng quân vừa bị chọn lần dùng trước
   | { op: 'choose_die' }
-  | { op: 'status'; status: string; turns: number; amount?: number } // gắn trạng thái theo status_effects.json
+  | { op: 'status'; status: string; turns: number; amount?: number; /** nhắm được quân có khiên: khiên chặn hiệu ứng và mất */ breakShield?: boolean } // gắn trạng thái theo status_effects.json
   | { op: 'cleanse' } // chủ xóa hiệu ứng bất lợi trên quân mình
   | { op: 'dispel' }
+  | { op: 'stride'; extra: number[] } // sau nước đi thường, quân được chọn tiến thêm một trong các số ô này (không đá, không nhặt, không về đích)
+  | { op: 'dual_roll' } // tung hai kết quả độc lập, chọn một
+  | { op: 'chain_lightning'; range: number; chainRange: number; knockback: number[] } // sét lan: mục tiêu đầu trong `range`, các mục tiêu sau trong `chainRange`
+  | { op: 'root_zone'; size: number; range: number; turns: number; back: number; maxActive: number } // vùng `size` ô liên tiếp trong `range` ô quanh quân mình
+  | { op: 'dragon_dash' } // lao tới đá một quân đối thủ trong phạm vi điểm xúc xắc gốc
   | { op: 'energy_restore'; amount: number }; // hồi năng lượng cho người dùng // xóa hiệu ứng có lợi trên quân đối thủ
 
 /** Kỹ năng chủ động: nhiều nhất một lần mỗi lượt, hồi theo số lượt của chính mình. */
@@ -110,11 +115,11 @@ export interface AbilityDef {
   description: string;
   activation: { phase: 'pre_roll' | 'post_roll'; /** không dùng được trong lượt tung thưởng */ mainTurnOnly?: boolean };
   /** `swap`: chọn quân mình rồi quân đối thủ; `face`: chọn mặt cho từng viên xúc xắc */
-  target: 'self' | 'own_piece' | 'enemy_piece' | 'swap' | 'face' | 'delta' | 'trap_spot';
+  target: 'self' | 'own_piece' | 'enemy_piece' | 'swap' | 'face' | 'delta' | 'trap_spot' | 'stride' | 'chain' | 'zone' | 'dash';
   effects: SkillOp[];
   /** ngưỡng lợi ích để bot quyết định dùng */
   ai: { min: number };
-  presentation: { fx: string; icon: string; fallback: string };
+  presentation: { fx: string; icon: string; fallback: string; /** khóa art `ui.skill_art` nếu khác phần sau `skill.` của id */ art?: string };
 }
 
 export interface CharacterDef {

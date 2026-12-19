@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { legacyOverrides } from './legacy';
 import {
   apply, chooseAction, createMatch, legalActions, makeRng, movesFor, replay, contentHash, ENGINE_VERSION, RULE_PRESETS,
   skillOption, SKILLS, type Action, type MatchState, type Seat,
@@ -12,7 +13,7 @@ function setRoll(s: MatchState, seat: Seat, d: number) {
 
 /** Trận 2 người, đặt sẵn quân và lượt của ghế 0. */
 function setup(characters: Partial<Record<Seat, string>>, progs: Record<number, number>, dice?: number): MatchState {
-  const s = createMatch({ seats: [0, 1], config: RULE_PRESETS['chuan-viet'], seed: 1, characters });
+  const s = createMatch({ seats: [0, 1], config: RULE_PRESETS['chuan-viet'], seed: 1, characters, skillOverrides: legacyOverrides(characters) });
   s.cooldowns = { 0: 0, 1: 0, 2: 0, 3: 0 }; // bỏ hồi chiêu ban đầu để thử riêng từng kỹ năng
   for (const [id, prog] of Object.entries(progs)) s.pieces[Number(id)].prog = prog;
   s.turn.seat = 0;

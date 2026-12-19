@@ -14,7 +14,7 @@ const saved = read();
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export const useCinematicSettings = create<Settings>((set, get) => ({
-  mode: saved.mode ?? (reduced() ? 'minimal' : 'full'),
+  mode: saved.mode === 'minimal' ? 'quick' : saved.mode ?? (reduced() ? 'quick' : 'full'),
   skillSfx: saved.skillSfx ?? true,
   skillVolume: saved.skillVolume ?? 0.8,
   set: (p) => {
