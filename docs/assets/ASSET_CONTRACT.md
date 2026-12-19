@@ -92,7 +92,7 @@ Khung và ảnh nhân vật không chứa chữ. Cả hai nền trong suốt. Th
 
 **Anchor:** ảnh 2D ghi `meta.anchor: [x, y]` chuẩn hóa 0–1, gốc trên-trái.
 
-**Audio:** OGG + MP3, 44.1 kHz. (Âm thanh hiện được tổng hợp bằng code, chưa có request.)
+**Audio:** OGG + MP3, 44.1 kHz. Mỗi âm một cặp tệp cùng tên: `.ogg` role `main`, `.mp3` role `fallback`. Nhạc lặp ghi `meta.loopStart`/`meta.loopEnd` (giây). Yêu cầu A24 (`audio.sfx_board`, `audio.sfx_ui`, `audio.sfx_skills`, `audio.music`) trong `docs/assets/CODEX_PROMPT_AUDIO.md`; trước khi có asset READY, âm thanh vẫn được tổng hợp bằng code.
 
 **Bản quyền:** chỉ asset gốc hoặc có giấy phép cho phép dùng thương mại; ghi nguồn trong `notes`. Không mô phỏng nhân vật/thương hiệu của bên khác.
 

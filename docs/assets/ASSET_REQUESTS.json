@@ -3137,6 +3137,113 @@
       ],
       "milestone": "M5",
       "status": "REQUESTED"
+    },
+    {
+      "id": "audio.sfx_board",
+      "category": "audio",
+      "description": "Hiệu ứng bàn cờ: tung xúc xắc, bước đi (3 biến thể), ra quân, đá quân, lên chuồng, thêm lượt, đến lượt, bẫy, nhặt/dùng/hồi vật phẩm, combo 2–4 lần đá, thắng, thua. Danh sách tên tệp và độ dài trong CODEX_PROMPT_AUDIO.md.",
+      "visualReference": "docs/assets/CODEX_PROMPT_AUDIO.md (A24): tạo hoặc tìm âm thanh gốc / CC0 / giấy phép thương mại, ghi nguồn trong notes; phong cách gỗ, sứ, chuông đồng, sáo trúc.",
+      "format": "ogg + mp3 (mỗi âm một cặp tệp cùng tên; role main = ogg, fallback = mp3)",
+      "resolution": "44.1 kHz, mono",
+      "aspectRatio": "không áp dụng",
+      "cameraAngle": "không áp dụng",
+      "anchor": "không áp dụng",
+      "animation": "không (một lần phát)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 614400
+      },
+      "priority": "P2",
+      "acceptanceCriteria": [
+        "Đủ 22 tên tệp theo bảng",
+        "Hiệu ứng ngắn, cắt sát, đỉnh khoảng −3 dBFS",
+        "hop có 3 biến thể hop_1..3",
+        "Chuẩn hóa mức nghe, không clip, không tiếng click ở đầu/cuối",
+        "Ghi nguồn và giấy phép từng tệp trong notes và assets/source/A24/SOURCES.md",
+        "Không giọng nói, không lời hát, không nhái thương hiệu khác"
+      ],
+      "milestone": "M5",
+      "status": "REQUESTED"
+    },
+    {
+      "id": "audio.sfx_ui",
+      "category": "audio",
+      "description": "Hiệu ứng giao diện: click, select, error, toast, ready, match_found, emote, cutin_item. Mỗi âm ≤ 0,4 s (match_found ≤ 1 s).",
+      "visualReference": "docs/assets/CODEX_PROMPT_AUDIO.md (A24): tạo hoặc tìm âm thanh gốc / CC0 / giấy phép thương mại, ghi nguồn trong notes; phong cách gỗ, sứ, chuông đồng, sáo trúc.",
+      "format": "ogg + mp3 (mỗi âm một cặp tệp cùng tên; role main = ogg, fallback = mp3)",
+      "resolution": "44.1 kHz, mono",
+      "aspectRatio": "không áp dụng",
+      "cameraAngle": "không áp dụng",
+      "anchor": "không áp dụng",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 204800
+      },
+      "priority": "P2",
+      "acceptanceCriteria": [
+        "Đủ 8 tên tệp",
+        "Không chói ở âm lượng thường",
+        "Chuẩn hóa mức nghe, không clip, không tiếng click ở đầu/cuối",
+        "Ghi nguồn và giấy phép từng tệp trong notes và assets/source/A24/SOURCES.md",
+        "Không giọng nói, không lời hát, không nhái thương hiệu khác"
+      ],
+      "milestone": "M5",
+      "status": "REQUESTED"
+    },
+    {
+      "id": "audio.sfx_skills",
+      "category": "audio",
+      "description": "Tuyệt chiêu 8 nhân vật (phong, thach, van, loi, moc, bang, thuy, hoa), mỗi người ba tệp <id>_charge, <id>_activate, <id>_impact, thêm cutin_swoosh và skill_ready. Gốc nguyên tố theo CODEX_PROMPT_AUDIO.md.",
+      "visualReference": "docs/assets/CODEX_PROMPT_AUDIO.md (A24): tạo hoặc tìm âm thanh gốc / CC0 / giấy phép thương mại, ghi nguồn trong notes; phong cách gỗ, sứ, chuông đồng, sáo trúc.",
+      "format": "ogg + mp3 (mỗi âm một cặp tệp cùng tên; role main = ogg, fallback = mp3)",
+      "resolution": "44.1 kHz, mono hoặc stereo nhẹ",
+      "aspectRatio": "không áp dụng",
+      "cameraAngle": "không áp dụng",
+      "anchor": "không áp dụng",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 1228800
+      },
+      "priority": "P2",
+      "acceptanceCriteria": [
+        "Đủ 26 tên tệp",
+        "Mỗi nhân vật nhận ra được bằng tai, cùng một bộ tính cách",
+        "charge/activate/impact ghép liền nhau tự nhiên",
+        "Chuẩn hóa mức nghe, không clip, không tiếng click ở đầu/cuối",
+        "Ghi nguồn và giấy phép từng tệp trong notes và assets/source/A24/SOURCES.md",
+        "Không giọng nói, không lời hát, không nhái thương hiệu khác"
+      ],
+      "milestone": "M5",
+      "status": "REQUESTED"
+    },
+    {
+      "id": "audio.music",
+      "category": "audio",
+      "description": "Nhạc nền: menu (60–90 s lặp), match (90–120 s lặp, không át hiệu ứng), victory (jingle 6–10 s). Nhạc cụ dân gian Việt hiện đại, vui tươi.",
+      "visualReference": "docs/assets/CODEX_PROMPT_AUDIO.md (A24): tạo hoặc tìm âm thanh gốc / CC0 / giấy phép thương mại, ghi nguồn trong notes; phong cách gỗ, sứ, chuông đồng, sáo trúc.",
+      "format": "ogg + mp3 (mỗi âm một cặp tệp cùng tên; role main = ogg, fallback = mp3)",
+      "resolution": "44.1 kHz, stereo",
+      "aspectRatio": "không áp dụng",
+      "cameraAngle": "không áp dụng",
+      "anchor": "không áp dụng",
+      "animation": "lặp liền mạch (menu, match); không lặp (victory)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 6291456
+      },
+      "priority": "P2",
+      "acceptanceCriteria": [
+        "menu và match lặp không nghe điểm nối",
+        "meta.loopStart và meta.loopEnd (giây) cho mỗi bản lặp",
+        "Mức khoảng −16 LUFS",
+        "Chuẩn hóa mức nghe, không clip, không tiếng click ở đầu/cuối",
+        "Ghi nguồn và giấy phép từng tệp trong notes và assets/source/A24/SOURCES.md",
+        "Không giọng nói, không lời hát, không nhái thương hiệu khác"
+      ],
+      "milestone": "M5",
+      "status": "REQUESTED"
     }
   ]
 }
