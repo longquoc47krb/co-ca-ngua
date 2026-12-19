@@ -529,3 +529,35 @@ label input, label select, label .row { margin-top: .25rem; }
 .confetti { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
 .confetti i { position: absolute; top: 38%; width: 8px; height: 12px; border-radius: 2px; opacity: 0; animation: confetti-fall var(--d) ease-out forwards; }
 @keyframes confetti-fall { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--x), 55vh) rotate(var(--r)); } }
+
+/* thanh năng lượng nằm dưới cùng thẻ, không đè lên tên */
+.pcard, .match.hud .pcard { padding-bottom: 20px; }
+.pcard .pbar, .match.hud .pcard .pbar { bottom: 6px; }
+.match.hud .pcard .pbar { bottom: 9px; }
+
+/* nhật ký trận: nền mờ trong suốt để vẫn thấy bàn cờ */
+.log, .match.hud .log { background: none; border: 0; border-image: none; padding: 0; color: #fff; }
+.log > *, .match.hud .log > * { background: rgba(8, 14, 22, .22); backdrop-filter: blur(2px); border-radius: 6px; padding: 2px 8px; text-shadow: 0 1px 3px #000, 0 0 2px #000; }
+.log .log-skill, .log .log-item { background: rgba(8, 14, 22, .3); }
+
+/* túi vật phẩm: lưới 4 ô, mỗi ô có biểu tượng và tên nhỏ bên dưới */
+.bag-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 100%; }
+.bag-slot { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; aspect-ratio: 1; min-width: 0; padding: 4px 2px 3px; border-radius: 10px; border: 2px solid rgba(255, 224, 150, .55); background: linear-gradient(rgba(30, 40, 56, .78), rgba(12, 18, 28, .86)); color: #fff; font: inherit; cursor: pointer; }
+.bag-slot.empty { border-style: dashed; border-color: rgba(255, 255, 255, .22); background: rgba(8, 14, 22, .28); cursor: default; }
+.bag-slot:disabled { opacity: .5; cursor: not-allowed; filter: grayscale(.4); }
+.bag-slot:not(:disabled):not(.empty):hover, .bag-slot.on { border-color: var(--gold); box-shadow: 0 0 10px color-mix(in srgb, var(--gold) 70%, transparent); }
+.bag-slot.on { background: linear-gradient(#2f7a3d, #1d4f28); }
+.bag-slot .atlas-mask, .bag-slot img { font-size: 1.5rem; width: 1.9rem; height: 1.9rem; flex: none; }
+.bag-name { font: 700 .58rem/1.1 system-ui, sans-serif; text-align: center; max-width: 100%; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.bag-slot kbd { position: absolute; top: 2px; left: 4px; font: 800 .5rem/1 system-ui, sans-serif; color: rgba(255, 255, 255, .7); }
+.bag-slot em { position: absolute; top: 2px; right: 3px; font: 800 .55rem/1 system-ui, sans-serif; font-style: normal; padding: 1px 4px; border-radius: 99px; background: #2f9fe0; color: #fff; }
+.bag-slot em.low { background: #c0392b; }
+
+/* khung ngang: nhật ký nằm ở cột trái, dưới các thẻ người chơi, không đè lên bàn cờ */
+@media (orientation: landscape) and (min-width: 700px) {
+  .match > .log { grid-area: players; left: 6px; right: 6px; bottom: 6px; max-width: none; font-size: .74rem; }
+}
+
+/* cột trái không hiện thanh cuộn (vẫn cuộn được nếu hết chỗ) */
+.players, .self, .match > .log { scrollbar-width: none; -ms-overflow-style: none; overflow-x: hidden; }
+.players::-webkit-scrollbar, .self::-webkit-scrollbar, .match > .log::-webkit-scrollbar { display: none; width: 0; height: 0; }

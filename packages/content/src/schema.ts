@@ -119,6 +119,8 @@ export const balanceSchema = z.strictObject({
     start: z.number().int().min(0),
     perTurn: z.number().int().min(0),
     gain: z.strictObject({ spawn: z.number().int().min(0), capture: z.number().int().min(0), goal: z.number().int().min(0) }),
+    /** năng lượng tiêu khi dùng vật phẩm, theo độ hiếm (vật phẩm hồi năng lượng thì miễn) */
+    itemCost: z.record(z.string(), z.number().int().min(0).max(100)),
   }),
   skills: z.strictObject({ initialCooldown: z.number().int().min(0), safeTileTypes: z.array(z.string()) }),
 });

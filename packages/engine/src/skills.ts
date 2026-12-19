@@ -196,6 +196,12 @@ export function skillOptionFor(state: MatchState, probe: Probe): SkillOption | n
   return found ? { skill, ...found } : null;
 }
 
+/** Năng lượng phải trả khi dùng vật phẩm (theo độ hiếm; vật phẩm hồi năng lượng thì miễn). */
+export function itemEnergyCost(item: { rarity: string; effects: { op: string }[] }): number {
+  if (item.effects.some((e) => e.op === 'energy_restore')) return 0;
+  return ENERGY.itemCost[item.rarity] ?? 0;
+}
+
 /** Vật phẩm trong túi ghế đang đi dùng được ngay lúc này. */
 export function itemOptionsFor(state: MatchState, probe: Probe): ItemOption[] {
   const { seat, itemUsed } = state.turn;
@@ -203,6 +209,7 @@ export function itemOptionsFor(state: MatchState, probe: Probe): ItemOption[] {
   return (state.inventory?.[seat] ?? []).flatMap((id, slot) => {
     const item = ITEMS[id];
     if (!item) return []; // vật phẩm bị che trong góc nhìn của người khác
+    if ((state.energy?.[seat] ?? 0) < itemEnergyCost(item)) return [];
     const found = usable(state, item, probe);
     return found ? [{ slot, item, ...found }] : [];
   });

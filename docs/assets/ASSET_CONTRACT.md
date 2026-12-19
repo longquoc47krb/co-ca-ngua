@@ -96,6 +96,8 @@ Khung và ảnh nhân vật không chứa chữ. Cả hai nền trong suốt. Th
 
 **Bản quyền:** chỉ asset gốc hoặc có giấy phép cho phép dùng thương mại; ghi nguồn trong `notes`. Không mô phỏng nhân vật/thương hiệu của bên khác.
 
+**Icon vật phẩm màu đầy đủ (`ui.item_art`, đề xuất A18):** khác các atlas mask ở trên, đây là ảnh màu (PNG/WebP, 1:1, game 256×256 và 128×128), nền tối hoặc trong suốt tùy biến thể; code **không** tô màu. Mỗi vật phẩm một tệp đặt tên theo ID không tiền tố `item.`. Gameplay chỉ tham chiếu `presentation.icon`; khi asset READY, game ưu tiên `ui.item_art` rồi mới tới atlas mask, thiếu thì dùng `fallback`.
+
 ## 6. Ngân sách tổng
 
 Nạp ban đầu ≤ 3 MB; một trận (đã gồm nạp ban đầu) ≤ 12 MB; ≤ 100k tam giác và ≤ 150 draw call trên điện thoại tầm trung.

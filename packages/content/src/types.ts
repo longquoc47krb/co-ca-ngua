@@ -131,6 +131,7 @@ export interface EnergyConfig {
   start: number;
   perTurn: number; // hồi đầu mỗi lượt của chính mình
   gain: { spawn: number; capture: number; goal: number }; // thưởng khi xuất chuồng, đá quân, đưa quân về đích
+  itemCost: Record<string, number>; // năng lượng tiêu khi dùng vật phẩm, theo độ hiếm
 }
 /** Quy tắc cân bằng chung của kỹ năng (balance_config.json). */
 export interface SkillBalanceConfig {

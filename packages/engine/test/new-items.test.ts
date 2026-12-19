@@ -11,6 +11,7 @@ function setup(item: string, progs: Record<number, number>, dice: 1 | 2 = 1): Ma
   s.itemTiles = [];
   for (const [id, prog] of Object.entries(progs)) s.pieces[Number(id)].prog = prog;
   s.inventory[0] = [item];
+  s.energy[0] = 100; // đủ năng lượng cho mọi món (chi phí theo độ hiếm có test riêng)
   return s;
 }
 /** prog theo ghế 1 của ô mà ghế 0 thấy ở prog `p` */
@@ -100,5 +101,24 @@ describe('Túi Thần Tài', () => {
     expect(legalActions(s, 0).filter((a) => a.type === 'use_item')).toHaveLength(36);
     const r = apply(s, { type: 'use_item', slot: 0, target: 3, target2: 3 });
     expect(r.state.turn).toMatchObject({ dice: [3, 3], chain: 1 });
+  });
+});
+
+describe('năng lượng khi dùng vật phẩm', () => {
+  it('dùng vật phẩm tốn năng lượng theo độ hiếm và bị chặn khi thiếu', () => {
+    const s = setup('item.khien_day', { 0: 10 }); // hiếm "epic": 30
+    s.energy[0] = 29;
+    expect(itemOptions(s)).toHaveLength(0);
+    s.energy[0] = 50;
+    expect(itemOptions(s)).toHaveLength(1);
+    const r = apply(s, { type: 'use_item', slot: 0, target: 0 });
+    expect(r.state.energy[0]).toBe(20);
+    expect(r.events).toContainEqual({ type: 'energy', seat: 0, amount: -30, total: 20, reason: 'item_cost' });
+  });
+  it('Bình Năng Lượng hồi năng lượng và không tốn', () => {
+    const s = setup('item.binh_nang_luong', { 0: 10 });
+    s.energy[0] = 0;
+    const r = apply(s, { type: 'use_item', slot: 0 });
+    expect(r.state.energy[0]).toBe(30);
   });
 });

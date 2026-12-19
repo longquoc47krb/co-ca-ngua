@@ -3,7 +3,7 @@ import { claimTile, draftChoices, draftPickAllowed, emptyPity, endPersonalTurn, 
 import { getMap, tileIndex } from './map';
 import { deriveState, randomInt, rollDie, seedState } from './rng';
 import { applyStatus, dropPieceStatuses, removeStatuses, tickStatuses, statusAmount, hasStatus } from './status';
-import { effectClass, isAsleep, isPaired, swapProgs, isShielded, itemOptionsFor, pushTarget, skillOf, skillOptionFor, type ItemOption, type SkillOption } from './skills';
+import { effectClass, isAsleep, isPaired, swapProgs, isShielded, itemEnergyCost, itemOptionsFor, pushTarget, skillOf, skillOptionFor, type ItemOption, type SkillOption } from './skills';
 import {
   type Action, type ApplyResult, type GameEvent, type MapDef, type MatchState, type Piece, type RuleConfig,
   type Seat, type MoveOption, SEATS, COLORS, IllegalActionError,
@@ -493,6 +493,11 @@ function applyItem(s: MatchState, slot: number, target: number | undefined, targ
   if (!allows(option, target, target2)) throw new IllegalActionError('ILLEGAL_ACTION', 'Mục tiêu không hợp lệ');
   const seat = s.turn.seat;
   s.inventory[seat].splice(slot, 1);
+  const cost = itemEnergyCost(option.item);
+  if (cost > 0) {
+    s.energy[seat] -= cost;
+    events.push({ type: 'energy', seat, amount: -cost, total: s.energy[seat], reason: 'item_cost' });
+  }
   s.turn.itemUsed = true;
   markUsed(s, option.item);
   // mặt xúc xắc tự chọn hiện ra ở sự kiện `rolled`

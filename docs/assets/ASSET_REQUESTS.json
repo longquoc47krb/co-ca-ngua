@@ -2236,6 +2236,32 @@
         "Hình đặc một màu trắng (dùng làm mask)"
       ],
       "status": "REQUESTED"
+    },
+    {
+      "id": "ui.item_art",
+      "category": "ui",
+      "description": "Thiết kế lại toàn bộ 19 icon vật phẩm theo phong cách MOBA Fantasy (icon màu đầy đủ, không còn là mask trắng): icon 256/128, board item nền trong suốt, hiệu ứng dùng/nhặt. Chi tiết trong docs/assets/CODEX_PROMPT_ITEM_ART.md.",
+      "visualReference": "Stylized fantasy + digital painting bán hiện thực, ánh sáng điện ảnh, rim light, emissive glow; không sao chép tài sản của Riot Games; không emoji/flat/vector.",
+      "format": "png hoặc webp + atlas JSON",
+      "resolution": "master 1024x1024, game 256x256, tối ưu 128x128",
+      "aspectRatio": "1:1",
+      "cameraAngle": "3/4 hoặc góc động theo vật phẩm",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không (hiệu ứng dùng/nhặt tách riêng)",
+      "colorCustomization": "màu đầy đủ, không tô bằng code",
+      "budget": {
+        "maxBytes": 1572864
+      },
+      "priority": "P2",
+      "milestone": "M4",
+      "acceptanceCriteria": [
+        "Đủ 19 vật phẩm, giữ nguyên ID/tên/công dụng/độ hiếm; không có vật phẩm mới",
+        "Nhận diện được ở 32, 48, 64 px; không hai icon trùng silhouette",
+        "Board item nền trong suốt thật, không viền trắng hay nền caro",
+        "Không chữ, số, watermark, logo",
+        "Có bản sao lưu icon cũ, contact sheet, Before/After và Art Style Guide"
+      ],
+      "status": "REQUESTED"
     }
   ]
 }

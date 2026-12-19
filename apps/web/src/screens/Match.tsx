@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { CHARACTERS, ENERGY, ITEM_CONFIG, ITEMS, SKILLS, getMap, pieceSources, seatLooks, type Seat } from '@ccn/engine';
+import { CHARACTERS, ENERGY, ITEM_CONFIG, ITEMS, SKILLS, getMap, itemEnergyCost, pieceSources, seatLooks, type Seat } from '@ccn/engine';
 import { emit } from '../net';
 import { setBoard } from '../playback';
 import { pauseLocal, rematchLocal } from '../local';
@@ -124,15 +124,6 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
     boardRef.current?.setReversing(turn?.reverse ? useGame.getState().pieces.filter((p) => p.seat === turn.seat && p.prog >= 0).map((p) => p.id) : []);
   }, [turn, snap]);
   // hộp và bẫy đổi sau khi hoạt ảnh chạy xong, để hộp không biến mất trước khi quân tới
-  // ô chuồng cao nhất còn trống của người đang tới lượt: nơi lên được sẽ thêm lượt
-  useEffect(() => {
-    const b = boardRef.current; if (!b) return;
-    if (busy || !turn) { b.setHomeTarget(null); return; }
-    const map = getMap(match.mapId), L = map.loopLength, steps = map.players[turn.seat].home.length;
-    const taken = new Set(useGame.getState().pieces.filter((p) => p.seat === turn.seat && p.prog >= L).map((p) => p.prog - (L - 1)));
-    let top = 0; for (let k = steps; k >= 1; k--) if (!taken.has(k)) { top = k; break; }
-    b.setHomeTarget(top && taken.size < 4 ? { seat: turn.seat, step: top } : null);
-  }, [turn, busy, snap]);
   useEffect(() => {
     if (busy || !turn) return;
     boardRef.current?.setItemTiles(turn.itemTiles);
@@ -367,14 +358,23 @@ function ActionBar() {
           <Icon from={THEME.assets.skillIcons} name={cooling.presentation.icon} fallback={cooling.presentation.fallback} /> {cooling.name} · {lacking ? `thiếu năng lượng (${energy}/${cooling.activation.energyCost})` : `chờ ${turn!.cooldowns[turn!.seat]} lượt`}
         </button>
       )}
-      {bag.map((id, slot) => {
-        const item = ITEMS[id];
-        return item && (
-          <button key={slot} className={`btn item ${targeting === slot ? 'on' : ''}`} disabled={!itemOption(slot)} title={`${item.description} (phím ${ITEM_KEYS[slot].slice(3)})`} onClick={() => toggleItem(slot)}>
-            <Icon from={THEME.assets.itemIcons} alt={THEME.assets.itemIconsB} name={item.presentation.icon} fallback={item.presentation.fallback} /> {targeting === slot ? 'Hủy chọn' : item.name}
-          </button>
-        );
-      })}
+      <div className="bag-grid" role="group" aria-label="Túi vật phẩm">
+        {Array.from({ length: ITEM_CONFIG.inventory.maxSlots }, (_, slot) => {
+          const item = ITEMS[bag[slot]];
+          if (!item) return <div key={slot} className="bag-slot empty" aria-hidden="true"><kbd>{ITEM_KEYS[slot].slice(3)}</kbd></div>;
+          const cost = itemEnergyCost(item);
+          const lacking = cost > energy;
+          return (
+            <button key={slot} className={`bag-slot ${targeting === slot ? 'on' : ''}`} disabled={!itemOption(slot)} onClick={() => toggleItem(slot)}
+              title={`${item.description}${cost ? ` Tốn ${cost} năng lượng${lacking ? ` (đang có ${energy})` : ''}.` : ''} (phím ${ITEM_KEYS[slot].slice(3)})`} aria-label={`${item.name}${cost ? `, tốn ${cost} năng lượng` : ''}`}>
+              <kbd>{ITEM_KEYS[slot].slice(3)}</kbd>
+              <Icon from={THEME.assets.itemIcons} alt={THEME.assets.itemIconsB} name={item.presentation.icon} fallback={item.presentation.fallback} />
+              <span className="bag-name">{targeting === slot ? 'Hủy' : item.name}</span>
+              {cost > 0 && <em className={lacking ? 'low' : ''}>{cost}</em>}
+            </button>
+          );
+        })}
+      </div>
       {targeting === null && choices.length > 0 && !stuck && (
         <div className="dice-choice" role="group" aria-label="Chọn số để đi">
           {choices.map(({ die, label }) => (
@@ -529,9 +529,9 @@ export function Match() {
       <div className="self"><PlayerCard seat={self} mySeat={mySeat} onOpen={() => setDetail(self)} /></div>
       <div className="players">{order.filter((s) => s !== self).map((s) => <PlayerCard key={s} seat={s} mySeat={mySeat} onOpen={() => setDetail(s)} />)}</div>
 
+      <div className="log" aria-live="polite">{visibleLog(log).map((l) => <div key={l.i} className={`log-${l.kind}`} style={l.seat !== undefined ? { '--c': SEAT_CSS[l.seat] } as React.CSSProperties : undefined}>{l.kind === 'skill' ? '✦ ' : l.kind === 'item' ? '◆ ' : ''}{l.text}</div>)}</div>
       <div className="board-area">
         <BoardCanvas key={match.matchId} mySeat={mySeat} />
-        <div className="log" aria-live="polite">{visibleLog(log).map((l) => <div key={l.i} className={`log-${l.kind}`} style={l.seat !== undefined ? { '--c': SEAT_CSS[l.seat] } as React.CSSProperties : undefined}>{l.kind === 'skill' ? '✦ ' : l.kind === 'item' ? '◆ ' : ''}{l.text}</div>)}</div>
         {banner && <div key={banner.id} className={`banner ${banner.kind}`}>{banner.text}</div>}
         {low && <div className="lowq">Đã giảm chất lượng đồ họa để mượt hơn</div>}
       </div>
