@@ -31,6 +31,14 @@ describe('MatchController', () => {
     expect(again.ranking).toEqual(r.ranking);
   });
 
+  it('bot chọn hành động bị từ chối thì đi nước an toàn, trận không đứng', async () => {
+    const { m, result } = make([seat(0, 'bot'), seat(2, 'bot')], { chooseBotAction: async () => ({ type: 'use_skill', target: 99 }) as never });
+    m.start();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(m.actions.length).toBeGreaterThan(5);
+    expect(result()).toBeNull(); // chưa kết thúc nhưng đã đi được nhiều nước
+  });
+
   it('tắt đồng hồ lượt thì chờ người chơi vô thời hạn', async () => {
     const { m } = make([seat(0, 'human'), seat(2, 'human')]);
     m.start();

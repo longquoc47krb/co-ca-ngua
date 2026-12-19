@@ -1,6 +1,11 @@
 # Changelog
 
 ## [Unreleased]
+### Chỉnh cân bằng vật phẩm (ENGINE_VERSION 14)
+- Anti-snowball mạnh hơn (`leadGap` 10, `rareMultiplier` 0.6, `highRarityMultiplier` 0.3) và Pity bớt dày (bảo đảm sau 8 lượt, cooldown 4 vòng, điểm bù sau 4 lượt) theo kết quả mô phỏng `docs/design/ITEM_BALANCE.md`. Trận đang dở lưu trước đó bị bỏ khi server khởi động.
+- Sửa: bot chọn hành động mà trạng thái thật từ chối (vd Phong Hành gặp bẫy ẩn) không còn làm trận đứng yên; điều phối trận thay bằng nước an toàn.
+### Mô phỏng cân bằng vật phẩm
+- Thêm `pnpm --filter @ccn/engine sim:items` (so sánh cùng seed có/không vật phẩm; thử số bằng `CFG=...`). Kết quả vòng 1 ở `docs/design/ITEM_BALANCE.md`: vật phẩm làm người dẫn đầu mạnh hơn khi bot chơi tốt và Pity phát quá nhiều; đã có đề xuất chỉnh số, chưa áp dụng.
 ### Character Rework V3.0 (8 kỹ năng mới)
 - Phong Hành (đi thêm 1–2 ô sau nước thường, không đá/nhặt/về đích), Phản Chấn (khiên bật lùi kẻ đá 2 ô, 2 vòng, hồi 4), Song Mệnh (tung hai kết quả, chọn một: hành động `pick_fate`), Lôi Điện Liên Hoàn (sét lan 3 quân, lùi 3/2/2, khiên ngắt chuỗi), Vùng Cấm (vùng 3 ô công khai, 3 vòng, hồi 4), Hàn Ấn (giảm 2 ô nước đi đầu, 2 lượt, hồi 3), Thủy Ảnh (bị đá thì dịch lùi tối đa 6 ô), Hỏa Long Xung Kích (lao tới đá quân trong tầm xúc xắc). Mọi thông số nằm ở `skills.json`; kỹ năng V2 cũ vẫn còn cho `skillOverrides` và test.
 - Kỹ năng chỉ dùng ở lượt chính. Trạng thái mới `frost_mark`, `water_phantom`; khiên chặn một lần.

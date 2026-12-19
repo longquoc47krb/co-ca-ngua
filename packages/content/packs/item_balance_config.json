@@ -49,20 +49,20 @@
     },
     "pity": {
       "enabled": true,
-      "bonusAfterTurns": 3,
-      "guaranteedDraftAfterTurns": 5,
+      "bonusAfterTurns": 4,
+      "guaranteedDraftAfterTurns": 8,
       "capturedThreshold": 2,
       "noSpawnThreshold": 3,
       "bonusPerPoint": 0.1,
       "maxPoints": 5,
-      "compensationCooldownRounds": 3,
+      "compensationCooldownRounds": 4,
       "priorityMultiplier": 2
     },
     "antiSnowball": {
       "enabled": true,
-      "leadGap": 20,
-      "rareMultiplier": 0.8,
-      "highRarityMultiplier": 0.5
+      "leadGap": 10,
+      "rareMultiplier": 0.6,
+      "highRarityMultiplier": 0.3
     },
     "antiExploit": {
       "enabled": true,

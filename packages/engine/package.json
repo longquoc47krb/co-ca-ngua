@@ -9,7 +9,8 @@
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json",
     "sim": "tsx test/simulate.ts",
-    "balance": "tsx test/balance.ts"
+    "balance": "tsx test/balance.ts",
+    "sim:items": "tsx test/sim-items.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

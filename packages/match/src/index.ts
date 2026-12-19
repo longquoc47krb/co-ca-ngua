@@ -411,16 +411,31 @@ export class MatchController {
     }
     // bot chỉ được biết những gì người ngồi ghế đó biết
     const seen = () => redactFor(this.state, info.seat);
-    const sync = () => this.step(chooseAction(seen(), info.level, this.botRng), info.seat);
+    const sync = () => this.stepBot(info, chooseAction(seen(), info.level, this.botRng));
     // không có gì để cân nhắc thì không cần hỏi bộ chọn bất đồng bộ
     const trivial = !this.hasChoice() && (t.phase === 'ROLL' || t.moves.length === 1);
     if (!this.opts.chooseBotAction || trivial) { sync(); return; }
     const version = this.state.version;
     const stale = () => this.ended || this.paused || this.state.version !== version;
     this.opts.chooseBotAction(seen(), info.level).then(
-      (action) => { if (!stale()) this.step(action, info.seat); },
+      (action) => { if (!stale()) this.stepBot(info, action); },
       () => { if (!stale()) sync(); },
     );
+  }
+
+  /**
+   * Bot chỉ thấy góc nhìn đã che (vd bẫy của người khác) nên có lúc chọn hành động mà trạng thái thật từ chối.
+   * Hành động bị từ chối không đổi trạng thái; thay bằng nước an toàn để trận không bị đứng.
+   */
+  private stepBot(info: MatchSeat, action: Action) {
+    const res = this.step(action, info.seat);
+    if (res.ok || this.ended) return res;
+    const t = this.state.turn;
+    const safe: Action = this.state.draft ? { type: 'draft_timeout', draftId: this.state.draft.id }
+      : t.phase === 'ROLL' ? { type: 'roll' }
+      : t.moves.length === 0 ? { type: 'pass' }
+      : chooseMove(redactFor(this.state, info.seat), 'easy', this.botRng);
+    return this.step(safe, info.seat);
   }
 
   private end() {
