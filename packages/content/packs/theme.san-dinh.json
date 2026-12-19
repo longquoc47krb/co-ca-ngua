@@ -87,6 +87,8 @@
     "emblems": "ui.seat_emblem_atlas",
     "appIcon": "ui.app_icon",
     "lobbyBackground": "background.lobby",
+    "welcomeBackground": "background.welcome_farm",
+    "welcomeArt": "ui.welcome_farm",
     "navIcons": "ui.navigation_atlas",
     "lobbyArt": "ui.lobby_art",
     "victoryArt": "ui.victory_art",

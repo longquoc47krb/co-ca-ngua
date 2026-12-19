@@ -16,7 +16,7 @@
       "allowReroll": false
     },
     "inventory": {
-      "maxSlots": 4,
+      "maxSlots": 6,
       "maxDuplicateItems": 2,
       "maxLegendaryItems": 1,
       "maxPickupsPerTurn": 1,

@@ -32,7 +32,7 @@ function pickPiece(board: Board3D, id: number) {
   board.showGhost(id, t);
 }
 /** phím tắt cho từng ô trong túi */
-const ITEM_KEYS = ['KeyI', 'KeyO', 'KeyP', 'KeyL'];
+const ITEM_KEYS = ['KeyQ', 'KeyW', 'KeyE', 'KeyA', 'KeyS', 'KeyD']; // túi 6 ô, lưới 3×2, phím Q W E / A S D
 /** lựa chọn hiện có khi đang dùng kỹ năng/vật phẩm có mục tiêu */
 function targetsOf(turn: NonNullable<ReturnType<typeof useGame.getState>['turn']>, targeting: 'skill' | number, first: number | null): number[] {
   const option = targeting === 'skill' ? turn.skill : turn.itemOptions.find((o) => o.slot === targeting);
@@ -226,6 +226,7 @@ function PlayerCard({ seat, mySeat, onOpen }: { seat: Seat; mySeat: Seat; onOpen
       <span className="ring" style={{ background: `conic-gradient(${look.color} ${frac * 360}deg, var(--cream-2) 0)` }}>
         <span className="ring-in">{character ? <Portrait id={character.id} size={40} /> : <SeatBadge seat={seat} size={32} />}</span>
         {/* có chân dung thì huy hiệu ghế thu nhỏ ở góc, vẫn nhận ra ghế bằng họa tiết */}
+        {character && <span className={`ring-lv ${level > 0 ? 'up' : ''}`} aria-label={`Cấp ${level}`}>Lv {level}</span>}
         {character && <span className="ring-badge"><SeatBadge seat={seat} size={18} /></span>}
       </span>
       <span className="pinfo">
@@ -242,7 +243,7 @@ function PlayerCard({ seat, mySeat, onOpen }: { seat: Seat; mySeat: Seat; onOpen
       </span>
       {character && (
         <span className="pbar" role="meter" aria-label="Năng lượng" aria-valuenow={energy} aria-valuemin={0} aria-valuemax={cap}>
-          <i style={{ width: `${Math.min(100, (energy / cap) * 100)}%` }} /><em>{level > 0 ? `Lv${level} · ` : ''}{energy}</em>
+          <i style={{ width: `${Math.min(100, (energy / cap) * 100)}%` }} /><em>{energy}</em>
         </span>
       )}
       {secs !== null && <span className={`secs ${secs <= 5 ? 'low' : ''}`}>{secs}</span>}
@@ -349,13 +350,13 @@ function ActionBar() {
     else void playItem(slot);
   };
   useEffect(() => {
-    const k = (e: KeyboardEvent) => { const slot = ITEM_KEYS.indexOf(e.code); if (slot >= 0 && !typing(e)) toggleItem(slot); };
+    const k = (e: KeyboardEvent) => { const slot = ITEM_KEYS.indexOf(e.code); if (slot >= 0 && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e)) toggleItem(slot); };
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   });
   const targetName = targeting === 'skill' ? skill?.name : targeting !== null ? ITEMS[bag[targeting]]?.name : '';
   useEffect(() => {
-    const k = (e: KeyboardEvent) => { if (e.code === 'KeyK' && !typing(e)) toggleSkill(); };
+    const k = (e: KeyboardEvent) => { if (e.code === 'KeyK' && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e)) toggleSkill(); };
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   });
@@ -600,6 +601,43 @@ function MatchFeed({ looks, text, setText, send, canChat }: { looks: ReturnType<
 }
 const FEED_LINES = 60;
 
+/** Bảng thống kê trận đang chơi: số lần đá, bị đá, tung 6, quãng đường, quân về đích, cấp độ. */
+function StatsPanel({ onClose }: { onClose: () => void }) {
+  const match = useGame((s) => s.match)!;
+  const turn = useGame((s) => s.turn);
+  const pieces = useGame((s) => s.pieces);
+  const looks = useLooks();
+  const mySeat = useGame((s) => mySeatOf(s));
+  const L = getMap(match.mapId).loopLength;
+  const rows = match.seats.map((info) => {
+    const st = turn?.stats?.[info.seat] ?? { captures: 0, captured: 0, sixes: 0, distance: 0 };
+    return { info, ...st, home: pieces.filter((p) => p.seat === info.seat && p.prog >= L).length, level: turn?.levels?.[info.seat] ?? 0, energy: turn?.energy[info.seat] ?? 0 };
+  });
+  const best = (key: 'captures' | 'captured' | 'sixes' | 'distance') => Math.max(...rows.map((r) => r[key]));
+  const cols: { key: 'captures' | 'captured' | 'sixes' | 'distance'; label: string }[] = [
+    { key: 'captures', label: 'Đá quân' }, { key: 'captured', label: 'Bị đá' }, { key: 'sixes', label: 'Tung 6' }, { key: 'distance', label: 'Quãng đường' },
+  ];
+  return (
+    <Modal title="Thống kê trận" onClose={onClose} wide>
+      <div className="stats-table-wrap">
+        <table className="stats-table">
+          <thead><tr><th scope="col">Người chơi</th>{cols.map((c) => <th key={c.key} scope="col">{c.label}</th>)}<th scope="col">Về đích</th><th scope="col">Cấp</th></tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.info.seat} className={r.info.seat === mySeat ? 'me' : ''}>
+                <th scope="row"><SeatBadge seat={r.info.seat} size={18} /> {r.info.name}{r.info.character ? <small> · {CHARACTERS[r.info.character].name}</small> : null}</th>
+                {cols.map((c) => <td key={c.key} className={r[c.key] > 0 && r[c.key] === best(c.key) ? 'top' : ''}>{r[c.key]}</td>)}
+                <td>{r.home}/4</td><td>{r.level}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="hint">Phím tắt: T mở hoặc đóng bảng này · Esc đóng.</p>
+    </Modal>
+  );
+}
+
 export function Match() {
   useEffect(() => { preloadSkillSounds(); }, []);
   const profile = useGame((s) => s.profile);
@@ -621,6 +659,12 @@ export function Match() {
   const mySeat = mySeatOf({ profile, match, room, localSeats });
   const looks = useMemo(() => seatLooks(THEME, match?.seats ?? []), [match]);
   const [hud, setHud] = useState(false);
+  const [statsOpen, setStatsOpen] = useState(false);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.code === 'KeyT' && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e)) setStatsOpen((v) => !v); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, []);
   useEffect(() => { void preloadTheme(); void installHudSkin().then(setHud); }, []);
   // tư thế tung chiêu: chỉ tải cho nhân vật có trong trận
   const poses = (match?.seats ?? []).flatMap((s) => (s.character ? [CHARACTERS[s.character].assets.cutinPose] : [])).join(',');
@@ -637,7 +681,9 @@ export function Match() {
   return (
     <Looks.Provider value={looks}>
     <div className={`match ${hud ? 'hud' : ''}`}>
-      <div className="self"><PlayerCard seat={self} mySeat={mySeat} onOpen={() => setDetail(self)} /></div>
+      <div className="self"><PlayerCard seat={self} mySeat={mySeat} onOpen={() => setDetail(self)} />
+        <button type="button" className={`stats-btn ${statsOpen ? 'on' : ''}`} aria-label="Thống kê trận (T)" aria-pressed={statsOpen} title="Thống kê trận (T)" aria-keyshortcuts="T" onClick={() => setStatsOpen((v) => !v)}><Glyph name="stats" /></button>
+      </div>
       <div className="players">{order.filter((s) => s !== self).map((s) => <PlayerCard key={s} seat={s} mySeat={mySeat} onOpen={() => setDetail(s)} />)}</div>
 
       <PieceInfo looks={looks} />
@@ -657,7 +703,7 @@ export function Match() {
         <button className="icon-btn" aria-label="Menu" title="Menu" onClick={() => useGame.getState().setUi({ menuOpen: true })}><Icon name="menu" fallback="Menu" /></button>
       </div>
 
-      <TurnCard mySeat={mySeat} />
+      <TurnCard mySeat={mySeat} statsOpen={statsOpen} onStats={() => setStatsOpen((v) => !v)} />
       <CutIn />
       <CinematicOverlay />
       <DraftPicker />
@@ -665,6 +711,7 @@ export function Match() {
       {!local && !connected && <div className="offline">Mất kết nối — đang thử lại… (máy sẽ chơi thay bạn nếu bạn vắng quá lâu)</div>}
 
 
+      {statsOpen && <StatsPanel onClose={() => setStatsOpen(false)} />}
       {ui.menuOpen && (
         <Modal title="Tạm dừng" onClose={() => useGame.getState().setUi({ menuOpen: false })}>
           <AudioPanel />

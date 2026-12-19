@@ -3,6 +3,9 @@
 ## Unreleased — cấp độ, 20 vật phẩm mới, luật ô, cut-in 3 giây
 
 - 18 effect op mới, mỗi op 2 vật phẩm khác phạm vi (hút năng lượng, trộm/khóa/nâng cấp/nhân bản vật phẩm, miễn đẩy, tường chắn, tua lại vị trí, tăng hồi chiêu, ngưng đọng, đánh dấu săn, thưởng khi đá, triệu quân, chia bước, xem túi/bẫy, xuyên chướng ngại, ngẫu nhiên); túi còn 64 vật phẩm, đã lọc trùng chức năng (bỏ `day_troi_chan`). Bot bỏ qua các op mới.
+- Túi 6 ô (lưới 3×2, phím Q W E A S D), nút + bảng thống kê trận (phím T), thẻ phải có nút thống kê.
+- Lôi Chấn: chủ các quân trúng sét bị Câm lặng 1 vòng (op `chain_lightning.silenceTurns`); Welcome "Nông trại tuổi thơ" (`FarmWelcome`, tự dùng khi đủ `background.welcome_farm` + `ui.welcome_farm` READY, không thì giữ giao diện cũ); theme thêm welcomeBackground/welcomeArt; e2e `welcome.spec.ts` dùng fixture. Mô tả kỹ năng Vân/Lôi/Băng/Hỏa cập nhật theo số cân bằng mới.
+- Cân bằng V23: chỉnh Vân/Phong/Hỏa/Lôi/Băng (Hàn Ấn chậm suốt thời gian hiệu lực, tầm 6/12/18); thẻ người chơi hiện "Lv N" (docs/balance/BALANCE_V23.md).
 - Yêu cầu Codex `ui.item_art_v4` (26 ảnh, `docs/assets/CODEX_PROMPT_ITEMS_V4.md`); web tự nạp khi có asset. Bàn 3D vẽ tường chắn (`TurnInfo.barriers`; dùng `vfx.barrier_tile` của Codex); playback có log cho sự kiện vật phẩm mới.
 - **Cấp độ:** tổng số quân đá đạt 2/4/7/10 thì lên cấp 1–4; mỗi cấp nâng trần năng lượng +25 (100 → 200) và hồi đúng phần trần mới. Sự kiện `level_up`, `TurnInfo.levels`, hiệu ứng lên cấp (tạm bằng CSS + âm tổng hợp). Yêu cầu Codex A26: `vfx.level_up_burst`, `ui.level_badge_atlas`, âm `level_up` (xem `docs/assets/CODEX_PROMPT_LEVEL_UP.md`).
 - **20 vật phẩm mới (A25):** ảnh Codex `ui.item_art_v3`; cơ chế mới `reroll_die.keepBest`, `cooldown_reduce`, `extra_turn`, `status_area`, trạng thái `reflect`/`stealth`/`revive`. Thiên Ấn dùng Ngủ + Chậm nặng (Câm lặng bị chặn bởi giảm hiệu quả khống chế dồn).

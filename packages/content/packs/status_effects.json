@@ -96,7 +96,7 @@
     "frost_mark": {
       "id": "frost_mark",
       "name": "Hàn Ấn",
-      "description": "Nước đi kế tiếp của quân này bị giảm một phần quãng đường theo phần trăm (tối thiểu 1 ô).",
+      "description": "Mọi nước đi của quân này bị giảm một phần quãng đường theo phần trăm (tối thiểu 1 ô) cho tới khi hết thời gian.",
       "category": "debuff",
       "scope": "piece",
       "stacking": "ignore",

@@ -67,7 +67,7 @@ export const themeSchema = z.strictObject({
     itemIcons: assetId, itemIconsB: assetId, statusIcons: assetId, emotes: assetId, emoteOverlay: assetId, itemBox: assetId, trap: assetId,
     tilePath: assetId, tileSpawn: assetId, tileGate: assetId, tileHome: assetId, yard: assetId, centerEmblem: assetId, cornerDecor: assetId,
     logo: assetId, icons: assetId, emblems: assetId, appIcon: assetId,
-    lobbyBackground: assetId, navIcons: assetId, lobbyArt: assetId, victoryArt: assetId, cutinFrame: assetId, itemTile: assetId, rarityAtlas: assetId, draftCardFrame: assetId, itemPickupVfx: assetId, itemRespawnVfx: assetId, itemShadow: assetId, hudAtlas: assetId, hudGlowAtlas: assetId, hudIconAtlas: assetId,
+    lobbyBackground: assetId, welcomeBackground: assetId, welcomeArt: assetId, navIcons: assetId, lobbyArt: assetId, victoryArt: assetId, cutinFrame: assetId, itemTile: assetId, rarityAtlas: assetId, draftCardFrame: assetId, itemPickupVfx: assetId, itemRespawnVfx: assetId, itemShadow: assetId, hudAtlas: assetId, hudGlowAtlas: assetId, hudIconAtlas: assetId,
     cutinBgAtlas: assetId, cutinTitleAtlas: assetId, cutinImpactAtlas: assetId,
   }),
 });
@@ -94,7 +94,7 @@ export const skillSchema = z.strictObject({
     z.strictObject({ op: z.literal('dispel') }),
     z.strictObject({ op: z.literal('stride'), extra: z.array(z.number().int().min(1).max(6)).min(1), capture: z.boolean().optional() }),
     z.strictObject({ op: z.literal('dual_roll') }),
-    z.strictObject({ op: z.literal('chain_lightning'), range: z.number().int().min(1), chainRange: z.number().int().min(1), knockback: z.array(z.number().int().min(1).max(6)).min(1).max(4) }),
+    z.strictObject({ op: z.literal('chain_lightning'), range: z.number().int().min(1), chainRange: z.number().int().min(1), knockback: z.array(z.number().int().min(1).max(6)).min(1).max(4), silenceTurns: z.number().int().min(1).max(3).optional() }),
     z.strictObject({ op: z.literal('root_zone'), size: z.number().int().min(1).max(5), range: z.number().int().min(1), turns: z.number().int().min(1), cost: z.number().int().min(2).max(3), maxActive: z.number().int().min(1) }),
     z.strictObject({ op: z.literal('quake'), range: z.number().int().min(1), knockback: z.number().int().min(1), shieldTurns: z.number().int().min(1) }),
     z.strictObject({ op: z.literal('frost_field'), bands: z.array(z.strictObject({ within: z.number().int().min(1), percent: z.number().int().min(1).max(99) })).min(1), turns: z.number().int().min(1) }),

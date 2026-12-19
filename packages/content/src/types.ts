@@ -73,7 +73,7 @@ export interface ThemeDef {
   /** tên hiệu ứng (`presentation.fx`) → spritesheet; chưa có asset thì vẽ bằng code */
   fx: Record<string, string>;
   /** vai trò hiển thị → Asset ID */
-  assets: Record<'board' | 'background' | 'dice' | 'piece' | 'captureVfx' | 'skillVfx' | 'shieldVfx' | 'skillIcons' | 'itemIcons' | 'itemIconsB' | 'statusIcons' | 'emotes' | 'emoteOverlay' | 'itemBox' | 'trap' | 'tilePath' | 'tileSpawn' | 'tileGate' | 'tileHome' | 'yard' | 'centerEmblem' | 'cornerDecor' | 'logo' | 'icons' | 'emblems' | 'appIcon' | 'lobbyBackground' | 'navIcons' | 'lobbyArt' | 'victoryArt' | 'cutinFrame' | 'itemTile' | 'rarityAtlas' | 'draftCardFrame' | 'itemPickupVfx' | 'itemRespawnVfx' | 'itemShadow' | 'hudAtlas' | 'hudGlowAtlas' | 'hudIconAtlas' | 'cutinBgAtlas' | 'cutinTitleAtlas' | 'cutinImpactAtlas', string>;
+  assets: Record<'board' | 'background' | 'dice' | 'piece' | 'captureVfx' | 'skillVfx' | 'shieldVfx' | 'skillIcons' | 'itemIcons' | 'itemIconsB' | 'statusIcons' | 'emotes' | 'emoteOverlay' | 'itemBox' | 'trap' | 'tilePath' | 'tileSpawn' | 'tileGate' | 'tileHome' | 'yard' | 'centerEmblem' | 'cornerDecor' | 'logo' | 'icons' | 'emblems' | 'appIcon' | 'lobbyBackground' | 'welcomeBackground' | 'welcomeArt' | 'navIcons' | 'lobbyArt' | 'victoryArt' | 'cutinFrame' | 'itemTile' | 'rarityAtlas' | 'draftCardFrame' | 'itemPickupVfx' | 'itemRespawnVfx' | 'itemShadow' | 'hudAtlas' | 'hudGlowAtlas' | 'hudIconAtlas' | 'cutinBgAtlas' | 'cutinTitleAtlas' | 'cutinImpactAtlas', string>;
 }
 
 export type SkillOp =
@@ -92,7 +92,7 @@ export type SkillOp =
   | { op: 'dispel' }
   | { op: 'stride'; extra: number[]; capture?: boolean } // sau nước đi thường, quân được chọn tiến thêm; `capture`: ô đích đá được một quân nếu nước thường chưa đá
   | { op: 'dual_roll' } // tung hai kết quả độc lập, chọn một
-  | { op: 'chain_lightning'; range: number; chainRange: number; knockback: number[] } // sét lan: mục tiêu đầu trong `range`, các mục tiêu sau trong `chainRange`
+  | { op: 'chain_lightning'; range: number; chainRange: number; knockback: number[]; /** chủ các quân trúng sét bị Câm lặng chừng này lượt */ silenceTurns?: number } // sét lan: mục tiêu đầu trong `range`, các mục tiêu sau trong `chainRange`
   | { op: 'root_zone'; size: number; range: number; turns: number; cost: number; maxActive: number } // vùng rễ: đối thủ tốn `cost` điểm di chuyển cho mỗi ô
   | { op: 'quake'; range: number; knockback: number; shieldTurns: number } // đẩy lùi mọi đối thủ quanh quân mình, quân mình nhận khiên
   | { op: 'frost_field'; bands: { within: number; percent: number }[]; turns: number } // chậm theo phần trăm, tùy khoảng cách phía trước

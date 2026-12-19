@@ -194,6 +194,7 @@ export class MatchController {
     return {
       matchId: this.id, seat: t.seat, phase: t.phase, dice: t.dice, natural: t.natural, moves: t.moves, legal: t.legal, round: this.state.round, deadline: this.deadline,
       skill: option && { targets: option.targets, targets2: option.targets2 }, cooldowns: { ...this.state.cooldowns }, energy: { ...this.state.energy }, levels: Object.fromEntries(this.state.seats.map((s) => [s.seat, levelOf(this.state, s.seat)])),
+      stats: Object.fromEntries(this.state.seats.map((s) => [s.seat, { ...this.state.stats[s.seat] }])),
       shields: this.state.effects.filter((e) => e.kind === 'shield').map(({ pieceId, turns }) => ({ pieceId, turns })),
       statuses: this.state.effects.filter((e) => e.kind !== 'shield' && e.kind !== 'sleep').map(({ kind, pieceId, turns, amount }) => ({ pieceId, status: kind, turns, ...(amount !== undefined ? { amount } : {}) })),
       sleeping: this.state.effects.filter((e) => e.kind === 'sleep').map((e) => e.pieceId), reverse: t.reverse,

@@ -128,7 +128,7 @@ describe('Pity và bù đắp', () => {
   it('túi đầy thì không mở draft bảo đảm', () => {
     const s = game();
     s.round = 50;
-    s.inventory[0] = ['item.phu_khien_men', 'item.phu_gieo_lai', 'item.phu_hat_lui', 'item.phu_ao_lua'];
+    s.inventory[0] = ['item.phu_khien_men', 'item.phu_gieo_lai', 'item.phu_hat_lui', 'item.phu_ao_lua', 'item.wind_sandal', 'item.straw_hat'];
     s.pity[0].turnsWithoutItem = 99;
     maybePityDraft(s, 0, []);
     expect(s.draft).toBeNull();

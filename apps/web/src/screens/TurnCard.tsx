@@ -1,9 +1,9 @@
 // Cột phải trong trận (màn ngang): người đang đi là ai và họ làm được gì.
 import { CHARACTERS, getMap, SKILLS, STATUSES, type Seat } from '@ccn/engine';
 import { useGame } from '../store';
-import { Portrait, SeatBadge, SkillIcon } from '../ui';
+import { Glyph, Portrait, SeatBadge, SkillIcon } from '../ui';
 
-export function TurnCard({ mySeat }: { mySeat: Seat }) {
+export function TurnCard({ mySeat, statsOpen = false, onStats }: { mySeat: Seat; statsOpen?: boolean; onStats?: () => void }) {
   const turn = useGame((s) => s.turn);
   const match = useGame((s) => s.match)!;
   const hotSeat = useGame((s) => (s.localSeats?.length ?? 0) > 1);
@@ -37,6 +37,9 @@ export function TurnCard({ mySeat }: { mySeat: Seat }) {
 
   return (
     <div className="turnpanel">
+      {onStats && (
+        <button type="button" className={`stats-btn in-panel ${statsOpen ? 'on' : ''}`} aria-label="Thống kê trận (T)" aria-pressed={statsOpen} title="Thống kê trận (T)" aria-keyshortcuts="T" onClick={onStats}><Glyph name="stats" /></button>
+      )}
       {info && seat !== undefined && (
         <>
           <div className="turn-head">

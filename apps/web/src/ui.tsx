@@ -46,6 +46,7 @@ const GLYPHS: Record<string, string> = {
   chat: 'M4 5h16v11H10l-5 4v-4H4zM8 10.5h.01M12 10.5h.01M16 10.5h.01', info: 'M12 11v6M12 7h.01M12 3a9 9 0 100 18 9 9 0 000-18z', exit: 'M14 4h5v16h-5M4 12h11M11 8l4 4-4 4',
   refresh: 'M20 11a8 8 0 10-2 6M20 5v6h-6', dice: 'M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01', crown: 'M4 18h16M4 18L3 7l5 4 4-6 4 6 5-4-1 11',
   bolt: 'M13 3L5 14h6l-1 7 8-11h-6z', gift: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7C7 7 7 2 12 7c5-5 5 0 0 0', flag: 'M5 21V4M5 5h13l-3 4 3 4H5',
+  stats: 'M4 20h16M7 20v-7M12 20V6M17 20v-10',
 };
 export function Glyph({ name }: { name: string }) {
   const sheet = useAtlas(THEME.assets.navIcons);

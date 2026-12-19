@@ -3420,6 +3420,52 @@
         "Đọc được trên ô màu kem và ô màu đậm"
       ],
       "status": "INTEGRATED"
+    },
+    {
+      "id": "background.welcome_farm",
+      "category": "background",
+      "description": "Nền sảnh đồng quê hoạt hình, ruộng bậc thang, đường đất và tre.",
+      "visualReference": "assets/source/welcome_farm/desktop.png",
+      "format": "webp",
+      "resolution": "1672x941",
+      "aspectRatio": "16:9",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "CSS phía game",
+      "colorCustomization": "màu đầy đủ",
+      "budget": {
+        "maxBytes": 524288
+      },
+      "priority": "P2",
+      "milestone": "M5",
+      "acceptanceCriteria": [
+        "Không chữ và logo nhúng",
+        "Nền sạch dùng cover, giữa màn hình có khoảng trống"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.welcome_farm",
+      "category": "ui",
+      "description": "Atlas sảnh Nông trại tuổi thơ, 12 frame sign, horse, mat, chick, sparrow, dice, butterfly, online, offline, recover, sound, settings",
+      "visualReference": "assets/source/welcome_farm/desktop.png",
+      "format": "webp + atlas JSON",
+      "resolution": "1536x1152",
+      "aspectRatio": "4:3",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "CSS phía game",
+      "colorCustomization": "màu đầy đủ",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "milestone": "M5",
+      "acceptanceCriteria": [
+        "Không chữ và logo nhúng",
+        "Đủ 12 frame, alpha và padding ≥ 2px"
+      ],
+      "status": "REQUESTED"
     }
   ]
 }

@@ -108,6 +108,8 @@ export interface TurnInfo {
   energy: Record<number, number>;
   /** cấp độ từng ghế (theo số quân đã đá); trần năng lượng = 100 + 25 mỗi cấp */
   levels: Record<number, number>;
+  /** thống kê trận từng ghế (công khai) */
+  stats: Record<number, { captures: number; captured: number; sixes: number; distance: number }>;
   shields: { pieceId: number; turns: number }[];
   /** các trạng thái khác (chậm, câm lặng, miễn khống chế…) đang có trên bàn */
   statuses: { pieceId: number; status: string; turns: number; amount?: number }[];

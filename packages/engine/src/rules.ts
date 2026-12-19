@@ -640,6 +640,16 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
         events.push({ type: 'pushed', seat: piece.seat, pieceId: id, from, to, path: backPath(from, to) });
       });
       if (blockedBy !== undefined) breakShield(s, blockedBy, events);
+      // Câm lặng chủ của mọi quân trúng sét (mỗi người một lần); trúng khiên hoặc miễn khống chế thì không dính
+      if (effect.silenceTurns) {
+        const silenced = new Set<number>();
+        for (const id of targets) {
+          const owner = s.pieces[id].seat;
+          if (owner === seat || silenced.has(owner)) continue;
+          silenced.add(owner);
+          applyStatus(s, id, 'silence', effect.silenceTurns, undefined, events);
+        }
+      }
     } else if (effect.op === 'root_zone') {
       const tiles = zoneTiles(s, s.pieces[target!], target2! - effect.range, effect.size);
       s.zones.push({ tiles, owner: seat, cost: effect.cost, turns: effect.turns });
@@ -1080,11 +1090,7 @@ export function apply(state: MatchState, action: Action): ApplyResult {
     s.turn.reverse = false; // đi lùi chỉ tính cho một nước
     events.push({ type: 'moved', seat, pieceId: piece.id, from, to, spawn: from === -1 || undefined, path });
     if (from === -1) gainEnergy(s, seat, ENERGY.gain.spawn, 'spawn', events);
-    // Hàn Ấn chỉ làm chậm nước đi đầu tiên của quân bị đánh dấu
-    if (hasStatus(s, piece.id, 'frost_mark')) {
-      s.effects = s.effects.filter((e) => !(e.kind === 'frost_mark' && e.pieceId === piece.id));
-      events.push({ type: 'status_ended', pieceId: piece.id, status: 'frost_mark' });
-    }
+    // Hàn Ấn làm chậm mọi nước đi của quân bị đánh dấu cho tới khi hết thời gian
     const stride = s.turn.stride;
     s.turn.stride = undefined;
     if (to < L) {

@@ -34,8 +34,8 @@ const use = (s: MatchState, target?: number, target2?: number) => apply(s, { typ
 
 describe('V3: bảng thông số', () => {
   it('hồi chiêu, giờ dùng và chi phí đúng cấu hình', () => {
-    const cd: Record<string, number> = { c01: 4, c02: 5, c03: 4, c04: 5, c05: 5, c06: 4, c07: 4, c08: 6 };
-    const cost: Record<string, number> = { c01: 30, c02: 40, c03: 30, c04: 50, c05: 40, c06: 40, c07: 40, c08: 60 };
+    const cd: Record<string, number> = { c01: 5, c02: 5, c03: 6, c04: 5, c05: 5, c06: 4, c07: 4, c08: 7 };
+    const cost: Record<string, number> = { c01: 30, c02: 40, c03: 40, c04: 30, c05: 40, c06: 30, c07: 40, c08: 70 };
     for (const [id, n] of Object.entries(cd)) {
       const skill = SKILLS[CHARACTERS[id].skill];
       expect(skill.activation.cooldownTurns, id).toBe(n);
@@ -134,8 +134,20 @@ describe('V3: Lôi — Lôi Điện Liên Hoàn', () => {
     const before = [4, 5, 6].map((i) => s.pieces[i].prog);
     const r = use(s, 0, 4);
     expect(r.events.find((e) => e.type === 'lightning_chain')).toMatchObject({ source: 0, targets: [4, 5, 6] });
-    expect([4, 5, 6].map((i) => before[i - 4] - r.state.pieces[i].prog)).toEqual([3, 2, 2]);
+    expect([4, 5, 6].map((i) => before[i - 4] - r.state.pieces[i].prog)).toEqual([3, 3, 3]);
     expect(types(r.events)).not.toContain('captured');
+  });
+  it('chủ các quân trúng sét bị Câm lặng 1 vòng (mỗi người một lần), người tung thì không', () => {
+    const s = setup('c04', { 0: 30, 4: sameTile(1, 34), 5: sameTile(1, 36) });
+    const r = use(s, 0, 4);
+    const silenced = r.state.effects.filter((e) => e.kind === 'silence');
+    expect(silenced).toHaveLength(1); // hai quân của cùng một chủ: chỉ Câm lặng một lần, người tung thì không
+    expect(r.events.filter((e) => e.type === 'status_applied' && (e as { status: string }).status === 'silence')).toHaveLength(1);
+  });
+  it('quân trúng sét có khiên thì chủ không bị Câm lặng', () => {
+    const s = chain((x) => x.effects.push({ kind: 'shield', pieceId: 4, turns: 1 }));
+    const r = use(s, 0, 4);
+    expect(r.state.effects.some((e) => e.kind === 'silence')).toBe(false);
   });
   it('khiên ngắt chuỗi: các quân trước vẫn chịu, quân có khiên và các quân sau thì không', () => {
     const s = chain((x) => x.effects.push({ kind: 'shield', pieceId: 5, turns: 1 }));
@@ -185,19 +197,19 @@ describe('V4: Mộc — Vạn Mộc Cấm Địa', () => {
 });
 
 describe('V4: Băng — Băng Vực', () => {
-  const field = () => use(setup('c06', { 0: 10, 4: sameTile(1, 13), 5: sameTile(1, 17), 6: sameTile(1, 21), 7: sameTile(1, 25) }), 0).state;
-  it('chậm theo khoảng cách: 80% / 50% / 20%, ngoài 12 ô thì không', () => {
+  const field = () => use(setup('c06', { 0: 10, 4: sameTile(1, 13), 5: sameTile(1, 17), 6: sameTile(1, 21), 7: sameTile(1, 25), 8: sameTile(2, 36) }), 0).state;
+  it('chậm theo khoảng cách: 90% (≤6 ô) / 60% (≤12) / 30% (≤18), ngoài 18 ô thì không', () => {
     const s = field();
-    expect(s.effects.filter((e) => e.kind === 'frost_mark').map((e) => [e.pieceId, e.amount])).toEqual([[4, 80], [5, 50], [6, 20]]);
+    expect(s.effects.filter((e) => e.kind === 'frost_mark').map((e) => [e.pieceId, e.amount])).toEqual([[4, 90], [5, 60], [6, 60], [7, 30]]);
   });
-  it('làm tròn xuống, tối thiểu 1 ô, hết sau nước đi đầu', () => {
+  it('làm tròn xuống, tối thiểu 1 ô, vẫn còn sau nước đi (hết theo thời gian)', () => {
     let s = field();
     give(s, 1, 3);
     expect(targetProg(s, s.pieces[5])).toBe(s.pieces[5].prog + 1); // 3 × 50% = 1,5
     give(s, 1, 6);
     expect(targetProg(s, s.pieces[4])).toBe(s.pieces[4].prog + 1); // 6 × 20% = 1,2
     s = apply(s, { type: 'move', pieceId: 4 }).state;
-    expect(s.effects.some((e) => e.kind === 'frost_mark' && e.pieceId === 4)).toBe(false);
+    expect(s.effects.some((e) => e.kind === 'frost_mark' && e.pieceId === 4)).toBe(true);
   });
   it('quân có khiên không bị chậm nhưng mất khiên', () => {
     const s = setup('c06', { 0: 10, 4: sameTile(1, 13) });
@@ -246,10 +258,11 @@ describe('V4: Thủy — Nộ Hải / Thủy Ảnh', () => {
 });
 
 describe('V4: Vân — Thiên Mệnh', () => {
-  it('chỉnh một viên ±2 trong 1–6; số mới được xuất chuồng nhưng không thêm lượt', () => {
-    const s = give(setup('c03', {}), 0, 4);
-    expect(skillOption(s)!.targets).toContain(2);
-    const used = use(s, 2).state;
+  it('chỉnh một viên ±1 trong 1–6; số mới được xuất chuồng nhưng không thêm lượt', () => {
+    const s = give(setup('c03', {}), 0, 5);
+    s.energy[0] = 40;
+    expect(skillOption(s)!.targets).toContain(1);
+    const used = use(s, 1).state;
     expect(used.turn.dice).toEqual([6]);
     const r = apply(used, { type: 'move', pieceId: 0 });
     expect(r.state.pieces[0].prog).toBe(0);
@@ -265,7 +278,7 @@ describe('V3: Hỏa — Hỏa Long Xung Kích', () => {
     expect(types(r.events)).toContain('captured');
     expect(r.state.pieces[0].prog).toBe(14);
     expect(r.state.pieces[4].prog).toBe(-1);
-    expect(r.state.cooldowns[0]).toBe(6);
+    expect(r.state.cooldowns[0]).toBe(7);
     expect(r.state.turn.seat === 1 || r.state.turn.phase === 'ROLL').toBe(true); // lượt kết thúc hoặc tung thưởng theo luật
   });
   it('đá liên tiếp mọi quân đối thủ trên đường tới mục tiêu, bỏ qua quân có khiên', () => {
@@ -278,7 +291,7 @@ describe('V3: Hỏa — Hỏa Long Xung Kích', () => {
   });
   it('năng lượng thưởng tăng theo số quân đá liên tiếp trong lượt, từ quân thứ 3 giữ nguyên', () => {
     const s = give(setup('c08', { 0: 10, 4: sameTile(1, 11), 5: sameTile(1, 13), 6: sameTile(1, 14), 7: sameTile(1, 15) }), 0, 6);
-    s.energy[0] = 60; // vừa đủ trả chi phí kỹ năng (Hỏa 60)
+    s.energy[0] = 70; // vừa đủ trả chi phí kỹ năng (Hỏa 70)
     const r = use(s, 0, 7);
     const gains = r.events.flatMap((e) => (e.type === 'energy' && e.reason === 'capture' ? [e.amount] : []));
     expect(gains).toEqual([15, 25, 35, 35]); // lên cấp 1 ở quân thứ 2 và cấp 2 ở quân thứ 4 nên trần nâng lên, quân thứ 4 nhận đủ 35
