@@ -45,6 +45,8 @@
     "frost_domain": "vfx.fx_frost_domain",
     "water_dragon": "vfx.fx_water_dragon",
     "root_tile": "vfx.root_tile",
+    "barrier_tile": "vfx.barrier_tile",
+    "level_up_burst": "vfx.level_up_burst",
     "aura_frost_mark": "vfx.aura_frost",
     "aura_water_phantom": "vfx.aura_water",
     "aura_slow": "vfx.aura_slow",

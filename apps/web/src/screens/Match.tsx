@@ -7,7 +7,7 @@ import { pauseLocal, rematchLocal } from '../local';
 import { castSkill, chooseTarget, leaveLocal, move, pass, pickDraft, pickFate, playItem, roll, targetOf } from '../session';
 import { duckMusic, preloadSkillSounds, sfx } from '../sound';
 import { activeDie, canAct, dieOf, movableNow, mySeatOf, useGame, type DieChoice } from '../store';
-import { assets, assetsReady, preloadTheme, useImage } from '../assets';
+import { assets, assetsReady, preloadTheme, useAtlas, useImage } from '../assets';
 import { Looks, useLooks } from '../looks';
 import { installHudSkin } from '../hud';
 import { THEME, SEAT_CSS } from '../theme';
@@ -610,6 +610,7 @@ export function Match() {
   const result = useGame((s) => s.result);
   const banner = useGame((s) => s.banner);
   const levelUp = useGame((s) => s.levelUp);
+  const badge = useAtlas('ui.level_badge_atlas');
   const levelName = (seat: number) => match?.seats.find((x) => x.seat === seat)?.name ?? '';
   const ui = useGame((s) => s.ui);
   const connected = useGame((s) => s.connected);
@@ -643,7 +644,7 @@ export function Match() {
       <MatchFeed looks={looks} text={text} setText={setText} send={send} canChat={!local} />
       <div className="board-area">
         <BoardCanvas key={match.matchId} mySeat={mySeat} />
-        {levelUp && <div key={levelUp.id} className="levelup" role="status" aria-label={`${levelName(levelUp.seat)} lên cấp ${levelUp.level}`}><i className="lu-rays" /><i className="lu-ring" /><b>LÊN CẤP {levelUp.level}</b><small>Trần năng lượng {levelUp.cap}</small></div>}
+        {levelUp && <div key={levelUp.id} className="levelup" role="status" aria-label={`${levelName(levelUp.seat)} lên cấp ${levelUp.level}`}><i className="lu-rays" /><i className="lu-ring" />{badge && <span className="lu-badge" style={{ backgroundImage: `url(${badge.url})`, backgroundPosition: `${-(levelUp.level - 1) * 100 / 3}% 0`, backgroundSize: '400% 100%' }} />}<b>LÊN CẤP {levelUp.level}</b><small>Trần năng lượng {levelUp.cap}</small></div>}
         {banner && <div key={banner.id} className={`banner ${banner.kind}${banner.tier ? ` t${banner.tier}` : ''}`}>{banner.tier && <ComboRibbon tier={banner.tier} />}<span>{banner.text}</span></div>}
         {low && <div className="lowq">Đã giảm chất lượng đồ họa để mượt hơn</div>}
       </div>

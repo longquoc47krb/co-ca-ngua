@@ -3321,7 +3321,7 @@
         "Kèm nguồn trong assets/source/A26/ và preview.png"
       ],
       "milestone": "M5",
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "ui.level_badge_atlas",
@@ -3346,7 +3346,7 @@
         "Đọc được ở 32 px, nền trong suốt",
         "Không chữ, số, watermark"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "audio.sfx_ui_levelup",
@@ -3370,7 +3370,7 @@
         "Không chói, đỉnh khoảng −3 dBFS, không click đầu/cuối",
         "Ghi nguồn và giấy phép trong notes và assets/source/A24/SOURCES.md"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "ui.item_art_v4",
@@ -3395,7 +3395,7 @@
         "Không chữ, số, watermark, logo",
         "Contact sheet và bổ sung ITEM_ART_STYLE.md mục A27"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "vfx.barrier_tile",
@@ -3419,7 +3419,7 @@
         "Giữa ô còn đủ trống để thấy ô là chướng ngại, không nhầm với rễ cây (vfx.root_tile)",
         "Đọc được trên ô màu kem và ô màu đậm"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     }
   ]
 }

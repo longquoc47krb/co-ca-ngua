@@ -1146,6 +1146,13 @@ export class Board3D {
     if (sheet) await this.playSheet(sheet, pv.group.position.clone(), speed, 2.6 + tier * 0.7, Math.min(sheet.rows - 1, tier - 1));
     else await this.runFx('streak', pv.group.position.clone(), speed);
   }
+  /** Vụ nổ lên cấp trên từng quân của người chơi; hàng của spritesheet = cấp − 1. */
+  async playLevelBurst(pieceIds: number[], level: number, speed = 1): Promise<void> {
+    const sheet = await this.fxSheet('level_up_burst');
+    if (!sheet) return;
+    const row = Math.min(sheet.rows - 1, Math.max(0, level - 1));
+    await Promise.all(pieceIds.map((id) => { const pv = this.pieces.get(id); return pv ? this.playSheet(sheet, pv.group.position.clone(), speed, 2.8, row) : Promise.resolve(); }));
+  }
   /** Vệt năng lượng nối ô quân bị đá lần trước tới quân bị đá lần này. Gọi trước `animateCapture`. */
   async playComboTrail(pieceId: number, speed = 1): Promise<void> {
     const pv = this.pieces.get(pieceId), from = this.lastCaptureAt;

@@ -256,15 +256,15 @@
     },
     {
       "id": "vfx.shield",
-      "version": 1,
+      "version": 2,
       "status": "READY",
       "type": "spritesheet",
       "files": [
         {
-          "path": "vfx/shield/v1/shield.png",
+          "path": "vfx/shield/v2/shield.png",
           "role": "main",
-          "bytes": 56726,
-          "sha256": "7571af90bf83cceb1342368376a4cdb6901ff208fc9ca6aa0587c5da8f4db441"
+          "bytes": 200328,
+          "sha256": "fb6f163654fc55bf1173c053c971a89ec514bb667c2de6706aeab4d4b0042908"
         }
       ],
       "meta": {
@@ -283,8 +283,8 @@
         "order": "row-major",
         "tint": "alpha"
       },
-      "updatedAt": "2026-12-17",
-      "notes": "Original procedural artwork."
+      "updatedAt": "2026-12-19",
+      "notes": "Original layered Canvas animation by Codex in assets/source/A22/v2/render.cjs. White tint mask."
     },
     {
       "id": "prop.item_box",
@@ -1288,15 +1288,15 @@
     },
     {
       "id": "vfx.fx_fire",
-      "version": 1,
+      "version": 3,
       "status": "READY",
       "type": "spritesheet",
       "files": [
         {
-          "path": "vfx/fx_fire/v1/fx_fire.webp",
+          "path": "vfx/fx_fire/v3/fx_fire.webp",
           "role": "main",
-          "bytes": 156814,
-          "sha256": "c98c4ac0fdfa687ca0d70d6b5a20467f0b78427cddb333ded23a0f906d315a09"
+          "bytes": 308632,
+          "sha256": "35c067ad46732b147c1e62071bd916aeed5b32d9870337b15c74d13a0783e5e8"
         }
       ],
       "meta": {
@@ -1314,20 +1314,20 @@
         "durationMs": 1000,
         "order": "row-major"
       },
-      "updatedAt": "2026-12-18",
-      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+      "updatedAt": "2026-12-19",
+      "notes": "Original layered elemental animation by Codex. Source assets/source/A22/v3/render.cjs. V3 preserves timing and foot anchor. No external artwork."
     },
     {
       "id": "vfx.fx_ice",
-      "version": 1,
+      "version": 3,
       "status": "READY",
       "type": "spritesheet",
       "files": [
         {
-          "path": "vfx/fx_ice/v1/fx_ice.webp",
+          "path": "vfx/fx_ice/v3/fx_ice.webp",
           "role": "main",
-          "bytes": 149604,
-          "sha256": "f643d65cb35b0a19d805c429b145add28099eb38f322e97c5e80c827a77b2d32"
+          "bytes": 311034,
+          "sha256": "274d643712fb87126e68c3ba7912e8191bef5bf86a123d720b8ea2417b9bb6aa"
         }
       ],
       "meta": {
@@ -1345,20 +1345,20 @@
         "durationMs": 1100,
         "order": "row-major"
       },
-      "updatedAt": "2026-12-18",
-      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+      "updatedAt": "2026-12-19",
+      "notes": "Original layered elemental animation by Codex. Source assets/source/A22/v3/render.cjs. V3 preserves timing and foot anchor. No external artwork."
     },
     {
       "id": "vfx.fx_wind",
-      "version": 1,
+      "version": 3,
       "status": "READY",
       "type": "spritesheet",
       "files": [
         {
-          "path": "vfx/fx_wind/v1/fx_wind.webp",
+          "path": "vfx/fx_wind/v3/fx_wind.webp",
           "role": "main",
-          "bytes": 132054,
-          "sha256": "61af7f2e05406da2d4a5a47499e703761882ce720cc58259ccb8b9890ceca083"
+          "bytes": 402136,
+          "sha256": "1fb924eab3d4d1ad0be378744587d35356343923b800dd627c35745bf3736534"
         }
       ],
       "meta": {
@@ -1376,20 +1376,20 @@
         "durationMs": 900,
         "order": "row-major"
       },
-      "updatedAt": "2026-12-18",
-      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+      "updatedAt": "2026-12-19",
+      "notes": "Original layered elemental animation by Codex. Source assets/source/A22/v3/render.cjs. V3 preserves timing and foot anchor. No external artwork."
     },
     {
       "id": "vfx.fx_stone",
-      "version": 1,
+      "version": 3,
       "status": "READY",
       "type": "spritesheet",
       "files": [
         {
-          "path": "vfx/fx_stone/v1/fx_stone.webp",
+          "path": "vfx/fx_stone/v3/fx_stone.webp",
           "role": "main",
-          "bytes": 111202,
-          "sha256": "0771c670e9413975c28879c359cbd6ffda80a681305a37fa0f8beff4dabd9277"
+          "bytes": 265454,
+          "sha256": "6d6a47f3a680d967e19a25584a12efba3d9e32223ba15f2fdffbbbd7600adfef"
         }
       ],
       "meta": {
@@ -1407,20 +1407,20 @@
         "durationMs": 1000,
         "order": "row-major"
       },
-      "updatedAt": "2026-12-18",
-      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+      "updatedAt": "2026-12-19",
+      "notes": "Original layered elemental animation by Codex. Source assets/source/A22/v3/render.cjs. V3 preserves timing and foot anchor. No external artwork."
     },
     {
       "id": "vfx.fx_cloud",
-      "version": 1,
+      "version": 3,
       "status": "READY",
       "type": "spritesheet",
       "files": [
         {
-          "path": "vfx/fx_cloud/v1/fx_cloud.webp",
+          "path": "vfx/fx_cloud/v3/fx_cloud.webp",
           "role": "main",
-          "bytes": 84700,
-          "sha256": "fd6417e9671fdb3c69f1ce592f0ce6d5495359d2ca3dd4ea148d4a1b04f02816"
+          "bytes": 287004,
+          "sha256": "af8dd57429c1f46f9f6b80d93629deb0fd923af220d633e24ef28490a6d45bf5"
         }
       ],
       "meta": {
@@ -1438,20 +1438,20 @@
         "durationMs": 1000,
         "order": "row-major"
       },
-      "updatedAt": "2026-12-18",
-      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+      "updatedAt": "2026-12-19",
+      "notes": "Original layered elemental animation by Codex. Source assets/source/A22/v3/render.cjs. V3 preserves timing and foot anchor. No external artwork."
     },
     {
       "id": "vfx.fx_lightning",
-      "version": 1,
+      "version": 4,
       "status": "READY",
       "type": "spritesheet",
       "files": [
         {
-          "path": "vfx/fx_lightning/v1/fx_lightning.webp",
+          "path": "vfx/fx_lightning/v4/fx_lightning.webp",
           "role": "main",
-          "bytes": 149636,
-          "sha256": "ae9844639ac736059db76b2fae4a2da48cbcb1cbe81a7547eb4cd785c35e24ed"
+          "bytes": 394294,
+          "sha256": "1b7c31fda9a32b75955db9e5da9087c480b957786e2a2686d9da747c2a781a0f"
         }
       ],
       "meta": {
@@ -1469,20 +1469,20 @@
         "durationMs": 800,
         "order": "row-major"
       },
-      "updatedAt": "2026-12-18",
-      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+      "updatedAt": "2026-12-19",
+      "notes": "Original Canvas VFX, assets/source/A22/lightning_v4/render.cjs. Seeded branching leaders, staggered return strokes and ground discharge. Fixed 16-frame animation."
     },
     {
       "id": "vfx.fx_roots",
-      "version": 1,
+      "version": 3,
       "status": "READY",
       "type": "spritesheet",
       "files": [
         {
-          "path": "vfx/fx_roots/v1/fx_roots.webp",
+          "path": "vfx/fx_roots/v3/fx_roots.webp",
           "role": "main",
-          "bytes": 126146,
-          "sha256": "80029f55dc2c3fc46672d778faa99cbab105fafef2815717699f95189d498953"
+          "bytes": 337434,
+          "sha256": "8cf847d7779bda52f2ea24dd1916fad6a66eea969c6bf4903698bcc233aa3a3b"
         }
       ],
       "meta": {
@@ -1500,20 +1500,20 @@
         "durationMs": 1000,
         "order": "row-major"
       },
-      "updatedAt": "2026-12-18",
-      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+      "updatedAt": "2026-12-19",
+      "notes": "Original layered elemental animation by Codex. Source assets/source/A22/v3/render.cjs. V3 preserves timing and foot anchor. No external artwork."
     },
     {
       "id": "vfx.fx_wave",
-      "version": 1,
+      "version": 3,
       "status": "READY",
       "type": "spritesheet",
       "files": [
         {
-          "path": "vfx/fx_wave/v1/fx_wave.webp",
+          "path": "vfx/fx_wave/v3/fx_wave.webp",
           "role": "main",
-          "bytes": 146870,
-          "sha256": "6fa2e581bb4f03dfe358ab1414c29f6847b40ffb4c80fb534edc99eb1a4cc165"
+          "bytes": 359782,
+          "sha256": "6f9b8d0134e16819d0af155e3f27ca3f64eded710cb878427b68465acedc8124"
         }
       ],
       "meta": {
@@ -1531,8 +1531,8 @@
         "durationMs": 1100,
         "order": "row-major"
       },
-      "updatedAt": "2026-12-18",
-      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+      "updatedAt": "2026-12-19",
+      "notes": "Original layered elemental animation by Codex. Source assets/source/A22/v3/render.cjs. V3 preserves timing and foot anchor. No external artwork."
     },
     {
       "id": "vfx.fx_capture",
@@ -1598,15 +1598,15 @@
     },
     {
       "id": "vfx.fx_talisman",
-      "version": 1,
+      "version": 2,
       "status": "READY",
       "type": "spritesheet",
       "files": [
         {
-          "path": "vfx/fx_talisman/v1/fx_talisman.webp",
+          "path": "vfx/fx_talisman/v2/fx_talisman.webp",
           "role": "main",
-          "bytes": 126232,
-          "sha256": "6ed52b3afedb6c72b17821d62d9a1a471bf3a171d5688b45b9f5d442316a422f"
+          "bytes": 302468,
+          "sha256": "61ffc001934dee29592836a6993c5c6bcc3afb7ab603ea22069be85387f97a31"
         }
       ],
       "meta": {
@@ -1624,20 +1624,20 @@
         "durationMs": 1000,
         "order": "row-major"
       },
-      "updatedAt": "2026-12-18",
-      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+      "updatedAt": "2026-12-19",
+      "notes": "Original layered Canvas animation by Codex in assets/source/A22/v2/render.cjs. Full color, straight alpha."
     },
     {
       "id": "vfx.fx_grass",
-      "version": 1,
+      "version": 2,
       "status": "READY",
       "type": "spritesheet",
       "files": [
         {
-          "path": "vfx/fx_grass/v1/fx_grass.webp",
+          "path": "vfx/fx_grass/v2/fx_grass.webp",
           "role": "main",
-          "bytes": 153176,
-          "sha256": "3559bf15ea27f173d9fcbc638c77217d0ffa482b70ca442932e3b6af3e713871"
+          "bytes": 314612,
+          "sha256": "0f6f89fd5fef0445edea2427d14cf0aa5537d13acf11f28cbc97789642ff367e"
         }
       ],
       "meta": {
@@ -1655,8 +1655,8 @@
         "durationMs": 900,
         "order": "row-major"
       },
-      "updatedAt": "2026-12-18",
-      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+      "updatedAt": "2026-12-19",
+      "notes": "Original layered Canvas animation by Codex in assets/source/A22/v2/render.cjs. Full color, straight alpha."
     },
     {
       "id": "vfx.fx_firecracker",
@@ -1722,15 +1722,15 @@
     },
     {
       "id": "vfx.fx_rope",
-      "version": 1,
+      "version": 2,
       "status": "READY",
       "type": "spritesheet",
       "files": [
         {
-          "path": "vfx/fx_rope/v1/fx_rope.webp",
+          "path": "vfx/fx_rope/v2/fx_rope.webp",
           "role": "main",
-          "bytes": 78326,
-          "sha256": "10c8e574b3698a0e3d7e3715e3d9cb1caca6d999163a0d7f312d0d59b1a8d897"
+          "bytes": 317646,
+          "sha256": "d28e7c9851924fab7703b8823b6de81627ff54e8f736004825b017bbc39dce07"
         }
       ],
       "meta": {
@@ -1748,8 +1748,8 @@
         "durationMs": 1000,
         "order": "row-major"
       },
-      "updatedAt": "2026-12-18",
-      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+      "updatedAt": "2026-12-19",
+      "notes": "Original layered Canvas animation by Codex in assets/source/A22/v2/render.cjs. Full color, straight alpha."
     },
     {
       "id": "vfx.fx_horseshoe",
@@ -1784,15 +1784,15 @@
     },
     {
       "id": "vfx.fx_bell",
-      "version": 1,
+      "version": 2,
       "status": "READY",
       "type": "spritesheet",
       "files": [
         {
-          "path": "vfx/fx_bell/v1/fx_bell.webp",
+          "path": "vfx/fx_bell/v2/fx_bell.webp",
           "role": "main",
-          "bytes": 99480,
-          "sha256": "f8871b85ef55d554e4fa91cf1cce9d0f071cf6d27963e57ada50bfa5c3ce515b"
+          "bytes": 396208,
+          "sha256": "1f4ef688c2b8df733015c6c6badc73e9d52031089f752bbe65aa7c9e3b5ceea0"
         }
       ],
       "meta": {
@@ -1810,20 +1810,20 @@
         "durationMs": 1100,
         "order": "row-major"
       },
-      "updatedAt": "2026-12-18",
-      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+      "updatedAt": "2026-12-19",
+      "notes": "Original layered Canvas animation by Codex in assets/source/A22/v2/render.cjs. Full color, straight alpha."
     },
     {
       "id": "vfx.fx_fortune",
-      "version": 1,
+      "version": 2,
       "status": "READY",
       "type": "spritesheet",
       "files": [
         {
-          "path": "vfx/fx_fortune/v1/fx_fortune.webp",
+          "path": "vfx/fx_fortune/v2/fx_fortune.webp",
           "role": "main",
-          "bytes": 86634,
-          "sha256": "59c1d09f9bbe6dbd264145fcb36acb676861137b4d9266a608507622fd5cb66d"
+          "bytes": 396916,
+          "sha256": "b2ba3e79588b264516da3d6297be3a745e4e63614078c69025eaa965d2e5b933"
         }
       ],
       "meta": {
@@ -1841,8 +1841,8 @@
         "durationMs": 1000,
         "order": "row-major"
       },
-      "updatedAt": "2026-12-18",
-      "notes": "Original procedural Canvas animation from assets/source/element_fx.cjs. Full color, straight alpha."
+      "updatedAt": "2026-12-19",
+      "notes": "Original layered Canvas animation by Codex in assets/source/A22/v2/render.cjs. Includes original A18 fortune bag."
     },
     {
       "id": "ui.cutin_frame",
@@ -3761,6 +3761,1640 @@
       },
       "updatedAt": "2026-12-19",
       "notes": "Original A24 raster artwork for skill set V4. Source layers in assets/source/A24/root_tile_*.png."
+    },
+    {
+      "id": "vfx.combo_burst",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "role": "main",
+          "path": "vfx/combo_burst/v1/combo_burst.webp",
+          "bytes": 328564,
+          "sha256": "52109e176c03056f67ba89faa4004f7d8500fe71355568408f151fedf7daca44"
+        }
+      ],
+      "meta": {
+        "width": 2048,
+        "height": 768,
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 8,
+        "fps": 18,
+        "loop": false
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "Original A23 raster art in assets/source/A23/combo/. Select tier row 0/1/2 for 2/3/4+ kicks. Play 8 frames in selected row only."
+    },
+    {
+      "id": "vfx.combo_trail",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "role": "main",
+          "path": "vfx/combo_trail/v1/combo_trail.webp",
+          "bytes": 172566,
+          "sha256": "4f3320968c6548e0a0fab9489866311168dac05c3e397a48d15b121414caa414"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "frameWidth": 128,
+        "frameHeight": 128,
+        "frames": 8,
+        "fps": 24,
+        "loop": true
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "Original A23 raster art in assets/source/A23/combo/. Four variant rows. Loop 8 frames across selected row. Repeat horizontally."
+    },
+    {
+      "id": "ui.combo_banner",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/combo_banner/v1/combo_banner.webp",
+          "bytes": 144322,
+          "sha256": "587078bd409faa3053824df7a41b3fd860293b308e2b413c432a058a8fee8d62"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/combo_banner/v1/combo_banner.json",
+          "bytes": 307,
+          "sha256": "b038f2b441ed0a108f2ea4177fa186a388d6fb7bfe5a333667ef1399270f3cd9"
+        }
+      ],
+      "meta": {
+        "width": 1536,
+        "height": 384,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "Original A23 raster art in assets/source/A23/combo/. OpenAI ImageGen ribbons. Text centered in x 16-84%, y 44-56%."
+    },
+    {
+      "id": "vfx.combo_confetti",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "vfx/combo_confetti/v1/combo_confetti.webp",
+          "bytes": 41010,
+          "sha256": "f9d0921a58e63fd7637573db100ba7120b7e61605db9aa1e093a5ea0c6cfbe85"
+        },
+        {
+          "role": "atlas_data",
+          "path": "vfx/combo_confetti/v1/combo_confetti.json",
+          "bytes": 729,
+          "sha256": "48e8ccb5921b1c9041b363a311832b8f63734758ac62da79f59030bf0d27a3c8"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "Original A23 raster art in assets/source/A23/combo/. Eight frames in top row. Bottom row reserved transparent. Use from third kick."
+    },
+    {
+      "id": "audio.sfx_board",
+      "version": 3,
+      "status": "READY",
+      "type": "audio",
+      "files": [
+        {
+          "role": "main",
+          "path": "audio/sfx_board/v3/bonus_turn.ogg",
+          "bytes": 6796,
+          "sha256": "773494a43d0e3689900634a69d253a7d53839fe881e150022bba9ec20364a498"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_board/v3/bonus_turn.mp3",
+          "bytes": 9134,
+          "sha256": "d0d09d8fafb4bd7135528991fc3ce1efada674d72e3f1b5e7b18c306ae21339a"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_board/v3/capture.ogg",
+          "bytes": 7040,
+          "sha256": "4b0162ab8e95eb07bcd623439c8b8d101fd97b0cd1433b939bdeafedc3ec48d8"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_board/v3/capture.mp3",
+          "bytes": 10075,
+          "sha256": "c91665e16073a2646c939ef161d52f6d7b9448b25c8aebca40ee1b197085f1c9"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_board/v3/capture_2.ogg",
+          "bytes": 7026,
+          "sha256": "f4689df508c09dfbe629fb63b447c9b835bda312ce4431bff93d757ef25829d9"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_board/v3/capture_2.mp3",
+          "bytes": 9134,
+          "sha256": "b0c577a5e7a2cb66cc13e9b77cf4e606d3d20952ea9bc70c785d90a3f1dd516f"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_board/v3/combo_2.ogg",
+          "bytes": 7576,
+          "sha256": "3dcf112bc58e65d992f23530dfa960bff65a547d355c95c31763aaefc0eb9755"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_board/v3/combo_2.mp3",
+          "bytes": 11642,
+          "sha256": "7702103bf4c8b58cf6337d50b2f7ad230c10c34b795eb46eabf039d1531c16c7"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_board/v3/combo_3.ogg",
+          "bytes": 8497,
+          "sha256": "da01f371c472583c048769a115e75c51f553bf7684cf06378812f3636f504590"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_board/v3/combo_3.mp3",
+          "bytes": 14150,
+          "sha256": "ded2886667784f698a6c42032dcaad9e4affbd38a54108edf1fb2d58cbf500f1"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_board/v3/combo_4.ogg",
+          "bytes": 9869,
+          "sha256": "03db3b9226cae187825256da3fecfaa404159c803b9d976d03476165681576be"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_board/v3/combo_4.mp3",
+          "bytes": 16971,
+          "sha256": "47902c05b84a30ba1ee6d3bffe0d6540d0346e6a766ad0d1f589504d94932890"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_board/v3/dice_roll.ogg",
+          "bytes": 9832,
+          "sha256": "16a1562414dbedc89ceebcd18800b75014cb952b2bf2591733521a0df9511e69"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_board/v3/dice_roll.mp3",
+          "bytes": 13209,
+          "sha256": "5cfda330db98128e95c4f80a5e9d06dec5bed1e7ec3f64b98df4187e435e5bbb"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_board/v3/dice_roll_2.ogg",
+          "bytes": 9101,
+          "sha256": "b916a5016ace1ec3d02245d8d3b5f38e48a31f6253720fb40c1822659d8598e9"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_board/v3/dice_roll_2.mp3",
+          "bytes": 12269,
+          "sha256": "21d4aed0cb4b350f3b4c9eab243f9ccbca55a78703ea646ec7fd89596f29afc2"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_board/v3/home.ogg",
+          "bytes": 5797,
+          "sha256": "45aeae114e8f6c4b026782049645356206f655269b1596b2bbd19321514e9786"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_board/v3/home.mp3",
+          "bytes": 7880,
+          "sha256": "ea724370640bb2818cd93f8e19a0f4b66861b676cb02b681b57dc226ceb590d5"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_board/v3/home_bonus.ogg",
+          "bytes": 7196,
+          "sha256": "f2fa35851e07203a1b7770f248e1309840d0ce460b1e866c260ed0c7ea1af865"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_board/v3/home_bonus.mp3",
+          "bytes": 11642,
+          "sha256": "0b1c569b903aa9b7b0ecedf6cbf137ed25e47f85dbecd65341c467dd92a6e4cb"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_board/v3/hop_1.ogg",
+          "bytes": 5978,
+          "sha256": "f3654533d0dc608dc7ad9796ac5cbe74e9772f67db96a337d8f5d8903fab72a6"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_board/v3/hop_1.mp3",
+          "bytes": 2968,
+          "sha256": "43ab6e0695f2565b7760166a31a3643f34d762e76413c2693c9f6bd11d0b343c"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_board/v3/hop_2.ogg",
+          "bytes": 6273,
+          "sha256": "df2db1e9930d610cc8a973bdff3a2452ec5ed21b73dafcc65e059d15bb6b1cb0"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_board/v3/hop_2.mp3",
+          "bytes": 3386,
+          "sha256": "1ef1d715b3555f28826da173c68acaab13da722e4e09e9b7dd7cad9a7e7f920c"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_board/v3/hop_3.ogg",
+          "bytes": 5547,
+          "sha256": "e2c344dd31c30819d5a826b62dff0d08c18fa844da5be2491dda17fac67fe050"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_board/v3/hop_3.mp3",
+          "bytes": 2968,
+          "sha256": "00de32ff1372068f31273ae1da6f0abbce357335b2e79e97f32a5a463c2f3b59"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_board/v3/item_pickup.ogg",
+          "bytes": 6402,
+          "sha256": "53998d74a13ef85079ee762e4e6085e200f313dd90a530a9d7b8f56b78caae98"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_board/v3/item_pickup.mp3",
+          "bytes": 7880,
+          "sha256": "d2b866bd868742fed500434ff2c2fdd9d32a83e53a8b16b933ebfc88edd0ff9f"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_board/v3/item_pickup_2.ogg",
+          "bytes": 6435,
+          "sha256": "075139e747733f204e5a341f273c42918504fd89215df024bbf8c0b0e52bb8d8"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_board/v3/item_pickup_2.mp3",
+          "bytes": 7880,
+          "sha256": "02fa7ae2b2110ce3ab149b2f3a1205593b09e7a60bda9e42488154fdf4ea1482"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_board/v3/item_respawn.ogg",
+          "bytes": 5960,
+          "sha256": "e4f21b6d7bbc58eac011b41b3fc7a5855f039b9d9fb18c550ddc79b0c2e42976"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_board/v3/item_respawn.mp3",
+          "bytes": 7880,
+          "sha256": "0d7b08a80abaeb7797804e548667d6002982813f8d46436d6ddfc2710342aded"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_board/v3/item_use.ogg",
+          "bytes": 6032,
+          "sha256": "28c79f0059587517d0202004fabeeec31480b8bc309d87c45461d9d209878f93"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_board/v3/item_use.mp3",
+          "bytes": 6940,
+          "sha256": "ea60e91758ddb1e5bf81f597b7459a1c837c8a80074976670c11feb145925c46"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_board/v3/lose.ogg",
+          "bytes": 11209,
+          "sha256": "4c3d079be24ef6e7643c8858eeac21d01b0a6c8c15bbf9910555262de72474bf"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_board/v3/lose.mp3",
+          "bytes": 28569,
+          "sha256": "eabf03f81ec06168db28e30c1960a7c2874df14c14aa0aec679620cfdb7940ba"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_board/v3/spawn.ogg",
+          "bytes": 5301,
+          "sha256": "064a0640741425c02e773945c12a952920db09eaba6e7488fb2c1de0189f952e"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_board/v3/spawn.mp3",
+          "bytes": 6940,
+          "sha256": "2bab4deb51ba7967440d41b07cc2744914c164e84a3ecbedd610abab3538cbc5"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_board/v3/trap_trigger.ogg",
+          "bytes": 5465,
+          "sha256": "ea24c2676fd28f7948d6cca5eead96734f9dcc72635a9c7971e31eb685e6b492"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_board/v3/trap_trigger.mp3",
+          "bytes": 7880,
+          "sha256": "5a4c37a7e72b9e513971a5d8bef237e64a3fc8f6d497df42e6cd722d1a91bac2"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_board/v3/turn_start.ogg",
+          "bytes": 5780,
+          "sha256": "29f679bac82f3a6abc3b43925c514fd56b34e02f412d2a88f0b74447dae1d835"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_board/v3/turn_start.mp3",
+          "bytes": 6940,
+          "sha256": "f254227837cbf9c976b07e0922bf0f33362075bd0bd88a86d9cfadd7732f4260"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_board/v3/win.ogg",
+          "bytes": 13197,
+          "sha256": "906f1e6e5aead3f9382e69f34028cbd57982dfb112144036b33a7c7127c525f0"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_board/v3/win.mp3",
+          "bytes": 30137,
+          "sha256": "2da4bff06c99d4d95a5dd05f6e3ba808d044820537fe2f50fb18890232a328e1"
+        }
+      ],
+      "meta": {
+        "sampleRate": 44100,
+        "channels": 1
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "hop_1..3: real hoofbeats by bruno.auzet, CC0, https://freesound.org/people/bruno.auzet/sounds/527430/ edited with NumPy and FFmpeg. Remaining files unchanged from v2, original OpenAI Codex A24 wood, ceramic and arcade effects, commercial use without attribution. See assets/source/A24/SOURCES.md."
+    },
+    {
+      "id": "audio.sfx_ui",
+      "version": 3,
+      "status": "READY",
+      "type": "audio",
+      "files": [
+        {
+          "path": "audio/sfx_ui/v3/click.ogg",
+          "role": "main",
+          "bytes": 4466,
+          "sha256": "209e0253ac24183648f1020edc39b87625b75de01b42cace8039dbf41c799c16"
+        },
+        {
+          "path": "audio/sfx_ui/v3/click.mp3",
+          "role": "fallback",
+          "bytes": 2238,
+          "sha256": "5b3e6e7d4389b22f10446ae383430e6995116453197fe7f8a64dd3e96d000c42"
+        },
+        {
+          "path": "audio/sfx_ui/v3/cutin_item.ogg",
+          "role": "main",
+          "bytes": 6902,
+          "sha256": "54d9b216fea1b3c866be11560b6022ce92123502a863256ec500eb70ea0aac91"
+        },
+        {
+          "path": "audio/sfx_ui/v3/cutin_item.mp3",
+          "role": "fallback",
+          "bytes": 5373,
+          "sha256": "e053d4128da021fe1f95fb32ed11d51bb402dacf914f3c289de565e312ddf207"
+        },
+        {
+          "path": "audio/sfx_ui/v3/emote.ogg",
+          "role": "main",
+          "bytes": 5386,
+          "sha256": "ae450d2632ffe794e2e894b0710faf10658bde1ffaed4a07351acd93f19ba832"
+        },
+        {
+          "path": "audio/sfx_ui/v3/emote.mp3",
+          "role": "fallback",
+          "bytes": 5059,
+          "sha256": "e0920bc9ddebe55a1b9b0da7489a693baa8989239e71c751f18639ced6ef21dd"
+        },
+        {
+          "path": "audio/sfx_ui/v3/error.ogg",
+          "role": "main",
+          "bytes": 4672,
+          "sha256": "f2ab9ee618e546bb3e1c8aae4c502098d5f3dee22217fc4a37c33a4bb5ad5016"
+        },
+        {
+          "path": "audio/sfx_ui/v3/error.mp3",
+          "role": "fallback",
+          "bytes": 4119,
+          "sha256": "52b8aea60d45aefd776d7c760ff840d903f06089cb7559bcbb10c0d3847b7a54"
+        },
+        {
+          "path": "audio/sfx_ui/v3/match_found.ogg",
+          "role": "main",
+          "bytes": 7183,
+          "sha256": "c725a972339e57876ed371c85a32a11c51ad42d5040de1b90c75acfd06f9dad9"
+        },
+        {
+          "path": "audio/sfx_ui/v3/match_found.mp3",
+          "role": "fallback",
+          "bytes": 11328,
+          "sha256": "8411be16eb79b2620847b0cd1d44b6412ed3b37ecdd04d0dcdd4380785724ee0"
+        },
+        {
+          "path": "audio/sfx_ui/v3/ready.ogg",
+          "role": "main",
+          "bytes": 5609,
+          "sha256": "f2450e8ed07692169e9ac5a1805b0b4172e588f9fc67594026cccb1d0746b750"
+        },
+        {
+          "path": "audio/sfx_ui/v3/ready.mp3",
+          "role": "fallback",
+          "bytes": 5373,
+          "sha256": "abf675ca5871bff0dd3d60fedd764ddebecc354a911e4fc52893dbf741bb4453"
+        },
+        {
+          "path": "audio/sfx_ui/v3/select.ogg",
+          "role": "main",
+          "bytes": 4756,
+          "sha256": "1406ec769357f976f4f3d09c53c6836691514998f098e55f15340b88878213d9"
+        },
+        {
+          "path": "audio/sfx_ui/v3/select.mp3",
+          "role": "fallback",
+          "bytes": 3178,
+          "sha256": "464dbe0db06809bb89c32116b7d2ccd0d008637684d82895dd43f49f030faa24"
+        },
+        {
+          "path": "audio/sfx_ui/v3/toast.ogg",
+          "role": "main",
+          "bytes": 5178,
+          "sha256": "a6ceee7b7319d3180722b9e8d8973c760c676ca7a57d536078d76d6719def673"
+        },
+        {
+          "path": "audio/sfx_ui/v3/toast.mp3",
+          "role": "fallback",
+          "bytes": 5059,
+          "sha256": "ef3749cb2bdfe889374ac8236817080b32ee6bebc27cabe3b60ff98c49e94de1"
+        },
+        {
+          "path": "audio/sfx_ui/v3/level_up.ogg",
+          "role": "main",
+          "bytes": 13731,
+          "sha256": "0dd4960ba80605d8011a2fee749ae4fc06574b4d3b9399165482f27c12b16218"
+        },
+        {
+          "path": "audio/sfx_ui/v3/level_up.mp3",
+          "role": "fallback",
+          "bytes": 16030,
+          "sha256": "2dd2609a48cc3a6f1de64c5244d802d5c5d68e8ac14003880aa8604684f3538b"
+        }
+      ],
+      "meta": {
+        "sampleRate": 44100,
+        "channels": 1
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "All files by OpenAI Codex, original project audio, commercial use allowed without attribution. No external samples. Python NumPy synthesis + FFmpeg. A24 prompt: playful Vietnamese pentatonic music, bamboo flute, ceramic and wooden hits, bronze bells and elemental textures. Per-file credits in assets/source/A24/SOURCES.md. V2: cutin_item original 16-bit arcade pulse sweep and percussion, cutin/cutin.py. Other sounds unchanged. Original by OpenAI Codex. A26 rising 16-bit brass bell, bamboo flute and drum fanfare. assets/source/A26/chime.py, NumPy and FFmpeg. No samples. Commercial use allowed without attribution."
+    },
+    {
+      "id": "audio.sfx_skills",
+      "version": 2,
+      "status": "READY",
+      "type": "audio",
+      "files": [
+        {
+          "role": "main",
+          "path": "audio/sfx_skills/v2/bang_activate.ogg",
+          "bytes": 8997,
+          "sha256": "3cb9780a630756aac9b3705363a59c92bd01e11828e5785a10e913499ab265a2"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_skills/v2/bang_activate.mp3",
+          "bytes": 10075,
+          "sha256": "e301a1192cb6e038494462e5e456f931590250f7b5e03e4becf7a16faf8827cc"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_skills/v2/bang_charge.ogg",
+          "bytes": 7925,
+          "sha256": "584c7082acf77f30ad7b7573976d8d9189644491f5f6108b5c055bebc463d1a5"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_skills/v2/bang_charge.mp3",
+          "bytes": 10702,
+          "sha256": "2050ea29689976a74854b4fc31b99f3f338596fcb009ddacc65e9feab018817d"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_skills/v2/bang_impact.ogg",
+          "bytes": 8996,
+          "sha256": "33564b758d11731256345fbb43a4bdeff62a6e51600d01bed73463804e0032c1"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_skills/v2/bang_impact.mp3",
+          "bytes": 11642,
+          "sha256": "8b5d0b6a723345b72bfad43b6bed7475244a2256e9bde496365ef2d64b034222"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_skills/v2/cutin_swoosh.ogg",
+          "bytes": 7151,
+          "sha256": "8e03cfc1b515680eb66ed716b417fc0e350a86409d09fdd858443fecbb70d1f5"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_skills/v2/cutin_swoosh.mp3",
+          "bytes": 8194,
+          "sha256": "90e7f075f6907e0f7f55602b400e81a88c8c0e0be1b1e0edf976091160ce4e54"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_skills/v2/hoa_activate.ogg",
+          "bytes": 5972,
+          "sha256": "a07fd6778185757e77384b4e89d543b6c2069aaeaeea3e2c50275edcebd85fb1"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_skills/v2/hoa_activate.mp3",
+          "bytes": 10075,
+          "sha256": "18085e19a43a3f4bb5d13b9df8c241fce3cc9b8d499a4f008ecf1d6faecef69f"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_skills/v2/hoa_charge.ogg",
+          "bytes": 5294,
+          "sha256": "f6ab82ef201a33dfc23d5e1472ae752b36fe0df628791ef4f829f3d7e543b0c3"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_skills/v2/hoa_charge.mp3",
+          "bytes": 10702,
+          "sha256": "f13cb40a2b265dd7fa5925ae7670bf0a8d61a8d073354fdf452380b4c0eadd79"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_skills/v2/hoa_impact.ogg",
+          "bytes": 5685,
+          "sha256": "6c39e6b9b5fd4dd0bb7c69b76ba15cb6ebe083dff916fadb7cfd69405cbb700b"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_skills/v2/hoa_impact.mp3",
+          "bytes": 11642,
+          "sha256": "8539d525e53ab52523e44a5b3dc54fd00cb7b2e7eabbe2c024a33bf0dd30b3ec"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_skills/v2/loi_activate.ogg",
+          "bytes": 6808,
+          "sha256": "7f2c3e5c36326ed4dd9dc98993aaf1d83665e5cb960b94b8621231e89de7e740"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_skills/v2/loi_activate.mp3",
+          "bytes": 10075,
+          "sha256": "f6666a328f4a89a73a0a7147445385e50934d93f2556cdd30fc02941892bd5ca"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_skills/v2/loi_charge.ogg",
+          "bytes": 5805,
+          "sha256": "f9fdb1b5dcc44fc498f9a5fe6070738f0c0157bfb27356a8ab05ff3cac58ad42"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_skills/v2/loi_charge.mp3",
+          "bytes": 10702,
+          "sha256": "db0818a6369a79f2481753caf5a9475c20e0a77505e6eb5e772cc1803f173e38"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_skills/v2/loi_impact.ogg",
+          "bytes": 6310,
+          "sha256": "5b8ad77f44e9fdbe6b93b51260fb32c735d44486ebe9e89af122ff6550e9eeb8"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_skills/v2/loi_impact.mp3",
+          "bytes": 11642,
+          "sha256": "f6afe444decfbe452996afc08cae9ad0febc564697ee02536c45f985377219f8"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_skills/v2/moc_activate.ogg",
+          "bytes": 7074,
+          "sha256": "4637cee090d96671883b41cebae5d266f65981ec64032e95f6191c89a2ef2379"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_skills/v2/moc_activate.mp3",
+          "bytes": 10075,
+          "sha256": "b662bb3bb0c2793e6d7ee585fcc38f5f3329adf9ba00a4fc49828845d7ac5a55"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_skills/v2/moc_charge.ogg",
+          "bytes": 5822,
+          "sha256": "63c3f36339ea56e30cd7e7d99f3ead79b29d9260f26136887013df7501dfba10"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_skills/v2/moc_charge.mp3",
+          "bytes": 10702,
+          "sha256": "703ec4ac80bfd1b9b3f753d8cacbce5ffc0c70f55b78aa2d355a9c76ce02c320"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_skills/v2/moc_impact.ogg",
+          "bytes": 6884,
+          "sha256": "34bcd497124fddea78fb30542cdd540f4d01b64cd562d6d4945b3e8fb6cdf3b7"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_skills/v2/moc_impact.mp3",
+          "bytes": 11642,
+          "sha256": "54e0cfba309a138c48ab948ca50fdbe04deed8fef89173320ba4f3aaaa11c143"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_skills/v2/phong_activate.ogg",
+          "bytes": 10770,
+          "sha256": "0dda74767d77a6b18dc72d7315f67a75ad368b36ce64aac4a39e8d5d48e3b76e"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_skills/v2/phong_activate.mp3",
+          "bytes": 10075,
+          "sha256": "fe44835ed76dbae8e0fc8ac838d1c8db049f49a87d3a215c7d0dc271dd5a517c"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_skills/v2/phong_charge.ogg",
+          "bytes": 11345,
+          "sha256": "cac4fd3b7a8c33c42333262244d0709606abed92647bc2d547fbd36855293928"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_skills/v2/phong_charge.mp3",
+          "bytes": 10702,
+          "sha256": "1ad5dbf87499df9339fb34491aa981304e664c58f88d0ed0e9494e56a046ad97"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_skills/v2/phong_impact.ogg",
+          "bytes": 11884,
+          "sha256": "c39f2dc75b2ae464fc37d8c3b18039aea52b5dfe604ec4c7889502707749d491"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_skills/v2/phong_impact.mp3",
+          "bytes": 11642,
+          "sha256": "78efbe48d8a5c098322b372c9d9429aa1f602c78828d4fa5d2a2a347bec5f4e3"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_skills/v2/skill_ready.ogg",
+          "bytes": 6493,
+          "sha256": "491205a16c8ccc7e867ab782c9e6eaa841ff4142464274c38d08a10c7a42c6e0"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_skills/v2/skill_ready.mp3",
+          "bytes": 7880,
+          "sha256": "3ce103d7afba669eabc78fa8d958e3d8024a2eeee46c4cad252c45b0fc833d28"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_skills/v2/thach_activate.ogg",
+          "bytes": 6042,
+          "sha256": "6f9aab277fbef46814ec9130e283c6db6bbaaaed0d2a966ebf2b5cd71a42859e"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_skills/v2/thach_activate.mp3",
+          "bytes": 10075,
+          "sha256": "9f2c8df66ae237fac60625cb9073644a5bd1214f121e4c29eaa4dd2da2fe3148"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_skills/v2/thach_charge.ogg",
+          "bytes": 5316,
+          "sha256": "33189c26633a957efe6d0228f817f0f1c431489d50a88ecb824fa398342e4fd3"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_skills/v2/thach_charge.mp3",
+          "bytes": 10702,
+          "sha256": "3444e30068122f6b740653b8f5afe7d0e10f06ecf9298db363eba8bd24f634bd"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_skills/v2/thach_impact.ogg",
+          "bytes": 5539,
+          "sha256": "b364a111f6b53ed62c6a329be1061aa75ea3b380aa3156a9ada4fbca1832e791"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_skills/v2/thach_impact.mp3",
+          "bytes": 11642,
+          "sha256": "b80dfdc5e0866e9c298b226750de6064831d89cf42e8e3e9b30a01e7f6f582be"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_skills/v2/thuy_activate.ogg",
+          "bytes": 6782,
+          "sha256": "ced287d5072c4b339e6c42483dbe510b4b3d30f564a8495901e4391a307f4493"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_skills/v2/thuy_activate.mp3",
+          "bytes": 10075,
+          "sha256": "8e0d76eef412b594bf18bd511ab2696cbef16f9bc30b82bffacae93e32d0aa35"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_skills/v2/thuy_charge.ogg",
+          "bytes": 5942,
+          "sha256": "bbfb43a4dfe0d0a9a3d36ccdab4b39ce2f97eefa4dcd1317264e9915c0b38aa4"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_skills/v2/thuy_charge.mp3",
+          "bytes": 10702,
+          "sha256": "5ab68b22ef04a7102950dd6b926cb6016e7dae4785f45bff289eefb16b6f06c4"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_skills/v2/thuy_impact.ogg",
+          "bytes": 6373,
+          "sha256": "87eb95ed89e2f06bac950097e948902e95aa34a694797cb9885f0411b4553d78"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_skills/v2/thuy_impact.mp3",
+          "bytes": 11642,
+          "sha256": "51a43b3f516f41233a09609911b076217a28cf1fe3817f4cf01285b2d5c77398"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_skills/v2/van_activate.ogg",
+          "bytes": 8737,
+          "sha256": "4b87cab66cbc873f5d2d0ffb682f487020c0d158b523fa54810383f0335b613b"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_skills/v2/van_activate.mp3",
+          "bytes": 10075,
+          "sha256": "80a474d95052fb32b019fe4cf0c66829bd5565fbea6f6cc5b48ee26217270d60"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_skills/v2/van_charge.ogg",
+          "bytes": 7760,
+          "sha256": "8551e8f4657464939637db02d140554a55f9fb7c03013314a499438e352ae2c6"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_skills/v2/van_charge.mp3",
+          "bytes": 10702,
+          "sha256": "0c4258ad11cb36595c7a4f9f1b8df5a339eba1f4d25a537e35c713a5c7552f18"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_skills/v2/van_impact.ogg",
+          "bytes": 8786,
+          "sha256": "6357511946557fc387945747785d3376bb97538a663903474154b56e5c19bf43"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_skills/v2/van_impact.mp3",
+          "bytes": 11642,
+          "sha256": "d491ed2d477951b01cb5e48b4ef9869f85e2322e10fc220591590e26ae9d2878"
+        }
+      ],
+      "meta": {
+        "sampleRate": 44100,
+        "channels": 1
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "All files by OpenAI Codex, original project audio, commercial use allowed without attribution. No external samples. Python NumPy synthesis + FFmpeg. A24 prompt: playful Vietnamese pentatonic music, bamboo flute, ceramic and wooden hits, bronze bells and elemental textures. Per-file credits in assets/source/A24/SOURCES.md. V2: cutin_swoosh original 16-bit arcade pulse sweep and percussion, cutin/cutin.py. Other sounds unchanged."
+    },
+    {
+      "id": "audio.music",
+      "version": 4,
+      "status": "READY",
+      "type": "audio",
+      "files": [
+        {
+          "role": "main",
+          "path": "audio/music/v4/match.ogg",
+          "bytes": 1096296,
+          "sha256": "ef0662a9979529bcb877db7de8616b5e0b9d211636ca840361a284def7b7612f"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/music/v4/match.mp3",
+          "bytes": 1536878,
+          "sha256": "ecd4917b962a7ed661ac22dc2333d580ab679e7b2b2fe7789d1ba9bca87c6ae3"
+        },
+        {
+          "role": "main",
+          "path": "audio/music/v4/menu.ogg",
+          "bytes": 708784,
+          "sha256": "76d96f2995b5d2d43d34aaa6fbc244d2f8ea50045cd72fd4a8ee69fcc480e098"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/music/v4/menu.mp3",
+          "bytes": 1024878,
+          "sha256": "ec47f34d70a43d545074fb8babbebdcb37cd03ed5a1a23aad6318390dc016f4a"
+        },
+        {
+          "role": "main",
+          "path": "audio/music/v4/victory.ogg",
+          "bytes": 98252,
+          "sha256": "3c0b7dfd0f6e19af34d466a4a54e9d7ff222b8bb3d6cabf0b222cd8e76a144cd"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/music/v4/victory.mp3",
+          "bytes": 129192,
+          "sha256": "50ccc4b8d0ef5d00fdea33cf3418aa1b669c0ea1b47b05721b6064e83fb2d350"
+        }
+      ],
+      "meta": {
+        "sampleRate": 44100,
+        "channels": 2,
+        "loopStart": {
+          "menu": 0,
+          "match": 0
+        },
+        "loopEnd": {
+          "menu": 64,
+          "match": 96
+        }
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "Original music by OpenAI Codex, commercial use without attribution. NumPy + FFmpeg. Match: Morning Orchard, 90 BPM farm theme with plucked strings, bamboo flute and wood percussion. No external samples. Menu and victory unchanged. See assets/source/A24/SOURCES.md."
+    },
+    {
+      "id": "ui.item_icon_atlas_d",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/item_icon_atlas_d/v1/item_icon_atlas_d.png",
+          "bytes": 138030,
+          "sha256": "751594cca4d3df5076500582b7b643918ccb51ddfd27179772587b5e44c55a56"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/item_icon_atlas_d/v1/item_icon_atlas_d.json",
+          "bytes": 1811,
+          "sha256": "00fbd423231671c6d4551d26892d97cc71113dfb1060ff149a105c27c675ec3b"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1280,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "A25. Source assets/source/A25/. Original hand-authored Canvas paths, white alpha masks."
+    },
+    {
+      "id": "ui.item_art_v3",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/128/firecracker_rat.webp",
+          "bytes": 3932,
+          "sha256": "a77ce8f440d696cefbecade2db0a02c645e4106bd075a45a58da57b0dfc2efa5"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/128/wind_sandal.webp",
+          "bytes": 4406,
+          "sha256": "a7bb7418ed51e1ad32d96d68ab0bc4f78570a2c9414affc71e309033abe31aa3"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/128/thorn_clamp.webp",
+          "bytes": 3704,
+          "sha256": "822626a6b88aaf28f425f7fae301aa6cd2d6db3e3e5a5cce8e160b63d61bfdcb"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/128/cool_water.webp",
+          "bytes": 3214,
+          "sha256": "457f9669092b93d17c90040b9ac43a3a1c36106fc7643483fef2088fee35764d"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/128/fishing_net.webp",
+          "bytes": 4834,
+          "sha256": "fb91916079a9980e92f366caa5327b641d4b30825a8bec6f4b2a8ba3488ae017"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/128/straw_hat.webp",
+          "bytes": 3414,
+          "sha256": "824b705263f54ecadda101ea53ddb70b0b3513e19b24760133a7070f34787556"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/128/incense.webp",
+          "bytes": 3216,
+          "sha256": "f8b06bae2b7dc98d1e3c038d9d8aa863df9858593024e6006847cbc8c2d6b766"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/128/lucky_coin.webp",
+          "bytes": 4128,
+          "sha256": "2a9b1969abe0d0eb239853a8bfee262f5dbbbb6a6013d11d4e277c918f32f95f"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/128/hook_rope.webp",
+          "bytes": 3230,
+          "sha256": "9fe818c9577cd604aced935944e3290dcb13129a39a1b0ba5e3b3fbeae71d34f"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/128/mirror.webp",
+          "bytes": 3358,
+          "sha256": "60e5111043f0153f5893b9bb0b546beb2f21929baf79ab371258e37e128420ea"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/128/thunder_drum.webp",
+          "bytes": 4028,
+          "sha256": "63697a290c3ea3dda9f52a2cf4f5f2145bc909a1431e9747a787149a74e57a03"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/128/hourglass.webp",
+          "bytes": 4112,
+          "sha256": "1eebcab5c4f47b7f468aaa848f1a806864e2084e8fd67a2e2e5a0f3c859ba4e7"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/128/compass.webp",
+          "bytes": 4722,
+          "sha256": "3da4dccfe7ff4da37ecefdd8fdd8d8ced59c8e86f18ff8d96b943c5c9f377c51"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/128/smoke_bomb.webp",
+          "bytes": 4204,
+          "sha256": "e3be6470c5bd8c374477318c30017745aae3668f4d786fbc8556f149dfd84f14"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/128/dragon_scale.webp",
+          "bytes": 4248,
+          "sha256": "8d07fdcab23a419f4bb899683a28dd0938a5abd2ef4af0d1c873c8376292f11c"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/128/storm_flag.webp",
+          "bytes": 5286,
+          "sha256": "5384f7fced2740816302c6907ee5a727e3bf0c172c46234c66e9cad89db1b193"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/128/phoenix_feather.webp",
+          "bytes": 4014,
+          "sha256": "48d4a30f034dacdef0a0fce44acbc8663f9b269165b999b04f8aa183998c7a8a"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/128/time_lotus.webp",
+          "bytes": 4932,
+          "sha256": "9e32910e3a3598296c8050489e3ec91ea515a4a899b7ab66d38124670c6fe19e"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/128/swap_jade.webp",
+          "bytes": 4142,
+          "sha256": "072255c65686ae97a6a60e2d1ba37ab08010906961ca0a71b5d3de198f322d4e"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/128/heaven_seal.webp",
+          "bytes": 4524,
+          "sha256": "9f93bcbccfa0606a0353dd4327beb431ee612573fad65ac596d0ec3456b57c2c"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/256/firecracker_rat.webp",
+          "bytes": 9352,
+          "sha256": "b45102815c81287cb3623c75c027f6b913a651682cbb0b8d59c38370ed573c62"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/256/wind_sandal.webp",
+          "bytes": 11500,
+          "sha256": "4122fb1affc49d32c35379e813f493b1152025273468bfb368a8ed9e00f1e250"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/256/thorn_clamp.webp",
+          "bytes": 8858,
+          "sha256": "99fd9e00ae67f9de5b23ba95e247815d77782691af27d597ee96c4319bfae3ec"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/256/cool_water.webp",
+          "bytes": 7716,
+          "sha256": "7923f12d580d1a36a3ef347092794837f4614d90133625f6ab8f78b6d3e903bc"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/256/fishing_net.webp",
+          "bytes": 14034,
+          "sha256": "c77d1561929bdfa795beaa1392689427cb3f7ff4350d2a13241090b511504f7f"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/256/straw_hat.webp",
+          "bytes": 8584,
+          "sha256": "44c0b5387197b9e5d21c6a56b43e5f57db3cece11892c9665baede3ef176a706"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/256/incense.webp",
+          "bytes": 7454,
+          "sha256": "a070d85d4e5a4f2af51f07804a668beeef140c8ce16cd3e306e629b9407de305"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/256/lucky_coin.webp",
+          "bytes": 10834,
+          "sha256": "c3901fb32d5a14ccc64cb0074594534bdb609a9ec2546e045f8c6a2fa5f28105"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/256/hook_rope.webp",
+          "bytes": 7424,
+          "sha256": "33cb47acc5deba23eb088ff1d88ae29840620ccbeb31893b1291f490580215e5"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/256/mirror.webp",
+          "bytes": 8314,
+          "sha256": "37e6d85c2c0c58fb8dfb633a450e5a5820c0ac9feb83bee20cbe1e2e0dd39efb"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/256/thunder_drum.webp",
+          "bytes": 10042,
+          "sha256": "287e8a7921856b4def80166afa55a6523d9d2e20dfcc61360a8482688370b0b4"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/256/hourglass.webp",
+          "bytes": 10198,
+          "sha256": "167a9c4391ef4f808a757340f220a98274113a802cf5faafaec50868d02d9c7d"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/256/compass.webp",
+          "bytes": 12424,
+          "sha256": "e6b87a534e53f9c7d3f1736b17cbb13ab4440a58e5add1852184019681ffd138"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/256/smoke_bomb.webp",
+          "bytes": 9902,
+          "sha256": "f468c52574fdb7836b236bc03c63ded00cff25110b600ac4ab038a65fad99bc7"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/256/dragon_scale.webp",
+          "bytes": 11370,
+          "sha256": "4f88842ac7105bdba2a683aa845fef5186521aefc690cc00a648c609c944d94a"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/256/storm_flag.webp",
+          "bytes": 13510,
+          "sha256": "df776b15c0b4bbc2b55424358cc83a075cdaa467c6a06e3f5c8842a4bcad4313"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/256/phoenix_feather.webp",
+          "bytes": 10148,
+          "sha256": "af99e162d83826159d879fc9645b6d79a91a0ec8d6ac21794fd4363757a57802"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/256/time_lotus.webp",
+          "bytes": 12550,
+          "sha256": "eff5de45afea03cff31430551f7398ca7c1397f5875d588287fe84cbc6db8a25"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/256/swap_jade.webp",
+          "bytes": 10340,
+          "sha256": "0e64d8e14f66661a99588ccffeacbbfded9685727cef4548069570f3b20c9edc"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art_v3/v1/256/heaven_seal.webp",
+          "bytes": 12162,
+          "sha256": "1aa9e3977020ebfe22885a6421d12dda20837912b56ccb203f80e70d86f98c29"
+        }
+      ],
+      "meta": {
+        "width": 256,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "A25. Source assets/source/A25/. Original OpenAI ImageGen paintings, rarity borders by Canvas. Resolve item_art.<frame> as 128/<frame>.webp or 256/<frame>.webp. No tint."
+    },
+    {
+      "id": "ui.item_art_v4",
+      "version": 1,
+      "type": "image",
+      "status": "READY",
+      "files": [
+        {
+          "path": "ui/item_art_v4/v1/128/spirit_leech.webp",
+          "role": "main",
+          "bytes": 2972,
+          "sha256": "2c5f4b96b91829abfceb3eca564404f81d5970022a099bdf4e1e4ce91fc29207"
+        },
+        {
+          "path": "ui/item_art_v4/v1/128/soul_siphon.webp",
+          "role": "main",
+          "bytes": 3980,
+          "sha256": "956f0dd4c12f4f91a7a88111b2367c70fdedba0be0ff0b4430c3f0a53caf1db5"
+        },
+        {
+          "path": "ui/item_art_v4/v1/128/thief_hand.webp",
+          "role": "main",
+          "bytes": 3082,
+          "sha256": "7135b3032f77814388d8220af4165c5247f0f2ecddc00ea6ef3aea23c4da73a4"
+        },
+        {
+          "path": "ui/item_art_v4/v1/128/chain_seal.webp",
+          "role": "main",
+          "bytes": 3668,
+          "sha256": "040385ca3aa4380a50233758a76eef36eb2f8ebe3be032b09c86da7331b1c7c9"
+        },
+        {
+          "path": "ui/item_art_v4/v1/128/whetstone.webp",
+          "role": "main",
+          "bytes": 3026,
+          "sha256": "a69452a48a3df22c770aef43103309e5ab210bc4098d18601dffc07964a9972f"
+        },
+        {
+          "path": "ui/item_art_v4/v1/128/alchemy_furnace.webp",
+          "role": "main",
+          "bytes": 3422,
+          "sha256": "27a3fc6c3086aa963da4fbd924646c745f256a6dff88c9720f40345320b2bf3f"
+        },
+        {
+          "path": "ui/item_art_v4/v1/128/twin_mirror.webp",
+          "role": "main",
+          "bytes": 3300,
+          "sha256": "1b2fa5c383b63b5d83bb310ef9021922221e5bf93214da0e7cb3c7612fe2b4bd"
+        },
+        {
+          "path": "ui/item_art_v4/v1/128/twin_box.webp",
+          "role": "main",
+          "bytes": 3044,
+          "sha256": "0d9da4b87477473995795ad492af06fc0b9821455ca7ea2b0ba961cd726459e8"
+        },
+        {
+          "path": "ui/item_art_v4/v1/128/stone_wall.webp",
+          "role": "main",
+          "bytes": 3334,
+          "sha256": "a809a5cc6e8e97fff686cda4f9169987735bbb8d9813ae8a075b265b42d6b6c3"
+        },
+        {
+          "path": "ui/item_art_v4/v1/128/reverse_clock.webp",
+          "role": "main",
+          "bytes": 3076,
+          "sha256": "35b74a9813d60d265f5a0ae5f8e0ae2dd481b8d5f4ea63730be9a530f711dd09"
+        },
+        {
+          "path": "ui/item_art_v4/v1/128/time_thread.webp",
+          "role": "main",
+          "bytes": 3190,
+          "sha256": "1fb04a097b3b50766b41022dce4846cd6fb7137a41cda4f46f62574ee158f469"
+        },
+        {
+          "path": "ui/item_art_v4/v1/128/time_shackle.webp",
+          "role": "main",
+          "bytes": 3404,
+          "sha256": "9bff1d7fce825eba9ecd413fbb39feb0bf33e0714ea2219a6d05135b8b065a65"
+        },
+        {
+          "path": "ui/item_art_v4/v1/128/amber_crystal.webp",
+          "role": "main",
+          "bytes": 2704,
+          "sha256": "f56263f41fca1a81d88616b8be08e0fe7a570d52743c033fb8827b04d6de663f"
+        },
+        {
+          "path": "ui/item_art_v4/v1/128/eternal_amber.webp",
+          "role": "main",
+          "bytes": 3386,
+          "sha256": "14405ca8f28a9ad4314c72b8e65eb4da74d0520f36dba86bf9e66f41818c2dc4"
+        },
+        {
+          "path": "ui/item_art_v4/v1/128/hunt_mark.webp",
+          "role": "main",
+          "bytes": 3280,
+          "sha256": "3845b434bb01e9db3fcc4182faef10ba628d329da65ba949132b26ecd69b5dfb"
+        },
+        {
+          "path": "ui/item_art_v4/v1/128/war_spoils.webp",
+          "role": "main",
+          "bytes": 3774,
+          "sha256": "1bc6ac41d0debf95afddee5c6707a5c40003d4da58f4457e40b4a53c43313cfa"
+        },
+        {
+          "path": "ui/item_art_v4/v1/128/hunter_medal.webp",
+          "role": "main",
+          "bytes": 4026,
+          "sha256": "e0bb5f8b3417b18766b2e8d398d48dbb81af533f323ec721cd222f91bc39a94f"
+        },
+        {
+          "path": "ui/item_art_v4/v1/128/portal_gate.webp",
+          "role": "main",
+          "bytes": 4350,
+          "sha256": "cb1c11dcd16dafeb3dc28bdb9119b6e805043d38a567dc6b5ae0ff7de0be25d7"
+        },
+        {
+          "path": "ui/item_art_v4/v1/128/split_blade.webp",
+          "role": "main",
+          "bytes": 2428,
+          "sha256": "78e5b7c8614a591abd3bf41d9eb93cf1421e5b12aad695372d51f5a62f7ec052"
+        },
+        {
+          "path": "ui/item_art_v4/v1/128/twin_swords.webp",
+          "role": "main",
+          "bytes": 2872,
+          "sha256": "620dee8e8c532a7dbada9e3e163bda4e283b87e3f9dc2a93fb8e8e0fc653deb2"
+        },
+        {
+          "path": "ui/item_art_v4/v1/128/spy_glass.webp",
+          "role": "main",
+          "bytes": 2604,
+          "sha256": "58eafa9a4be28202387dbc57917424166d8a55e1bb55ade6c9a46823edcef199"
+        },
+        {
+          "path": "ui/item_art_v4/v1/128/oracle_eye.webp",
+          "role": "main",
+          "bytes": 3406,
+          "sha256": "81b03fd3026451adb3012b132d023d5af44bfc5c38da3b59ad4194ca5cf5f164"
+        },
+        {
+          "path": "ui/item_art_v4/v1/128/trap_detector.webp",
+          "role": "main",
+          "bytes": 3244,
+          "sha256": "8b2a1ae48896d96377cd543561573399cc16dd7b156c67d826eb348c62881119"
+        },
+        {
+          "path": "ui/item_art_v4/v1/128/dowsing_rod.webp",
+          "role": "main",
+          "bytes": 2152,
+          "sha256": "2dc59685dd23b350870b5286ccdc825ccdf67fee4f744ac20f4b002a58c71a3f"
+        },
+        {
+          "path": "ui/item_art_v4/v1/128/flying_carpet.webp",
+          "role": "main",
+          "bytes": 3446,
+          "sha256": "7cd96af4de96e48501dc786f9954d7f34d4953fe34c1d58a4724eb9c3a978a23"
+        },
+        {
+          "path": "ui/item_art_v4/v1/128/fate_dice.webp",
+          "role": "main",
+          "bytes": 2724,
+          "sha256": "bd65d2921efda911ca3448e4c3add462b8a3eb9068e8789791af271668412954"
+        },
+        {
+          "path": "ui/item_art_v4/v1/256/spirit_leech.webp",
+          "role": "main",
+          "bytes": 7558,
+          "sha256": "1d2b7982887271469d894a8049d56f1168568ae2ac2a102120fa5ccde98b4e64"
+        },
+        {
+          "path": "ui/item_art_v4/v1/256/soul_siphon.webp",
+          "role": "main",
+          "bytes": 10528,
+          "sha256": "ac062fa3cfd86e01c1d85f9bd99e0635e43cbbc44a4d346cf23bf37b7634324c"
+        },
+        {
+          "path": "ui/item_art_v4/v1/256/thief_hand.webp",
+          "role": "main",
+          "bytes": 8084,
+          "sha256": "1cd9d2112d685e64c942715dea008c1d09cfaf8e4a1b6f96e3ab2736ce143d6d"
+        },
+        {
+          "path": "ui/item_art_v4/v1/256/chain_seal.webp",
+          "role": "main",
+          "bytes": 9434,
+          "sha256": "7d7b1a219974634f44b3b0d6683b1142ca8b051554bd6435102e04a7e508db01"
+        },
+        {
+          "path": "ui/item_art_v4/v1/256/whetstone.webp",
+          "role": "main",
+          "bytes": 7872,
+          "sha256": "1f63b7ace33ab3f2a19e233f9c96025a39179c31637b3bf502d9ccf4c444ec20"
+        },
+        {
+          "path": "ui/item_art_v4/v1/256/alchemy_furnace.webp",
+          "role": "main",
+          "bytes": 9118,
+          "sha256": "e630b8dd3c6c17a3dd0d4b193c7e0e5a6c7e7da4003be6584c1a6af0f3a4383a"
+        },
+        {
+          "path": "ui/item_art_v4/v1/256/twin_mirror.webp",
+          "role": "main",
+          "bytes": 8604,
+          "sha256": "09542ddef3cb2b1bfde1ae85443de72f827225480fc5110eb614e9ee3d560363"
+        },
+        {
+          "path": "ui/item_art_v4/v1/256/twin_box.webp",
+          "role": "main",
+          "bytes": 8440,
+          "sha256": "6aaf1e2412679c8a4cbd7e5cf4c5c4d336fde1fec207040c096b3668ebbcd465"
+        },
+        {
+          "path": "ui/item_art_v4/v1/256/stone_wall.webp",
+          "role": "main",
+          "bytes": 9074,
+          "sha256": "3ad9b3e18e17fcf90444e4a7aefa22a3c06d3c07b08583acabd36c294f7dcac4"
+        },
+        {
+          "path": "ui/item_art_v4/v1/256/reverse_clock.webp",
+          "role": "main",
+          "bytes": 8026,
+          "sha256": "66b1e5551a408eba31802723655ebe5778d206aa9c957dd09b66556a51b11cb4"
+        },
+        {
+          "path": "ui/item_art_v4/v1/256/time_thread.webp",
+          "role": "main",
+          "bytes": 8552,
+          "sha256": "c4ce683594e28afd7a762bf7ec4753544105ae22971084666c6111913b677aa7"
+        },
+        {
+          "path": "ui/item_art_v4/v1/256/time_shackle.webp",
+          "role": "main",
+          "bytes": 8692,
+          "sha256": "2179b1dfc4fac72e769a27490d09f3170705638600497d984ffef34be8511341"
+        },
+        {
+          "path": "ui/item_art_v4/v1/256/amber_crystal.webp",
+          "role": "main",
+          "bytes": 6214,
+          "sha256": "6e6c74671018e6e7109a83eae3f71327d5bfe190f34a8f866f9141a51b8f44c7"
+        },
+        {
+          "path": "ui/item_art_v4/v1/256/eternal_amber.webp",
+          "role": "main",
+          "bytes": 8686,
+          "sha256": "76d6c5b7cb17a53fe927cab2ad24ec2f047f58fb5f36742d82051a7aa81807c7"
+        },
+        {
+          "path": "ui/item_art_v4/v1/256/hunt_mark.webp",
+          "role": "main",
+          "bytes": 8968,
+          "sha256": "ce6d8358e071db45e31222f8ba760288ba7294acabf703f175de814715ff2e33"
+        },
+        {
+          "path": "ui/item_art_v4/v1/256/war_spoils.webp",
+          "role": "main",
+          "bytes": 9426,
+          "sha256": "52c786a7953c474ec94ba25971e42963320f34f93f467bc57adc30a47c8ea85e"
+        },
+        {
+          "path": "ui/item_art_v4/v1/256/hunter_medal.webp",
+          "role": "main",
+          "bytes": 10804,
+          "sha256": "3d7677c127961316049f488e62ddb12784856db26dc217bae1a6ea31d277f7e7"
+        },
+        {
+          "path": "ui/item_art_v4/v1/256/portal_gate.webp",
+          "role": "main",
+          "bytes": 12052,
+          "sha256": "a1e2cd37e0302fdc0174e255e8772fbf6de87c523637bb7bb21f4c812f118b94"
+        },
+        {
+          "path": "ui/item_art_v4/v1/256/split_blade.webp",
+          "role": "main",
+          "bytes": 5704,
+          "sha256": "b51ae7c056a62f5812b1b0aa6bd0ec183bc79a04cfaa7ed5480678391e29e36c"
+        },
+        {
+          "path": "ui/item_art_v4/v1/256/twin_swords.webp",
+          "role": "main",
+          "bytes": 6700,
+          "sha256": "cd43357f3d5877132255cd862fe9f3e72dbb58b8efd58241be3d33627dc0637f"
+        },
+        {
+          "path": "ui/item_art_v4/v1/256/spy_glass.webp",
+          "role": "main",
+          "bytes": 6510,
+          "sha256": "402b79883cdb0adb12c04bfead9a833b7cf1a074bda6e36f074bf9d52e818bec"
+        },
+        {
+          "path": "ui/item_art_v4/v1/256/oracle_eye.webp",
+          "role": "main",
+          "bytes": 8504,
+          "sha256": "5f397d491c1fcb0bc1880a2f26dfffb661474466520e1cedaa93348ccfb96542"
+        },
+        {
+          "path": "ui/item_art_v4/v1/256/trap_detector.webp",
+          "role": "main",
+          "bytes": 8336,
+          "sha256": "0282f745640f0e0771b743a38591bf4388d1f7917e58d90732786ea5756bdd4c"
+        },
+        {
+          "path": "ui/item_art_v4/v1/256/dowsing_rod.webp",
+          "role": "main",
+          "bytes": 4890,
+          "sha256": "8f8fe2beeaaf10109b0197a48880ca3237c255524cbe681e6481be8a19c55f75"
+        },
+        {
+          "path": "ui/item_art_v4/v1/256/flying_carpet.webp",
+          "role": "main",
+          "bytes": 9212,
+          "sha256": "6f2b9232c0f1f84bc93cb01243a41f9abf99d87ae6bfb311730d09caa70edb54"
+        },
+        {
+          "path": "ui/item_art_v4/v1/256/fate_dice.webp",
+          "role": "main",
+          "bytes": 6020,
+          "sha256": "1822e7ce238e4b7e4006e80748a223bd6085d5fbe0db7827d42ee87b70f77251"
+        }
+      ],
+      "meta": {
+        "width": 256,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "A27 original OpenAI ImageGen paintings. Resolve item_art.<frame> as 128/<frame>.webp or 256/<frame>.webp, no tint. Rarity borders in assets/source/A27/pack.cjs."
+    },
+    {
+      "id": "vfx.level_up_burst",
+      "version": 1,
+      "type": "spritesheet",
+      "status": "READY",
+      "files": [
+        {
+          "path": "vfx/level_up_burst/v1/level_up_burst.webp",
+          "role": "main",
+          "bytes": 471598,
+          "sha256": "6c2c843772b1cd43438d5b3346f9fc43ca62996f8418702e17df46d8d720a745"
+        }
+      ],
+      "meta": {
+        "width": 2048,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 8,
+        "fps": 12,
+        "loop": false
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "Original layered Canvas artwork in assets/source/A26/pack.cjs. A26. Select level minus one as row and play 8 frames."
+    },
+    {
+      "id": "vfx.barrier_tile",
+      "version": 1,
+      "type": "spritesheet",
+      "status": "READY",
+      "files": [
+        {
+          "path": "vfx/barrier_tile/v1/barrier_tile.webp",
+          "role": "main",
+          "bytes": 126298,
+          "sha256": "b4a8d8a6b51328c40945eafc1c09f008c68b444d33533d04b707936e776fe148"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 8,
+        "fps": 8,
+        "loop": true
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "Original layered Canvas artwork in assets/source/A26/pack.cjs. A27 OpenAI ImageGen stonework in assets/source/A27/wall.png, periodic amber glow."
+    },
+    {
+      "id": "ui.level_badge_atlas",
+      "version": 1,
+      "type": "atlas",
+      "status": "READY",
+      "files": [
+        {
+          "path": "ui/level_badge_atlas/v1/level_badge_atlas.png",
+          "role": "main",
+          "bytes": 138189,
+          "sha256": "8a4dbe9881f994b8c3a167da14477fc9d3ad332faafc3df52019d44cf9331388"
+        },
+        {
+          "path": "ui/level_badge_atlas/v1/level_badge_atlas.json",
+          "role": "atlas_data",
+          "bytes": 387,
+          "sha256": "eab19a076129c611651149634220bf8c9f3efa6fe8b6280410467381d7e6fa1f"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "Original A26 Canvas metallic medallions. Center reserved for runtime text."
+    },
+    {
+      "id": "audio.sfx_ui_levelup",
+      "version": 1,
+      "type": "audio",
+      "status": "READY",
+      "files": [
+        {
+          "path": "audio/sfx_ui/v3/level_up.ogg",
+          "role": "main",
+          "bytes": 13731,
+          "sha256": "0dd4960ba80605d8011a2fee749ae4fc06574b4d3b9399165482f27c12b16218"
+        },
+        {
+          "path": "audio/sfx_ui/v3/level_up.mp3",
+          "role": "fallback",
+          "bytes": 16030,
+          "sha256": "2dd2609a48cc3a6f1de64c5244d802d5c5d68e8ac14003880aa8604684f3538b"
+        }
+      ],
+      "meta": {
+        "sampleRate": 44100,
+        "channels": 1
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "Original by OpenAI Codex. A26 rising 16-bit brass bell, bamboo flute and drum fanfare. assets/source/A26/chime.py, NumPy and FFmpeg. No samples. Commercial use allowed without attribution."
     }
   ]
 }

@@ -351,6 +351,7 @@ async function handle(ev: StampedEvent, speed: number) {
       setTimeout(() => { if (useGame.getState().levelUp?.id === id) useGame.setState({ levelUp: null }); }, 2200);
       const mine = [0, 1, 2, 3].map((k) => ev.seat * 4 + k);
       board?.highlight(mine, 1600 / speed);
+      void board?.playLevelBurst(mine, ev.level, speed);
       await sleep(900 / speed);
       break;
     }
