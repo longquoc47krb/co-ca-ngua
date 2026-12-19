@@ -1,6 +1,6 @@
 {
   "contractVersion": "1.2",
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-19",
   "requests": [
     {
       "id": "ui.app_icon",
@@ -3025,6 +3025,117 @@
         "Giữa ô còn đủ trống để thấy quân",
         "Đọc được trên ô màu kem và ô màu đậm"
       ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "vfx.combo_burst",
+      "category": "vfx",
+      "description": "Vụ nổ vàng tại ô quân bị đá khi đá liên tiếp từ lần thứ hai: lõi sáng, vòng xung kích, tia và tàn lửa vàng. Ba mức tăng dần (hàng 1: Song Cước, hàng 2: Tam Cước, hàng 3: Liên Hoàn Cước) cùng bố cục để code chọn hàng theo số lần đá.",
+      "visualReference": "Chất lượng hiệu ứng kiểu MOBA theo docs/assets/CODEX_PROMPT_VFX_V2.md và mô tả trong docs/assets/CODEX_PROMPT_COMBO_FX.md (A23); vẽ raster nhiều lớp, nguyên bản.",
+      "format": "webp spritesheet",
+      "resolution": "2048x768 (lưới 8x3, ô 256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard hướng camera, bàn nhìn chếch từ trên",
+      "anchor": "[0.5, 0.5]",
+      "animation": "8 khung mỗi hàng, 18 fps, không lặp",
+      "colorCustomization": "vàng–cam (code có thể nhuộm nhẹ)",
+      "budget": {
+        "maxBytes": 460800
+      },
+      "priority": "P2",
+      "acceptanceCriteria": [
+        "Khung cuối gần trong suốt",
+        "Mỗi hàng lớn hơn và rực hơn hàng trước nhưng cùng tâm",
+        "Hình chiếm tối đa 80% ô, không che mặt ngựa",
+        "Không chữ, số, watermark",
+        "Đọc rõ trên ô màu kem và ô màu đậm; không trắng thuần",
+        "Không nhấp nháy sáng mạnh",
+        "Kèm nguồn trong assets/source/A23/ và preview.png"
+      ],
+      "milestone": "M5",
+      "status": "REQUESTED"
+    },
+    {
+      "id": "vfx.combo_trail",
+      "category": "vfx",
+      "description": "Vệt vàng nối từ ô quân vừa đá tới ô quân bị đá kế tiếp (chuỗi đá liên tiếp): dải năng lượng có đầu nhọn, ghép nối được theo chiều ngang.",
+      "visualReference": "Chất lượng hiệu ứng kiểu MOBA theo docs/assets/CODEX_PROMPT_VFX_V2.md và mô tả trong docs/assets/CODEX_PROMPT_COMBO_FX.md (A23); vẽ raster nhiều lớp, nguyên bản.",
+      "format": "webp spritesheet",
+      "resolution": "1024x512 (4 hàng 1024x128)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard hướng camera, bàn nhìn chếch từ trên",
+      "anchor": "[0.5, 0.5]",
+      "animation": "4 hàng (mỗi hàng một biến thể), 8 khung, 24 fps, lặp",
+      "colorCustomization": "vàng",
+      "budget": {
+        "maxBytes": 204800
+      },
+      "priority": "P2",
+      "acceptanceCriteria": [
+        "Ghép nối liền mạch hai đầu",
+        "Chiều cao nét chính tối đa 60% hàng",
+        "Nền trong suốt",
+        "Không chữ, số, watermark",
+        "Đọc rõ trên ô màu kem và ô màu đậm; không trắng thuần",
+        "Không nhấp nháy sáng mạnh",
+        "Kèm nguồn trong assets/source/A23/ và preview.png"
+      ],
+      "milestone": "M5",
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.combo_banner",
+      "category": "ui",
+      "description": "Dải băng huy hiệu cho biểu ngữ combo, 3 mức: Song Cước (đồng–vàng), Tam Cước (vàng–cam), Liên Hoàn Cước (đỏ–vàng, có hào quang). KHÔNG có chữ: game vẽ chữ lên trên.",
+      "visualReference": "Chất lượng hiệu ứng kiểu MOBA theo docs/assets/CODEX_PROMPT_VFX_V2.md và mô tả trong docs/assets/CODEX_PROMPT_COMBO_FX.md (A23); vẽ raster nhiều lớp, nguyên bản.",
+      "format": "webp atlas (3 khung)",
+      "resolution": "1536x384 (3 ô 512x384, từ trái sang phải theo mức)",
+      "aspectRatio": "4:1",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 153600
+      },
+      "priority": "P2",
+      "acceptanceCriteria": [
+        "Vùng chữ ở giữa trống, tương phản đủ để đặt chữ trắng viền tối",
+        "Nền trong suốt",
+        "Cùng ngôn ngữ với khung cut-in và khung vật phẩm",
+        "Không chữ, số, watermark",
+        "Đọc rõ trên ô màu kem và ô màu đậm; không trắng thuần",
+        "Không nhấp nháy sáng mạnh",
+        "Kèm nguồn trong assets/source/A23/ và preview.png"
+      ],
+      "milestone": "M5",
+      "status": "REQUESTED"
+    },
+    {
+      "id": "vfx.combo_confetti",
+      "category": "vfx",
+      "description": "Hạt giấy kim tuyến và ngọn lửa mừng rơi khi đá liên tiếp từ lần thứ ba: 8 mẫu hạt tách rời để code rải ngẫu nhiên.",
+      "visualReference": "Chất lượng hiệu ứng kiểu MOBA theo docs/assets/CODEX_PROMPT_VFX_V2.md và mô tả trong docs/assets/CODEX_PROMPT_COMBO_FX.md (A23); vẽ raster nhiều lớp, nguyên bản.",
+      "format": "webp atlas (8 ô)",
+      "resolution": "1024x256 (8 ô 128)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard hướng camera, bàn nhìn chếch từ trên",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không (code tự xoay, rơi)",
+      "colorCustomization": "vàng, đỏ, xanh ngọc, tím",
+      "budget": {
+        "maxBytes": 102400
+      },
+      "priority": "P2",
+      "acceptanceCriteria": [
+        "Mỗi ô một mẫu hạt riêng, nền trong suốt",
+        "Đọc được ở cỡ 24–48 px",
+        "Không chữ, số, watermark",
+        "Đọc rõ trên ô màu kem và ô màu đậm; không trắng thuần",
+        "Không nhấp nháy sáng mạnh",
+        "Kèm nguồn trong assets/source/A23/ và preview.png"
+      ],
+      "milestone": "M5",
       "status": "REQUESTED"
     }
   ]
