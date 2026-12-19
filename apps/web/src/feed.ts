@@ -20,12 +20,16 @@ export function applySnapshot(view: any, meta?: MatchMeta, conn?: { seat: number
 export function onMatchStarted(m: MatchMeta & { view: any }) {
   const { view, ...meta } = m;
   set({ result: null, log: [], turn: null, banner: null });
+  sfx.matchFound();
   applySnapshot(view, meta as MatchMeta, meta.seats.map((x) => ({ seat: x.seat, status: x.status })));
 }
 
+let skillWasReady = false;
 export function onTurn(t: TurnInfo) {
   set({ turn: t, targeting: null });
   if (t.phase === 'ROLL' && canAct(get(), t.seat)) sfx.turn();
+  // kỹ năng vừa sẵn sàng ở lượt của mình (trước đó chưa dùng được)
+  if (canAct(get(), t.seat)) { if (t.skill && !skillWasReady) sfx.skillReady(); skillWasReady = !!t.skill; }
 }
 
 /** `onGap` được gọi khi mất sự kiện ở giữa (chỉ xảy ra khi online). */

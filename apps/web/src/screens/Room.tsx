@@ -6,6 +6,7 @@ import { HorseArt } from '../HorseArt';
 import { Looks } from '../looks';
 import { emit } from '../net';
 import { setMyOutfit } from '../outfit';
+import { sfx } from '../sound';
 import { useGame } from '../store';
 import { THEME } from '../theme';
 import { Glyph, Modal, Portrait, PRESET_HELP, RuleSettings, Screen, SeatBadge, Setting, SoundButton, Toggle, useCopy, useNow } from '../ui';
@@ -104,7 +105,7 @@ export function Room() {
           {mine && !checking && settings.characters && <button className="btn" onClick={() => setSheet('character')}><Glyph name="profile" /> Nhân vật</button>}
           <button className="btn" onClick={() => setSheet('chat')}><Glyph name="chat" /> Trò chuyện{unread > 0 && <span className="count">{unread}</span>}</button>
           {checking || !isHost ? (
-            <button className={`btn huge ${myReady ? '' : 'primary'}`} onClick={() => call('room:ready', { ready: !myReady })}>{myReady ? 'Hủy sẵn sàng' : 'Sẵn sàng'}</button>
+            <button className={`btn huge ${myReady ? '' : 'primary'}`} data-sfx="none" onClick={() => { if (myReady) sfx.click(); else sfx.ready(); call('room:ready', { ready: !myReady }); }}>{myReady ? 'Hủy sẵn sàng' : 'Sẵn sàng'}</button>
           ) : (
             <button className="btn primary huge" disabled={filled < 2} onClick={() => call('room:start')}>{filled < 2 ? 'Cần ít nhất 2 người chơi' : humans > 1 ? 'Bắt đầu (kiểm tra sẵn sàng)' : 'Bắt đầu trận'}</button>
           )}

@@ -1,3 +1,4 @@
+import { startLow } from '../quality';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { getMap, progPosition, tileIndex, type FaceFit, type MapDef, type Seat, type SeatLook } from '@ccn/engine';
@@ -79,6 +80,11 @@ export interface BoardOptions {
   /** trận có vật phẩm: nạp model hộp và bẫy */
   items?: boolean;
   onPick: (pieceId: number) => void;
+  /** chọn một phương án đặt bằng cách chạm ô trên bàn (vùng cấm của Mộc) */
+  onTileChoice?: (value: number) => void;
+  /** chạm vào một quân không phải mục tiêu hợp lệ: xem hiệu ứng đang dính */
+  /** rê chuột vào / nhấn giữ một quân (null = rời đi): xem hiệu ứng đang dính; (x, y) là tọa độ màn hình */
+  onInspect?: (pieceId: number | null, x: number, y: number) => void;
   onQuality?: (low: boolean) => void;
 }
 
@@ -213,6 +219,9 @@ export class Board3D {
   private last = performance.now();
   private resizeObs: ResizeObserver;
   private legal = new Set<number>();
+  private tileChoices: { value: number; tiles: number[]; center: number }[] | null = null;
+  private choicePreview: number | null = null;
+  private choiceMarks = new THREE.Group();
   private ghost = new THREE.Group();
   private ghostRing: THREE.Mesh;
   private selected: number | null = null;
@@ -268,9 +277,11 @@ export class Board3D {
     opts.looks.forEach((l, seat) => { SEAT_HEX[seat] = new THREE.Color(l.color).getHex(); });
     this.map = getMap(opts.mapId);
     this.grow = this.map.size / BASE_SIZE;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    this.renderer.shadowMap.enabled = true;
+    const low = startLow();
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !low, alpha: false, powerPreference: low ? 'default' : 'high-performance' });
+    this.renderer.setPixelRatio(low ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.shadowMap.enabled = !low;
+    if (low) { this.lowQ = true; this.opts.onQuality?.(true); }
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.scene.background = new THREE.Color(0x15202b);
@@ -317,6 +328,8 @@ export class Board3D {
     canvas.addEventListener('pointerdown', this.onDown);
     canvas.addEventListener('pointerup', this.onUp);
     canvas.addEventListener('pointermove', this.onMove);
+    canvas.addEventListener('pointerleave', this.onLeave);
+    canvas.addEventListener('contextmenu', this.noMenu);
     this.resize();
     this.raf = requestAnimationFrame(this.loop);
     void this.loadAssets();
@@ -439,7 +452,7 @@ export class Board3D {
     const sun = new THREE.DirectionalLight(0xfff0d8, 1.7);
     sun.position.set(7, 15, 6);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(1536, 1536);
+    sun.shadow.mapSize.set(this.lowQ ? 512 : 1536, this.lowQ ? 512 : 1536);
     const reach = 11 * this.grow;
     sun.shadow.camera.left = -reach; sun.shadow.camera.right = reach; sun.shadow.camera.top = reach; sun.shadow.camera.bottom = -reach;
     sun.shadow.camera.near = 1; sun.shadow.camera.far = 40;
@@ -1220,6 +1233,8 @@ export class Board3D {
   // ---------- vòng lặp ----------
   private loop = (now: number) => {
     this.raf = requestAnimationFrame(this.loop);
+    // chế độ nhẹ: tối đa ~30 khung/giây, nửa tải GPU mà hoạt ảnh vẫn theo thời gian thực
+    if (this.lowQ && now - this.last < 30) return;
     const dt = Math.min(0.05, (now - this.last) / 1000);
     this.last = now;
     this.time += dt;
@@ -1307,6 +1322,57 @@ export class Board3D {
     }
   };
 
+  // ---------- chọn vị trí trên bàn ----------
+  /** Các phương án đặt vùng (mỗi phương án là một dải ô). Chạm ô để xem trước, chạm lại để xác nhận. null = tắt. */
+  setTileChoices(list: { value: number; tiles: number[]; center: number }[] | null) {
+    this.tileChoices = list && list.length ? list : null;
+    this.choicePreview = null;
+    this.drawChoices();
+  }
+  private drawChoices() {
+    for (const m of this.choiceMarks.children) (m as THREE.Mesh).geometry.dispose();
+    this.choiceMarks.clear();
+    if (!this.choiceMarks.parent) this.world.add(this.choiceMarks);
+    if (!this.tileChoices) return;
+    const preview = this.tileChoices.find((c) => c.value === this.choicePreview);
+    const all = new Set(this.tileChoices.flatMap((c) => c.tiles));
+    const geo = new THREE.PlaneGeometry(K * 0.9, K * 0.9);
+    for (const t of all) {
+      const on = !!preview?.tiles.includes(t);
+      const mat = new THREE.MeshBasicMaterial({ color: on ? 0x6bdc5a : 0xffd45a, transparent: true, opacity: on ? 0.85 : 0.4, depthWrite: false });
+      const m = new THREE.Mesh(geo.clone(), mat);
+      m.rotation.x = -Math.PI / 2; m.renderOrder = 2;
+      m.position.copy(this.worldOf(this.map.tiles[t].pos, TILE_Y + 0.1));
+      this.choiceMarks.add(m);
+    }
+    geo.dispose();
+  }
+  private tileUnder(ev: PointerEvent): number | null {
+    const r = this.canvas.getBoundingClientRect();
+    this.ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+    this.ray.setFromCamera(this.ptr, this.camera);
+    const hit = this.ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -(TILE_Y + 0.1)), new THREE.Vector3());
+    if (!hit || !this.tileChoices) return null;
+    let best: number | null = null, bestD = (K * 0.75) ** 2;
+    for (const t of new Set(this.tileChoices.flatMap((c) => c.tiles))) {
+      const p = this.worldOf(this.map.tiles[t].pos);
+      const d = (p.x - hit.x) ** 2 + (p.z - hit.z) ** 2;
+      if (d < bestD) { bestD = d; best = t; }
+    }
+    return best;
+  }
+  private chooseOnTile(tile: number) {
+    if (!this.tileChoices) return;
+    // trong các phương án chứa ô vừa chạm, lấy phương án có tâm gần ô nhất (ô nằm giữa vùng)
+    const idx = (c: { tiles: number[] }) => c.tiles.indexOf(tile);
+    const mine = this.tileChoices.filter((c) => idx(c) >= 0);
+    if (!mine.length) return;
+    const pick = mine.reduce((a, b) => Math.abs(idx(a) - (a.tiles.length - 1) / 2) <= Math.abs(idx(b) - (b.tiles.length - 1) / 2) ? a : b);
+    if (this.choicePreview === pick.value) { this.opts.onTileChoice?.(pick.value); return; }
+    this.choicePreview = pick.value;
+    this.drawChoices();
+  }
+
   // ---------- chọn quân ----------
   private pick(ev: PointerEvent): number | null {
     const r = this.canvas.getBoundingClientRect();
@@ -1331,19 +1397,64 @@ export class Board3D {
     }
     return best;
   }
-  private onDown = (e: PointerEvent) => { this.downAt = [e.clientX, e.clientY]; };
+  /** Quân bất kỳ dưới điểm chạm (để xem hiệu ứng), không cần là nước đi hợp lệ. */
+  private pickAny(ev: PointerEvent): number | null {
+    const r = this.canvas.getBoundingClientRect();
+    this.ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+    this.ray.setFromCamera(this.ptr, this.camera);
+    const hits = this.ray.intersectObjects([...this.pieces.values()].map((pv) => pv.group), true);
+    for (const h of hits) { const id = h.object.userData.pieceId; if (typeof id === 'number') return id; }
+    let best: number | null = null, bestD = 0.05;
+    for (const [id, pv] of this.pieces) {
+      const p = pv.group.position.clone().setY(0.4).project(this.camera);
+      const d = Math.hypot(p.x - this.ptr.x, p.y - this.ptr.y);
+      if (d < bestD) { bestD = d; best = id; }
+    }
+    return best;
+  }
+  private holdTimer: ReturnType<typeof setTimeout> | undefined;
+  private held = false;
+  private hoverId: number | null = null;
+  private onDown = (e: PointerEvent) => {
+    this.downAt = [e.clientX, e.clientY];
+    this.held = false;
+    this.opts.onInspect?.(null, 0, 0);
+    // cảm ứng: nhấn giữ ~0,45 giây trên một quân để xem hiệu ứng (nhấn nhanh vẫn là chọn quân)
+    if (e.pointerType !== 'mouse') {
+      clearTimeout(this.holdTimer);
+      const x = e.clientX, y = e.clientY;
+      this.holdTimer = setTimeout(() => {
+        if (!this.downAt) return;
+        const id = this.pickAny(e);
+        if (id !== null) { this.held = true; this.opts.onInspect?.(id, x, y); }
+      }, 450);
+    }
+  };
   private onUp = (e: PointerEvent) => {
     if (!this.downAt) return;
     const moved = Math.hypot(e.clientX - this.downAt[0], e.clientY - this.downAt[1]);
     this.downAt = null;
-    if (moved > 6 || this.legal.size === 0) return; // kéo xoay camera, không phải chạm
-    const id = this.pick(e);
+    clearTimeout(this.holdTimer);
+    if (this.held) { this.held = false; return; } // nhấn giữ để xem hiệu ứng, không phải chọn quân
+    if (moved > 6) return; // kéo xoay camera, không phải chạm
+    if (this.tileChoices) { const t = this.tileUnder(e); if (t !== null) this.chooseOnTile(t); return; }
+    const id = this.legal.size ? this.pick(e) : null;
     if (id !== null) this.opts.onPick(id);
   };
   private onMove = (e: PointerEvent) => {
-    if (this.legal.size === 0 || e.buttons) return;
+    if (this.downAt && Math.hypot(e.clientX - this.downAt[0], e.clientY - this.downAt[1]) > 6) clearTimeout(this.holdTimer);
+    if (e.buttons) return;
+    if (e.pointerType === 'mouse') {
+      // rê chuột: tooltip hiệu ứng theo quân dưới con trỏ
+      const hover = this.pickAny(e);
+      if (hover !== this.hoverId) { this.hoverId = hover; this.opts.onInspect?.(hover, e.clientX, e.clientY); }
+      else if (hover !== null) this.opts.onInspect?.(hover, e.clientX, e.clientY);
+    }
+    if (this.legal.size === 0) return;
     this.canvas.style.cursor = this.pick(e) !== null ? 'pointer' : 'grab';
   };
+  private noMenu = (e: Event) => e.preventDefault(); // nhấn giữ trên điện thoại không hiện menu của trình duyệt
+  private onLeave = () => { this.hoverId = null; this.opts.onInspect?.(null, 0, 0); };
 
   dispose() {
     this.disposed = true;
@@ -1353,6 +1464,9 @@ export class Board3D {
     this.canvas.removeEventListener('pointerdown', this.onDown);
     this.canvas.removeEventListener('pointerup', this.onUp);
     this.canvas.removeEventListener('pointermove', this.onMove);
+    this.canvas.removeEventListener('pointerleave', this.onLeave);
+    this.canvas.removeEventListener('contextmenu', this.noMenu);
+    clearTimeout(this.holdTimer);
     this.controls.dispose();
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh;

@@ -62,7 +62,7 @@ function Scene({ skip }: { skip: () => void }) {
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       if (dt > 0.026) { if (++slow > 12 && m.quality > 0.3) { m.quality = Math.max(0.3, m.quality * 0.7); slow = 0; } } else slow = Math.max(0, slow - 1);
       const cur = useCinematic.getState().run;
-      if (cur?.phase === 2) m.stream(m.w * 0.5, m.h * 0.5, 3);
+      if (cur && cur.phase >= 1 && cur.phase <= 3) m.stream(m.w < 600 ? m.w * 0.26 : Math.min(m.w * 0.24, 300), m.h * 0.52, cur.phase === 2 ? 4 : 2); // hạt nguyên tố quanh dáng nhân vật
       m.update(dt); m.draw();
       raf = requestAnimationFrame(frame);
     };
@@ -88,15 +88,14 @@ function Scene({ skip }: { skip: () => void }) {
           {bg && <i className="cin-art" style={{ backgroundImage: bg.image, backgroundSize: bg.size, backgroundPosition: bg.position }} />}
         </div>
         <div className="cin-type">
-          <span className="cin-who">{CHARACTERS[run.characterId].name} · {run.ownerName}</span>
           <b className="cin-title">{def.title}</b>
           {ribbon && <i className="cin-ribbon" aria-hidden style={maskStyle(ribbon)} />}
           <span className="cin-skill">{run.skillName}</span>
-          {run.text && <span className="cin-text">{run.text}</span>}
         </div>
       </div>
       <div className={`cin-lines lines-${def.speedLines}`} />
       <div className="cin-stage">
+        <div className="cin-aura" aria-hidden><i /><i /><i /></div>
         <div className="cin-portrait">
           {art ? <img src={art} alt="" draggable={false} /> : <Portrait id={run.characterId} size={220} />}
         </div>

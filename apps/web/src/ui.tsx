@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { getGfx, setGfx, type Gfx } from './quality';
 import { atlasCss } from '@ccn/assets';
 import { CHARACTERS } from '@ccn/engine';
 import { useAtlas, useImage, useItemArt, useSkillArt, type Atlas } from './assets';
+import { useAudioSettings } from './audioSettings';
+import { useCinematicSettings, type Motion } from './cinematic/settings';
 import { useLooks } from './looks';
 import { useGame } from './store';
 import { SEAT_PATTERN, THEME } from './theme';
@@ -80,11 +83,64 @@ export function Screen({ title, onBack, backLabel = 'Quay lại', action, footer
 
 export function SoundButton() {
   const on = useGame((s) => s.ui.sound);
+  const [open, setOpen] = useState(false);
   const label = on ? 'Tắt âm thanh' : 'Bật âm thanh';
   return (
-    <button className="icon-btn" aria-label={label} title={label} onClick={() => useGame.getState().setUi({ sound: !on })}>
-      <Icon key={String(on)} name={on ? 'sound_on' : 'sound_off'} fallback={on ? 'Âm' : 'Tắt'} />
-    </button>
+    <>
+      <button className="icon-btn" aria-label={label} title={label} onClick={() => useGame.getState().setUi({ sound: !on })} onContextMenu={(e) => { e.preventDefault(); setOpen(true); }} onDoubleClick={() => setOpen(true)}>
+        <Icon key={String(on)} name={on ? 'sound_on' : 'sound_off'} fallback={on ? 'Âm' : 'Tắt'} />
+      </button>
+      <button className="icon-btn" aria-label="Chỉnh âm lượng" title="Chỉnh âm lượng" onClick={() => setOpen(true)}>⚙</button>
+      {open && <Modal title="Âm thanh & chuyển động" onClose={() => setOpen(false)}><AudioPanel /><MotionPanel /><GfxPanel /></Modal>}
+    </>
+  );
+}
+
+/** Giảm chuyển động: theo hệ điều hành, luôn giảm, hoặc luôn đầy đủ. Cut-in và băng rôn vẫn hiện, chỉ bớt hoạt ảnh. */
+export function MotionPanel() {
+  const { motion, set } = useCinematicSettings();
+  const opts: [Motion, string][] = [['auto', 'Theo thiết bị'], ['reduce', 'Giảm chuyển động'], ['full', 'Đầy đủ']];
+  return (
+    <fieldset className="cin-settings">
+      <legend>Chuyển động</legend>
+      <div className="row wrap" role="radiogroup" aria-label="Chế độ chuyển động">
+        {opts.map(([id, name]) => <button key={id} type="button" role="radio" aria-checked={motion === id} className={`btn ${motion === id ? 'primary' : 'ghost'}`} onClick={() => set({ motion: id })}>{name}</button>)}
+      </div>
+    </fieldset>
+  );
+}
+
+/** Đồ họa: máy yếu chọn Thấp (tắt bóng đổ và khử răng cưa, 30 khung/giây, ít hạt). Áp dụng từ trận sau. */
+export function GfxPanel() {
+  const [g, setG] = useState(getGfx());
+  const opts: [Gfx, string][] = [['auto', 'Tự động'], ['low', 'Thấp (máy yếu)'], ['high', 'Cao']];
+  return (
+    <fieldset className="cin-settings">
+      <legend>Đồ họa</legend>
+      <div className="row wrap" role="radiogroup" aria-label="Chất lượng đồ họa">
+        {opts.map(([id, name]) => <button key={id} type="button" role="radio" aria-checked={g === id} className={`btn ${g === id ? 'primary' : 'ghost'}`} onClick={() => { setGfx(id); setG(id); }}>{name}</button>)}
+      </div>
+      <small>Có hiệu lực từ trận sau. Tự động sẽ hạ chất lượng khi máy giật.</small>
+    </fieldset>
+  );
+}
+
+/** Âm lượng tổng, nhạc nền, hiệu ứng: lưu trên máy này. */
+export function AudioPanel() {
+  const a = useAudioSettings();
+  const rows: [string, 'master' | 'music' | 'sfx', 'musicOn' | 'sfxOn' | null][] = [['Âm lượng chung', 'master', null], ['Nhạc nền', 'music', 'musicOn'], ['Hiệu ứng', 'sfx', 'sfxOn']];
+  return (
+    <fieldset className="cin-settings">
+      <legend>Âm thanh</legend>
+      {rows.map(([name, k, on]) => (
+        <label className="row" key={k}>
+          {on && <input type="checkbox" checked={a[on]} onChange={(e) => a.set({ [on]: e.target.checked })} aria-label={`Bật ${name.toLowerCase()}`} />}
+          {name}
+          <input type="range" min={0} max={1} step={0.05} value={a[k]} disabled={on ? !a[on] : false} onChange={(e) => a.set({ [k]: Number(e.target.value) })} aria-label={name} />
+          <span>{Math.round(a[k] * 100)}%</span>
+        </label>
+      ))}
+    </fieldset>
   );
 }
 

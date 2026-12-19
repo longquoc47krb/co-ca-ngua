@@ -2,8 +2,9 @@ import { create } from 'zustand';
 import type { Seat, StampedEvent } from '@ccn/engine';
 import type { MatchEnded, MatchMeta, RoomView, TurnInfo } from '@ccn/protocol';
 import type { Profile } from './net';
+import { sfx } from './sound';
 
-export interface LogLine { text: string; kind: 'normal' | 'skill' | 'item'; seat?: number }
+export interface LogLine { text: string; kind: 'normal' | 'skill' | 'item'; seat?: number; at?: number }
 
 export type { MatchEnded, MatchMeta, RoomView, TurnInfo };
 
@@ -49,6 +50,9 @@ interface GameStore {
   targeting: 'skill' | number | null;
   /** lựa chọn thứ nhất, khi vật phẩm cần hai lựa chọn */
   firstTarget: number | null;
+  /** quân đang được xem hiệu ứng (chạm vào quân trên bàn) */
+  inspect: number | null;
+  inspectAt: { x: number; y: number } | null;
   version: number;
   eventSeq: number;
   snap: number;
@@ -65,12 +69,13 @@ interface GameStore {
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 export const useGame = create<GameStore>((set) => ({
   booted: false, profile: null, pendingRecovery: null, connected: false, room: null, match: null, pieces: [], turn: null, busy: false,
-  diceValue: null, dieChoice: null, banner: null, log: [], chat: [], emotes: [], conn: {}, result: null, localSeats: null, localSetup: false, targeting: null, firstTarget: null, cutin: null, version: 0, eventSeq: 0, snap: 0, toast: null, lowQuality: false,
+  diceValue: null, dieChoice: null, banner: null, log: [], chat: [], emotes: [], conn: {}, result: null, localSeats: null, localSetup: false, targeting: null, firstTarget: null, inspect: null, inspectAt: null, cutin: null, version: 0, eventSeq: 0, snap: 0, toast: null, lowQuality: false,
   ui: { profileOpen: false, sound: true, fast: false, chatOpen: false, menuOpen: false },
   set: (p) => set(p),
   setUi: (p) => set((s) => ({ ui: { ...s.ui, ...p } })),
   say: (text) => {
     set({ toast: text });
+    sfx.toast();
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => set({ toast: null }), 3200);
   },

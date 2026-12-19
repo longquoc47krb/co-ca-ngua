@@ -24,7 +24,7 @@ describe('content pack', () => {
       const c = cinematicSchema.parse(CINEMATICS[id]);
       elements.add(c.element);
       expect(c.timeline.reduce((a, b) => a + b, 0)).toBeGreaterThanOrEqual(1500);
-      expect(c.timeline.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(1800);
+      expect(c.timeline.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(2200);
     }
     expect(elements.size).toBe(Object.keys(CHARACTERS).length);
   });

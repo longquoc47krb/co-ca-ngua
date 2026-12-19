@@ -1,7 +1,7 @@
 // Khớp docs/assets/schema/asset-manifest.schema.json
 export type AssetStatus = 'WIP' | 'READY' | 'APPROVED' | 'DEPRECATED';
 export type AssetType = 'image' | 'atlas' | 'spritesheet' | 'model' | 'audio';
-export type FileRole = 'main' | 'atlas_data' | 'tint_mask' | 'source_preview';
+export type FileRole = 'main' | 'atlas_data' | 'tint_mask' | 'source_preview' | 'fallback';
 
 export interface AssetFile { role: FileRole; path: string; bytes: number; sha256: string }
 

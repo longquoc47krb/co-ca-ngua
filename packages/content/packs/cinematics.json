@@ -11,10 +11,10 @@
     "particles": "swirl",
     "speedLines": "diagonal",
     "timeline": [
+      120,
       200,
-      350,
-      400,
-      500,
+      200,
+      1280,
       200
     ],
     "audio": {
@@ -36,10 +36,10 @@
     "particles": "shard",
     "speedLines": "diagonal",
     "timeline": [
+      120,
       200,
-      350,
-      400,
-      500,
+      200,
+      1280,
       200
     ],
     "audio": {
@@ -61,10 +61,10 @@
     "particles": "puff",
     "speedLines": "soft",
     "timeline": [
+      120,
       200,
-      350,
-      400,
-      500,
+      200,
+      1280,
       200
     ],
     "audio": {
@@ -86,10 +86,10 @@
     "particles": "bolt",
     "speedLines": "jagged",
     "timeline": [
+      120,
       200,
-      300,
-      350,
-      600,
+      200,
+      1280,
       200
     ],
     "audio": {
@@ -111,10 +111,10 @@
     "particles": "leaf",
     "speedLines": "diagonal",
     "timeline": [
+      120,
       200,
-      350,
-      400,
-      500,
+      200,
+      1280,
       200
     ],
     "audio": {
@@ -136,10 +136,10 @@
     "particles": "snow",
     "speedLines": "diagonal",
     "timeline": [
+      120,
       200,
-      350,
-      400,
-      500,
+      200,
+      1280,
       200
     ],
     "audio": {
@@ -161,10 +161,10 @@
     "particles": "drop",
     "speedLines": "reverse",
     "timeline": [
+      120,
       200,
-      350,
-      400,
-      500,
+      200,
+      1280,
       200
     ],
     "audio": {
@@ -186,10 +186,10 @@
     "particles": "ember",
     "speedLines": "upward",
     "timeline": [
+      120,
       200,
-      350,
-      400,
-      500,
+      200,
+      1280,
       200
     ],
     "audio": {

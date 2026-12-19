@@ -268,7 +268,7 @@ export function legalActions(state: MatchState, seat: Seat): Action[] {
 }
 
 /** Cộng năng lượng (không vượt mức tối đa); không phát sự kiện nếu không đổi. */
-function gainEnergy(s: MatchState, seat: Seat, amount: number, reason: 'turn' | 'spawn' | 'capture' | 'goal' | 'item', events: GameEvent[]) {
+function gainEnergy(s: MatchState, seat: Seat, amount: number, reason: 'turn' | 'spawn' | 'capture' | 'captured' | 'goal' | 'item', events: GameEvent[]) {
   const total = Math.min(ENERGY.max, (s.energy[seat] ?? 0) + amount);
   const gained = total - (s.energy[seat] ?? 0);
   s.energy[seat] = total;
@@ -742,6 +742,7 @@ function resolveVictims(s: MatchState, seat: Seat, attacker: Piece, from: number
     gainEnergy(s, seat, ENERGY.gain.capture[Math.min(s.turn.captures, ENERGY.gain.capture.length - 1)], 'capture', events);
     s.turn.captures += 1;
     s.stats[victim.seat].captured += 1;
+    gainEnergy(s, victim.seat, ENERGY.gain.captured, 'captured', events); // bù cho người bị đá
     noteCaptured(s, victim.seat);
     if (s.config.extraOnCapture) s.turn.bonus = true;
   }

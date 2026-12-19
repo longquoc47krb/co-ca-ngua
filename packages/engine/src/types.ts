@@ -190,7 +190,7 @@ export type GameEvent =
   | { type: 'trap_placed'; seat: Seat; tile: number }
   | { type: 'trap_expired'; seat: Seat; tile: number }
   | { type: 'trap_triggered'; seat: Seat; owner: Seat; pieceId: number; from: number; to: number; path: number[] }
-  | { type: 'energy'; seat: Seat; amount: number; total: number; reason: 'turn' | 'spawn' | 'capture' | 'goal' | 'skill' | 'item' | 'item_cost' }
+  | { type: 'energy'; seat: Seat; amount: number; total: number; reason: 'turn' | 'spawn' | 'capture' | 'captured' | 'goal' | 'skill' | 'item' | 'item_cost' }
   | { type: 'status_applied'; seat: Seat; pieceId: number; status: string; turns: number; amount?: number }
   | { type: 'status_ended'; pieceId: number; status: string }
   | { type: 'status_blocked'; pieceId: number; status: string; reason: 'immune' | 'dr' | 'cap' }

@@ -11,6 +11,7 @@ const sameTile = (seat: Seat, q: number) => (((SP[0] + q - SP[seat]) % L) + L) %
 function setup(c0: string, progs: Record<number, number>, c1 = 'c01'): MatchState {
   const s = createMatch({ seats: [0, 1], config: RULE_PRESETS['chuan-viet'], seed: 1, characters: { 0: c0, 1: c1 } });
   s.cooldowns = { 0: 0, 1: 0, 2: 0, 3: 0 };
+  s.energy = { 0: 100, 1: 100, 2: 100, 3: 100 }; // mỗi kỹ năng tốn 50 năng lượng
   for (const [id, prog] of Object.entries(progs)) s.pieces[Number(id)].prog = prog;
   s.turn = { ...s.turn, seat: 0 };
   return s;
@@ -33,11 +34,12 @@ const use = (s: MatchState, target?: number, target2?: number) => apply(s, { typ
 
 describe('V3: bảng thông số', () => {
   it('hồi chiêu, giờ dùng và chi phí đúng cấu hình', () => {
-    const cd: Record<string, number> = { c01: 6, c02: 6, c03: 5, c04: 6, c05: 6, c06: 5, c07: 5, c08: 6 };
+    const cd: Record<string, number> = { c01: 4, c02: 5, c03: 4, c04: 5, c05: 5, c06: 4, c07: 4, c08: 6 };
+    const cost: Record<string, number> = { c01: 30, c02: 40, c03: 30, c04: 50, c05: 40, c06: 40, c07: 40, c08: 60 };
     for (const [id, n] of Object.entries(cd)) {
       const skill = SKILLS[CHARACTERS[id].skill];
       expect(skill.activation.cooldownTurns, id).toBe(n);
-      expect(skill.activation.energyCost, id).toBe(0);
+      expect(skill.activation.energyCost, id).toBe(cost[id]);
       expect(skill.activation.mainTurnOnly, id).toBe(true);
     }
   });
@@ -157,11 +159,11 @@ describe('V4: Mộc — Vạn Mộc Cấm Địa', () => {
     s.pieces[0].prog = 40;
     return s;
   };
-  it('tạo vùng 4 ô, 2 vòng, hồi 6', () => {
+  it('tạo vùng 4 ô, 2 vòng, hồi 5', () => {
     const s = zone();
     expect(s.zones[0]).toMatchObject({ owner: 0, cost: 2, turns: 2 });
     expect(s.zones[0].tiles).toHaveLength(4);
-    expect(s.cooldowns[0]).toBe(6);
+    expect(s.cooldowns[0]).toBe(5);
   });
   it('mỗi ô rễ tốn 2 điểm của đối thủ, hết điểm thì dừng; vùng không mất', () => {
     const s = zone();
@@ -212,7 +214,7 @@ describe('V4: Thạch — Địa Chấn', () => {
     const r = use(s, 0);
     expect([4, 5, 6].map((i, k) => before[k] - r.state.pieces[i].prog)).toEqual([6, 6, 0]);
     expect(r.state.effects.find((e) => e.kind === 'shield')).toMatchObject({ pieceId: 0, turns: 1 });
-    expect(r.state.cooldowns[0]).toBe(6);
+    expect(r.state.cooldowns[0]).toBe(5);
   });
   it('quân có khiên đỡ cú đẩy và mất khiên ngay', () => {
     const s = setup('c02', { 0: 20, 4: sameTile(1, 22) });
@@ -230,7 +232,7 @@ describe('V4: Thủy — Nộ Hải / Thủy Ảnh', () => {
     const before = s.pieces[4].prog;
     const r = use(s, 4);
     expect(before - r.state.pieces[4].prog).toBe(5);
-    expect(r.state.cooldowns[0]).toBe(5);
+    expect(r.state.cooldowns[0]).toBe(4);
   });
   it('Thủy Ảnh: bị đá thì tới ô trống xa nhất trong 3 ô phía trước', () => {
     const s = use(setup('c07', { 0: 20, 4: sameTile(1, 17) }), 0).state;
@@ -276,7 +278,7 @@ describe('V3: Hỏa — Hỏa Long Xung Kích', () => {
   });
   it('năng lượng thưởng tăng theo số quân đá liên tiếp trong lượt, từ quân thứ 3 giữ nguyên', () => {
     const s = give(setup('c08', { 0: 10, 4: sameTile(1, 11), 5: sameTile(1, 12), 6: sameTile(1, 13), 7: sameTile(1, 14) }), 0, 6);
-    s.energy[0] = 0;
+    s.energy[0] = 60; // vừa đủ trả chi phí kỹ năng (Hỏa 60)
     const r = use(s, 0, 7);
     const gains = r.events.flatMap((e) => (e.type === 'energy' && e.reason === 'capture' ? [e.amount] : []));
     expect(gains).toEqual([15, 25, 35, 25]); // quân thứ 4 được 35 nhưng thanh chạm trần 100

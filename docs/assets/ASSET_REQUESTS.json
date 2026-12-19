@@ -3163,7 +3163,7 @@
         "Không giọng nói, không lời hát, không nhái thương hiệu khác"
       ],
       "milestone": "M5",
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "audio.sfx_ui",
@@ -3189,7 +3189,7 @@
         "Không giọng nói, không lời hát, không nhái thương hiệu khác"
       ],
       "milestone": "M5",
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "audio.sfx_skills",
@@ -3216,7 +3216,7 @@
         "Không giọng nói, không lời hát, không nhái thương hiệu khác"
       ],
       "milestone": "M5",
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "audio.music",
@@ -3243,7 +3243,7 @@
         "Không giọng nói, không lời hát, không nhái thương hiệu khác"
       ],
       "milestone": "M5",
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     }
   ]
 }

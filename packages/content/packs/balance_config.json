@@ -2,11 +2,12 @@
   "energy": {
     "max": 100,
     "start": 20,
-    "perTurn": 0,
+    "perTurn": 5,
     "gain": {
-      "spawn": 0,
+      "spawn": 5,
       "capture": [15, 25, 35],
-      "goal": 0
+      "captured": 10,
+      "goal": 10
     },
     "itemCost": {
       "common": 10,

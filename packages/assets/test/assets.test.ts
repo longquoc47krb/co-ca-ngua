@@ -43,6 +43,28 @@ describe('AssetManager', () => {
     expect(m.problems).toEqual([{ id: 'ui.none', reason: 'missing' }]);
   });
 
+  it('loadFile chỉ tải đúng một file (OGG hoặc MP3 dự phòng), kiểm tra hash và cache', async () => {
+    const audio = entry({ id: 'audio.x', type: 'audio', files: [
+      { role: 'main', path: 'audio/x/v1/a.ogg', bytes: 5, sha256: sha(body) },
+      { role: 'fallback', path: 'audio/x/v1/a.mp3', bytes: 5, sha256: sha(body) },
+    ] });
+    const { m, fetch } = make([audio]);
+    const mp3 = (fs: { role: string }[]) => fs.find((f) => f.role === 'fallback') as any;
+    expect((await m.loadFile('audio.x', mp3))?.byteLength).toBe(5);
+    await m.loadFile('audio.x', mp3);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledWith(expect.stringContaining('a.mp3'));
+    expect(await m.loadFile('audio.x', () => undefined)).toBeNull();
+    expect(await m.loadFile('audio.none', mp3)).toBeNull();
+  });
+
+  it('loadFile: sai sha256 → null, ghi nhận lỗi', async () => {
+    const audio = entry({ id: 'audio.x', files: [{ role: 'main', path: 'audio/x/v1/a.ogg', bytes: 5, sha256: sha(body) }] });
+    const { m } = make([audio], new TextEncoder().encode('HELLO').buffer as ArrayBuffer);
+    expect(await m.loadFile('audio.x', (fs) => fs[0])).toBeNull();
+    expect(m.problems[0].reason).toBe('load-failed');
+  });
+
   it('file bị sửa (sai sha256) → null', async () => {
     const { m } = make([entry()], new TextEncoder().encode('HELLO').buffer as ArrayBuffer);
     expect(await m.load('ui.x', size)).toBeNull();

@@ -1,6 +1,21 @@
 # Changelog
 
 ## [Unreleased]
+### Kỹ năng nhân vật tốn năng lượng (ENGINE_VERSION 19)
+- Mỗi nhân vật một mức (năng lượng / hồi chiêu, dùng chung thanh với vật phẩm): Phong 30/4, Vân 30/4, Thạch 40/5, Mộc 40/5, Băng 40/4, Thủy 40/4, Lôi 50/5, Hỏa 60/6. Năng lượng khởi đầu 20 nên cần đá quân để có kỹ năng đầu tiên. Chưa mô phỏng cân bằng.
+### Giao diện trận
+- Chạm vào một quân trên bàn (không phải nước đi hợp lệ) hiện thẻ hiệu ứng đang dính: tên, mô tả, số lượt còn lại.
+- Cảnh cut-in dài 2 giây (chế độ rút gọn 1,2 giây) thay cho 1,65 / 0,7 giây.
+- Cut-in kỹ năng chỉ hiện tên kỹ năng (4 từ trên, 2 từ dưới), không mô tả; diễn biến trận cũng chỉ ghi tên. Cut-in phát tiếng vút đúng một lần và hạ nhạc nền trong lúc chiếu.
+- Khung diễn biến + chat: không nền, chữ mờ dần lên trên, viền chữ đậm.
+### Âm thanh Arcade 16-bit (A24 audio)
+- Ghép `audio.music`, `audio.sfx_board`, `audio.sfx_ui`, `audio.sfx_skills` (v2): OGG ưu tiên, MP3 (role `fallback`) dự phòng, mỗi âm chỉ tải một định dạng (`AssetManager.loadFile`, kiểm tra sha256, có cache). Một AudioContext với bus master/nhạc/hiệu ứng; âm tổng hợp cũ chỉ chạy khi clip chưa tải xong hoặc hỏng.
+- Nhạc nền: `menu` ở sảnh/phòng, `match` trong trận, `victory` một lần khi thắng; chuyển mờ 0,7 giây, không phát lại khi cùng nhóm màn hình, lặp theo `loopStart/loopEnd` trong manifest, hạ ~40% khi cut-in.
+- Đá quân chọn ngẫu nhiên `capture`/`capture_2` (không lặp liên tiếp), combo ×2/×3/×4+ thêm `combo_2/3/4` và hạ tiếng đá. Đẩy lùi, hoán đổi, phản chấn giữ âm tổng hợp. Cut-in kỹ năng/vật phẩm phát đúng một lần; kỹ năng nhân vật có `_charge/_activate/_impact` theo kịch bản cinematic.
+- Cài đặt âm lượng chung 80%, nhạc 30%, hiệu ứng 75% + công tắc nhạc/hiệu ứng, lưu `ccn.audio.v1`; chỉnh trong menu tạm dừng và nút ⚙ cạnh nút loa. Schema/contract thêm role `fallback`.
+### Giao diện
+- Vùng cấm (Mộc): chọn vị trí bằng cách chạm ô trên bàn (chạm xem trước, chạm lại để đặt) thay cho hàng nút làm vỡ bố cục.
+- Thanh hành động trên điện thoại tự cao thêm thay vì đè lên thẻ người chơi.
 ### Hiệu ứng combo đá liên tiếp dùng art Codex (A23)
 - Biểu ngữ combo có dải băng 3 mức (`ui.combo_banner`), vụ nổ vàng tại ô quân bị đá theo mức (`vfx.combo_burst`), vệt năng lượng nối hai lần đá (`vfx.combo_trail`), pháo giấy dùng hạt kim tuyến (`vfx.combo_confetti`); thiếu asset thì quay về hiệu ứng vẽ bằng code.
 ### Thưởng năng lượng khi đá liên tiếp (ENGINE_VERSION 17)

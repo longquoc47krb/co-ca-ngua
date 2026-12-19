@@ -103,18 +103,44 @@ export class AssetManager {
     return `${this.opts.baseUrl}${f.path}?v=${f.sha256.slice(0, 12)}`;
   }
 
-  private async fetchAll(entry: AssetEntry): Promise<LoadedFiles> {
+  /** Tải một file và kiểm tra kích thước, sha256. */
+  private async fetchVerified(f: AssetFile): Promise<ArrayBuffer> {
     const digest = this.opts.digest ?? defaultDigest;
-    const data = await Promise.all(
-      entry.files.map(async (f) => {
-        const res = await this.fetcher(this.fileUrl(f));
-        if (!res.ok) throw new Error(`HTTP ${res.status} ${f.path}`);
-        const buf = await res.arrayBuffer();
-        if (buf.byteLength !== f.bytes) throw new Error(`sai kích thước ${f.path}`);
-        if (digest && (await digest(buf)) !== f.sha256) throw new Error(`sai sha256 ${f.path}`);
-        return { role: f.role, buf };
-      }),
-    );
+    const res = await this.fetcher(this.fileUrl(f));
+    if (!res.ok) throw new Error(`HTTP ${res.status} ${f.path}`);
+    const buf = await res.arrayBuffer();
+    if (buf.byteLength !== f.bytes) throw new Error(`sai kích thước ${f.path}`);
+    if (digest && (await digest(buf)) !== f.sha256) throw new Error(`sai sha256 ${f.path}`);
+    return buf;
+  }
+
+  /**
+   * Tải đúng một file của asset (đã kiểm tra), cache theo id@version và đường dẫn. Dùng cho âm thanh:
+   * mỗi âm chỉ tải một định dạng thay vì cả OGG lẫn MP3. Trả null nếu thiếu asset, không có file hợp lệ, hoặc tải hỏng.
+   */
+  loadFile(id: string, pick: (files: AssetFile[]) => AssetFile | undefined): Promise<ArrayBuffer | null> {
+    const entry = this.entries.get(id);
+    if (!entry) {
+      this.report({ id, reason: 'missing' });
+      return Promise.resolve(null);
+    }
+    const f = pick(entry.files);
+    if (!f) return Promise.resolve(null);
+    const key = `${id}@${entry.version}:${f.path}`;
+    let p = this.cache.get(key) as Promise<ArrayBuffer | null> | undefined;
+    if (!p) {
+      p = this.fetchVerified(f).catch((e) => {
+        this.cache.delete(key);
+        this.report({ id, reason: 'load-failed', detail: String(e) });
+        return null;
+      });
+      this.cache.set(key, p);
+    }
+    return p;
+  }
+
+  private async fetchAll(entry: AssetEntry): Promise<LoadedFiles> {
+    const data = await Promise.all(entry.files.map(async (f) => ({ role: f.role, buf: await this.fetchVerified(f) })));
     return {
       entry,
       bytes(role, index = 0) {

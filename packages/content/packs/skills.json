@@ -236,8 +236,8 @@
     "description": "Sau nước đi thông thường, hóa thành luồng gió tiến thêm 1 hoặc 2 ô. Ô đích có quân đối thủ đá được (không khiên, không cặp, không ở ô an toàn) thì đá về chuồng; mỗi lần dùng đá tối đa một quân tính cả nước đi thường. Đoạn thêm không nhặt vật phẩm, không về đích, không thêm lượt. Hồi chiêu: 6 lượt.",
     "activation": {
       "phase": "post_roll",
-      "cooldownTurns": 6,
-      "energyCost": 0,
+      "cooldownTurns": 4,
+      "energyCost": 30,
       "mainTurnOnly": true
     },
     "target": "stride",
@@ -318,8 +318,8 @@
     "description": "Đánh sét vào một quân đối thủ trong phạm vi 6 ô, đẩy lùi 3 ô. Sét lan sang tối đa 2 quân gần đó (trong 3 ô), mỗi quân lùi 2 ô. Khiên có thể ngắt chuỗi. Hồi chiêu: 6 lượt.",
     "activation": {
       "phase": "pre_roll",
-      "cooldownTurns": 6,
-      "energyCost": 0,
+      "cooldownTurns": 5,
+      "energyCost": 50,
       "mainTurnOnly": true
     },
     "target": "chain",
@@ -350,8 +350,8 @@
     "description": "Vạn Mộc Cấm Địa: triệu hồi rễ cổ thụ phủ 4 ô liên tiếp trong 2 vòng. Đối thủ tốn 2 điểm di chuyển cho mỗi ô rễ và phải dừng ở ô hợp lệ cuối cùng nếu hết điểm. Quân của Mộc đi qua bình thường. Hồi chiêu: 6 lượt.",
     "activation": {
       "phase": "pre_roll",
-      "cooldownTurns": 6,
-      "energyCost": 0,
+      "cooldownTurns": 5,
+      "energyCost": 40,
       "mainTurnOnly": true
     },
     "target": "zone",
@@ -381,7 +381,7 @@
     "activation": {
       "phase": "post_roll",
       "cooldownTurns": 6,
-      "energyCost": 0,
+      "energyCost": 60,
       "mainTurnOnly": true
     },
     "target": "dash",
@@ -405,8 +405,8 @@
     "description": "Tạo động đất quanh một quân của bạn: mọi quân đối thủ cách nó tối đa 3 ô (trước và sau) bị đẩy lùi 6 ô; quân đó nhận một lớp khiên trong 1 vòng. Không đẩy được quân có khiên, đứng cặp hoặc ở ô an toàn. Hồi chiêu: 6 lượt.",
     "activation": {
       "phase": "pre_roll",
-      "cooldownTurns": 6,
-      "energyCost": 0,
+      "cooldownTurns": 5,
+      "energyCost": 40,
       "mainTurnOnly": true
     },
     "target": "own_piece",
@@ -434,8 +434,8 @@
     "description": "Luồng băng lan 12 ô trước một quân của bạn. Đối thủ trong vùng bị giảm nước đi đầu tiên: cách 1–4 ô giảm 80%, 5–8 ô giảm 50%, 9–12 ô giảm 20% (làm tròn xuống, tối thiểu đi 1 ô), trong 2 lượt của họ. Không ảnh hưởng quân có khiên, đứng cặp hoặc ở ô an toàn. Hồi chiêu: 5 lượt.",
     "activation": {
       "phase": "pre_roll",
-      "cooldownTurns": 5,
-      "energyCost": 0,
+      "cooldownTurns": 4,
+      "energyCost": 40,
       "mainTurnOnly": true
     },
     "target": "own_piece",
@@ -475,8 +475,8 @@
     "description": "Chọn một trong hai. Nộ Hải: chạm quân đối thủ cách tối đa 8 ô phía trước quân bạn để rồng nước đẩy lùi tối đa 5 ô. Thủy Ảnh: chạm quân mình để bảo vệ trong 2 vòng; khi bị đá, quân dịch chuyển tới ô trống trong 3 ô phía trước, không có thì phía sau. Hồi chiêu chung: 5 lượt.",
     "activation": {
       "phase": "pre_roll",
-      "cooldownTurns": 5,
-      "energyCost": 0,
+      "cooldownTurns": 4,
+      "energyCost": 40,
       "mainTurnOnly": true
     },
     "target": "any_piece",
@@ -505,8 +505,8 @@
     "description": "Sau khi tung, tăng hoặc giảm một viên xúc xắc tối đa 2 điểm (kết quả trong 1–6). Số mới dùng như số tung: được xuất chuồng, đá quân, nhặt vật phẩm, về đích; không tạo thêm lượt. Hồi chiêu: 5 lượt.",
     "activation": {
       "phase": "post_roll",
-      "cooldownTurns": 5,
-      "energyCost": 0,
+      "cooldownTurns": 4,
+      "energyCost": 30,
       "mainTurnOnly": true
     },
     "target": "delta",

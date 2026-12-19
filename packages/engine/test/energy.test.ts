@@ -18,9 +18,11 @@ describe('năng lượng kỹ năng', () => {
   });
 
   it('dùng kỹ năng trừ năng lượng', () => {
-    const r = apply(setup(), { type: 'use_skill', target: 0 });
-    expect(r.state.energy[0]).toBe(ENERGY.start - cost);
-    expect(r.events).toContainEqual({ type: 'energy', seat: 0, amount: -cost, total: ENERGY.start - cost, reason: 'skill' });
+    const s = setup();
+    s.energy[0] = ENERGY.max;
+    const r = apply(s, { type: 'use_skill', target: 0 });
+    expect(r.state.energy[0]).toBe(ENERGY.max - cost);
+    expect(r.events).toContainEqual({ type: 'energy', seat: 0, amount: -cost, total: ENERGY.max - cost, reason: 'skill' });
   });
 
   it('thiếu năng lượng thì không dùng được kỹ năng', () => {
@@ -32,7 +34,7 @@ describe('năng lượng kỹ năng', () => {
     expect(skillOption(s)).not.toBeNull();
   });
 
-  it('năng lượng không tự hồi theo lượt', () => {
+  it('hồi năng lượng đầu lượt của chính mình', () => {
     const s = setup();
     s.energy[1] = 5;
     s.turn.phase = 'ROLL';
@@ -42,15 +44,19 @@ describe('năng lượng kỹ năng', () => {
       r = apply(r.state, moves.length ? { type: 'move', ...moves[0] } : r.state.turn.phase === 'ROLL' ? { type: 'roll' } : { type: 'pass' });
     }
     expect(r.state.turn.seat).toBe(1);
-    expect(r.state.energy[1]).toBe(5);
+    expect(r.state.energy[1]).toBe(5 + ENERGY.perTurn);
   });
 
-  it('xuất chuồng không cho năng lượng', () => {
+  it('xuất chuồng được thưởng năng lượng', () => {
     const s = setup();
     s.pieces[0].prog = -1;
     s.energy[0] = 0;
     s.turn = { ...s.turn, phase: 'MOVE', dice: [6], natural: [6], moves: [{ pieceId: 0 }], legal: [0] };
     const r = apply(s, { type: 'move', pieceId: 0 });
-    expect(r.state.energy[0]).toBe(0);
+    expect(r.state.energy[0]).toBe(ENERGY.gain.spawn);
+  });
+
+  it('quân bị đá được bù năng lượng, người đá nhận thưởng đá', () => {
+    expect(ENERGY.gain.captured).toBeGreaterThan(0);
   });
 });

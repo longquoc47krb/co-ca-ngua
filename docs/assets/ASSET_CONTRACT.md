@@ -57,7 +57,7 @@ Nếu request không làm được hoặc thiếu thông tin, Codex tạo entry 
 
 - `path` tương đối từ `assets/runtime/`, dạng `category/name[_variant]/v<version>/file`.
 - `type`: `image`, `atlas`, `spritesheet`, `model`, `audio`.
-- `role`: `main`, `atlas_data`, `tint_mask`, `source_preview`.
+- `role`: `main`, `atlas_data`, `tint_mask`, `source_preview`, `fallback` (định dạng âm thanh dự phòng, ví dụ MP3 cho OGG).
 - File đã phát hành không bị sửa tại chỗ: tạo thư mục `v<n+1>` rồi cập nhật manifest.
 
 ## 5. Quy cách kỹ thuật

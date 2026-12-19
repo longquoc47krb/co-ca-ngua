@@ -67,7 +67,8 @@
                     "main",
                     "atlas_data",
                     "tint_mask",
-                    "source_preview"
+                    "source_preview",
+                    "fallback"
                   ]
                 },
                 "path": {

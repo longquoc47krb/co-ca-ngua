@@ -4,7 +4,8 @@
 import { create } from 'zustand';
 import { CHARACTERS, CINEMATICS, SKILLS, type CinematicDef } from '@ccn/engine';
 import { cinematicBus } from './bus';
-import { SkillAudio } from './audio';
+import { duckMusic, sfx } from '../sound';
+import { SkillAudio, audioId } from './audio';
 import { CameraEffects } from './camera';
 import { prefersReducedMotion, useCinematicSettings } from './settings';
 
@@ -91,7 +92,9 @@ class Manager {
       return;
     }
     const quick = mode === 'quick';
-    const scale = ((quick ? 0.45 : 1) * SLOW) / Math.max(1, o.speed);
+    // cảnh dài 2 giây (rút gọn 1,2 giây) bất kể độ dài gốc của kịch bản; tốc độ trận nhanh vẫn rút ngắn theo
+    const base = def.timeline.reduce((x, y) => x + y, 0) || 1;
+    const scale = (((quick ? 1200 : 2000) / base) * SLOW) / Math.max(1, o.speed);
     const total = def.timeline.reduce((a, b) => a + b, 0) * scale;
     const id = ++runId;
     const run: CinematicRun = {
@@ -102,6 +105,7 @@ class Manager {
     const finish = (skipped: boolean) => {
       if (done) return;
       done = true; skipNow = null;
+      duckMusic(false);
       if (!impacted) { impacted = true; impact([]); }
       useCinematic.setState({ run: null });
       cinematicBus.emit(skipped ? { type: 'CINEMATIC_SKIPPED', seat: o.seat, skillId: o.skillId } : { type: 'CINEMATIC_COMPLETED', seat: o.seat, skillId: o.skillId });
@@ -115,20 +119,23 @@ class Manager {
       let t = 0;
       const at = (ms: number, fn: () => void) => timers.push(setTimeout(() => { if (!done) fn(); }, ms));
       const [d0, d1, d2, d3] = def.timeline.map((x) => x * scale);
+      const aid = audioId(CHARACTERS[o.characterId!]?.name ?? '');
       useCinematic.setState({ run });
       cinematicBus.emit({ type: 'CINEMATIC_STARTED', seat: o.seat, skillId: o.skillId, mode: run.mode });
       CameraEffects.focus(Math.max(200, d0 + d1));
-      SkillAudio.transition(def.audio);
+      // tiếng vút khi băng tuyệt chiêu hiện ra: đúng một lần, nhạc nền hạ xuống trong lúc chiếu
+      if (useCinematicSettings.getState().skillSfx) sfx.cutin();
+      duckMusic(true);
       t += d0;
-      at(t, () => { useCinematic.setState((s) => (s.run?.id === id ? { run: { ...s.run, phase: 1 } } : s)); SkillAudio.activation(def.audio); });
+      at(t, () => { useCinematic.setState((s) => (s.run?.id === id ? { run: { ...s.run, phase: 1 } } : s)); SkillAudio.activation(def.audio, aid); });
       t += d1;
-      at(t, () => { useCinematic.setState((s) => (s.run?.id === id ? { run: { ...s.run, phase: 2 } } : s)); SkillAudio.charging(def.audio, d2); SkillAudio.ambience(def.audio, d2 + d3); });
+      at(t, () => { useCinematic.setState((s) => (s.run?.id === id ? { run: { ...s.run, phase: 2 } } : s)); SkillAudio.charging(def.audio, d2, aid); SkillAudio.ambience(def.audio, d2 + d3, aid); });
       t += d2;
       at(t, () => {
         impacted = true;
         const points = impact(o.points());
         useCinematic.setState((s) => (s.run?.id === id ? { run: { ...s.run, phase: 3, impacts: s.run.impacts + 1, points } } : s));
-        SkillAudio.impact(def.audio);
+        SkillAudio.impact(def.audio, aid);
         CameraEffects.shake(reduced ? 0 : 0.9);
       });
       t += d3;

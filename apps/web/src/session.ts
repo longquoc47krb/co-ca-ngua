@@ -111,9 +111,10 @@ export function startSession() {
   s.on('game:events', online((m: { version: number; events: StampedEvent[] }) => onEvents(m, () => void resync())));
   s.on('player:connection', online(onConnection));
   s.on('match:ended', online(onEnded));
-  s.on('chat:message', (m) => set((st) => ({ chat: [...st.chat.slice(-80), m] })));
+  s.on('chat:message', (m) => set((st) => ({ chat: [...st.chat.slice(-80), { ...m, at: Date.now() }] }))); // giờ nhận ở máy này để xếp chung với diễn biến
   s.on('emote:show', (m: { seat: number; emoteId: number }) => {
     const id = Math.random();
+    sfx.emote();
     set((st) => ({ emotes: [...st.emotes, { ...m, id }] }));
     setTimeout(() => set((st) => ({ emotes: st.emotes.filter((x) => x.id !== id) })), 2200);
   });
