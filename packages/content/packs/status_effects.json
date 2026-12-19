@@ -5,29 +5,117 @@
   },
   "statuses": {
     "shield": {
-      "id": "shield", "name": "Khiên", "description": "Không bị đá, đẩy lùi hay đổi chỗ.",
-      "category": "buff", "scope": "piece", "stacking": "refresh", "hardCc": false,
-      "dispellable": true, "cleansable": false, "tick": "owner_turn_start", "blockedBy": []
+      "id": "shield",
+      "name": "Khiên",
+      "description": "Chặn một hiệu ứng bất lợi (đá, đẩy lùi, đổi chỗ, khống chế...).",
+      "category": "buff",
+      "scope": "piece",
+      "stacking": "refresh",
+      "hardCc": false,
+      "dispellable": true,
+      "cleansable": false,
+      "tick": "owner_turn_start",
+      "blockedBy": [
+        "water_phantom"
+      ]
     },
     "cc_immunity": {
-      "id": "cc_immunity", "name": "Miễn khống chế", "description": "Không chịu được hiệu ứng khống chế.",
-      "category": "buff", "scope": "piece", "stacking": "refresh", "hardCc": false,
-      "dispellable": true, "cleansable": false, "tick": "owner_turn_start", "blockedBy": []
+      "id": "cc_immunity",
+      "name": "Miễn khống chế",
+      "description": "Không chịu được hiệu ứng khống chế.",
+      "category": "buff",
+      "scope": "piece",
+      "stacking": "refresh",
+      "hardCc": false,
+      "dispellable": true,
+      "cleansable": false,
+      "tick": "owner_turn_start",
+      "blockedBy": []
     },
     "sleep": {
-      "id": "sleep", "name": "Ngủ", "description": "Quân không đi được.",
-      "category": "debuff", "scope": "piece", "stacking": "refresh", "hardCc": true,
-      "dispellable": false, "cleansable": true, "tick": "owner_turn_end", "blockedBy": ["shield", "cc_immunity"]
+      "id": "sleep",
+      "name": "Ngủ",
+      "description": "Quân không đi được.",
+      "category": "debuff",
+      "scope": "piece",
+      "stacking": "refresh",
+      "hardCc": true,
+      "dispellable": false,
+      "cleansable": true,
+      "tick": "owner_turn_end",
+      "blockedBy": [
+        "shield",
+        "cc_immunity"
+      ],
+      "afterEnd": {
+        "status": "cc_immunity",
+        "turns": 2
+      }
     },
     "slow": {
-      "id": "slow", "name": "Chậm", "description": "Mỗi nước đi ngắn hơn.",
-      "category": "debuff", "scope": "piece", "stacking": "add", "maxAmount": 2, "hardCc": false,
-      "dispellable": false, "cleansable": true, "tick": "owner_turn_end", "blockedBy": ["cc_immunity"]
+      "id": "slow",
+      "name": "Chậm",
+      "description": "Mỗi nước đi ngắn hơn.",
+      "category": "debuff",
+      "scope": "piece",
+      "stacking": "add",
+      "maxAmount": 2,
+      "hardCc": false,
+      "dispellable": false,
+      "cleansable": true,
+      "tick": "owner_turn_end",
+      "blockedBy": [
+        "cc_immunity"
+      ]
     },
     "silence": {
-      "id": "silence", "name": "Câm lặng", "description": "Chủ quân không dùng được kỹ năng.",
-      "category": "debuff", "scope": "seat", "stacking": "refresh", "hardCc": true,
-      "dispellable": false, "cleansable": true, "tick": "owner_turn_end", "blockedBy": ["cc_immunity"]
+      "id": "silence",
+      "name": "Câm lặng",
+      "description": "Chủ quân không dùng được kỹ năng.",
+      "category": "debuff",
+      "scope": "seat",
+      "stacking": "refresh",
+      "hardCc": true,
+      "dispellable": false,
+      "cleansable": true,
+      "tick": "owner_turn_end",
+      "blockedBy": [
+        "cc_immunity"
+      ],
+      "afterEnd": {
+        "status": "cc_immunity",
+        "turns": 2
+      }
+    },
+    "frost_mark": {
+      "id": "frost_mark",
+      "name": "Hàn Ấn",
+      "description": "Nước đi kế tiếp của quân này bị giảm quãng đường (tối thiểu 1 ô).",
+      "category": "debuff",
+      "scope": "piece",
+      "stacking": "ignore",
+      "hardCc": false,
+      "dispellable": false,
+      "cleansable": true,
+      "tick": "owner_turn_end",
+      "blockedBy": [
+        "shield"
+      ]
+    },
+    "water_phantom": {
+      "id": "water_phantom",
+      "name": "Thủy Ảnh",
+      "description": "Khi bị đá, quân dịch chuyển lùi thay vì về chuồng.",
+      "category": "buff",
+      "scope": "piece",
+      "stacking": "ignore",
+      "hardCc": false,
+      "dispellable": true,
+      "cleansable": false,
+      "tick": "owner_turn_start",
+      "blockedBy": [
+        "shield"
+      ]
     }
   }
 }

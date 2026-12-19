@@ -133,15 +133,15 @@ describe('chọn 1 trong 3 và túi đồ', () => {
     const t = apply(s, { type: 'draft_timeout', draftId: s.draft!.id });
     expect(t.state.inventory[0]).toEqual([s.draft!.choices[0]]);
     expect(t.events.map((e) => e.type)).toContain('item_draft_timeout');
-    const full = withDraft(['item.phu_khien_men', 'item.phu_gieo_lai', 'item.phu_hat_lui']);
+    const full = withDraft(['item.phu_khien_men', 'item.phu_gieo_lai', 'item.phu_hat_lui', 'item.phu_ao_lua']);
     const t2 = apply(full, { type: 'draft_timeout', draftId: full.draft!.id });
-    expect(t2.state.inventory[0]).toEqual(['item.phu_khien_men', 'item.phu_gieo_lai', 'item.phu_hat_lui']);
+    expect(t2.state.inventory[0]).toEqual(['item.phu_khien_men', 'item.phu_gieo_lai', 'item.phu_hat_lui', 'item.phu_ao_lua']);
     expect(t2.state.draft).toBeNull();
     expect(t2.state.itemTiles[0].status).toBe('RESPAWNING');
   });
 
   it('túi đầy: chọn thì phải nêu ô thay, hoặc bỏ qua; không tự xóa vật phẩm', () => {
-    const bag = ['item.phu_khien_men', 'item.phu_gieo_lai', 'item.phu_hat_lui'];
+    const bag = ['item.phu_khien_men', 'item.phu_gieo_lai', 'item.phu_hat_lui', 'item.phu_ao_lua'];
     const s = withDraft(bag);
     const pick = s.draft!.choices[0];
     expect(() => apply(s, { type: 'draft_pick', draftId: s.draft!.id, itemId: pick })).toThrow();
@@ -264,7 +264,7 @@ describe('bẫy', () => {
   it('bot nhìn cùng một trạng thái dù đối thủ giấu gì', () => {
     const s = setup({ 0: 10, 4: 0 });
     const other = setup({ 0: 10, 4: 0 });
-    other.traps = [{ tile: 3, owner: 1, back: 6 }];
+    other.traps = [{ tile: 3, owner: 1, expires: 99, back: 6 }];
     other.inventory[1] = ['item.phu_thuc_ngua'];
     s.inventory[1] = ['item.phu_hat_lui'];
     expect(redactFor(other, 0)).toEqual(redactFor(s, 0));

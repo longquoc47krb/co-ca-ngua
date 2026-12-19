@@ -1,7 +1,9 @@
 import { describeEffect, EFFECT_EVENTS, ITEMS, SKILLS, STATUSES, type Seat, type StampedEvent } from '@ccn/engine';
 import type { Board3D } from './three/Board3D';
 import { sfx } from './sound';
+import { cinematicManager } from './cinematic/manager';
 import { SPEED } from './speed';
+import { itemFloat } from './itemfx';
 import { useGame, type LogLine } from './store';
 import { SEAT_NAME } from './theme';
 
@@ -15,6 +17,25 @@ const queue: StampedEvent[] = [];
 let running = false;
 let bannerId = 0;
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/** Pháo giấy nhẹ bằng DOM (không tốn WebGL); bỏ qua khi người chơi bật giảm chuyển động. */
+function confetti() {
+  if (typeof document === 'undefined' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const box = document.createElement('div');
+  box.className = 'confetti';
+  const colors = ['#ffd45e', '#ff6b6b', '#5ec8ff', '#7be495', '#d18bff'];
+  for (let i = 0; i < 36; i++) {
+    const p = document.createElement('i');
+    p.style.setProperty('--x', `${(Math.random() - 0.5) * 70}vw`);
+    p.style.setProperty('--r', `${Math.round(Math.random() * 720 - 360)}deg`);
+    p.style.setProperty('--d', `${0.9 + Math.random() * 0.9}s`);
+    p.style.left = `${40 + Math.random() * 20}%`;
+    p.style.background = colors[i % colors.length];
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 2000);
+}
 
 function banner(text: string, kind: 'info' | 'good' | 'bad' = 'info') {
   useGame.setState({ banner: { text, kind, id: ++bannerId } });
@@ -60,7 +81,7 @@ export function enqueue(events: StampedEvent[]) {
 }
 /** Tăng mỗi lần reset: hoạt ảnh dở dang của trạng thái cũ không được ghi đè trạng thái mới. */
 let generation = 0;
-export function resetPlayback() { generation++; queue.length = 0; summarized.clear(); useGame.setState({ busy: running }); }
+export function resetPlayback() { generation++; cinematicManager.reset(); queue.length = 0; summarized.clear(); useGame.setState({ busy: running }); }
 
 async function run() {
   if (running) return;
@@ -135,10 +156,22 @@ async function handle(ev: StampedEvent, speed: number) {
       for (const e of after) summarized.add(e.seq);
       pushLog(`${nameOf(ev.seat)} dùng kỹ năng ${skill.name}: ${eff.text}`, 'skill', ev.seat);
       board?.highlight(eff.pieceIds, 1700 / speed);
-      await cutIn('skill', ev.skillId, ev.seat, speed, eff.text);
-      if (gen !== generation) break;
       lastFx = skill.presentation.fx;
-      await board?.playFx(skill.presentation.fx, ev.seat, ev.target, speed);
+      // Cinematic chỉ phản ánh sự kiện đã được máy chủ xác nhận. Bẫy ẩn: người khác không có vị trí (ev.target rỗng).
+      const owner = useGame.getState().match?.seats.find((x) => x.seat === ev.seat);
+      const changed = after.find((e) => e.type === 'die_changed') as Extract<StampedEvent, { type: 'die_changed' }> | undefined;
+      const swapped = after.find((e) => e.type === 'swapped') as Extract<StampedEvent, { type: 'swapped' }> | undefined;
+      const hit = after.find((e) => e.type === 'pushed' || e.type === 'slept' || e.type === 'shielded') as { pieceId: number } | undefined;
+      const ids = swapped ? [swapped.pieceId, swapped.otherId] : hit ? [hit.pieceId] : ev.target !== undefined ? [ev.target] : [];
+      let fx: Promise<void> | undefined;
+      await cinematicManager.play({
+        seat: ev.seat, skillId: ev.skillId, characterId: owner?.character, ownerName: nameOf(ev.seat), text: eff.text, speed,
+        dice: changed ? { from: changed.from, to: changed.to } : skill.effects[0].op === 'reroll_die' ? { from: useGame.getState().diceValue ?? undefined } : undefined,
+        points: () => ids.flatMap((id) => { const p = board?.screenPoint(id); return p ? [p] : []; }),
+        onImpact: () => { if (gen === generation) fx = board?.playFx(skill.presentation.fx, ev.seat, ev.target, speed); },
+      });
+      if (gen !== generation) break;
+      await fx;
       break;
     }
     case 'die_changed': {
@@ -169,6 +202,7 @@ async function handle(ev: StampedEvent, speed: number) {
       const name = ev.itemId ? ITEMS[ev.itemId].name : 'một vật phẩm';
       if (ev.itemId) banner(`${nameOf(ev.seat)} nhặt được ${name}`, 'good');
       pushLog(`${nameOf(ev.seat)} nhặt được ${name}`);
+      void itemFloat('pickup', ev.itemId, lastMoved !== null ? board?.screenPoint(lastMoved) ?? null : null);
       await sleep(500 / speed);
       break;
     }
@@ -180,10 +214,13 @@ async function handle(ev: StampedEvent, speed: number) {
       for (const e of after) summarized.add(e.seq);
       pushLog(`${nameOf(ev.seat)} dùng vật phẩm ${name}: ${eff.text}`, 'item', ev.seat);
       board?.highlight(eff.pieceIds, 1700 / speed);
-      await cutIn('item', ev.itemId, ev.seat, speed, eff.text);
+      // vật phẩm đặt bẫy là thông tin giấu: không có cảnh giới thiệu (cut-in) và không hiệu ứng nổi
+      const hidden = !ev.itemId || ITEMS[ev.itemId].effects.some((e) => e.op === 'place_trap');
+      if (!hidden) await cutIn('item', ev.itemId, ev.seat, speed, eff.text);
       if (gen !== generation) break;
       lastFx = ev.itemId ? ITEMS[ev.itemId].presentation.fx : null;
       // vật phẩm giấu (bẫy của người khác) không được lộ vị trí hay loại
+      if (!hidden && ev.itemId) void itemFloat('active', ev.itemId, ev.target !== undefined ? board?.screenPoint(ev.target) ?? null : lastMoved !== null ? board?.screenPoint(lastMoved) ?? null : null);
       if (lastFx) await board?.playFx(lastFx, ev.seat, ev.target, speed);
       break;
     }
@@ -208,7 +245,43 @@ async function handle(ev: StampedEvent, speed: number) {
       break;
     case 'status_ended': break;
     case 'woke': break; // dấu ngủ vẽ theo trạng thái lượt
+    case 'trap_expired': pushLog('Bẫy của bạn đã hết hạn'); break;
     case 'trap_placed': if (!summarized.delete(ev.seq)) pushLog('Đã giấu bẫy'); break;
+    case 'counter_strike': {
+      sfx.capture();
+      banner('Phản chấn!', 'info');
+      pushLog(`Khiên đá của ${nameOf(ev.seat)} phản chấn: quân tấn công bật lùi ${ev.from - ev.to} ô`);
+      board?.react(ev.attackerId, 'angry');
+      board?.react(ev.shieldedId, 'cool');
+      const path = ev.path.filter((q) => q >= 0);
+      if (path.length && board) await board.animateMove(ev.attackerId, path, speed); else await sleep(500 / speed);
+      if (gen === generation) setPiece(ev.attackerId, ev.to);
+      break;
+    }
+    case 'phantom_relocated': {
+      sfx.turn();
+      banner('Thủy Ảnh!', 'info');
+      pushLog(`Quân của ${nameOf(ev.seat)} hóa thành dòng nước, tránh cú đá và lùi ${ev.from - ev.to} ô`);
+      board?.react(ev.pieceId, 'cool');
+      if (ev.path.length && board) await board.animateMove(ev.pieceId, ev.path, speed); else await sleep(500 / speed);
+      if (gen === generation) setPiece(ev.pieceId, ev.to);
+      break;
+    }
+    case 'zone_placed': pushLog(`${nameOf(ev.seat)} dựng vùng cấm ${ev.tiles.length} ô, kéo dài ${ev.turns} vòng`); break;
+    case 'zone_expired': pushLog(`Vùng cấm của ${nameOf(ev.seat)} biến mất`); break;
+    case 'zone_triggered': {
+      sfx.capture();
+      const blocked = !!ev.blocked || ev.from === ev.to;
+      banner(blocked ? 'Khiên chặn rễ cây' : 'Rễ cây kéo lùi!', blocked ? 'info' : 'bad');
+      pushLog(`Quân bị rễ cây của ${nameOf(ev.seat)} ${blocked ? 'chặn lại nhưng không sao' : `kéo lùi ${ev.from - ev.to} ô`}`);
+      board?.react(ev.pieceId, blocked ? 'cool' : 'angry');
+      if (ev.path.length && board) await board.animateMove(ev.pieceId, ev.path, speed); else await sleep(500 / speed);
+      if (gen === generation) setPiece(ev.pieceId, ev.to);
+      break;
+    }
+    case 'fate_rolled': banner(`Song Mệnh: ${ev.options.map((o) => o.join('+')).join(' hoặc ')}`, 'info'); pushLog(`${nameOf(ev.seat)} tung hai kết quả: ${ev.options.map((o) => o.join('+')).join(' / ')}`); await sleep(600 / speed); break;
+    case 'fate_picked': pushLog(`${nameOf(ev.seat)} chọn ${ev.values.join('+')}`); break;
+    case 'lightning_chain': pushLog(`Sét lan qua ${ev.targets.length} quân${ev.blockedBy !== undefined ? ', bị khiên cắt đứt' : ''}`); break;
     case 'trap_triggered': {
       sfx.capture();
       const blocked = ev.from === ev.to;
@@ -223,11 +296,19 @@ async function handle(ev: StampedEvent, speed: number) {
     }
     case 'item_tile_claimed': board?.playItemFx('pickup', ev.tile, 0xffd45a, speed); sfx.home(); break;
     case 'item_tile_spawned': board?.playItemFx('respawn', ev.tile, 0xbfffd0, speed); break;
-    case 'item_tile_respawning': case 'item_draft_timeout': case 'pity_reward': case 'hidden': break; // ô vẽ theo trạng thái lượt
+    case 'item_tile_moved': case 'item_tile_respawning': case 'item_draft_timeout': case 'pity_reward': case 'hidden': break; // ô vẽ theo trạng thái lượt
     case 'item_draft_created': pushLog(`${nameOf(ev.seat)} đang chọn 1 trong ${ev.choices.length || 3} vật phẩm`); await sleep(300 / speed); break;
     case 'item_draft_selected': if (ev.itemId) pushLog(`${nameOf(ev.seat)} chọn ${ITEMS[ev.itemId].name}`); break;
     case 'item_replaced': pushLog(`${nameOf(ev.seat)} thay vật phẩm trong túi`); break;
     case 'item_discarded': pushLog(`${nameOf(ev.seat)} bỏ qua vật phẩm`); break;
+    case 'home_bonus': {
+      sfx.bonus();
+      banner('VỀ ĐÍCH! +1 LƯỢT', 'good');
+      pushLog(`${nameOf(ev.seat)} lên bậc chuồng ${ev.step} cao nhất: được thêm lượt`);
+      confetti();
+      await sleep(600 / speed);
+      break;
+    }
     case 'extra_turn': if (lastMoved !== null) board?.react(lastMoved, 'fire'); banner('Thêm lượt!', 'good'); pushLog(`${nameOf(ev.seat)} được tung tiếp`); await sleep(500 / speed); break;
     case 'triple_extra': banner('Thêm lượt lần thứ 3 — mất lượt', 'bad'); pushLog(`${nameOf(ev.seat)} được thêm lượt ba lần liên tiếp, mất lượt`); await sleep(900 / speed); break;
     case 'turn': {

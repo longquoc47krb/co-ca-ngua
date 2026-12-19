@@ -1,0 +1,10 @@
+
+== chuan-viet (150 trận/cặp, bot vừa)
+c01 Phong  trung bình 61.0% | gặp người không kỹ năng 70.7%
+c02 Thạch  trung bình 45.0% | gặp người không kỹ năng 53.3%
+c03 Vân    trung bình 44.2% | gặp người không kỹ năng 48.0%
+c04 Lôi    trung bình 46.8% | gặp người không kỹ năng 58.7%
+c05 Mộc    trung bình 49.0% | gặp người không kỹ năng 60.0%
+c06 Băng   trung bình 42.8% | gặp người không kỹ năng 49.3%
+c07 Thủy   trung bình 65.7% | gặp người không kỹ năng 74.7%
+c08 Hỏa    trung bình 46.5% | gặp người không kỹ năng 56.0%

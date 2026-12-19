@@ -1,6 +1,39 @@
 # Changelog
 
 ## [Unreleased]
+### Character Rework V3.0 (8 kỹ năng mới)
+- Phong Hành (đi thêm 1–2 ô sau nước thường, không đá/nhặt/về đích), Phản Chấn (khiên bật lùi kẻ đá 2 ô, 2 vòng, hồi 4), Song Mệnh (tung hai kết quả, chọn một: hành động `pick_fate`), Lôi Điện Liên Hoàn (sét lan 3 quân, lùi 3/2/2, khiên ngắt chuỗi), Vùng Cấm (vùng 3 ô công khai, 3 vòng, hồi 4), Hàn Ấn (giảm 2 ô nước đi đầu, 2 lượt, hồi 3), Thủy Ảnh (bị đá thì dịch lùi tối đa 6 ô), Hỏa Long Xung Kích (lao tới đá quân trong tầm xúc xắc). Mọi thông số nằm ở `skills.json`; kỹ năng V2 cũ vẫn còn cho `skillOverrides` và test.
+- Kỹ năng chỉ dùng ở lượt chính. Trạng thái mới `frost_mark`, `water_phantom`; khiên chặn một lần.
+- Bot biết dùng cả 8 kỹ năng mới và chọn kết quả Song Mệnh; máy chủ tự chọn khi hết giờ.
+- Ô vật phẩm đã nhận chuyển sang ô thường ngẫu nhiên khác trong cùng đoạn vòng (vẫn 2 ô mỗi đội).
+- Cut-in nhân vật luôn chiếu khi dùng kỹ năng (bỏ chế độ Tối giản; giảm chuyển động mặc định Rút gọn).
+- ENGINE_VERSION 13, golden replay tạo lại. Chưa chạy mô phỏng cân bằng V3 theo yêu cầu.
+### Icon kỹ năng (A19 `ui.skill_art`) và sửa tooltip túi
+- Nút kỹ năng, thẻ chọn nhân vật dùng art `ui.skill_art` (`SkillIcon`); Lôi Kích thử nghiệm chưa có art nên dùng icon cũ.
+- Sửa tooltip túi đồ bị cắt ở cột phải: đổi sang `position: fixed` định vị theo ô.
+### Tích hợp art vật phẩm (A18 `ui.item_art`) và yêu cầu icon kỹ năng (A19)
+- Túi, danh sách vật phẩm người chơi, chọn vật phẩm, cut-in và Guide dùng art `ui.item_art` (128 trong túi, 256 trong tooltip); thiếu asset thì quay về atlas mask cũ.
+- Tooltip túi đồ riêng (`.bag-tip`): art lớn, tên, độ hiếm, mô tả, chi phí năng lượng/phím tắt.
+- Hiệu ứng trên bàn cờ (`itemfx.ts`): nhặt vật phẩm (`fx/pickup`) và dùng vật phẩm (`fx/active`) kèm art `board/`.
+- Dùng vật phẩm bẫy không còn cut-in/hiệu ứng nổi (không lộ vị trí/ý đồ). Bẫy kỹ năng Mộc giữ nguyên.
+- Yêu cầu Codex làm lại icon kỹ năng nhân vật cùng phong cách (`ui.skill_art`, `docs/assets/CODEX_PROMPT_SKILL_ART.md`); chưa tích hợp, chờ asset.
+### Cân bằng nhân vật V2 (`docs/GAME_BALANCE.md`)
+- 8 kỹ năng theo bảng V2: hồi chiêu Phong 3 · Thạch 4 · Vân 4 · Lôi 5 · Mộc 3 · Băng 5 · Thủy 4 · Hỏa 4 (Owner giảm từ 6); **kỹ năng không còn tốn năng lượng** (theo Owner), hồi chiêu khởi đầu 2 lượt chính.
+- Phong ±1 (1–6, quyền ra quân/thưởng theo mặt gốc); Lôi tầm 8 ô; Mộc chọn ô (tại chỗ hoặc 1–3 ô sau), lùi 4, 3 vòng, 1 bẫy; Băng không khóa lặp một quân, hết ngủ thì miễn nhiễm một lượt chính; Vân, Thủy không dùng ở lượt thưởng; Hỏa tầm 6; khiên đỡ bẫy rồi mất.
+- Không cộng dồn kỹ năng + vật phẩm cùng nhóm hiệu ứng trong một lượt chính. Bẫy hết hạn có sự kiện `trap_expired` (chỉ chủ bẫy thấy).
+- Bot: thử từng cách chỉnh của Phong, chọn ô bẫy của Mộc, hạ ngưỡng Hỏa (trước đó không bao giờ dùng).
+- Công cụ mô phỏng `packages/engine/test/sim-v2.ts` và báo cáo `docs/balance/BALANCE_REPORT.md`.
+### Cảnh tuyệt chiêu
+- Cut-in kỹ năng 6 lớp thời gian thực cho 8 nguyên tố (`apps/web/src/cinematic/`, kịch bản ở `cinematics.json`), 3 chế độ (đầy đủ / rút gọn / tối giản), bỏ qua, giảm chuyển động, âm thanh tuyệt chiêu riêng; chữ nằm trong dải chéo, nền tối sau chữ cho đủ tương phản. Chi tiết `docs/design/CINEMATIC_SYSTEM.md`.
+### Giao diện
+- Thanh năng lượng nhỏ trên thẻ của mọi người chơi; hộp chi tiết người chơi liệt kê vật phẩm kèm mô tả.
+### Mở màn công bằng, túi 4 ô, âm cut-in, giao diện
+- Lần tung đầu tiên của mỗi người (vòng 1, chưa có quân ra) có 65% (`openingBoostPct` trong `rulesets.json`) được chỉnh thành mặt ra quân: 1 hoặc 6 (1 xúc xắc), đôi hoặc cặp 1-6 (2 xúc xắc). Dùng RNG của trận nên vẫn tái hiện được.
+- Túi vật phẩm tối đa 4 ô (`maxSlots`).
+- Cut-in kỹ năng/vật phẩm có âm thanh (`sfx.cutin`, `sfx.cutinItem`).
+- Thẻ đối thủ nhỏ gọn hơn (cao 76px, khung HUD mỏng, ẩn dòng phụ trên màn hẹp).
+- Sửa bàn cờ đôi lúc đổi kích thước: bỏ hàng lưới `tools` rỗng và đặt phần tử phụ vào ô bàn cờ để không tự chiếm hàng.
+- Yêu cầu Codex làm icon riêng cho 8 Bùa kỹ năng (`ui.item_icon_atlas_c`, `docs/assets/CODEX_PROMPT_ITEM_ICONS_UNIQUE.md`); hiện 8 bùa còn dùng chung icon `scroll`.
 ### Năng lượng
 - Năng lượng chỉ tăng khi đá được quân đối thủ (+15; ngoài ra còn vật phẩm Bình Năng Lượng). Khởi đầu 20, bỏ hồi mỗi lượt và thưởng xuất chuồng/về đích. Trần 100.
 ### HUD kính mờ
@@ -9,7 +42,7 @@
 - Ghép asset Codex giao (A15): ô vật phẩm cố định 3D (`base` + `crate`, hộp xoay, hiện/ẩn theo trạng thái ô, bóng tiếp xúc), hiệu ứng nhặt và hồi ô, khung thẻ và huy hiệu độ hiếm trong hộp thoại chọn vật phẩm.
 ### Hệ vật phẩm công bằng (Phase 1–5, engine)
 - Thay hộp ngẫu nhiên bằng 8 ô vật phẩm cố định, đối xứng, chỉ nhặt khi dừng đúng ô bằng xúc xắc; ô hồi sau 2 vòng. Bỏ luật "1 hộp mỗi vùng đội".
-- Nhặt ô → chọn 1 trong 3 (draft, 10 giây, hết giờ tự lấy món đầu). Túi 3 ô, tối đa 2 món trùng, 1 huyền thoại; túi đầy thì thay hoặc bỏ qua. Hành động mới `draft_pick`, `draft_timeout`.
+- Nhặt ô → chọn 1 trong 3 (draft, 10 giây, hết giờ tự lấy món đầu). Túi 4 ô, tối đa 2 món trùng, 1 huyền thoại; túi đầy thì thay hoặc bỏ qua. Hành động mới `draft_pick`, `draft_timeout`.
 - Tiến độ người chơi 0–100, hỗ trợ người thua (4 mức), Pity (điểm bù + draft bảo đảm), giảm món hiếm cho người dẫn đầu và đầu trận, chống tụt hạng cố ý. Thông số ở `item_balance_config.json`. Mô tả: `docs/design/ITEM_SYSTEM.md`.
 - Giao diện chọn vật phẩm tối thiểu; bot biết chọn. Chưa mô phỏng cân bằng 10.000 trận. `ENGINE_VERSION` lên 11 (trận đang dở lưu trước đó bị bỏ).
 ### Vật phẩm

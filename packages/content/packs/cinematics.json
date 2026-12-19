@@ -1,0 +1,202 @@
+{
+  "c01": {
+    "title": "Phong Vũ Chuyển Mệnh",
+    "element": "wind",
+    "colors": {
+      "primary": "#19d9b0",
+      "secondary": "#b9fff0",
+      "accent": "#ffffff"
+    },
+    "background": "vortex",
+    "particles": "swirl",
+    "speedLines": "diagonal",
+    "timeline": [
+      200,
+      350,
+      400,
+      500,
+      200
+    ],
+    "audio": {
+      "root": 523,
+      "wave": "sine",
+      "noise": "air"
+    },
+    "showDice": true
+  },
+  "c02": {
+    "title": "Bất Động Thạch Thành",
+    "element": "earth",
+    "colors": {
+      "primary": "#b9772f",
+      "secondary": "#ffd27a",
+      "accent": "#fff1c9"
+    },
+    "background": "strata",
+    "particles": "shard",
+    "speedLines": "diagonal",
+    "timeline": [
+      200,
+      350,
+      400,
+      500,
+      200
+    ],
+    "audio": {
+      "root": 147,
+      "wave": "triangle",
+      "noise": "rumble"
+    },
+    "showDice": false
+  },
+  "c03": {
+    "title": "Thiên Vân Đảo Mệnh",
+    "element": "cloud",
+    "colors": {
+      "primary": "#cdb8ff",
+      "secondary": "#fff7ff",
+      "accent": "#ffffff"
+    },
+    "background": "mist",
+    "particles": "puff",
+    "speedLines": "soft",
+    "timeline": [
+      200,
+      350,
+      400,
+      500,
+      200
+    ],
+    "audio": {
+      "root": 659,
+      "wave": "sine",
+      "noise": "air"
+    },
+    "showDice": true
+  },
+  "c04": {
+    "title": "Thiên Lôi Trấn Kích",
+    "element": "lightning",
+    "colors": {
+      "primary": "#a45cff",
+      "secondary": "#e6d1ff",
+      "accent": "#ffffff"
+    },
+    "background": "storm",
+    "particles": "bolt",
+    "speedLines": "jagged",
+    "timeline": [
+      200,
+      300,
+      350,
+      600,
+      200
+    ],
+    "audio": {
+      "root": 196,
+      "wave": "sawtooth",
+      "noise": "crackle"
+    },
+    "showDice": false
+  },
+  "c05": {
+    "title": "Vạn Mộc Phục Kích",
+    "element": "wood",
+    "colors": {
+      "primary": "#2fbf4a",
+      "secondary": "#c6ff9a",
+      "accent": "#f5ffd8"
+    },
+    "background": "canopy",
+    "particles": "leaf",
+    "speedLines": "diagonal",
+    "timeline": [
+      200,
+      350,
+      400,
+      500,
+      200
+    ],
+    "audio": {
+      "root": 262,
+      "wave": "triangle",
+      "noise": "rustle"
+    },
+    "showDice": false
+  },
+  "c06": {
+    "title": "Vĩnh Hàn Phong Ấn",
+    "element": "ice",
+    "colors": {
+      "primary": "#52d6ff",
+      "secondary": "#e2fbff",
+      "accent": "#ffffff"
+    },
+    "background": "frost",
+    "particles": "snow",
+    "speedLines": "diagonal",
+    "timeline": [
+      200,
+      350,
+      400,
+      500,
+      200
+    ],
+    "audio": {
+      "root": 880,
+      "wave": "sine",
+      "noise": "air"
+    },
+    "showDice": false
+  },
+  "c07": {
+    "title": "Nghịch Lưu Phản Kích",
+    "element": "water",
+    "colors": {
+      "primary": "#1f78ff",
+      "secondary": "#8fe1ff",
+      "accent": "#e8faff"
+    },
+    "background": "current",
+    "particles": "drop",
+    "speedLines": "reverse",
+    "timeline": [
+      200,
+      350,
+      400,
+      500,
+      200
+    ],
+    "audio": {
+      "root": 330,
+      "wave": "sine",
+      "noise": "water"
+    },
+    "showDice": false
+  },
+  "c08": {
+    "title": "Hỏa Ảnh Hoán Vị",
+    "element": "fire",
+    "colors": {
+      "primary": "#ff4a1c",
+      "secondary": "#ffd24a",
+      "accent": "#fff3b0"
+    },
+    "background": "blaze",
+    "particles": "ember",
+    "speedLines": "upward",
+    "timeline": [
+      200,
+      350,
+      400,
+      500,
+      200
+    ],
+    "audio": {
+      "root": 220,
+      "wave": "sawtooth",
+      "noise": "fire"
+    },
+    "showDice": false
+  }
+}

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { BALANCE, STATUSES, STATUS_RULES, ITEMS, ITEM_CONFIG, CHARACTERS, MAPS, RULE_PRESETS, SKILLS, THEMES, findOutfit, pieceSources, seatLooks } from '../src';
-import { balanceSchema, statusFileSchema, characterSchema, itemBalanceSchema, itemSchema, mapSchema, ruleSchema, skillSchema, themeSchema } from '../src/schema';
+import { BALANCE, CINEMATICS, STATUSES, STATUS_RULES, ITEMS, ITEM_CONFIG, CHARACTERS, MAPS, RULE_PRESETS, SKILLS, THEMES, findOutfit, pieceSources, seatLooks } from '../src';
+import { balanceSchema, cinematicSchema, statusFileSchema, characterSchema, itemBalanceSchema, itemSchema, mapSchema, ruleSchema, skillSchema, themeSchema } from '../src/schema';
 
 describe('content pack', () => {
   it('mọi bản đồ, luật, theme đúng schema', () => {
@@ -16,6 +16,17 @@ describe('content pack', () => {
       expect(characterSchema.parse(c).id).toBe(id);
       expect(SKILLS).toHaveProperty([c.skill]);
     }
+  });
+
+  it('mỗi nhân vật có kịch bản cut-in đúng schema, nguyên tố riêng và tổng thời lượng ≈ 1,65 giây', () => {
+    const elements = new Set<string>();
+    for (const id of Object.keys(CHARACTERS)) {
+      const c = cinematicSchema.parse(CINEMATICS[id]);
+      elements.add(c.element);
+      expect(c.timeline.reduce((a, b) => a + b, 0)).toBeGreaterThanOrEqual(1500);
+      expect(c.timeline.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(1800);
+    }
+    expect(elements.size).toBe(Object.keys(CHARACTERS).length);
   });
 
   it('trạng thái hiệu ứng đúng schema, tham chiếu khớp, và mọi op status trỏ tới trạng thái có thật', () => {

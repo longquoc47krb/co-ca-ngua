@@ -58,6 +58,16 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 | UI-08 | P0 | Kiểm thử và ảnh chụp (`docs/ui/screens/`) | UI-01–07 | DONE |
 | UI-09 | P2 | Ghép tranh của Codex: nền sảnh, atlas icon, tranh sảnh, tranh chiến thắng, logo v2 (code đã gọi theo ID) | Asset của Codex | DONE |
 
+## Cân bằng V2 và cảnh tuyệt chiêu
+| ID | Ưu tiên | Việc | Trạng thái |
+|---|---|---|---|
+| BAL-V2 | P0 | Cân bằng 8 kỹ năng theo bảng V2 (hồi chiêu, Phong ±1, Lôi tầm 8, Mộc chọn ô/3 vòng/1 bẫy, Băng khóa lặp, Thủy/Vân không dùng ở lượt thưởng, Hỏa tầm 6), chống khống chế, không cộng dồn kỹ năng + vật phẩm, hồi chiêu khởi đầu 2; test `balance-v2.test.ts` | DONE |
+| BAL-SIM | P1 | Mô phỏng bằng engine thật `test/sim-v2.ts` (win rate + khoảng tin cậy, hạng trung bình, đối đầu, ghế đi đầu); báo cáo `docs/balance/BALANCE_REPORT.md` | DONE |
+| BAL-UI | P1 | UI kỹ năng: nút ±1, chọn ô đặt bẫy, số lượt chờ. Còn thiếu: nút Ready phát sáng/vòng hồi chiêu, xem trước vị trí, biểu tượng trạng thái trên quân | PARTIAL |
+| BAL-AI | P2 | Bot: dùng kỹ năng V2 (Phong, Mộc, Hỏa). Chưa phải Skill Utility Score đầy đủ | PARTIAL |
+| CIN-01 | P1 | Hệ thống cảnh tuyệt chiêu (`apps/web/src/cinematic/`, `cinematics.json`): 6 lớp, 8 nguyên tố, timeline riêng, 3 chế độ, bỏ qua, giảm chuyển động, âm thanh riêng; `docs/design/CINEMATIC_SYSTEM.md` | DONE (chưa đo FPS trên máy thật) |
+| A17 | P1 | Codex: 8 icon Bùa không trùng (`ui.item_icon_atlas_c`, `docs/assets/CODEX_PROMPT_ITEM_ICONS_UNIQUE.md`) | REQUESTED |
+
 ## Phân công
 
 **Claude Code** viết code (`apps/**`, `packages/**`, `scripts/**`, `ASSET_REQUESTS.json`). **Codex** làm asset (`assets/**`, `ASSET_MANIFEST.json`). **Project Owner** duyệt. Quy tắc ghi file: `docs/assets/ASSET_CONTRACT.md` §1. Claude cập nhật trạng thái ở đây; trạng thái asset của Codex lấy từ manifest.

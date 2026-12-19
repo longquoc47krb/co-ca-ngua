@@ -39,7 +39,10 @@ export interface PityState {
 }
 
 /** Bẫy ẩn trên đường vòng: chỉ chủ bẫy được biết. */
-export interface Trap { tile: number; owner: Seat; back: number }
+export interface Trap { tile: number; owner: Seat; back: number; /** vòng cuối cùng bẫy còn hiệu lực */ expires: number }
+
+/** Vùng cấm công khai trên đường đua chung (Mộc): quân đối thủ dừng trong vùng bị kéo lùi, rồi vùng biến mất. */
+export interface Zone { tiles: number[]; owner: Seat; back: number; /** số lần tới lượt chủ vùng trước khi hết */ turns: number }
 
 export const SEATS: Seat[] = [0, 1, 2, 3];
 export type Color = 'red' | 'blue' | 'yellow' | 'green';
@@ -79,12 +82,26 @@ export interface MatchState {
     /** mặt xúc xắc thật (quyết định thêm lượt) */
     natural: number[] | null;
     priorChain: number;
+    /** số lần tung lại liên tiếp vì ra mặt đặc biệt (6/1, đôi, cặp 1-6) mà không có nước đi */
+    retries: number;
     /** lần tung này đã đá được quân: tung thêm, không tính vào chuỗi ba lần */
     bonus: boolean;
     /** nước sắp đi là đi lùi */
     reverse: boolean;
     skillUsed: boolean;
     itemUsed: boolean;
+    /** xúc xắc đã được kỹ năng chỉnh ±1 */
+    adjusted: boolean;
+    /** ±1 đã chọn trước khi tung, áp dụng cho lần tung kế tiếp (Phong) */
+    pendingDelta?: number;
+    /** Phong Hành đã chọn: quân này, sau nước đi thường, tiến thêm `extra` ô */
+    stride?: { pieceId: number; extra: number };
+    /** Song Mệnh: hai kết quả đã tung, chờ chọn một (mọi người đều thấy) */
+    fate?: number[][];
+    /** lượt chính (false = lượt tung thưởng) */
+    main: boolean;
+    /** nhóm hiệu ứng đã dùng trong lượt chính này (kỹ năng + vật phẩm không cộng dồn cùng nhóm) */
+    used: string[];
     /** số vật phẩm đã nhận trong lượt cá nhân này (giữ qua các lượt thêm) */
     pickups: number;
   };
@@ -100,11 +117,16 @@ export interface MatchState {
   /** tiến độ (0–100) cuối các lượt cá nhân gần nhất, để chống khai thác tụt hạng */
   progressHistory: Record<number, number[]>;
   traps: Trap[];
+  zones: Zone[];
   /** RNG riêng cho hộp và vật phẩm — bí mật như `rng` */
   loot: RngState;
   characters: Partial<Record<Seat, string>>;
+  /** kỹ năng thử nghiệm thay thế theo ghế (rỗng khi chơi thường) */
+  skillOverrides?: Partial<Record<Seat, string>>;
   /** số lượt của chính mình còn phải chờ trước khi dùng lại kỹ năng */
   cooldowns: Record<number, number>;
+  /** quân vừa bị đóng băng ở lần dùng kỹ năng trước của từng ghế (chống khóa lặp một quân) */
+  lastFrozen: Record<number, number | null>;
   /** năng lượng của từng ghế (công khai) */
   energy: Record<number, number>;
   effects: Effect[];
@@ -131,13 +153,14 @@ export type Action =
   | { type: 'use_item'; slot: number; target?: number; target2?: number }
   | { type: 'draft_pick'; draftId: string; itemId: string | null; replaceSlot?: number } // itemId null = bỏ qua (chỉ khi túi đầy)
   | { type: 'draft_timeout'; draftId: string }
+  | { type: 'pick_fate'; index: number } // chọn một trong hai kết quả của Song Mệnh
   | { type: 'pass' } // không còn quân đi được và không muốn dùng kỹ năng
   | { type: 'forfeit'; seat: Seat } // người rời trận
   | { type: 'timeup' }; // hết giờ trận (chế độ có giới hạn thời gian)
 
 export type GameEvent =
   | { type: 'rolled'; seat: Seat; values: number[]; chain: number }
-  | { type: 'moved'; seat: Seat; pieceId: number; from: number; to: number; spawn?: boolean; path: number[] }
+  | { type: 'moved'; seat: Seat; pieceId: number; from: number; to: number; spawn?: boolean; path: number[]; /** dash: Hỏa lao tới; stride: đoạn đi thêm của Phong */ kind?: 'dash' | 'stride' }
   | { type: 'captured'; seat: Seat; victimSeat: Seat; pieceId: number; fromProg: number }
   | { type: 'entered_home'; seat: Seat; pieceId: number; step: number }
   | { type: 'no_moves'; seat: Seat; values: number[]; partial?: boolean }
@@ -153,6 +176,8 @@ export type GameEvent =
   | { type: 'woke'; pieceId: number }
   | { type: 'item_tile_spawned'; tile: number }
   | { type: 'item_tile_claimed'; seat: Seat; tile: number }
+  /** ô vật phẩm đã nhận chuyển sang ô ngẫu nhiên khác trong cùng đoạn vòng */
+  | { type: 'item_tile_moved'; from: number; to: number }
   | { type: 'item_tile_respawning'; tile: number; readyRound: number }
   | { type: 'item_draft_created'; seat: Seat; draftId: string; source: 'pickup' | 'pity'; choices: string[] }
   | { type: 'item_draft_selected'; seat: Seat; draftId: string; itemId: string | null; replaced?: string | null }
@@ -161,13 +186,30 @@ export type GameEvent =
   | { type: 'item_discarded'; seat: Seat; itemId: string | null }
   | { type: 'pity_reward'; seat: Seat; kind: 'draft' | 'bonus' | 'defense' | 'mobility' }
   | { type: 'trap_placed'; seat: Seat; tile: number }
+  | { type: 'trap_expired'; seat: Seat; tile: number }
   | { type: 'trap_triggered'; seat: Seat; owner: Seat; pieceId: number; from: number; to: number; path: number[] }
-  | { type: 'energy'; seat: Seat; amount: number; total: number; reason: 'turn' | 'spawn' | 'capture' | 'goal' | 'skill' | 'item' }
+  | { type: 'energy'; seat: Seat; amount: number; total: number; reason: 'turn' | 'spawn' | 'capture' | 'goal' | 'skill' | 'item' | 'item_cost' }
   | { type: 'status_applied'; seat: Seat; pieceId: number; status: string; turns: number; amount?: number }
   | { type: 'status_ended'; pieceId: number; status: string }
   | { type: 'status_blocked'; pieceId: number; status: string; reason: 'immune' | 'dr' | 'cap' }
+  /** Song Mệnh: hai kết quả; `fate_picked` báo kết quả được chọn */
+  | { type: 'fate_rolled'; seat: Seat; options: number[][] }
+  | { type: 'fate_picked'; seat: Seat; index: number; values: number[] }
+  /** Lôi: chuỗi sét theo thứ tự (nguồn → các mục tiêu), `blockedBy` là quân có khiên làm đứt chuỗi */
+  | { type: 'lightning_chain'; seat: Seat; source: number; targets: number[]; blockedBy?: number }
+  | { type: 'zone_placed'; seat: Seat; tiles: number[]; turns: number }
+  | { type: 'zone_triggered'; seat: Seat; pieceId: number; from: number; to: number; path: number[]; blocked?: boolean }
+  | { type: 'zone_expired'; seat: Seat }
+  /** Thủy Ảnh kích hoạt: quân bị đá được dịch chuyển lùi thay vì về chuồng */
+  | { type: 'phantom_relocated'; seat: Seat; attacker: Seat; pieceId: number; from: number; to: number; path: number[] }
+  /** Thạch: khiên phản chấn kẻ đá quân */
+  | { type: 'counter_strike'; seat: Seat; attackerId: number; shieldedId: number; from: number; to: number; path: number[] }
   | { type: 'hidden' } // thay cho sự kiện người xem không được biết, để số thứ tự vẫn liền
   | { type: 'extra_turn'; seat: Seat }
+  /** ±1 trước khi tung không có nước đi hợp lệ nên dùng kết quả gốc */
+  | { type: 'adjust_failed'; seat: Seat }
+  /** lên bậc chuồng cao nhất còn trống: thưởng thêm lượt */
+  | { type: 'home_bonus'; seat: Seat; pieceId: number; step: number }
   | { type: 'triple_extra'; seat: Seat }
   | { type: 'turn'; seat: Seat; phase: Phase; round: number }
   | { type: 'finished'; seat: Seat; rank: number }

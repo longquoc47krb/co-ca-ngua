@@ -2,17 +2,17 @@
   "skill.thuc_ngua": {
     "id": "skill.thuc_ngua",
     "name": "Thêm Một Điểm",
-    "description": "Sau khi tung: cộng 1 vào xúc xắc.",
+    "description": "Trước khi tung: chọn +1 hoặc −1 cho lần tung kế tiếp (kết quả vẫn trong 1–6, không đổi được sau khi biết kết quả). Chỉ dùng cho quân đang trên đường chạy: không ra quân, không lên chuồng; ra quân và lượt thưởng vẫn tính theo mặt gốc. Không có nước đi hợp lệ thì dùng kết quả gốc.",
     "activation": {
-      "phase": "post_roll",
-      "cooldownTurns": 8,
-      "energyCost": 20
+      "phase": "pre_roll",
+      "cooldownTurns": 5,
+      "energyCost": 0
     },
-    "target": "self",
+    "target": "delta",
     "effects": [
       {
-        "op": "modify_die",
-        "amount": 1
+        "op": "adjust_die",
+        "max": 1
       }
     ],
     "ai": {
@@ -27,11 +27,11 @@
   "skill.khien_men": {
     "id": "skill.khien_men",
     "name": "Khiên Đá",
-    "description": "Trước khi tung: một quân của bạn không bị đá trong 1 vòng.",
+    "description": "Trước khi tung: một quân của bạn không bị đá, đẩy lùi, đóng băng, đổi chỗ hay dính bẫy trong 1 vòng. Khiên mất khi chặn được bẫy.",
     "activation": {
       "phase": "pre_roll",
-      "cooldownTurns": 3,
-      "energyCost": 20
+      "cooldownTurns": 4,
+      "energyCost": 0
     },
     "target": "own_piece",
     "effects": [
@@ -52,11 +52,12 @@
   "skill.gieo_lai": {
     "id": "skill.gieo_lai",
     "name": "Tung Lại",
-    "description": "Sau khi tung: bỏ kết quả và tung lại.",
+    "description": "Sau khi tung: bỏ kết quả và tung lại, bắt buộc nhận kết quả mới. Không dùng trong lượt thưởng.",
     "activation": {
       "phase": "post_roll",
       "cooldownTurns": 4,
-      "energyCost": 20
+      "energyCost": 0,
+      "mainTurnOnly": true
     },
     "target": "self",
     "effects": [
@@ -76,17 +77,18 @@
   "skill.hat_lui": {
     "id": "skill.hat_lui",
     "name": "Đẩy Lùi",
-    "description": "Trước khi tung: đẩy một quân đối thủ lùi 4 ô.",
+    "description": "Trước khi tung: đẩy một quân đối thủ cách quân của bạn tối đa 8 ô lùi 4 ô. Không đá quân hay nhặt vật phẩm khi bị đẩy.",
     "activation": {
       "phase": "pre_roll",
-      "cooldownTurns": 6,
-      "energyCost": 20
+      "cooldownTurns": 5,
+      "energyCost": 0
     },
     "target": "enemy_piece",
     "effects": [
       {
         "op": "move_by",
-        "steps": -4
+        "steps": -4,
+        "range": 8
       }
     ],
     "ai": {
@@ -101,17 +103,20 @@
   "skill.re_cuon": {
     "id": "skill.re_cuon",
     "name": "Bẫy Rễ",
-    "description": "Trước khi tung: giấu bẫy tại ô một quân của bạn. Đối thủ dừng ở đó bị lùi 6 ô.",
+    "description": "Trước khi tung: giấu bẫy tại ô một quân của bạn hoặc 1–3 ô phía sau nó. Đối thủ dừng đúng ô đó bị lùi 4 ô. Bẫy tồn tại 4 vòng, mỗi người chỉ có 1 bẫy.",
     "activation": {
       "phase": "pre_roll",
       "cooldownTurns": 3,
-      "energyCost": 20
+      "energyCost": 0
     },
-    "target": "own_piece",
+    "target": "trap_spot",
     "effects": [
       {
         "op": "place_trap",
-        "back": 6
+        "back": 4,
+        "lifetimeRounds": 4,
+        "behind": 3,
+        "maxActive": 1
       }
     ],
     "ai": {
@@ -126,17 +131,18 @@
   "skill.dong_bang": {
     "id": "skill.dong_bang",
     "name": "Đóng Băng",
-    "description": "Trước khi tung: một quân đối thủ đứng yên trong lượt kế của họ.",
+    "description": "Trước khi tung: một quân đối thủ không đi được trong cả lượt chính kế tiếp (kể cả lượt thưởng). Không chọn lại cùng một quân hai lần liên tiếp.",
     "activation": {
       "phase": "pre_roll",
-      "cooldownTurns": 4,
-      "energyCost": 20
+      "cooldownTurns": 5,
+      "energyCost": 0
     },
     "target": "enemy_piece",
     "effects": [
       {
         "op": "sleep",
-        "turns": 1
+        "turns": 1,
+        "repeatLock": true
       }
     ],
     "ai": {
@@ -151,11 +157,12 @@
   "skill.song_nguoc": {
     "id": "skill.song_nguoc",
     "name": "Đi Ngược",
-    "description": "Sau khi tung: nước này đi lùi đúng số vừa tung, đá được quân phía sau.",
+    "description": "Sau khi tung: một quân của bạn đi lùi đúng số vừa tung và vẫn đá được quân phía sau; đá được thì tung thêm. Không dùng trong lượt thưởng.",
     "activation": {
       "phase": "post_roll",
       "cooldownTurns": 4,
-      "energyCost": 20
+      "energyCost": 0,
+      "mainTurnOnly": true
     },
     "target": "self",
     "effects": [
@@ -175,26 +182,285 @@
   "skill.ao_lua": {
     "id": "skill.ao_lua",
     "name": "Đổi Chỗ",
-    "description": "Trước khi tung: đổi chỗ một quân của bạn với một quân đối thủ ở phía trước, cách tối đa 12 ô.",
+    "description": "Trước khi tung: đổi chỗ một quân của bạn với một quân đối thủ ở phía trước, cách tối đa 8 ô. Không đá quân, nhặt vật phẩm hay dính bẫy khi đổi.",
     "activation": {
       "phase": "pre_roll",
-      "cooldownTurns": 6,
-      "energyCost": 20
+      "cooldownTurns": 4,
+      "energyCost": 0
     },
     "target": "swap",
     "effects": [
       {
         "op": "swap",
-        "range": 12
+        "range": 8
       }
     ],
     "ai": {
-      "min": 20
+      "min": 5
     },
     "presentation": {
       "fx": "fire",
       "icon": "mirage",
       "fallback": ""
+    }
+  },
+  "skill.loi_kich": {
+    "id": "skill.loi_kich",
+    "name": "Lôi Kích",
+    "description": "(Thử nghiệm V3) Trước khi tung: một quân đối thủ cách quân của bạn tối đa 8 ô bị hất lùi 3 ô. Không đá quân hay nhặt vật phẩm khi bị hất.",
+    "activation": {
+      "phase": "pre_roll",
+      "cooldownTurns": 4,
+      "energyCost": 0
+    },
+    "target": "enemy_piece",
+    "effects": [
+      {
+        "op": "move_by",
+        "steps": -3,
+        "range": 8
+      }
+    ],
+    "ai": {
+      "min": 12
+    },
+    "presentation": {
+      "fx": "lightning",
+      "icon": "push",
+      "fallback": ""
+    }
+  },
+  "skill.wind_stride": {
+    "id": "skill.wind_stride",
+    "name": "Phong Hành",
+    "description": "Tiến thêm 1 hoặc 2 ô sau nước đi thông thường. Đoạn di chuyển bổ sung không kích hoạt đá quân, vật phẩm hoặc về đích. Hồi chiêu: 6 lượt.",
+    "activation": {
+      "phase": "post_roll",
+      "cooldownTurns": 6,
+      "energyCost": 0,
+      "mainTurnOnly": true
+    },
+    "target": "stride",
+    "effects": [
+      {
+        "op": "stride",
+        "extra": [
+          1,
+          2
+        ]
+      }
+    ],
+    "ai": {
+      "min": 0.6
+    },
+    "presentation": {
+      "fx": "wind",
+      "icon": "boost",
+      "fallback": "",
+      "art": "thuc_ngua"
+    }
+  },
+  "skill.stone_retribution": {
+    "id": "skill.stone_retribution",
+    "name": "Phản Chấn",
+    "description": "Tạo khiên chặn một hiệu ứng bất lợi, kéo dài 2 vòng. Nếu đối thủ cố đá quân được bảo vệ, phản chấn khiến quân tấn công lùi tối đa 2 ô. Hồi chiêu: 4 lượt.",
+    "activation": {
+      "phase": "pre_roll",
+      "cooldownTurns": 4,
+      "energyCost": 0,
+      "mainTurnOnly": true
+    },
+    "target": "own_piece",
+    "effects": [
+      {
+        "op": "shield",
+        "turns": 2,
+        "counter": 2
+      }
+    ],
+    "ai": {
+      "min": 4
+    },
+    "presentation": {
+      "fx": "stone",
+      "icon": "shield",
+      "fallback": "",
+      "art": "khien_men"
+    }
+  },
+  "skill.dual_fate": {
+    "id": "skill.dual_fate",
+    "name": "Song Mệnh",
+    "description": "Tung hai xúc xắc và lựa chọn một kết quả để sử dụng. Hồi chiêu: 6 lượt.",
+    "activation": {
+      "phase": "pre_roll",
+      "cooldownTurns": 6,
+      "energyCost": 0,
+      "mainTurnOnly": true
+    },
+    "target": "self",
+    "effects": [
+      {
+        "op": "dual_roll"
+      }
+    ],
+    "ai": {
+      "min": 6
+    },
+    "presentation": {
+      "fx": "cloud",
+      "icon": "reroll",
+      "fallback": "",
+      "art": "gieo_lai"
+    }
+  },
+  "skill.chain_lightning": {
+    "id": "skill.chain_lightning",
+    "name": "Lôi Điện Liên Hoàn",
+    "description": "Đánh sét vào một quân đối thủ trong phạm vi 6 ô, đẩy lùi 3 ô. Sét lan sang tối đa 2 quân gần đó (trong 3 ô), mỗi quân lùi 2 ô. Khiên có thể ngắt chuỗi. Hồi chiêu: 6 lượt.",
+    "activation": {
+      "phase": "pre_roll",
+      "cooldownTurns": 6,
+      "energyCost": 0,
+      "mainTurnOnly": true
+    },
+    "target": "chain",
+    "effects": [
+      {
+        "op": "chain_lightning",
+        "range": 6,
+        "chainRange": 3,
+        "knockback": [
+          3,
+          2,
+          2
+        ]
+      }
+    ],
+    "ai": {
+      "min": 8
+    },
+    "presentation": {
+      "fx": "lightning",
+      "icon": "push",
+      "fallback": "",
+      "art": "hat_lui"
+    }
+  },
+  "skill.root_zone": {
+    "id": "skill.root_zone",
+    "name": "Vùng Cấm",
+    "description": "Tạo vùng rễ cây gồm 3 ô, tồn tại 3 vòng. Quân đối thủ dừng trong vùng sẽ bị kéo lùi 3 ô. Vùng biến mất sau lần kích hoạt đầu tiên. Hồi chiêu: 4 lượt.",
+    "activation": {
+      "phase": "pre_roll",
+      "cooldownTurns": 4,
+      "energyCost": 0,
+      "mainTurnOnly": true
+    },
+    "target": "zone",
+    "effects": [
+      {
+        "op": "root_zone",
+        "size": 3,
+        "range": 4,
+        "turns": 3,
+        "back": 3,
+        "maxActive": 1
+      }
+    ],
+    "ai": {
+      "min": 3
+    },
+    "presentation": {
+      "fx": "roots",
+      "icon": "roots",
+      "fallback": "",
+      "art": "re_cuon"
+    }
+  },
+  "skill.frost_mark": {
+    "id": "skill.frost_mark",
+    "name": "Hàn Ấn",
+    "description": "Đánh dấu một quân đối thủ trong 2 lượt chính của nó. Nước đi đầu tiên của quân đó bị giảm 2 ô, tối thiểu còn 1 ô. Hồi chiêu: 3 lượt.",
+    "activation": {
+      "phase": "pre_roll",
+      "cooldownTurns": 3,
+      "energyCost": 0,
+      "mainTurnOnly": true
+    },
+    "target": "enemy_piece",
+    "effects": [
+      {
+        "op": "status",
+        "status": "frost_mark",
+        "turns": 2,
+        "amount": 2,
+        "breakShield": true
+      }
+    ],
+    "ai": {
+      "min": 8
+    },
+    "presentation": {
+      "fx": "ice",
+      "icon": "freeze",
+      "fallback": "",
+      "art": "dong_bang"
+    }
+  },
+  "skill.water_phantom": {
+    "id": "skill.water_phantom",
+    "name": "Thủy Ảnh",
+    "description": "Bảo vệ một quân trong 1 vòng. Khi bị đá, quân dịch chuyển lùi tối đa 6 ô thay vì trở về chuồng nếu có vị trí hợp lệ. Hồi chiêu: 7 lượt.",
+    "activation": {
+      "phase": "pre_roll",
+      "cooldownTurns": 7,
+      "energyCost": 0,
+      "mainTurnOnly": true
+    },
+    "target": "own_piece",
+    "effects": [
+      {
+        "op": "status",
+        "status": "water_phantom",
+        "turns": 1,
+        "amount": 6
+      }
+    ],
+    "ai": {
+      "min": 6
+    },
+    "presentation": {
+      "fx": "wave",
+      "icon": "wave",
+      "fallback": "",
+      "art": "song_nguoc"
+    }
+  },
+  "skill.flame_dragon_rush": {
+    "id": "skill.flame_dragon_rush",
+    "name": "Hỏa Long Xung Kích",
+    "description": "Hóa thân thành rồng lửa, lao tới đá một quân đối thủ nằm trong phạm vi điểm xúc xắc mà không cần di chuyển đủ số ô. Hồi chiêu: 6 lượt.",
+    "activation": {
+      "phase": "post_roll",
+      "cooldownTurns": 6,
+      "energyCost": 0,
+      "mainTurnOnly": true
+    },
+    "target": "dash",
+    "effects": [
+      {
+        "op": "dragon_dash"
+      }
+    ],
+    "ai": {
+      "min": 10
+    },
+    "presentation": {
+      "fx": "fire",
+      "icon": "mirage",
+      "fallback": "",
+      "art": "ao_lua"
     }
   }
 }

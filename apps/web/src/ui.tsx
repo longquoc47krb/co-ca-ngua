@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { atlasCss } from '@ccn/assets';
 import { CHARACTERS } from '@ccn/engine';
-import { useAtlas, useImage, type Atlas } from './assets';
+import { useAtlas, useImage, useItemArt, useSkillArt, type Atlas } from './assets';
 import { useLooks } from './looks';
 import { useGame } from './store';
 import { SEAT_PATTERN, THEME } from './theme';
@@ -142,6 +142,20 @@ export function Icon({ name, fallback, from = THEME.assets.icons, alt }: { name:
   return use ? <AtlasMask sheet={use} frame={name} size="1.25em" /> : <span aria-hidden>{fallback}</span>;
 }
 
+/** Tranh vật phẩm màu đầy đủ; chưa có asset thì quay về icon mask cũ. */
+export function ItemIcon({ item, size = '128' }: { item: { id: string; presentation: { icon: string; fallback: string } }; size?: '128' | '256' }) {
+  const art = useItemArt();
+  const url = art?.url(item.id, size);
+  return url ? <img className="item-art" src={url} alt="" draggable={false} /> : <Icon from={THEME.assets.itemIcons} alt={THEME.assets.itemIconsB} name={item.presentation.icon} fallback={item.presentation.fallback} />;
+}
+
+/** Tranh kỹ năng màu; thiếu asset (vd. Lôi Kích thử nghiệm) thì dùng icon mask cũ. */
+export function SkillIcon({ skill, size = '128' }: { skill: { id: string; presentation: { icon: string; fallback: string } }; size?: '128' | '256' }) {
+  const art = useSkillArt();
+  const url = art?.url(skill.id, size);
+  return url ? <img className="skill-art" src={url} alt="" draggable={false} /> : <Icon from={THEME.assets.skillIcons} name={skill.presentation.icon} fallback={skill.presentation.fallback} />;
+}
+
 /** Chấm màu + họa tiết riêng để người mù màu phân biệt */
 /** Biểu cảm gửi trong phòng: hình màu từ atlas, chưa có asset thì hiện chữ. */
 export const EMOTES = [
@@ -209,11 +223,11 @@ export const PRESET_LABEL = { 'chuan-viet': 'Chuẩn Việt', nhanh: 'Nhanh' } a
 export const DICE_LABEL = { 1: '1 xúc xắc', 2: '2 xúc xắc' } as const;
 export const PRESET_HELP = {
   'chuan-viet': {
-    1: 'Ra quân bằng 1 hoặc 6 (được thêm lượt), không cản, hai quân mình đứng chung thì không bị đá, lên chuồng đúng bậc, đá quân được tung tiếp, 20 giây/lượt',
-    2: 'Đi từng viên hoặc cộng tổng, ra quân bằng đôi hoặc 1-6, ra đôi được thêm lượt, lên chuồng bằng tổng hoặc từng viên, bàn 56 ô, đá quân được tung tiếp, 20 giây/lượt',
+    1: 'Ra quân bằng 1 hoặc 6 (được thêm lượt), không cản, hai quân mình đứng chung thì không bị đá, lên chuồng đúng bậc, ra mặt ra quân/thêm lượt mà không đi được thì tung lại (3 lần liền mới mất lượt), lên bậc chuồng cao nhất còn trống được thêm lượt, đá quân được tung tiếp, 20 giây/lượt',
+    2: 'Đi từng viên hoặc cộng tổng, ra quân bằng đôi hoặc 1-6, ra đôi được thêm lượt, lên chuồng bằng tổng hoặc từng viên, bàn 56 ô, ra mặt ra quân/thêm lượt mà không đi được thì tung lại (3 lần liền mới mất lượt), lên bậc chuồng cao nhất còn trống được thêm lượt, đá quân được tung tiếp, 20 giây/lượt',
   },
   nhanh: {
-    1: 'Ra quân bằng 1 hoặc 6, tung 6 được thêm lượt, mỗi ô một quân, đá quân được tung tiếp, 15 giây/lượt, tối đa 15 phút',
-    2: 'Đi từng viên hoặc cộng tổng, ra quân bằng đôi hoặc 1-6, ra đôi được thêm lượt, bàn 56 ô, đá quân được tung tiếp, 15 giây/lượt, tối đa 15 phút',
+    1: 'Ra quân bằng 1 hoặc 6, tung 6 được thêm lượt, mỗi ô một quân, ra mặt ra quân/thêm lượt mà không đi được thì tung lại (3 lần liền mới mất lượt), lên bậc chuồng cao nhất còn trống được thêm lượt, đá quân được tung tiếp, 15 giây/lượt, tối đa 15 phút',
+    2: 'Đi từng viên hoặc cộng tổng, ra quân bằng đôi hoặc 1-6, ra đôi được thêm lượt, bàn 56 ô, ra mặt ra quân/thêm lượt mà không đi được thì tung lại (3 lần liền mới mất lượt), lên bậc chuồng cao nhất còn trống được thêm lượt, đá quân được tung tiếp, 15 giây/lượt, tối đa 15 phút',
   },
 } as const;

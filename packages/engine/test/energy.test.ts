@@ -3,6 +3,7 @@ import { apply, createMatch, ENERGY, legalActions, ruleConfig, SKILLS, skillOpti
 
 function setup(): MatchState {
   const s = createMatch({ seats: [0, 1], config: ruleConfig('chuan-viet'), seed: 4, characters: { 0: 'c02', 1: 'c01' } });
+  s.cooldowns = { 0: 0, 1: 0, 2: 0, 3: 0 }; // bỏ hồi chiêu ban đầu để thử riêng từng kỹ năng
   s.turn.seat = 0;
   s.pieces[0].prog = 9;
   return s;

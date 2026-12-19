@@ -13,6 +13,7 @@ export interface RuleConfig {
   spawnPairs: [number, number][]; // 2 viên: cặp ra quân được, ngoài việc ra đôi
   pairs: boolean; // hai quân cùng màu được đứng chung ô và không bị đá
   homeBySum: boolean; // 2 viên: vào chuồng và leo bậc chỉ bằng tổng
+  openingBoostPct?: number; // % cơ hội lần tung đầu tiên của mỗi người (khi chưa có quân ra) được chỉnh thành mặt ra quân
   extraOnCapture: boolean; // đá được quân thì được tung thêm
   blocking: boolean; // luật chặn (không nhảy qua quân)
   exactHome: boolean; // lên chuồng đúng bậc n+1
@@ -77,22 +78,28 @@ export interface ThemeDef {
 
 export type SkillOp =
   | { op: 'modify_die'; amount: number }
+  | { op: 'adjust_die'; max: number } // cộng hoặc trừ tối đa `max` vào một viên; kết quả luôn nằm trong 1–6, không đổi quyền xuất quân/thưởng
   | { op: 'reroll_die' }
-  | { op: 'shield'; turns: number }
-  | { op: 'move_by'; steps: number }
-  | { op: 'place_trap'; back: number }
+  | { op: 'shield'; turns: number; /** khiên phản chấn: kẻ đá quân được bảo vệ bị đẩy lùi chừng này ô, khiên chỉ chặn một lần */ counter?: number }
+  | { op: 'move_by'; steps: number; range?: number } // `range`: chỉ nhắm quân cách một quân của mình tối đa chừng này ô
+  | { op: 'place_trap'; back: number; lifetimeRounds?: number; behind?: number; maxActive?: number } // `behind`: được đặt tại ô quân hoặc tối đa chừng này ô phía sau
   | { op: 'swap'; range: number } // chỉ đổi với quân đối thủ phía trước, cách tối đa `range` ô
   | { op: 'reverse' }
-  | { op: 'sleep'; turns: number }
+  | { op: 'sleep'; turns: number; repeatLock?: boolean } // `repeatLock`: không chọn lại đúng quân vừa bị chọn lần dùng trước
   | { op: 'choose_die' }
-  | { op: 'status'; status: string; turns: number; amount?: number } // gắn trạng thái theo status_effects.json
+  | { op: 'status'; status: string; turns: number; amount?: number; /** nhắm được quân có khiên: khiên chặn hiệu ứng và mất */ breakShield?: boolean } // gắn trạng thái theo status_effects.json
   | { op: 'cleanse' } // chủ xóa hiệu ứng bất lợi trên quân mình
   | { op: 'dispel' }
+  | { op: 'stride'; extra: number[] } // sau nước đi thường, quân được chọn tiến thêm một trong các số ô này (không đá, không nhặt, không về đích)
+  | { op: 'dual_roll' } // tung hai kết quả độc lập, chọn một
+  | { op: 'chain_lightning'; range: number; chainRange: number; knockback: number[] } // sét lan: mục tiêu đầu trong `range`, các mục tiêu sau trong `chainRange`
+  | { op: 'root_zone'; size: number; range: number; turns: number; back: number; maxActive: number } // vùng `size` ô liên tiếp trong `range` ô quanh quân mình
+  | { op: 'dragon_dash' } // lao tới đá một quân đối thủ trong phạm vi điểm xúc xắc gốc
   | { op: 'energy_restore'; amount: number }; // hồi năng lượng cho người dùng // xóa hiệu ứng có lợi trên quân đối thủ
 
 /** Kỹ năng chủ động: nhiều nhất một lần mỗi lượt, hồi theo số lượt của chính mình. */
 export interface SkillDef extends AbilityDef {
-  activation: { phase: 'pre_roll' | 'post_roll'; cooldownTurns: number; energyCost: number };
+  activation: { phase: 'pre_roll' | 'post_roll'; cooldownTurns: number; energyCost: number; /** không dùng được trong lượt tung thưởng */ mainTurnOnly?: boolean };
 }
 
 /** Vật phẩm dùng một lần, nhiều nhất một cái mỗi lượt. */
@@ -106,13 +113,13 @@ export interface AbilityDef {
   id: string;
   name: string;
   description: string;
-  activation: { phase: 'pre_roll' | 'post_roll' };
+  activation: { phase: 'pre_roll' | 'post_roll'; /** không dùng được trong lượt tung thưởng */ mainTurnOnly?: boolean };
   /** `swap`: chọn quân mình rồi quân đối thủ; `face`: chọn mặt cho từng viên xúc xắc */
-  target: 'self' | 'own_piece' | 'enemy_piece' | 'swap' | 'face';
+  target: 'self' | 'own_piece' | 'enemy_piece' | 'swap' | 'face' | 'delta' | 'trap_spot' | 'stride' | 'chain' | 'zone' | 'dash';
   effects: SkillOp[];
   /** ngưỡng lợi ích để bot quyết định dùng */
   ai: { min: number };
-  presentation: { fx: string; icon: string; fallback: string };
+  presentation: { fx: string; icon: string; fallback: string; /** khóa art `ui.skill_art` nếu khác phần sau `skill.` của id */ art?: string };
 }
 
 export interface CharacterDef {
@@ -129,8 +136,16 @@ export interface EnergyConfig {
   start: number;
   perTurn: number; // hồi đầu mỗi lượt của chính mình
   gain: { spawn: number; capture: number; goal: number }; // thưởng khi xuất chuồng, đá quân, đưa quân về đích
+  itemCost: Record<string, number>; // năng lượng tiêu khi dùng vật phẩm, theo độ hiếm
 }
-export interface BalanceConfig { energy: EnergyConfig }
+/** Quy tắc cân bằng chung của kỹ năng (balance_config.json). */
+export interface SkillBalanceConfig {
+  /** hồi chiêu ban đầu của mọi nhân vật, tính theo lượt chính của chủ */
+  initialCooldown: number;
+  /** loại ô được coi là ô an toàn: quân đứng đó miễn nhiễm kỹ năng tấn công (bản đồ hiện tại chưa có ô an toàn) */
+  safeTileTypes: string[];
+}
+export interface BalanceConfig { energy: EnergyConfig; skills: SkillBalanceConfig }
 
 /** Trạng thái hiệu ứng khai trong status_effects.json. */
 export interface StatusDef {
@@ -147,6 +162,8 @@ export interface StatusDef {
   hardCc: boolean;
   dispellable: boolean; // đối thủ xóa được (Dispel)
   cleansable: boolean; // chủ xóa được (Cleanse)
+  /** khi hết hạn tự nhiên: gắn tiếp trạng thái này (vd miễn khống chế sau khi hết khống chế) */
+  afterEnd?: { status: string; turns: number };
   tick: 'owner_turn_start' | 'owner_turn_end'; // mỗi mốc này của chủ quân, hạn giảm 1
   /** trạng thái khác đang có trên quân thì không áp được */
   blockedBy: string[];
@@ -168,4 +185,17 @@ export interface ItemBalanceConfig {
   pity: { enabled: boolean; bonusAfterTurns: number; guaranteedDraftAfterTurns: number; capturedThreshold: number; noSpawnThreshold: number; bonusPerPoint: number; maxPoints: number; compensationCooldownRounds: number; priorityMultiplier: number };
   antiSnowball: { enabled: boolean; leadGap: number; rareMultiplier: number; highRarityMultiplier: number };
   antiExploit: { enabled: boolean; trackProgressHistory: boolean; historyLength: number; maxDropAllowance: number; preventDuplicateClaims: boolean; preventReconnectReroll: boolean };
+}
+
+/** Kịch bản cut-in kỹ năng của một nhân vật (cinematics.json). */
+export interface CinematicDef {
+  title: string;
+  element: 'wind' | 'earth' | 'cloud' | 'lightning' | 'wood' | 'ice' | 'water' | 'fire';
+  colors: { primary: string; secondary: string; accent: string };
+  background: 'vortex' | 'strata' | 'mist' | 'storm' | 'canopy' | 'frost' | 'current' | 'blaze';
+  particles: 'swirl' | 'shard' | 'puff' | 'bolt' | 'leaf' | 'snow' | 'drop' | 'ember';
+  speedLines: 'diagonal' | 'soft' | 'jagged' | 'reverse' | 'upward';
+  timeline: [number, number, number, number, number];
+  audio: { root: number; wave: 'sine' | 'triangle' | 'sawtooth' | 'square'; noise: 'air' | 'rumble' | 'crackle' | 'rustle' | 'water' | 'fire' };
+  showDice: boolean;
 }

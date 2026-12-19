@@ -101,7 +101,7 @@
     "item.phu_hat_lui": {
       "id": "item.phu_hat_lui",
       "name": "Bùa Đẩy Lùi",
-      "description": "Trước khi tung: đẩy một quân đối thủ lùi 4 ô. (sao chép kỹ năng Đẩy Lùi)",
+      "description": "Trước khi tung: đẩy một quân đối thủ trong tầm 8 ô lùi 4 ô. (sao chép kỹ năng Đẩy Lùi)",
       "activation": {
         "phase": "pre_roll"
       },
@@ -109,7 +109,8 @@
       "effects": [
         {
           "op": "move_by",
-          "steps": -4
+          "steps": -4,
+          "range": 8
         }
       ],
       "ai": {
@@ -126,7 +127,7 @@
     "item.phu_re_cuon": {
       "id": "item.phu_re_cuon",
       "name": "Bùa Bẫy Rễ",
-      "description": "Trước khi tung: giấu bẫy tại ô một quân của bạn. Đối thủ dừng ở đó bị lùi 6 ô. (sao chép kỹ năng Bẫy Rễ)",
+      "description": "Trước khi tung: giấu bẫy tại ô một quân của bạn. Đối thủ dừng ở đó bị lùi 6 ô; bẫy tự tan sau 3 vòng. (sao chép kỹ năng Bẫy Rễ)",
       "activation": {
         "phase": "pre_roll"
       },
@@ -134,7 +135,8 @@
       "effects": [
         {
           "op": "place_trap",
-          "back": 6
+          "back": 6,
+          "lifetimeRounds": 3
         }
       ],
       "ai": {

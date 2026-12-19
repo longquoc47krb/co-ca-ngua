@@ -3,6 +3,21 @@
     "max": 100,
     "start": 20,
     "perTurn": 0,
-    "gain": { "spawn": 0, "capture": 15, "goal": 0 }
+    "gain": {
+      "spawn": 0,
+      "capture": 15,
+      "goal": 0
+    },
+    "itemCost": {
+      "common": 10,
+      "uncommon": 15,
+      "rare": 20,
+      "epic": 30,
+      "legendary": 40
+    }
+  },
+  "skills": {
+    "initialCooldown": 2,
+    "safeTileTypes": []
   }
 }

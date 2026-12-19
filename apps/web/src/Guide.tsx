@@ -1,6 +1,6 @@
 import { CHARACTERS, ITEMS, SKILLS } from '@ccn/engine';
 import { THEME } from './theme';
-import { DICE_LABEL, Icon, Modal, Portrait, PRESET_HELP, PRESET_LABEL } from './ui';
+import { DICE_LABEL, Icon, ItemIcon, Modal, Portrait, PRESET_HELP, PRESET_LABEL } from './ui';
 
 const CATEGORY = { attack: 'Tấn công', defense: 'Phòng thủ', mobility: 'Di chuyển', control: 'Khống chế', utility: 'Tiện ích', special: 'Đặc biệt' } as const;
 const RARITY = { common: 'Thường', uncommon: 'Khá', rare: 'Hiếm', epic: 'Sử thi', legendary: 'Huyền thoại' } as const;
@@ -21,7 +21,7 @@ export function Guide({ onClose }: { onClose: () => void }) {
       <h3>Vật phẩm</h3>
       <p>Dừng đúng ô có hộp thì nhặt được một vật phẩm (giữ tối đa 2, dùng nhiều nhất một cái mỗi lượt, tách biệt với kỹ năng). Mỗi đội chỉ có tối đa một hộp trong phần vòng của mình; hộp mới xuất hiện sau một số lượt. Vật phẩm hiếm ít xuất hiện hơn vật phẩm thường. Vật phẩm giữ kín cho đến lúc dùng. Nhật ký góc trái dưới ghi lại mọi lần dùng kỹ năng (✦) và vật phẩm (◆).</p>
       <ul className="guide-list">
-        {Object.values(ITEMS).map((i) => <li key={i.id}><span className="guide-icon"><Icon from={THEME.assets.itemIcons} alt={THEME.assets.itemIconsB} name={i.presentation.icon} fallback="" /></span><span><b>{i.name}</b> <span className="muted">· {CATEGORY[i.category]} · {RARITY[i.rarity]}</span><br />{i.description}</span></li>)}
+        {Object.values(ITEMS).map((i) => <li key={i.id}><span className="guide-icon"><ItemIcon item={i} /></span><span><b>{i.name}</b> <span className="muted">· {CATEGORY[i.category]} · {RARITY[i.rarity]}</span><br />{i.description}</span></li>)}
       </ul>
     </Modal>
   );

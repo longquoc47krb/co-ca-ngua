@@ -263,7 +263,31 @@ export function claimTile(s: MatchState, seat: Seat, tile: number, resume: { die
   return true;
 }
 
+/** Ô vật phẩm vừa được nhận chuyển sang một ô thường ngẫu nhiên khác trong cùng đoạn vòng (giữ nguyên số ô mỗi đội). */
+function relocateTile(s: MatchState, t: ItemTile, events: GameEvent[]) {
+  const map = getMap(s.mapId);
+  const L = map.loopLength;
+  const starts = Object.values(map.players).map((p) => p.spawnIndex).sort((x, y) => x - y);
+  // đoạn vòng chứa ô này: (start_i, start_{i+1}) theo chiều tăng
+  const i = starts.reduce((best, st, k) => (((t.tile - st + L) % L) < ((t.tile - starts[best] + L) % L) ? k : best), 0);
+  const start = starts[i];
+  const seg = ((starts[(i + 1) % starts.length] - start) + L) % L || L;
+  const taken = new Set(s.itemTiles.filter((x) => x !== t).map((x) => x.tile));
+  const options: number[] = [];
+  for (let k = 1; k < seg; k++) {
+    const tile = (start + k) % L;
+    if (tile !== t.tile && map.tiles[tile].type === 'normal' && !taken.has(tile)) options.push(tile);
+  }
+  if (!options.length) return;
+  const r = randomInt(s.loot, options.length);
+  s.loot = r.state;
+  const from = t.tile;
+  t.tile = options[r.value];
+  events.push({ type: 'item_tile_moved', from, to: t.tile });
+}
+
 function finishTile(s: MatchState, t: ItemTile, events: GameEvent[]) {
+  relocateTile(s, t, events);
   t.status = 'RESPAWNING';
   t.readyRound = s.round + CFG.spawn.respawnRounds;
   events.push({ type: 'item_tile_respawning', tile: t.tile, readyRound: t.readyRound });

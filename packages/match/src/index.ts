@@ -201,6 +201,8 @@ export class MatchController {
       itemTiles: this.state.itemTiles.map(({ tile, status, readyRound }) => ({ tile, status, ...(readyRound !== undefined ? { readyRound } : {}) })),
       draft: view.draft && { id: view.draft.id, seat: view.draft.seat, choices: view.draft.choices, seconds: view.draft.seconds, source: view.draft.source, deadline: this.draftDeadline },
       traps: view.traps.map(({ tile, owner }) => ({ tile, owner })),
+      zones: this.state.zones.map(({ tiles, owner, turns }) => ({ tiles: [...tiles], owner, turns })),
+      fate: t.fate ? t.fate.map((f) => [...f]) : null,
       items: viewer === 'spectator' ? [] : [...view.inventory[viewer]],
       itemCounts: Object.fromEntries(Object.entries(this.state.inventory).map(([seat, bag]) => [seat, bag.length])),
       itemOptions: this.ended || viewer !== t.seat ? [] : itemOptions(this.state).map(({ slot, targets, targets2 }) => ({ slot, targets, targets2 })),
@@ -400,7 +402,9 @@ export class MatchController {
     const t = this.state.turn;
     // người bị hết giờ hoặc vắng mặt: máy chỉ tung/đi giúp, không tiêu kỹ năng hay vật phẩm của họ
     if (info.kind === 'human') {
-      if (t.phase === 'ROLL') this.step({ type: 'roll' }, info.seat);
+      // Song Mệnh hết giờ: mặc định xác định, chọn kết quả có tổng lớn hơn (hòa thì kết quả đầu)
+      if (t.fate) this.step({ type: 'pick_fate', index: t.fate[1].reduce((a, b) => a + b, 0) > t.fate[0].reduce((a, b) => a + b, 0) ? 1 : 0 }, info.seat);
+      else if (t.phase === 'ROLL') this.step({ type: 'roll' }, info.seat);
       else if (t.moves.length === 0) this.step({ type: 'pass' }, info.seat);
       else this.step(chooseMove(redactFor(this.state, info.seat), 'easy', this.botRng), info.seat);
       return;

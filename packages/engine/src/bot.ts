@@ -1,7 +1,7 @@
 import { getMap, tileIndex } from './map';
 import { ITEMS, ITEM_CONFIG, STATUSES, type AbilityDef } from '@ccn/content';
 import { abilityChoices, apply, itemOptions, movesFor, skillOption, targetFor, targetProg, victimsAt } from './rules';
-import { isShielded } from './skills';
+import { forcedBack, isShielded } from './skills';
 import type { Action, MatchState, MoveOption, Seat } from './types';
 import type { Rng } from './rng';
 
@@ -11,6 +11,21 @@ export type MoveAction = Extract<Action, { type: 'move' }>;
 const sum = (values: number[]) => values.reduce((a, c) => a + c, 0);
 
 /** Số quân đối thủ đứng sau trong tầm một lần tung (ước lượng nhanh, bỏ qua luật chặn). */
+/** Số quân của `seat` đang nằm trong tầm đá của quân đối thủ `target` ở lượt tới (quân không có khiên). */
+function dangerFrom(state: MatchState, seat: Seat, target: { seat: Seat; prog: number }): number {
+  const map = getMap(state.mapId);
+  const L = map.loopLength;
+  if (target.prog < 0 || target.prog >= L) return 0;
+  const idx = tileIndex(map, target.seat, target.prog);
+  let n = 0;
+  for (const p of state.pieces) {
+    if (p.seat !== seat || p.prog < 0 || p.prog >= L || isShielded(state, p.id)) continue;
+    const dist = (tileIndex(map, seat, p.prog) - idx + L) % L;
+    if (dist >= 1 && dist <= 6 * state.config.dice) n += 1;
+  }
+  return n;
+}
+
 function opponentThreats(state: MatchState, seat: Seat, prog: number): number {
   const map = getMap(state.mapId);
   const L = map.loopLength;
@@ -61,7 +76,7 @@ export function chooseMove(state: MatchState, level: BotLevel, rng: Rng): MoveAc
 
 /** Trọng số của bot Vừa/Khó, chỉnh bằng `pnpm sim`. */
 const MEDIUM_NOISE = 0.1;
-const W = { home: 100, capture: 40, victim: 1, spawn: 40, lead: 0.3, step: 0.5, risk: 2, keep: 10, box: 15 };
+const W = { zone: 12, home: 100, capture: 40, victim: 1, spawn: 40, lead: 0.3, step: 0.5, risk: 2, keep: 10, box: 15, deny: 24, homeBonus: 35, danger: 10 };
 
 /** Mọi kết quả tung có thể, kèm xác suất. */
 function rolls(count: 1 | 2): { dice: number[]; p: number }[] {
@@ -74,7 +89,7 @@ function rolls(count: 1 | 2): { dice: number[]; p: number }[] {
  * Tổng giá trị kỳ vọng bị mất ở lượt tới: với từng đối thủ và từng mặt xúc xắc, quân nào của mình
  * đang đá được (theo đúng luật, gồm luật chặn). Chỉ dùng thông tin công khai, không đọc `state.rng`.
  */
-function expectedLoss(state: MatchState, seat: Seat): number {
+function captureChance(state: MatchState, seat: Seat): Map<number, number> {
   const chance = new Map<number, number>(); // pieceId → xác suất bị đá
   for (const s of state.seats) {
     if (!s.active || s.seat === seat || state.left.includes(s.seat) || state.ranking.includes(s.seat)) continue;
@@ -84,14 +99,19 @@ function expectedLoss(state: MatchState, seat: Seat): number {
       const threatened = new Set<number>();
       for (const m of movesFor(state, s.seat, roll)) {
         const to = targetFor(state, state.pieces[m.pieceId], roll, m.die) as number;
-        for (const victim of victimsAt(state, s.seat, to)) if (victim.seat === seat) threatened.add(victim.id);
+        // quân có khiên không bị đá (khiên phản chấn vẫn cho tới ô nhưng kẻ đá bị bật lùi)
+        for (const victim of victimsAt(state, s.seat, to)) if (victim.seat === seat && !isShielded(state, victim.id)) threatened.add(victim.id);
       }
       for (const id of threatened) hits.set(id, (hits.get(id) ?? 0) + p);
     }
     for (const [id, p] of hits) chance.set(id, 1 - (1 - (chance.get(id) ?? 0)) * (1 - p));
   }
+  return chance;
+}
+
+function expectedLoss(state: MatchState, seat: Seat): number {
   let loss = 0;
-  for (const [id, p] of chance) loss += p * (state.pieces[id].prog + W.keep);
+  for (const [id, p] of captureChance(state, seat)) loss += p * (state.pieces[id].prog + W.keep);
   return loss;
 }
 
@@ -118,6 +138,8 @@ function moveScore(state: MatchState, seat: Seat, move: MoveOption, lossOf: Loss
   if (piece.prog === -1) v += W.spawn;
   for (const e of res.events) {
     if (e.type === 'captured') v += W.capture + e.fromProg * W.victim;
+    // lên bậc chuồng cao nhất còn trống: được thêm lượt
+    if (e.type === 'home_bonus') v += W.homeBonus;
     // nhặt được hộp; không quan tâm trong hộp có gì
     if (e.type === 'item_gained' && state.inventory[seat].length < ITEM_CONFIG.inventory.maxSlots) v += W.box;
   }
@@ -160,6 +182,39 @@ function chooseAbility(state: MatchState, level: BotLevel, rng: Rng): Action | n
   return null;
 }
 
+/** Giá trị gần đúng của một mặt xúc xắc cho `seat` (nước tốt nhất theo luật hiện hành), không cần RNG. */
+function faceValue(state: MatchState, seat: Seat, dice: number[]): number {
+  const L = getMap(state.mapId).loopLength;
+  const roll = { dice, natural: dice };
+  let best = -1;
+  for (const m of movesFor(state, seat, roll)) {
+    const piece = state.pieces[m.pieceId];
+    const to = targetFor(state, piece, roll, m.die) as number;
+    let v = (piece.prog < 0 ? 0 : to - piece.prog) * W.step + (piece.prog === -1 ? W.spawn : 0) + (to >= L ? W.home : 0);
+    for (const x of victimsAt(state, seat, to)) v += W.capture + x.prog * W.victim;
+    best = Math.max(best, v);
+  }
+  return best < 0 ? -W.keep : best;
+}
+
+/** Xác suất (cộng dồn qua các đối thủ) có quân đối thủ dừng đúng trong vùng cấm ở lượt tới, nhân giá trị bị kéo lùi. */
+function zoneValue(state: MatchState, seat: Seat, _choice: Choice): number {
+  const zone = state.zones[state.zones.length - 1];
+  if (!zone) return 0;
+  const map = getMap(state.mapId);
+  let value = 0;
+  for (const s of state.seats) {
+    if (!s.active || s.seat === seat || state.left.includes(s.seat) || state.ranking.includes(s.seat)) continue;
+    let hit = 0;
+    for (const { dice, p } of rolls(state.config.dice)) {
+      const roll = { dice, natural: dice };
+      if (movesFor(state, s.seat, roll).some((m) => { const to = targetFor(state, state.pieces[m.pieceId], roll, m.die) as number; return to < map.loopLength && zone.tiles.includes(tileIndex(map, s.seat, to)); })) hit += p;
+    }
+    value += hit;
+  }
+  return value;
+}
+
 function judge(state: MatchState, level: BotLevel, def: AbilityDef, choices: Choice[], make: (choice: Choice) => Action): Action | null {
   const seat = state.turn.seat;
   const lossOf = level === 'hard' ? expectedLoss : roughLoss;
@@ -173,10 +228,51 @@ function judge(state: MatchState, level: BotLevel, def: AbilityDef, choices: Cho
     const gain = bestScore(state, seat, lossOf) - Math.max(...state.turn.legal.map((id) => state.pieces[id].prog * W.lead)) - sum(dice) * W.step;
     return sum(dice) <= 3 * dice.length && gain < min ? make({}) : null;
   }
+  if (effect.op === 'adjust_die' && state.turn.phase === 'ROLL') {
+    // chọn trước khi tung nên không biết kết quả: +1 để tiến nhanh hơn (đơn giản, chưa tính rủi ro)
+    return choices.some((c) => c.target === 1) ? make({ target: 1 }) : null;
+  }
+  if (effect.op === 'adjust_die') {
+    // thử từng cách chỉnh, chọn cách cho nước đi tốt nhất
+    const now = state.turn.moves.length ? bestScore(state, seat, lossOf) : -min;
+    let best: Choice | null = null, bestGain = min;
+    for (const choice of choices) {
+      const gain = bestScore(apply(state, make(choice)).state, seat, lossOf) - now;
+      if (gain >= bestGain) { bestGain = gain; best = choice; }
+    }
+    return best ? make(best) : null;
+  }
   if (effect.op === 'modify_die' || effect.op === 'reverse') {
     const after = apply(state, make({})).state;
     const now = state.turn.moves.length ? bestScore(state, seat, lossOf) : -min;
     return bestScore(after, seat, lossOf) - now >= min ? make({}) : null;
+  }
+
+  if (effect.op === 'dual_roll') {
+    // giá trị kỳ vọng của việc được chọn một trong hai kết quả so với một kết quả
+    const faces = rolls(state.config.dice);
+    const v = faces.map(({ dice }) => faceValue(state, seat, dice));
+    let one = 0, two = 0;
+    faces.forEach((a, i) => { one += a.p * v[i]; faces.forEach((b, j) => { two += a.p * b.p * Math.max(v[i], v[j]); }); });
+    return two - one >= min ? make({}) : null;
+  }
+  if (effect.op === 'stride' || effect.op === 'dragon_dash') {
+    const now = state.turn.moves.length ? bestScore(state, seat, lossOf) : 0;
+    let best: Choice | null = null, bestGain = min;
+    for (const choice of choices) {
+      const after = apply(state, make(choice));
+      let gain: number;
+      if (effect.op === 'stride') gain = bestScore(after.state, seat, lossOf) - now;
+      else {
+        // Hỏa Long: giá trị của cú đá trừ đi nước đi thường tốt nhất mà ta bỏ lỡ
+        const hit = after.events.find((e) => e.type === 'captured') as { fromProg: number } | undefined;
+        const own = state.pieces[choice.target!];
+        const moved = after.events.find((e) => e.type === 'moved') as { to: number } | undefined;
+        gain = (hit ? W.capture + hit.fromProg * W.victim : 0) + (moved ? (moved.to - own.prog) * W.step : 0) - lossOf(after.state, seat) * W.risk - now;
+      }
+      if (gain >= bestGain) { bestGain = gain; best = choice; }
+    }
+    return best ? make(best) : null;
   }
 
   if (effect.op === 'energy_restore') return (state.energy[seat] ?? 0) <= 60 ? make({}) : null;
@@ -187,7 +283,7 @@ function judge(state: MatchState, level: BotLevel, def: AbilityDef, choices: Cho
     const target = choice.target as number;
     let value: number;
     if (effect.op === 'place_trap') {
-      value = opponentThreats(state, seat, state.pieces[target].prog); // càng nhiều quân đang bám theo càng dễ dính
+      value = opponentThreats(state, seat, state.pieces[target].prog - (choice.target2 ?? 0)); // càng nhiều quân đang bám theo càng dễ dính
     } else {
       const after = apply(state, make(choice)).state;
       const saved = () => lossOf(state, seat) - lossOf(after, seat);
@@ -196,12 +292,29 @@ function judge(state: MatchState, level: BotLevel, def: AbilityDef, choices: Cho
       } else if (effect.op === 'swap') {
         const own = state.pieces[target], other = state.pieces[choice.target2!];
         value = after.pieces[own.id].prog - own.prog + (other.prog - after.pieces[other.id].prog) / 2 + saved();
+      } else if (effect.op === 'chain_lightning' || effect.op === 'root_zone') {
+        if (effect.op === 'chain_lightning') {
+          // tổng tiến độ thực sự làm mất của đối thủ, quân càng gần đích càng đáng
+          const L = getMap(state.mapId).loopLength;
+          value = state.pieces.reduce((t, p) => t + (p.seat !== seat ? Math.max(0, p.prog - after.pieces[p.id].prog) * (1 + 2 * Math.max(0, p.prog) / L) : 0), 0);
+        } else {
+          value = zoneValue(after, seat, choice) * W.zone;
+        }
+      } else if (effect.op === 'status' && effect.status === 'water_phantom') {
+        const p = state.pieces[target];
+        value = forcedBack(state, p, effect.amount ?? 6) === null ? -Infinity : (captureChance(state, seat).get(target) ?? 0) * (p.prog + W.keep) * 1.2;
+      } else if (effect.op === 'status' && effect.breakShield) {
+        const t = state.pieces[target], L = getMap(state.mapId).loopLength;
+        value = isShielded(state, target) || t.prog < 1 ? -Infinity : W.deny * t.prog / L + W.danger * dangerFrom(state, seat, t) + t.prog / 4;
       } else if (effect.op === 'status' || effect.op === 'dispel') {
         value = state.pieces[target].prog / 4 + (effect.op === 'status' && STATUSES[effect.status]?.category === 'buff' ? saved() : 0);
       } else if (effect.op === 'cleanse') {
         value = 8;
       } else if (effect.op === 'sleep') {
-        value = saved() + state.pieces[target].prog / 4;
+        // điểm hữu dụng: tự cứu quân + kìm hãm quân đang dẫn đầu của đối thủ (tỉ lệ theo quãng đường đã đi)
+        // chọn mục tiêu theo tiến độ (quân đang dẫn đầu) và mức nguy hiểm (số quân mình nằm trong tầm đá của nó); quân chưa ra hay đã vào chuồng thì vô ích
+        const t = state.pieces[target];
+        value = t.prog < 0 || t.prog >= getMap(state.mapId).loopLength ? -Infinity : saved() + t.prog / 4 + W.deny * t.prog / getMap(state.mapId).loopLength + W.danger * dangerFrom(state, seat, t);
       } else if (effect.op === 'move_by') {
         const piece = state.pieces[target];
         value = piece.prog - after.pieces[target].prog + piece.prog / 2 + saved();
@@ -229,9 +342,23 @@ function chooseDraft(state: MatchState, level: BotLevel): Action {
   return { type: 'draft_pick', draftId: d.id, itemId: null };
 }
 
+/** Song Mệnh: chọn kết quả cho nước đi tốt nhất (không mặc định chọn số lớn); dễ thì chọn tổng lớn hơn. */
+function choosePickFate(state: MatchState, level: BotLevel): Action {
+  const fate = state.turn.fate!;
+  const seat = state.turn.seat;
+  if (level === 'easy') return { type: 'pick_fate', index: sum(fate[1]) > sum(fate[0]) ? 1 : 0 };
+  const lossOf = level === 'hard' ? expectedLoss : roughLoss;
+  const scores = fate.map((_, index) => {
+    const after = apply(state, { type: 'pick_fate', index }).state;
+    return after.turn.seat === seat && after.turn.phase === 'MOVE' && after.turn.moves.length ? bestScore(after, seat, lossOf) : -1000;
+  });
+  return { type: 'pick_fate', index: scores[1] > scores[0] ? 1 : 0 };
+}
+
 /** Hành động của bot ở bất kỳ pha nào: kỹ năng, vật phẩm, tung, đi quân hoặc bỏ lượt. */
 export function chooseAction(state: MatchState, level: BotLevel, rng: Rng): Action {
   if (state.draft) return chooseDraft(state, level);
+  if (state.turn.fate) return choosePickFate(state, level);
   const ability = chooseAbility(state, level, rng);
   if (ability) return ability;
   if (state.turn.phase === 'ROLL') return { type: 'roll' };

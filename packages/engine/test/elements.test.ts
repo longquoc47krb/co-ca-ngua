@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { legacyOverrides } from './legacy';
 import {
   apply, CHARACTERS, createMatch, filterEvents, legalActions, ruleConfig, SKILLS, skillOption, validateAction,
   type MatchState,
@@ -6,7 +7,8 @@ import {
 
 /** Ghế 0 mang nhân vật `character`, đang tới lượt tung. */
 function setup(character: string, progs: Record<number, number>): MatchState {
-  const s = createMatch({ seats: [0, 1], config: ruleConfig('chuan-viet'), seed: 4, characters: { 0: character, 1: 'c01' } });
+  const s = createMatch({ seats: [0, 1], config: ruleConfig('chuan-viet'), seed: 4, characters: { 0: character, 1: 'c01' }, skillOverrides: legacyOverrides({ 0: character, 1: 'c01' }) });
+  s.cooldowns = { 0: 0, 1: 0, 2: 0, 3: 0 }; // bỏ hồi chiêu ban đầu để thử riêng từng kỹ năng
   s.turn.seat = 0;
   for (const [id, prog] of Object.entries(progs)) s.pieces[Number(id)].prog = prog;
   return s;
@@ -21,7 +23,7 @@ describe('tám nguyên tố', () => {
   });
 
   it('Rễ Cuốn: đối thủ không biết bẫy đặt ở đâu', () => {
-    const r = apply(setup('c05', { 0: 9 }), { type: 'use_skill', target: 0 });
+    const r = apply(setup('c05', { 0: 9 }), { type: 'use_skill', target: 0, target2: 0 });
     expect(r.state.traps).toHaveLength(1);
     const other = filterEvents(r.events, 1);
     expect(other.find((e) => e.type === 'skill_used')).toMatchObject({ target: undefined });
@@ -36,7 +38,7 @@ describe('tám nguyên tố', () => {
   });
 
   it('Ảo Lửa: chọn đủ hai quân mới đổi được', () => {
-    const s = setup('c08', { 0: 5, 4: 2 });
+    const s = setup('c08', { 0: 5, 4: 44 }); // quân 4 cách quân 0 ba ô phía trước
     expect(skillOption(s)!.targets2).toEqual({ 0: [4] });
     expect(legalActions(s, 0)).toContainEqual({ type: 'use_skill', target: 0, target2: 4 });
     expect(() => validateAction(s, 0, { type: 'use_skill', target: 0 })).toThrow();

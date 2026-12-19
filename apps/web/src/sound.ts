@@ -3,7 +3,7 @@ let ctx: AudioContext | null = null;
 let enabled = true;
 export const setSoundEnabled = (on: boolean) => { enabled = on; };
 
-function ac(): AudioContext | null {
+export function ac(): AudioContext | null {
   if (!enabled) return null;
   try {
     ctx ??= new (window.AudioContext || (window as any).webkitAudioContext)();
@@ -37,10 +37,13 @@ export const sfx = {
   roll() { noise(0.45, 0.14); tone(220, 0.1, 'square', 0.04, 0.35); },
   hop() { tone(520 + Math.random() * 80, 0.07, 'triangle', 0.09); noise(0.04, 0.05); }, // tiếng vó
   capture() { tone(420, 0.35, 'sawtooth', 0.1, 0, 90); noise(0.25, 0.12); },
+  bonus() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.16, 'triangle', 0.12, i * 0.08)); },
   home() { tone(660, 0.12, 'sine', 0.12); tone(880, 0.18, 'sine', 0.12, 0.1); },
   turn() { tone(740, 0.12, 'sine', 0.1); tone(990, 0.16, 'sine', 0.1, 0.1); },
   trap() { tone(200, 0.3, 'square', 0.08, 0, 80); },
   win() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.25, 'triangle', 0.13, i * 0.12)); },
+  cutin() { noise(0.35, 0.09); tone(330, 0.3, 'sawtooth', 0.07, 0, 990); tone(784, 0.35, 'triangle', 0.12, 0.22); tone(1175, 0.4, 'sine', 0.09, 0.3); },
+  cutinItem() { tone(880, 0.12, 'triangle', 0.1); tone(1320, 0.22, 'sine', 0.1, 0.09); },
   click() { tone(600, 0.05, 'sine', 0.06); },
   select() { tone(520, 0.07, 'triangle', 0.08); tone(780, 0.1, 'triangle', 0.08, 0.06); },
   error() { tone(160, 0.15, 'square', 0.07); },

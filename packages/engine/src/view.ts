@@ -38,7 +38,7 @@ export function filterEvents<E extends GameEvent>(events: E[], viewer: Viewer): 
     // đối thủ biết đã gài bẫy, không biết gài ở đâu
     if (e.type === 'skill_used' && e.seat !== viewer && isTrap(SKILLS[e.skillId])) return { ...e, target: undefined };
     if (e.type === 'item_used' && e.seat !== viewer && e.itemId && isTrap(ITEMS[e.itemId])) return { ...e, itemId: null, target: undefined };
-    if (e.type === 'trap_placed' && e.seat !== viewer) return { type: 'hidden', ...('seq' in e ? { seq: e.seq } : {}) } as unknown as E;
+    if ((e.type === 'trap_placed' || e.type === 'trap_expired') && e.seat !== viewer) return { type: 'hidden', ...('seq' in e ? { seq: e.seq } : {}) } as unknown as E;
     return e;
   });
 }

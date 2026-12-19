@@ -848,6 +848,16 @@ export class Board3D {
     }
   }
 
+  /** Tọa độ màn hình (px, theo cửa sổ) của một quân, hoặc null nếu chưa có / ngoài khung nhìn. */
+  screenPoint(pieceId: number): { x: number; y: number } | null {
+    const pv = this.pieces.get(pieceId);
+    if (!pv) return null;
+    const r = this.canvas.getBoundingClientRect();
+    const p = pv.group.position.clone().setY(0.45).project(this.camera);
+    if (p.z > 1) return null;
+    return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height };
+  }
+
   /** Hiệu ứng của kỹ năng / vật phẩm tại một quân, hoặc tại chuồng của ghế nếu không nhắm quân nào. */
   async playFx(name: string, seat: Seat, pieceId: number | undefined, speed = 1): Promise<void> {
     const pv = pieceId === undefined ? undefined : this.pieces.get(pieceId);

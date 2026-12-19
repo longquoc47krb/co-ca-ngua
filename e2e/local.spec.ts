@@ -42,6 +42,12 @@ async function act(page: Page): Promise<'roll' | 'move' | 'wait'> {
   const skill = page.locator('.btn.skill:not(.on)');
   if (await skill.isVisible()) await page.keyboard.press('k');
   if (await page.locator('.btn.skill.on').isVisible()) {
+    // kỹ năng chọn cách (±1 của Phong, ô bẫy của Mộc...) hiện nhóm nút lựa chọn thay vì quân
+    const choice = page.getByRole('group', { name: 'Lựa chọn' }).getByRole('button').first();
+    if (await choice.isVisible()) {
+      await choice.click({ timeout: 1000 }).catch(() => {});
+      return 'move';
+    }
     await page.keyboard.press('1');
     return 'move';
   }
@@ -111,6 +117,27 @@ test('hot-seat: hai người chuyền lượt, tạm dừng và thoát', async (
   await page.getByRole('button', { name: 'Bắt đầu' }).click();
   let actions = 0;
   await playUntil(page, async () => (await page.locator('.log div').count()) >= 4 && ++actions > 0);
+  expect(errors).toEqual([]);
+});
+
+test('cảnh tuyệt chiêu: chọn chế độ ở menu, được nhớ sau khi tải lại, và không chặn trận', async ({ page }) => {
+  const errors = collectErrors(page);
+  await setup(page, ['human', 'none', 'medium', 'none']);
+  await page.getByRole('button', { name: 'Bắt đầu' }).click();
+  await page.getByTitle('Menu').click();
+  const group = page.getByRole('radiogroup', { name: 'Chế độ cảnh tuyệt chiêu' });
+  await expect(group.getByRole('radio', { name: 'Đầy đủ' })).toHaveAttribute('aria-checked', 'true');
+  await group.getByRole('radio', { name: 'Tối giản' }).click();
+  await expect(group.getByRole('radio', { name: 'Tối giản' })).toHaveAttribute('aria-checked', 'true');
+  await page.getByLabel('Âm thanh tuyệt chiêu').uncheck();
+  await page.reload();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ccn.cinematic.v1') ?? '{}'));
+  expect(saved).toMatchObject({ mode: 'minimal', skillSfx: false });
+  // chơi tiếp với chế độ tối giản: không có lớp phủ nào kẹt lại
+  await setup(page, ['human', 'none', 'medium', 'none']);
+  await page.getByRole('button', { name: 'Bắt đầu' }).click();
+  await playUntil(page, async () => (await page.locator('.log div').count()) >= 4);
+  await expect(page.locator('.cin')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
