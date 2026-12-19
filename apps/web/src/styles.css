@@ -561,3 +561,31 @@ label input, label select, label .row { margin-top: .25rem; }
 /* cột trái không hiện thanh cuộn (vẫn cuộn được nếu hết chỗ) */
 .players, .self, .match > .log { scrollbar-width: none; -ms-overflow-style: none; overflow-x: hidden; }
 .players::-webkit-scrollbar, .self::-webkit-scrollbar, .match > .log::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* tranh vật phẩm màu đầy đủ */
+.item-art { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.bag-slot > .item-art { width: 2.6rem; height: 2.6rem; flex: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .55)); }
+.bag-slot { aspect-ratio: auto; min-height: 4.4rem; }
+.draft-icon .item-art, .cutin-icon .item-art, .guide-icon .item-art { width: 100%; height: 100%; }
+.item-list .item-art { width: 1.6rem; height: 1.6rem; }
+.bag-slot:disabled > .item-art { filter: grayscale(.7) brightness(.8); }
+
+/* tooltip túi đồ: hiện khi rê chuột hoặc focus bàn phím, mở lên phía trên */
+.bag-tip { position: absolute; z-index: 30; bottom: calc(100% + 8px); right: 0; width: 15rem; display: none; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 12px; text-align: left; color: #f4efe0; background: linear-gradient(rgba(24, 32, 46, .96), rgba(10, 15, 24, .97)); border: 2px solid rgba(255, 214, 120, .7); box-shadow: 0 8px 24px rgba(0, 0, 0, .55); pointer-events: none; }
+.bag-slot:hover .bag-tip, .bag-slot:focus-visible .bag-tip { display: flex; }
+.bag-tip-art { width: 5rem; height: 5rem; align-self: center; }
+.bag-tip b { font-size: .95rem; }
+.bag-tip .rar { font-weight: 800; font-size: .7rem; letter-spacing: .04em; text-transform: uppercase; color: #cfd8e3; }
+.bag-tip .r-uncommon { color: #7be495; } .bag-tip .r-rare { color: #5ec8ff; } .bag-tip .r-epic { color: #d18bff; } .bag-tip .r-legendary { color: #ffd45e; }
+.bag-tip-desc { font-size: .78rem; line-height: 1.35; white-space: normal; }
+.bag-tip-meta { font-size: .7rem; color: #9fd8ff; }
+.bag-slot:first-child .bag-tip { right: auto; left: 0; }
+
+/* hiệu ứng nhặt / dùng vật phẩm trên bàn cờ (lớp phủ DOM, không tốn WebGL) */
+.item-float { position: fixed; z-index: 55; width: 0; height: 0; pointer-events: none; }
+.item-float img { position: absolute; left: -2.4rem; top: -2.4rem; width: 4.8rem; height: 4.8rem; object-fit: contain; }
+.item-float .glow { animation: item-glow 1.1s ease-out forwards; }
+.item-float .art { animation: item-rise 1.3s cubic-bezier(.2, .8, .3, 1) forwards; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .6)); }
+@keyframes item-glow { 0% { opacity: 0; transform: scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.9); } }
+@keyframes item-rise { 0% { opacity: 0; transform: translateY(10px) scale(.6); } 20% { opacity: 1; transform: translateY(-8px) scale(1.05); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-48px) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .item-float .glow { display: none; } .item-float .art { animation-duration: 1ms; } }

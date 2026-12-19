@@ -2262,6 +2262,31 @@
         "Có bản sao lưu icon cũ, contact sheet, Before/After và Art Style Guide"
       ],
       "status": "REQUESTED"
+    },
+    {
+      "id": "ui.skill_art",
+      "category": "ui",
+      "description": "Icon màu đầy đủ cho 8 kỹ năng nhân vật theo phong cách ui.item_art (A18). Chi tiết trong docs/assets/CODEX_PROMPT_SKILL_ART.md.",
+      "visualReference": "Cùng phong cách ui.item_art: stylized fantasy, ánh sáng viền, nền tối, một chủ thể lớn; màu theo nguyên tố nhân vật; có khung/huy hiệu để phân biệt với vật phẩm.",
+      "format": "webp hoặc png",
+      "resolution": "game 256x256, tối ưu 128x128",
+      "aspectRatio": "1:1",
+      "cameraAngle": "3/4 hoặc góc động",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "màu đầy đủ, không tô bằng code",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P2",
+      "milestone": "M4",
+      "acceptanceCriteria": [
+        "Đủ 8 kỹ năng, giữ nguyên ID/tên/công dụng",
+        "Nhận diện được ở 32, 48, 64 px và khác hẳn icon vật phẩm",
+        "Không chữ, số, watermark, logo",
+        "Có bản sao lưu atlas kỹ năng cũ, contact sheet, Before/After"
+      ],
+      "status": "REQUESTED"
     }
   ]
 }

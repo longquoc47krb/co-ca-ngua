@@ -3,6 +3,7 @@ import type { Board3D } from './three/Board3D';
 import { sfx } from './sound';
 import { cinematicManager } from './cinematic/manager';
 import { SPEED } from './speed';
+import { itemFloat } from './itemfx';
 import { useGame, type LogLine } from './store';
 import { SEAT_NAME } from './theme';
 
@@ -201,6 +202,7 @@ async function handle(ev: StampedEvent, speed: number) {
       const name = ev.itemId ? ITEMS[ev.itemId].name : 'một vật phẩm';
       if (ev.itemId) banner(`${nameOf(ev.seat)} nhặt được ${name}`, 'good');
       pushLog(`${nameOf(ev.seat)} nhặt được ${name}`);
+      void itemFloat('pickup', ev.itemId, lastMoved !== null ? board?.screenPoint(lastMoved) ?? null : null);
       await sleep(500 / speed);
       break;
     }
@@ -212,10 +214,13 @@ async function handle(ev: StampedEvent, speed: number) {
       for (const e of after) summarized.add(e.seq);
       pushLog(`${nameOf(ev.seat)} dùng vật phẩm ${name}: ${eff.text}`, 'item', ev.seat);
       board?.highlight(eff.pieceIds, 1700 / speed);
-      await cutIn('item', ev.itemId, ev.seat, speed, eff.text);
+      // vật phẩm đặt bẫy là thông tin giấu: không có cảnh giới thiệu (cut-in) và không hiệu ứng nổi
+      const hidden = !ev.itemId || ITEMS[ev.itemId].effects.some((e) => e.op === 'place_trap');
+      if (!hidden) await cutIn('item', ev.itemId, ev.seat, speed, eff.text);
       if (gen !== generation) break;
       lastFx = ev.itemId ? ITEMS[ev.itemId].presentation.fx : null;
       // vật phẩm giấu (bẫy của người khác) không được lộ vị trí hay loại
+      if (!hidden && ev.itemId) void itemFloat('active', ev.itemId, ev.target !== undefined ? board?.screenPoint(ev.target) ?? null : lastMoved !== null ? board?.screenPoint(lastMoved) ?? null : null);
       if (lastFx) await board?.playFx(lastFx, ev.seat, ev.target, speed);
       break;
     }

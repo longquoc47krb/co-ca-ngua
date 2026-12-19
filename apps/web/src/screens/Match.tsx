@@ -12,7 +12,7 @@ import { Looks, useLooks } from '../looks';
 import { installHudSkin } from '../hud';
 import { THEME, SEAT_CSS } from '../theme';
 import { Board3D } from '../three/Board3D';
-import { EMOTES, Emote, Glyph, Icon, Modal, Portrait, SeatBadge, SoundButton, useNow } from '../ui';
+import { EMOTES, Emote, Glyph, Icon, ItemIcon, Modal, Portrait, SeatBadge, SoundButton, useNow } from '../ui';
 import { Result } from './Result';
 import { CinematicOverlay } from '../cinematic/CinematicOverlay';
 import { useCinematicSettings, type CinematicMode } from '../cinematic/settings';
@@ -243,7 +243,7 @@ function PlayerDetails({ seat, onClose }: { seat: Seat; onClose: () => void }) {
         <ul className="item-list" aria-label="Vật phẩm đang có">
           {turn.items.map((id, slot) => { const it = ITEMS[id]; return it && (
             <li key={slot}>
-              <Icon from={THEME.assets.itemIcons} alt={THEME.assets.itemIconsB} name={it.presentation.icon} fallback={it.presentation.fallback} />
+              <ItemIcon item={it} />
               <span><b>{it.name}</b><small>{it.description}</small></span>
             </li>
           ); })}
@@ -366,11 +366,18 @@ function ActionBar() {
           const lacking = cost > energy;
           return (
             <button key={slot} className={`bag-slot ${targeting === slot ? 'on' : ''}`} disabled={!itemOption(slot)} onClick={() => toggleItem(slot)}
-              title={`${item.description}${cost ? ` Tốn ${cost} năng lượng${lacking ? ` (đang có ${energy})` : ''}.` : ''} (phím ${ITEM_KEYS[slot].slice(3)})`} aria-label={`${item.name}${cost ? `, tốn ${cost} năng lượng` : ''}`}>
+              aria-label={`${item.name}${cost ? `, tốn ${cost} năng lượng` : ''}`}>
               <kbd>{ITEM_KEYS[slot].slice(3)}</kbd>
-              <Icon from={THEME.assets.itemIcons} alt={THEME.assets.itemIconsB} name={item.presentation.icon} fallback={item.presentation.fallback} />
+              <ItemIcon item={item} />
               <span className="bag-name">{targeting === slot ? 'Hủy' : item.name}</span>
               {cost > 0 && <em className={lacking ? 'low' : ''}>{cost}</em>}
+              <span className="bag-tip" role="tooltip">
+                <span className="bag-tip-art"><ItemIcon item={item} size="256" /></span>
+                <b>{item.name}</b>
+                <small className={`rar r-${item.rarity}`}>{RARITY_LABEL[item.rarity] ?? item.rarity}</small>
+                <span className="bag-tip-desc">{item.description}</span>
+                <span className="bag-tip-meta">{cost ? `Tốn ${cost} năng lượng${lacking ? ` — đang có ${energy}` : ''}` : 'Miễn phí năng lượng'} · phím {ITEM_KEYS[slot].slice(3)}</span>
+              </span>
             </button>
           );
         })}
@@ -428,7 +435,7 @@ function DraftPicker() {
           const it = ITEMS[id];
           return (
             <button key={id} className={`draft-card r-${it.rarity} ${chosen === id ? 'on' : ''}`} style={frameUrl ? { backgroundImage: `url(${frameUrl})` } : undefined} onClick={() => pick(id)}>
-              <span className="draft-icon"><Icon from={THEME.assets.itemIcons} alt={THEME.assets.itemIconsB} name={it.presentation.icon} fallback={it.presentation.fallback} /></span>
+              <span className="draft-icon"><ItemIcon item={it} /></span>
               <b>{it.name}</b>
               <small className="rarity"><Icon from={THEME.assets.rarityAtlas} name={it.rarity} fallback="◆" /> {RARITY_LABEL[it.rarity]}</small>
               <span>{it.description}</span>
@@ -477,7 +484,7 @@ function CutIn() {
     <div key={cutin.id} className="cutin" role="status" style={{ ['--c' as any]: looks[cutin.seat].color, ...(cutin.text ? { ['--d' as any]: '1.7s' } : {}) }}>
       {skill && owner?.character
         ? <Portrait id={owner.character} size={96} />
-        : <span className="cutin-icon">{item ? <Icon from={THEME.assets.itemIcons} alt={THEME.assets.itemIconsB} name={item.presentation.icon} fallback={item.presentation.fallback} /> : <SeatBadge seat={cutin.seat as Seat} size={56} />}</span>}
+        : <span className="cutin-icon">{item ? <ItemIcon item={item} /> : <SeatBadge seat={cutin.seat as Seat} size={56} />}</span>}
       <span>
         <b>{skill?.name ?? item?.name ?? 'Vật phẩm bí mật'}</b>
         <span>{owner?.name}</span>

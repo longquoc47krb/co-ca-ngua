@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { atlasCss } from '@ccn/assets';
 import { CHARACTERS } from '@ccn/engine';
-import { useAtlas, useImage, type Atlas } from './assets';
+import { useAtlas, useImage, useItemArt, type Atlas } from './assets';
 import { useLooks } from './looks';
 import { useGame } from './store';
 import { SEAT_PATTERN, THEME } from './theme';
@@ -140,6 +140,13 @@ export function Icon({ name, fallback, from = THEME.assets.icons, alt }: { name:
   const second = useAtlas(alt ?? '');
   const use = sheet?.frames[name] ? sheet : second?.frames[name] ? second : null;
   return use ? <AtlasMask sheet={use} frame={name} size="1.25em" /> : <span aria-hidden>{fallback}</span>;
+}
+
+/** Tranh vật phẩm màu đầy đủ; chưa có asset thì quay về icon mask cũ. */
+export function ItemIcon({ item, size = '128' }: { item: { id: string; presentation: { icon: string; fallback: string } }; size?: '128' | '256' }) {
+  const art = useItemArt();
+  const url = art?.url(item.id, size);
+  return url ? <img className="item-art" src={url} alt="" draggable={false} /> : <Icon from={THEME.assets.itemIcons} alt={THEME.assets.itemIconsB} name={item.presentation.icon} fallback={item.presentation.fallback} />;
 }
 
 /** Chấm màu + họa tiết riêng để người mù màu phân biệt */

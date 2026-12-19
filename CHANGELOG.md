@@ -1,6 +1,12 @@
 # Changelog
 
 ## [Unreleased]
+### Tích hợp art vật phẩm (A18 `ui.item_art`) và yêu cầu icon kỹ năng (A19)
+- Túi, danh sách vật phẩm người chơi, chọn vật phẩm, cut-in và Guide dùng art `ui.item_art` (128 trong túi, 256 trong tooltip); thiếu asset thì quay về atlas mask cũ.
+- Tooltip túi đồ riêng (`.bag-tip`): art lớn, tên, độ hiếm, mô tả, chi phí năng lượng/phím tắt.
+- Hiệu ứng trên bàn cờ (`itemfx.ts`): nhặt vật phẩm (`fx/pickup`) và dùng vật phẩm (`fx/active`) kèm art `board/`.
+- Dùng vật phẩm bẫy không còn cut-in/hiệu ứng nổi (không lộ vị trí/ý đồ). Bẫy kỹ năng Mộc giữ nguyên.
+- Yêu cầu Codex làm lại icon kỹ năng nhân vật cùng phong cách (`ui.skill_art`, `docs/assets/CODEX_PROMPT_SKILL_ART.md`); chưa tích hợp, chờ asset.
 ### Cân bằng nhân vật V2 (`docs/GAME_BALANCE.md`)
 - 8 kỹ năng theo bảng V2: hồi chiêu Phong 3 · Thạch 4 · Vân 4 · Lôi 5 · Mộc 3 · Băng 5 · Thủy 4 · Hỏa 4 (Owner giảm từ 6); **kỹ năng không còn tốn năng lượng** (theo Owner), hồi chiêu khởi đầu 2 lượt chính.
 - Phong ±1 (1–6, quyền ra quân/thưởng theo mặt gốc); Lôi tầm 8 ô; Mộc chọn ô (tại chỗ hoặc 1–3 ô sau), lùi 4, 3 vòng, 1 bẫy; Băng không khóa lặp một quân, hết ngủ thì miễn nhiễm một lượt chính; Vân, Thủy không dùng ở lượt thưởng; Hỏa tầm 6; khiên đỡ bẫy rồi mất.
