@@ -56,8 +56,10 @@ export interface PlayOptions {
   dice?: CinematicRun['dice'];
   /** nơi hiệu ứng rơi xuống, tính lúc va chạm; trả mảng rỗng nếu không được hiện vị trí (vd bẫy ẩn) */
   points: () => { x: number; y: number }[];
-  /** gọi đúng lúc va chạm: hiệu ứng trên bàn cờ chạy ở đây */
-  onImpact: () => void;
+  /** gọi đúng lúc va chạm trong cảnh (hạt, rung camera) */
+  onImpact?: () => void;
+  /** gọi đúng một lần ngay khi cut-in tắt hẳn (xong hoặc bỏ qua; không có kịch bản thì gọi ngay): hiệu ứng lên quân cờ chạy ở đây */
+  onEnd?: (skipped: boolean) => void;
 }
 
 /** `?cinslow=N` kéo dài cảnh N lần để chụp ảnh kiểm tra (không dùng khi chơi). */
@@ -73,6 +75,11 @@ class Manager {
     return this.queue.enqueue(() => this.run(o));
   }
   skip() { skipNow?.(); }
+  /** cut-in đã tắt: báo cho người nghe trên bus và cho `onEnd` của lần chiếu này */
+  private ended(o: PlayOptions, skipped: boolean) {
+    cinematicBus.emit({ type: 'CINEMATIC_ENDED', seat: o.seat, skillId: o.skillId, skipped });
+    try { o.onEnd?.(skipped); } catch { /* lỗi hiệu ứng không được giữ lượt */ }
+  }
   reset() { this.queue.cancelAll(); skipNow?.(); useCinematic.setState({ run: null }); }
 
   private async run(o: PlayOptions): Promise<void> {
@@ -82,19 +89,20 @@ class Manager {
     const mode = chosen === 'minimal' ? 'quick' : chosen;
     const reduced = prefersReducedMotion();
     const impact = (points: { x: number; y: number }[]) => {
-      o.onImpact();
+      o.onImpact?.();
       cinematicBus.emit({ type: 'SKILL_IMPACT', seat: o.seat, skillId: o.skillId });
       return points;
     };
     // thiếu kịch bản: chỉ hiệu ứng trực tiếp trên bàn cờ
     if (!def) {
       impact([]);
+      this.ended(o, false);
       return;
     }
     const quick = mode === 'quick';
-    // cảnh dài 2 giây (rút gọn 1,2 giây) bất kể độ dài gốc của kịch bản; tốc độ trận nhanh vẫn rút ngắn theo
+    // cảnh dài 3 giây (rút gọn 1,8 giây) bất kể độ dài gốc của kịch bản; tốc độ trận nhanh vẫn rút ngắn theo
     const base = def.timeline.reduce((x, y) => x + y, 0) || 1;
-    const scale = (((quick ? 1200 : 2000) / base) * SLOW) / Math.max(1, o.speed);
+    const scale = (((quick ? 1800 : 3000) / base) * SLOW) / Math.max(1, o.speed);
     const total = def.timeline.reduce((a, b) => a + b, 0) * scale;
     const id = ++runId;
     const run: CinematicRun = {
@@ -109,6 +117,7 @@ class Manager {
       if (!impacted) { impacted = true; impact([]); }
       useCinematic.setState({ run: null });
       cinematicBus.emit(skipped ? { type: 'CINEMATIC_SKIPPED', seat: o.seat, skillId: o.skillId } : { type: 'CINEMATIC_COMPLETED', seat: o.seat, skillId: o.skillId });
+      this.ended(o, skipped);
     };
     await new Promise<void>((resolve) => {
       const timers: ReturnType<typeof setTimeout>[] = [];

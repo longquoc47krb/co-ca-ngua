@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — cấp độ, 20 vật phẩm mới, luật ô, cut-in 3 giây
+
+- 18 effect op mới, mỗi op 2 vật phẩm khác phạm vi (hút năng lượng, trộm/khóa/nâng cấp/nhân bản vật phẩm, miễn đẩy, tường chắn, tua lại vị trí, tăng hồi chiêu, ngưng đọng, đánh dấu săn, thưởng khi đá, triệu quân, chia bước, xem túi/bẫy, xuyên chướng ngại, ngẫu nhiên); túi còn 64 vật phẩm, đã lọc trùng chức năng (bỏ `day_troi_chan`). Bot bỏ qua các op mới.
+- Yêu cầu Codex `ui.item_art_v4` (26 ảnh, `docs/assets/CODEX_PROMPT_ITEMS_V4.md`); web tự nạp khi có asset. Bàn 3D vẽ tường chắn (`TurnInfo.barriers`; khối đá tạm, chờ Codex vẽ `vfx.barrier_tile`); playback có log cho sự kiện vật phẩm mới.
+- **Cấp độ:** tổng số quân đá đạt 2/4/7/10 thì lên cấp 1–4; mỗi cấp nâng trần năng lượng +25 (100 → 200) và hồi đúng phần trần mới. Sự kiện `level_up`, `TurnInfo.levels`, hiệu ứng lên cấp (tạm bằng CSS + âm tổng hợp). Yêu cầu Codex A26: `vfx.level_up_burst`, `ui.level_badge_atlas`, âm `level_up` (xem `docs/assets/CODEX_PROMPT_LEVEL_UP.md`).
+- **20 vật phẩm mới (A25):** ảnh Codex `ui.item_art_v3`; cơ chế mới `reroll_die.keepBest`, `cooldown_reduce`, `extra_turn`, `status_area`, trạng thái `reflect`/`stealth`/`revive`. Thiên Ấn dùng Ngủ + Chậm nặng (Câm lặng bị chặn bởi giảm hiệu quả khống chế dồn).
+- **Luật ô:** quân đứng ở ô ra quân của chính nó không bị đá; tối đa 3 quân cùng màu một ô đường vòng (luật có ghép cặp). `ENGINE_VERSION` 22.
+- **Cut-in:** dài 3 giây (rút gọn 1,8 giây); hiệu ứng lên quân cờ chạy sau khi cut-in tắt, qua sự kiện `CINEMATIC_ENDED` và tùy chọn `onEnd`.
+
+## Unreleased — dùng vật phẩm liên tiếp, yêu cầu 20 vật phẩm mới
+- Bỏ giới hạn một vật phẩm mỗi lượt; chỉ còn bị giới hạn bởi túi vật phẩm và năng lượng. `ENGINE_VERSION` 21, bỏ `turn.itemUsed`, thêm test.
+- Yêu cầu Codex (A25): `ui.item_icon_atlas_d` và `ui.item_art_v3` cho 20 vật phẩm mới (xem `docs/assets/CODEX_PROMPT_ITEMS_V3.md`).
+- Chế độ đồ họa Tự động/Thấp/Cao cho máy yếu.
+
 ## [Unreleased]
 ### Kỹ năng nhân vật tốn năng lượng (ENGINE_VERSION 19)
 - Mỗi nhân vật một mức (năng lượng / hồi chiêu, dùng chung thanh với vật phẩm): Phong 30/4, Vân 30/4, Thạch 40/5, Mộc 40/5, Băng 40/4, Thủy 40/4, Lôi 50/5, Hỏa 60/6. Năng lượng khởi đầu 20 nên cần đá quân để có kỹ năng đầu tiên. Chưa mô phỏng cân bằng.

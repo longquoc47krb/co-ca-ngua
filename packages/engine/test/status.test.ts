@@ -127,7 +127,6 @@ describe('trạng thái hiệu ứng', () => {
       expect(r.events).toContainEqual({ type: 'status_applied', seat: 1, pieceId: 4, status: 'slow', turns: 2, amount: 1 });
       // quân 4 đã chậm: không chọn lại được
       r.state.inventory[0] = ['item.test_slow'];
-      r.state.turn.itemUsed = false;
       expect(legalActions(r.state, 0).filter((a) => a.type === 'use_item').map((a) => (a as { target: number }).target)).toEqual([5]);
 
       // Cleanse chỉ chọn được quân mình đang có hiệu ứng bất lợi

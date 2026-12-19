@@ -59,6 +59,7 @@ function banner(text: string, kind: 'info' | 'good' | 'bad' | 'streak' = 'info',
   setTimeout(() => { if (useGame.getState().banner?.id === id) useGame.setState({ banner: null }); }, 1500);
 }
 let cutinId = 0;
+let levelUpId = 0;
 /** Băng lớn giữa màn hình; trả về khi đã lướt xong. */
 async function cutIn(kind: 'skill' | 'item', defId: string | null, seat: number, speed: number, text = '') {
   const id = ++cutinId;
@@ -143,7 +144,7 @@ async function handle(ev: StampedEvent, speed: number) {
       if (ev.from === -1) pushLog(`${nameOf(ev.seat)} ra quân`);
       for (let i = 0; i < ev.path.length; i++) setTimeout(() => (i === 0 && ev.from === -1 ? sfx.spawn() : sfx.hop()), (i * 130) / speed);
       // lao tới / đi thêm bằng kỹ năng: để lại vệt theo hiệu ứng của kỹ năng nhân vật
-      const character = ev.kind ? st.match?.seats.find((x) => x.seat === ev.seat)?.character : undefined;
+      const character = ev.kind && ev.kind !== 'rewind' ? st.match?.seats.find((x) => x.seat === ev.seat)?.character : undefined;
       const trail = character ? SKILLS[CHARACTERS[character].skill]?.presentation.fx : boosted === ev.seat ? 'speed' : undefined;
       if (!ev.kind) boosted = null;
       if (board) await board.animateMove(ev.pieceId, ev.path, speed, victimsOfMove(), trail); else await sleep(200 / speed);
@@ -181,7 +182,6 @@ async function handle(ev: StampedEvent, speed: number) {
       const eff = describeEffect(skill, after, pieceLabel);
       for (const e of after) summarized.add(e.seq);
       pushLog(`${nameOf(ev.seat)} dùng kỹ năng ${skill.name}`, 'skill', ev.seat); // chỉ tên kỹ năng, không kèm mô tả
-      board?.highlight(eff.pieceIds, 1700 / speed);
       const onAlly = after.some((e) => e.type === 'status_applied' && e.seat === ev.seat);
       const fxName = (onAlly && skill.presentation.fxAlly) || skill.presentation.fx;
       lastFx = fxName;
@@ -196,7 +196,12 @@ async function handle(ev: StampedEvent, speed: number) {
         seat: ev.seat, skillId: ev.skillId, characterId: owner?.character, ownerName: nameOf(ev.seat), text: eff.text, speed,
         dice: changed ? { from: changed.from, to: changed.to } : skill.effects[0].op === 'reroll_die' ? { from: useGame.getState().diceValue ?? undefined } : undefined,
         points: () => ids.flatMap((id) => { const p = board?.screenPoint(id); return p ? [p] : []; }),
-        onImpact: () => { if (gen === generation) fx = board?.playFx(fxName, ev.seat, ev.target, speed); },
+        // hiệu ứng lên quân cờ chạy đúng lúc cut-in vừa tắt
+        onEnd: () => {
+          if (gen !== generation) return;
+          board?.highlight(eff.pieceIds, 1700 / speed);
+          fx = board?.playFx(fxName, ev.seat, ev.target, speed);
+        },
       });
       if (gen !== generation) break;
       await fx;
@@ -297,6 +302,17 @@ async function handle(ev: StampedEvent, speed: number) {
       if (gen === generation) setPiece(ev.pieceId, ev.to);
       break;
     }
+    case 'barrier_placed': pushLog(`${nameOf(ev.seat)} dựng tường chắn ${ev.tiles.length} ô`); sfx.hop(); break;
+    case 'barrier_expired': break; // tường vẽ theo trạng thái lượt
+    case 'item_changed': {
+      const nm = (id?: string | null) => (id ? ITEMS[id]?.name ?? id : 'vật phẩm');
+      if (ev.kind === 'steal') pushLog(`${nameOf(ev.seat)} cướp ${nm(ev.itemId)} của ${ev.victim !== undefined ? nameOf(ev.victim) : 'đối thủ'}`);
+      else if (ev.kind === 'upgrade') pushLog(`${nameOf(ev.seat)} nâng cấp ${nm(ev.fromItemId)} thành ${nm(ev.itemId)}`);
+      else pushLog(`${nameOf(ev.seat)} nhân bản ${nm(ev.itemId)}`);
+      break;
+    }
+    case 'inventory_revealed': pushLog(`Túi của ${nameOf(ev.target)}: ${ev.items.length ? ev.items.map((i) => ITEMS[i]?.name ?? i).join(', ') : 'trống'}`); break;
+    case 'traps_revealed': pushLog(ev.tiles.length ? `Phát hiện ${ev.tiles.length} bẫy của đối thủ` : 'Không thấy bẫy nào'); break;
     case 'zone_placed': pushLog(`${nameOf(ev.seat)} dựng vùng cấm ${ev.tiles.length} ô, kéo dài ${ev.turns} vòng`); break;
     case 'zone_expired': pushLog(`Vùng cấm của ${nameOf(ev.seat)} biến mất`); break;
     case 'fate_rolled': banner(`Song Mệnh: ${ev.options.map((o) => o.join('+')).join(' hoặc ')}`, 'info'); pushLog(`${nameOf(ev.seat)} tung hai kết quả: ${ev.options.map((o) => o.join('+')).join(' / ')}`); await sleep(600 / speed); break;
@@ -326,6 +342,18 @@ async function handle(ev: StampedEvent, speed: number) {
     case 'item_draft_selected': if (ev.itemId) pushLog(`${nameOf(ev.seat)} chọn ${ITEMS[ev.itemId].name}`); break;
     case 'item_replaced': pushLog(`${nameOf(ev.seat)} thay vật phẩm trong túi`); break;
     case 'item_discarded': pushLog(`${nameOf(ev.seat)} bỏ qua vật phẩm`); break;
+    case 'level_up': {
+      // lên cấp: nâng trần năng lượng, hồi đúng phần trần mới
+      sfx.levelUp();
+      pushLog(`${nameOf(ev.seat)} lên cấp ${ev.level}: trần năng lượng ${ev.cap}`);
+      const id = ++levelUpId;
+      useGame.setState({ levelUp: { id, seat: ev.seat, level: ev.level, cap: ev.cap } });
+      setTimeout(() => { if (useGame.getState().levelUp?.id === id) useGame.setState({ levelUp: null }); }, 2200);
+      const mine = [0, 1, 2, 3].map((k) => ev.seat * 4 + k);
+      board?.highlight(mine, 1600 / speed);
+      await sleep(900 / speed);
+      break;
+    }
     case 'home_bonus': {
       sfx.homeBonus();
       banner('VỀ ĐÍCH! +1 LƯỢT', 'good');

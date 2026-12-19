@@ -79,7 +79,7 @@ export interface ThemeDef {
 export type SkillOp =
   | { op: 'modify_die'; amount: number }
   | { op: 'adjust_die'; max: number } // cộng hoặc trừ tối đa `max` vào một viên; kết quả luôn nằm trong 1–6, không đổi quyền xuất quân/thưởng
-  | { op: 'reroll_die' }
+  | { op: 'reroll_die'; /** giữ kết quả cao hơn giữa lần cũ và lần mới */ keepBest?: boolean }
   | { op: 'shield'; turns: number; /** khiên phản chấn: kẻ đá quân được bảo vệ bị đẩy lùi chừng này ô, khiên chỉ chặn một lần */ counter?: number }
   | { op: 'move_by'; steps: number; range?: number } // `range`: chỉ nhắm quân cách một quân của mình tối đa chừng này ô
   | { op: 'place_trap'; back: number; lifetimeRounds?: number; behind?: number; maxActive?: number } // `behind`: được đặt tại ô quân hoặc tối đa chừng này ô phía sau
@@ -99,6 +99,27 @@ export type SkillOp =
   | { op: 'tide'; range: number; knockback: number; turns: number; reach: number } // chọn đối thủ: đẩy lùi; chọn quân mình: Thủy Ảnh
   | { op: 'tune_die'; max: number } // chỉnh một viên ±1..max, dùng như số tung
   | { op: 'dragon_dash' } // lao tới đá một quân đối thủ trong phạm vi điểm xúc xắc gốc
+  | { op: 'cooldown_reduce'; amount: number } // giảm hồi chiêu kỹ năng của người dùng
+  | { op: 'extra_turn' } // được thêm một lượt tung sau lượt này
+  | { op: 'status_area'; status: string; turns: number; amount?: number; radius: number } // gắn trạng thái lên quân được chọn và mọi quân đối thủ cách nó tối đa `radius` ô
+  | { op: 'energy_steal'; amount: number; /** hút từ mọi đối thủ thay vì một người */ all?: boolean }
+  | { op: 'item_steal'; pick: 'random' | 'best' } // cướp một vật phẩm của chủ quân được chọn
+  | { op: 'item_lock'; turns: number; all?: boolean } // khóa dùng vật phẩm trong `turns` lượt của đối thủ
+  | { op: 'item_upgrade'; tiers: number; all?: boolean } // nâng độ hiếm vật phẩm trong túi
+  | { op: 'item_duplicate'; maxRarity: ItemRarity; all?: boolean } // sao chép vật phẩm trong túi (không quá độ hiếm này)
+  | { op: 'displacement_immunity'; turns: number; all?: boolean } // chống đẩy, đổi chỗ, bị kéo
+  | { op: 'place_barrier'; width: number; lifetimeRounds: number } // chướng ngại: đối thủ không đi qua hay dừng được
+  | { op: 'rewind_position'; turnsBack: number; all?: boolean } // quân quay về chỗ đứng ở đầu lượt `turnsBack` lượt trước
+  | { op: 'cooldown_increase'; amount: number; all?: boolean }
+  | { op: 'stasis'; turns: number; radius: number } // bất động và miễn nhiễm mọi tác động; `radius` > 0 cho cả quân mình quanh đó
+  | { op: 'mark_target'; turns: number; bounty: number; all?: boolean } // ai đá quân bị đánh dấu nhận thêm năng lượng
+  | { op: 'on_capture_reward'; turns: number; energy: number; all?: boolean } // lần đá kế tiếp của quân được chọn nhận thêm năng lượng
+  | { op: 'force_deploy'; count: number; shieldTurns?: number } // đưa quân từ chuồng ra ô xuất quân, không cần tung 1/6
+  | { op: 'split_move'; bonus: number } // chia số điểm thành hai nước đi cho hai quân
+  | { op: 'reveal_inventory'; all?: boolean }
+  | { op: 'reveal_traps'; radius?: number; disarm?: boolean }
+  | { op: 'ignore_obstacles'; all?: boolean } // lượt này đi xuyên quân và chướng ngại
+  | { op: 'random_effect'; choices: { op: 'energy_restore' | 'cooldown_reduce' | 'modify_die' | 'extra_turn'; amount?: number }[] }
   | { op: 'energy_restore'; amount: number }; // hồi năng lượng cho người dùng // xóa hiệu ứng có lợi trên quân đối thủ
 
 /** Kỹ năng chủ động: nhiều nhất một lần mỗi lượt, hồi theo số lượt của chính mình. */
@@ -141,6 +162,7 @@ export interface EnergyConfig {
   perTurn: number; // hồi đầu mỗi lượt của chính mình
   gain: { spawn: number; capture: number[]; captured: number; goal: number }; // thưởng khi xuất chuồng, đá quân (quân thứ 1, 2, 3… trong cùng lượt; hết bảng thì giữ mức cuối), đưa quân về đích
   itemCost: Record<string, number>; // năng lượng tiêu khi dùng vật phẩm, theo độ hiếm
+  levels: { captures: number[]; capPerLevel: number }; // mốc tổng số quân đã đá để lên cấp 1, 2, 3…; mỗi cấp nâng trần `capPerLevel`
 }
 /** Quy tắc cân bằng chung của kỹ năng (balance_config.json). */
 export interface SkillBalanceConfig {

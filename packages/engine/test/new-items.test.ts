@@ -106,14 +106,14 @@ describe('Túi Thần Tài', () => {
 
 describe('năng lượng khi dùng vật phẩm', () => {
   it('dùng vật phẩm tốn năng lượng theo độ hiếm và bị chặn khi thiếu', () => {
-    const s = setup('item.khien_day', { 0: 10 }); // hiếm "epic": 30
-    s.energy[0] = 29;
+    const s = setup('item.phu_khien_men', { 0: 10 }); // hiếm "common": 10
+    s.energy[0] = 9;
     expect(itemOptions(s)).toHaveLength(0);
     s.energy[0] = 50;
     expect(itemOptions(s)).toHaveLength(1);
     const r = apply(s, { type: 'use_item', slot: 0, target: 0 });
-    expect(r.state.energy[0]).toBe(20);
-    expect(r.events).toContainEqual({ type: 'energy', seat: 0, amount: -30, total: 20, reason: 'item_cost' });
+    expect(r.state.energy[0]).toBe(40);
+    expect(r.events).toContainEqual({ type: 'energy', seat: 0, amount: -10, total: 40, reason: 'item_cost' });
   });
   it('Bình Năng Lượng hồi năng lượng và không tốn', () => {
     const s = setup('item.binh_nang_luong', { 0: 10 });

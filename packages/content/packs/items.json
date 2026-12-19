@@ -226,54 +226,27 @@
     },
     "item.giay_than_toc": {
       "id": "item.giay_than_toc",
-      "name": "Giày Thần Tốc",
-      "description": "Sau khi tung: cộng 2 vào xúc xắc.",
-      "category": "mobility",
-      "rarity": "uncommon",
-      "activation": {
-        "phase": "post_roll"
-      },
-      "target": "self",
-      "effects": [
-        {
-          "op": "modify_die",
-          "amount": 2
-        }
-      ],
-      "ai": {
-        "min": 15
-      },
-      "presentation": {
-        "fx": "wind",
-        "icon": "boot",
-        "fallback": "👟"
-      }
-    },
-    "item.day_troi_chan": {
-      "id": "item.day_troi_chan",
-      "name": "Dây Trói Chân",
-      "description": "Trước khi tung: một quân đối thủ bị chậm 1 bước mỗi nước trong 2 lượt.",
-      "category": "control",
-      "rarity": "common",
+      "name": "Giày Vượt Chướng",
+      "description": "Trước khi tung: lượt này một quân của bạn đi xuyên quân cản và chướng ngại.",
       "activation": {
         "phase": "pre_roll"
       },
-      "target": "enemy_piece",
+      "target": "own_piece",
       "effects": [
         {
-          "op": "status",
-          "status": "slow",
-          "turns": 2
+          "op": "ignore_obstacles"
         }
       ],
       "ai": {
-        "min": 6
+        "min": 0
       },
       "presentation": {
-        "fx": "rope",
-        "icon": "rope_tie",
-        "fallback": "🪢"
-      }
+        "fx": "wind",
+        "icon": "giay_than_toc",
+        "fallback": "🎁"
+      },
+      "category": "mobility",
+      "rarity": "rare"
     },
     "item.gong_nang": {
       "id": "item.gong_nang",
@@ -404,28 +377,28 @@
     },
     "item.khien_day": {
       "id": "item.khien_day",
-      "name": "Khiên Dày",
-      "description": "Trước khi tung: một quân của bạn không bị đá trong 2 vòng.",
-      "category": "defense",
-      "rarity": "epic",
+      "name": "Khiên Neo",
+      "description": "Trước khi tung: một quân của bạn không bị đẩy lùi, kéo hay đổi chỗ trong 3 lượt.",
       "activation": {
         "phase": "pre_roll"
       },
       "target": "own_piece",
       "effects": [
         {
-          "op": "shield",
-          "turns": 2
+          "op": "displacement_immunity",
+          "turns": 3
         }
       ],
       "ai": {
-        "min": 3
+        "min": 0
       },
       "presentation": {
-        "fx": "talisman",
-        "icon": "thick_shield",
-        "fallback": "🛡"
-      }
+        "fx": "stone",
+        "icon": "khien_day",
+        "fallback": "🎁"
+      },
+      "category": "defense",
+      "rarity": "rare"
     },
     "item.song_than": {
       "id": "item.song_than",
@@ -476,6 +449,1213 @@
         "icon": "flask",
         "fallback": "🧪"
       }
+    },
+    "item.firecracker_rat": {
+      "id": "item.firecracker_rat",
+      "name": "Pháo Hiệu Triệu Quân",
+      "description": "Trước khi tung: đưa một quân từ chuồng ra ô xuất quân (đá quân đối thủ đứng đó nếu có).",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "self",
+      "effects": [
+        {
+          "op": "force_deploy",
+          "count": 1
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "firecracker",
+        "icon": "firecracker_rat",
+        "fallback": "🎁"
+      },
+      "category": "mobility",
+      "rarity": "uncommon"
+    },
+    "item.wind_sandal": {
+      "id": "item.wind_sandal",
+      "name": "Dép Gió",
+      "description": "Sau khi tung: tăng hoặc giảm 1 điểm một viên xúc xắc.",
+      "activation": {
+        "phase": "post_roll"
+      },
+      "target": "delta",
+      "effects": [
+        {
+          "op": "adjust_die",
+          "max": 1
+        }
+      ],
+      "ai": {
+        "min": 10
+      },
+      "presentation": {
+        "fx": "wind",
+        "icon": "wind_sandal",
+        "fallback": "🎁"
+      },
+      "category": "mobility",
+      "rarity": "common"
+    },
+    "item.thorn_clamp": {
+      "id": "item.thorn_clamp",
+      "name": "Hàng Rào Gai",
+      "description": "Trước khi tung: dựng chướng ngại 1 ô tại chỗ quân của bạn trong 3 vòng; đối thủ không đi qua hay dừng ở đó được.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "own_piece",
+      "effects": [
+        {
+          "op": "place_barrier",
+          "width": 1,
+          "lifetimeRounds": 3
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "spikes",
+        "icon": "thorn_clamp",
+        "fallback": "🎁"
+      },
+      "category": "control",
+      "rarity": "uncommon"
+    },
+    "item.cool_water": {
+      "id": "item.cool_water",
+      "name": "Nước Thần Kỳ",
+      "description": "Sau khi tung: nhận ngẫu nhiên hồi 20 năng lượng, giảm 1 hồi chiêu hoặc cộng 1 điểm xúc xắc.",
+      "activation": {
+        "phase": "post_roll"
+      },
+      "target": "self",
+      "effects": [
+        {
+          "op": "random_effect",
+          "choices": [
+            {
+              "op": "energy_restore",
+              "amount": 20
+            },
+            {
+              "op": "cooldown_reduce",
+              "amount": 1
+            },
+            {
+              "op": "modify_die",
+              "amount": 1
+            }
+          ]
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "wave",
+        "icon": "cool_water",
+        "fallback": "🎁"
+      },
+      "category": "special",
+      "rarity": "uncommon"
+    },
+    "item.fishing_net": {
+      "id": "item.fishing_net",
+      "name": "Lưới Khóa Túi",
+      "description": "Trước khi tung: chủ một quân đối thủ không dùng được vật phẩm trong lượt kế tiếp.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "enemy_piece",
+      "effects": [
+        {
+          "op": "item_lock",
+          "turns": 1
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "rope",
+        "icon": "fishing_net",
+        "fallback": "🎁"
+      },
+      "category": "control",
+      "rarity": "uncommon"
+    },
+    "item.straw_hat": {
+      "id": "item.straw_hat",
+      "name": "Nón Lá",
+      "description": "Trước khi tung: một quân của bạn có khiên 1 lượt; ai đá trúng bị bật lùi 2 ô.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "own_piece",
+      "effects": [
+        {
+          "op": "shield",
+          "turns": 1,
+          "counter": 2
+        }
+      ],
+      "ai": {
+        "min": 4
+      },
+      "presentation": {
+        "fx": "grass",
+        "icon": "straw_hat",
+        "fallback": "🎁"
+      },
+      "category": "defense",
+      "rarity": "uncommon"
+    },
+    "item.incense": {
+      "id": "item.incense",
+      "name": "Nhang Trì Hoãn",
+      "description": "Trước khi tung: kỹ năng của chủ một quân đối thủ hồi chiêu thêm 2 lượt.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "enemy_piece",
+      "effects": [
+        {
+          "op": "cooldown_increase",
+          "amount": 2
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "bell",
+        "icon": "incense",
+        "fallback": "🎁"
+      },
+      "category": "control",
+      "rarity": "uncommon"
+    },
+    "item.lucky_coin": {
+      "id": "item.lucky_coin",
+      "name": "Đồng Xu May Mắn",
+      "description": "Sau khi tung: tung lại và giữ kết quả cao hơn.",
+      "activation": {
+        "phase": "post_roll"
+      },
+      "target": "self",
+      "effects": [
+        {
+          "op": "reroll_die",
+          "keepBest": true
+        }
+      ],
+      "ai": {
+        "min": 10
+      },
+      "presentation": {
+        "fx": "fortune",
+        "icon": "lucky_coin",
+        "fallback": "🎁"
+      },
+      "category": "utility",
+      "rarity": "uncommon"
+    },
+    "item.hook_rope": {
+      "id": "item.hook_rope",
+      "name": "Móc Túi",
+      "description": "Trước khi tung: cướp một vật phẩm ngẫu nhiên trong túi của chủ một quân đối thủ.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "enemy_piece",
+      "effects": [
+        {
+          "op": "item_steal",
+          "pick": "random"
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "rope",
+        "icon": "hook_rope",
+        "fallback": "🎁"
+      },
+      "category": "attack",
+      "rarity": "rare"
+    },
+    "item.mirror": {
+      "id": "item.mirror",
+      "name": "Gương Phản Chiếu",
+      "description": "Trước khi tung: một quân của bạn phản hiệu ứng bất lợi kế tiếp về một quân của kẻ tung, rồi gương vỡ (2 lượt).",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "own_piece",
+      "effects": [
+        {
+          "op": "status",
+          "status": "reflect",
+          "turns": 2
+        }
+      ],
+      "ai": {
+        "min": 4
+      },
+      "presentation": {
+        "fx": "talisman",
+        "icon": "mirror",
+        "fallback": "🎁"
+      },
+      "category": "defense",
+      "rarity": "rare"
+    },
+    "item.thunder_drum": {
+      "id": "item.thunder_drum",
+      "name": "Trống Sấm",
+      "description": "Trước khi tung: quân đối thủ được chọn và các quân đối thủ quanh nó trong 3 ô bị Chậm 1 lượt.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "enemy_piece",
+      "effects": [
+        {
+          "op": "status_area",
+          "status": "slow",
+          "turns": 1,
+          "radius": 3
+        }
+      ],
+      "ai": {
+        "min": 8
+      },
+      "presentation": {
+        "fx": "lightning",
+        "icon": "thunder_drum",
+        "fallback": "🎁"
+      },
+      "category": "control",
+      "rarity": "rare"
+    },
+    "item.hourglass": {
+      "id": "item.hourglass",
+      "name": "Đồng Hồ Cát",
+      "description": "Trước khi tung: giảm 2 lượt hồi chiêu kỹ năng của bạn.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "self",
+      "effects": [
+        {
+          "op": "cooldown_reduce",
+          "amount": 2
+        }
+      ],
+      "ai": {
+        "min": 2
+      },
+      "presentation": {
+        "fx": "bell",
+        "icon": "hourglass",
+        "fallback": "🎁"
+      },
+      "category": "utility",
+      "rarity": "rare"
+    },
+    "item.compass": {
+      "id": "item.compass",
+      "name": "La Bàn",
+      "description": "Sau khi tung: cộng 3 vào xúc xắc.",
+      "activation": {
+        "phase": "post_roll"
+      },
+      "target": "self",
+      "effects": [
+        {
+          "op": "modify_die",
+          "amount": 3
+        }
+      ],
+      "ai": {
+        "min": 22
+      },
+      "presentation": {
+        "fx": "wind",
+        "icon": "compass",
+        "fallback": "🎁"
+      },
+      "category": "mobility",
+      "rarity": "rare"
+    },
+    "item.smoke_bomb": {
+      "id": "item.smoke_bomb",
+      "name": "Bom Khói",
+      "description": "Trước khi tung: một quân của bạn ẩn mình 2 lượt, không bị chọn làm mục tiêu nhắm đơn.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "own_piece",
+      "effects": [
+        {
+          "op": "status",
+          "status": "stealth",
+          "turns": 2
+        }
+      ],
+      "ai": {
+        "min": 4
+      },
+      "presentation": {
+        "fx": "cloud",
+        "icon": "smoke_bomb",
+        "fallback": "🎁"
+      },
+      "category": "defense",
+      "rarity": "rare"
+    },
+    "item.dragon_scale": {
+      "id": "item.dragon_scale",
+      "name": "Vảy Rồng Bất Động",
+      "description": "Trước khi tung: mọi quân của bạn không bị đẩy lùi, kéo hay đổi chỗ trong 2 lượt.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "self",
+      "effects": [
+        {
+          "op": "displacement_immunity",
+          "turns": 2,
+          "all": true
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "stone",
+        "icon": "dragon_scale",
+        "fallback": "🎁"
+      },
+      "category": "defense",
+      "rarity": "epic"
+    },
+    "item.storm_flag": {
+      "id": "item.storm_flag",
+      "name": "Cờ Săn Lùng",
+      "description": "Trước khi tung: đánh dấu mọi quân của một đối thủ 3 lượt; mỗi quân bị đá nhận thêm 20 năng lượng.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "enemy_piece",
+      "effects": [
+        {
+          "op": "mark_target",
+          "turns": 3,
+          "bounty": 20,
+          "all": true
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "lightning",
+        "icon": "storm_flag",
+        "fallback": "🎁"
+      },
+      "category": "attack",
+      "rarity": "uncommon"
+    },
+    "item.phoenix_feather": {
+      "id": "item.phoenix_feather",
+      "name": "Lông Phượng",
+      "description": "Trước khi tung: một quân của bạn hồi sinh về ô xuất phát nếu bị đá trong 3 lượt tới.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "own_piece",
+      "effects": [
+        {
+          "op": "status",
+          "status": "revive",
+          "turns": 3
+        }
+      ],
+      "ai": {
+        "min": 4
+      },
+      "presentation": {
+        "fx": "fire",
+        "icon": "phoenix_feather",
+        "fallback": "🎁"
+      },
+      "category": "defense",
+      "rarity": "epic"
+    },
+    "item.time_lotus": {
+      "id": "item.time_lotus",
+      "name": "Sen Thời Gian",
+      "description": "Sau khi tung: được thêm một lượt tung ngay sau lượt này.",
+      "activation": {
+        "phase": "post_roll"
+      },
+      "target": "self",
+      "effects": [
+        {
+          "op": "extra_turn"
+        }
+      ],
+      "ai": {
+        "min": 20
+      },
+      "presentation": {
+        "fx": "fortune",
+        "icon": "time_lotus",
+        "fallback": "🎁"
+      },
+      "category": "special",
+      "rarity": "legendary"
+    },
+    "item.swap_jade": {
+      "id": "item.swap_jade",
+      "name": "Ngọc Hoán Vị",
+      "description": "Trước khi tung: đổi chỗ một quân của bạn với quân đối thủ phía trước trong 24 ô.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "swap",
+      "effects": [
+        {
+          "op": "swap",
+          "range": 24
+        }
+      ],
+      "ai": {
+        "min": 22
+      },
+      "presentation": {
+        "fx": "fire",
+        "icon": "swap_jade",
+        "fallback": "🎁"
+      },
+      "category": "mobility",
+      "rarity": "legendary"
+    },
+    "item.heaven_seal": {
+      "id": "item.heaven_seal",
+      "name": "Thiên Ấn",
+      "description": "Trước khi tung: một quân đối thủ bị Ngủ 2 lượt và Chậm nặng 2 lượt.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "enemy_piece",
+      "effects": [
+        {
+          "op": "sleep",
+          "turns": 2
+        },
+        {
+          "op": "status",
+          "status": "slow",
+          "turns": 2,
+          "amount": 2
+        }
+      ],
+      "ai": {
+        "min": 14
+      },
+      "presentation": {
+        "fx": "ice",
+        "icon": "heaven_seal",
+        "fallback": "🎁"
+      },
+      "category": "control",
+      "rarity": "legendary"
+    },
+    "item.spirit_leech": {
+      "id": "item.spirit_leech",
+      "name": "Bình Hút Khí",
+      "description": "Trước khi tung: hút 20 năng lượng của chủ một quân đối thủ.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "enemy_piece",
+      "effects": [
+        {
+          "op": "energy_steal",
+          "amount": 20
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "bell",
+        "icon": "spirit_leech",
+        "fallback": "🎁"
+      },
+      "category": "attack",
+      "rarity": "uncommon"
+    },
+    "item.soul_siphon": {
+      "id": "item.soul_siphon",
+      "name": "Trận Hút Linh",
+      "description": "Trước khi tung: hút 10 năng lượng của mỗi đối thủ.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "self",
+      "effects": [
+        {
+          "op": "energy_steal",
+          "amount": 10,
+          "all": true
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "cloud",
+        "icon": "soul_siphon",
+        "fallback": "🎁"
+      },
+      "category": "attack",
+      "rarity": "epic"
+    },
+    "item.thief_hand": {
+      "id": "item.thief_hand",
+      "name": "Bàn Tay Thần Trộm",
+      "description": "Trước khi tung: cướp vật phẩm hiếm nhất trong túi của chủ một quân đối thủ.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "enemy_piece",
+      "effects": [
+        {
+          "op": "item_steal",
+          "pick": "best"
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "fortune",
+        "icon": "thief_hand",
+        "fallback": "🎁"
+      },
+      "category": "attack",
+      "rarity": "legendary"
+    },
+    "item.chain_seal": {
+      "id": "item.chain_seal",
+      "name": "Xích Cấm Túi",
+      "description": "Trước khi tung: mọi đối thủ không dùng được vật phẩm trong lượt kế tiếp của họ.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "self",
+      "effects": [
+        {
+          "op": "item_lock",
+          "turns": 1,
+          "all": true
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "ice",
+        "icon": "chain_seal",
+        "fallback": "🎁"
+      },
+      "category": "control",
+      "rarity": "rare"
+    },
+    "item.whetstone": {
+      "id": "item.whetstone",
+      "name": "Đá Mài Nâng Cấp",
+      "description": "Trước khi tung: nâng một bậc độ hiếm của vật phẩm yếu nhất còn lại trong túi.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "self",
+      "effects": [
+        {
+          "op": "item_upgrade",
+          "tiers": 1
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "stone",
+        "icon": "whetstone",
+        "fallback": "🎁"
+      },
+      "category": "utility",
+      "rarity": "uncommon"
+    },
+    "item.alchemy_furnace": {
+      "id": "item.alchemy_furnace",
+      "name": "Lò Luyện Bảo",
+      "description": "Trước khi tung: nâng một bậc độ hiếm của mọi vật phẩm còn lại trong túi.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "self",
+      "effects": [
+        {
+          "op": "item_upgrade",
+          "tiers": 1,
+          "all": true
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "fire",
+        "icon": "alchemy_furnace",
+        "fallback": "🎁"
+      },
+      "category": "utility",
+      "rarity": "epic"
+    },
+    "item.twin_mirror": {
+      "id": "item.twin_mirror",
+      "name": "Gương Nhân Bản",
+      "description": "Trước khi tung: sao chép vật phẩm hiếm nhất còn lại trong túi (tối đa hiếm ít gặp).",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "self",
+      "effects": [
+        {
+          "op": "item_duplicate",
+          "maxRarity": "uncommon"
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "talisman",
+        "icon": "twin_mirror",
+        "fallback": "🎁"
+      },
+      "category": "utility",
+      "rarity": "rare"
+    },
+    "item.twin_box": {
+      "id": "item.twin_box",
+      "name": "Hộp Song Sinh",
+      "description": "Trước khi tung: sao chép mọi vật phẩm còn lại trong túi (tối đa hiếm sử thi) cho tới khi đầy túi.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "self",
+      "effects": [
+        {
+          "op": "item_duplicate",
+          "maxRarity": "epic",
+          "all": true
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "fortune",
+        "icon": "twin_box",
+        "fallback": "🎁"
+      },
+      "category": "utility",
+      "rarity": "epic"
+    },
+    "item.stone_wall": {
+      "id": "item.stone_wall",
+      "name": "Tường Đá",
+      "description": "Trước khi tung: dựng chướng ngại 3 ô liền nhau phía sau quân của bạn trong 3 vòng.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "own_piece",
+      "effects": [
+        {
+          "op": "place_barrier",
+          "width": 3,
+          "lifetimeRounds": 3
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "stone",
+        "icon": "stone_wall",
+        "fallback": "🎁"
+      },
+      "category": "control",
+      "rarity": "rare"
+    },
+    "item.reverse_clock": {
+      "id": "item.reverse_clock",
+      "name": "Đồng Hồ Ngược",
+      "description": "Trước khi tung: một quân của bạn quay về chỗ đứng ở đầu lượt trước.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "own_piece",
+      "effects": [
+        {
+          "op": "rewind_position",
+          "turnsBack": 1
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "bell",
+        "icon": "reverse_clock",
+        "fallback": "🎁"
+      },
+      "category": "mobility",
+      "rarity": "rare"
+    },
+    "item.time_thread": {
+      "id": "item.time_thread",
+      "name": "Sợi Chỉ Thời Gian",
+      "description": "Trước khi tung: mọi quân của bạn quay về chỗ đứng ở đầu lượt trước (nếu chỗ đó còn trống).",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "self",
+      "effects": [
+        {
+          "op": "rewind_position",
+          "turnsBack": 1,
+          "all": true
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "bell",
+        "icon": "time_thread",
+        "fallback": "🎁"
+      },
+      "category": "mobility",
+      "rarity": "epic"
+    },
+    "item.time_shackle": {
+      "id": "item.time_shackle",
+      "name": "Còng Thời Gian",
+      "description": "Trước khi tung: kỹ năng của mọi đối thủ hồi chiêu thêm 2 lượt.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "self",
+      "effects": [
+        {
+          "op": "cooldown_increase",
+          "amount": 2,
+          "all": true
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "ice",
+        "icon": "time_shackle",
+        "fallback": "🎁"
+      },
+      "category": "control",
+      "rarity": "rare"
+    },
+    "item.amber_crystal": {
+      "id": "item.amber_crystal",
+      "name": "Tinh Thể Ngưng",
+      "description": "Trước khi tung: một quân của bạn ngưng đọng 2 lượt: bất động nhưng miễn nhiễm mọi tác động và không bị đá.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "own_piece",
+      "effects": [
+        {
+          "op": "stasis",
+          "turns": 2,
+          "radius": 0
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "ice",
+        "icon": "amber_crystal",
+        "fallback": "🎁"
+      },
+      "category": "defense",
+      "rarity": "rare"
+    },
+    "item.eternal_amber": {
+      "id": "item.eternal_amber",
+      "name": "Hổ Phách Vĩnh Cửu",
+      "description": "Trước khi tung: quân được chọn và các quân của bạn cách nó tối đa 3 ô ngưng đọng 2 lượt.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "own_piece",
+      "effects": [
+        {
+          "op": "stasis",
+          "turns": 2,
+          "radius": 3
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "ice",
+        "icon": "eternal_amber",
+        "fallback": "🎁"
+      },
+      "category": "defense",
+      "rarity": "epic"
+    },
+    "item.hunt_mark": {
+      "id": "item.hunt_mark",
+      "name": "Dấu Săn",
+      "description": "Trước khi tung: đánh dấu một quân đối thủ 3 lượt; ai đá được nó nhận thêm 20 năng lượng.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "enemy_piece",
+      "effects": [
+        {
+          "op": "mark_target",
+          "turns": 3,
+          "bounty": 20
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "lightning",
+        "icon": "hunt_mark",
+        "fallback": "🎁"
+      },
+      "category": "attack",
+      "rarity": "common"
+    },
+    "item.war_spoils": {
+      "id": "item.war_spoils",
+      "name": "Chiến Lợi Phẩm",
+      "description": "Trước khi tung: lần đá kế tiếp của một quân của bạn (trong 3 lượt) nhận thêm 25 năng lượng.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "own_piece",
+      "effects": [
+        {
+          "op": "on_capture_reward",
+          "turns": 3,
+          "energy": 25
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "fire",
+        "icon": "war_spoils",
+        "fallback": "🎁"
+      },
+      "category": "attack",
+      "rarity": "uncommon"
+    },
+    "item.hunter_medal": {
+      "id": "item.hunter_medal",
+      "name": "Huy Chương Săn Thủ",
+      "description": "Trước khi tung: lần đá kế tiếp của mỗi quân của bạn (trong 3 lượt) nhận thêm 25 năng lượng.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "self",
+      "effects": [
+        {
+          "op": "on_capture_reward",
+          "turns": 3,
+          "energy": 25,
+          "all": true
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "fire",
+        "icon": "hunter_medal",
+        "fallback": "🎁"
+      },
+      "category": "attack",
+      "rarity": "rare"
+    },
+    "item.portal_gate": {
+      "id": "item.portal_gate",
+      "name": "Cổng Dịch Chuyển",
+      "description": "Trước khi tung: đưa hai quân từ chuồng ra ô xuất quân, mỗi quân có khiên 1 lượt.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "self",
+      "effects": [
+        {
+          "op": "force_deploy",
+          "count": 2,
+          "shieldTurns": 1
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "wind",
+        "icon": "portal_gate",
+        "fallback": "🎁"
+      },
+      "category": "mobility",
+      "rarity": "rare"
+    },
+    "item.split_blade": {
+      "id": "item.split_blade",
+      "name": "Dao Chẻ Bước",
+      "description": "Sau khi tung: chia số điểm thành hai nước đi cho hai quân (làm tròn lên, xuống).",
+      "activation": {
+        "phase": "post_roll"
+      },
+      "target": "self",
+      "effects": [
+        {
+          "op": "split_move",
+          "bonus": 0
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "wind",
+        "icon": "split_blade",
+        "fallback": "🎁"
+      },
+      "category": "mobility",
+      "rarity": "uncommon"
+    },
+    "item.twin_swords": {
+      "id": "item.twin_swords",
+      "name": "Song Kiếm Thuật",
+      "description": "Sau khi tung: chia số điểm thành hai nước đi, mỗi nước được cộng thêm 1 điểm.",
+      "activation": {
+        "phase": "post_roll"
+      },
+      "target": "self",
+      "effects": [
+        {
+          "op": "split_move",
+          "bonus": 1
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "wind",
+        "icon": "twin_swords",
+        "fallback": "🎁"
+      },
+      "category": "mobility",
+      "rarity": "rare"
+    },
+    "item.spy_glass": {
+      "id": "item.spy_glass",
+      "name": "Ống Nhòm Gián Điệp",
+      "description": "Trước khi tung: xem túi vật phẩm của chủ một quân đối thủ.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "enemy_piece",
+      "effects": [
+        {
+          "op": "reveal_inventory"
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "cloud",
+        "icon": "spy_glass",
+        "fallback": "🎁"
+      },
+      "category": "utility",
+      "rarity": "common"
+    },
+    "item.oracle_eye": {
+      "id": "item.oracle_eye",
+      "name": "Mắt Tiên Tri",
+      "description": "Trước khi tung: xem túi vật phẩm của mọi đối thủ.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "self",
+      "effects": [
+        {
+          "op": "reveal_inventory",
+          "all": true
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "cloud",
+        "icon": "oracle_eye",
+        "fallback": "🎁"
+      },
+      "category": "utility",
+      "rarity": "uncommon"
+    },
+    "item.trap_detector": {
+      "id": "item.trap_detector",
+      "name": "Máy Dò Bẫy",
+      "description": "Trước khi tung: phát hiện bẫy của đối thủ trong 8 ô quanh các quân của bạn.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "self",
+      "effects": [
+        {
+          "op": "reveal_traps",
+          "radius": 8
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "bell",
+        "icon": "trap_detector",
+        "fallback": "🎁"
+      },
+      "category": "utility",
+      "rarity": "common"
+    },
+    "item.dowsing_rod": {
+      "id": "item.dowsing_rod",
+      "name": "Cần Dò Mạch",
+      "description": "Trước khi tung: phát hiện và phá mọi bẫy của đối thủ trên bàn.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "self",
+      "effects": [
+        {
+          "op": "reveal_traps",
+          "disarm": true
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "grass",
+        "icon": "dowsing_rod",
+        "fallback": "🎁"
+      },
+      "category": "utility",
+      "rarity": "uncommon"
+    },
+    "item.flying_carpet": {
+      "id": "item.flying_carpet",
+      "name": "Thảm Bay",
+      "description": "Trước khi tung: lượt này mọi quân của bạn đi xuyên quân cản và chướng ngại.",
+      "activation": {
+        "phase": "pre_roll"
+      },
+      "target": "self",
+      "effects": [
+        {
+          "op": "ignore_obstacles",
+          "all": true
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "cloud",
+        "icon": "flying_carpet",
+        "fallback": "🎁"
+      },
+      "category": "mobility",
+      "rarity": "epic"
+    },
+    "item.fate_dice": {
+      "id": "item.fate_dice",
+      "name": "Xúc Xắc Định Mệnh",
+      "description": "Sau khi tung: nhận ngẫu nhiên hồi 50 năng lượng, giảm 3 hồi chiêu, cộng 3 điểm hoặc thêm một lượt.",
+      "activation": {
+        "phase": "post_roll"
+      },
+      "target": "self",
+      "effects": [
+        {
+          "op": "random_effect",
+          "choices": [
+            {
+              "op": "energy_restore",
+              "amount": 50
+            },
+            {
+              "op": "cooldown_reduce",
+              "amount": 3
+            },
+            {
+              "op": "modify_die",
+              "amount": 3
+            },
+            {
+              "op": "extra_turn"
+            }
+          ]
+        }
+      ],
+      "ai": {
+        "min": 0
+      },
+      "presentation": {
+        "fx": "fortune",
+        "icon": "fate_dice",
+        "fallback": "🎁"
+      },
+      "category": "special",
+      "rarity": "epic"
     }
   }
 }

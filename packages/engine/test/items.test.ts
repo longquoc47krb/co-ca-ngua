@@ -272,7 +272,7 @@ describe('bẫy', () => {
   });
 });
 
-it('trận bot có vật phẩm kết thúc được, không quá hai quân một ô, và phát lại đúng', () => {
+it('trận bot có vật phẩm kết thúc được, không quá ba quân một ô, và phát lại đúng', () => {
   const characters = { 0: 'c01', 1: 'c02', 2: 'c03', 3: 'c04' } as const;
   const config = RULE_PRESETS['chuan-viet'];
   const seats: Seat[] = [0, 1, 2, 3];
@@ -289,7 +289,7 @@ it('trận bot có vật phẩm kết thúc được, không quá hai quân mộ
       actions.push({ action });
       used += r.events.filter((e) => e.type === 'item_used').length;
       triggered += r.events.filter((e) => e.type === 'trap_triggered').length;
-      for (const p of s.pieces) if (p.prog >= 0) expect(s.pieces.filter((o) => o.seat === p.seat && o.prog === p.prog).length).toBeLessThanOrEqual(2);
+      for (const p of s.pieces) if (p.prog >= 0) expect(s.pieces.filter((o) => o.seat === p.seat && o.prog === p.prog).length).toBeLessThanOrEqual(3);
     }
     expect(s.status).toBe('finished');
     if (game === 0) {

@@ -48,18 +48,22 @@ let itemArtLoaded: ItemArt | null = null;
 export const itemArtNow = () => itemArtLoaded;
 export async function itemArt(): Promise<ItemArt | null> {
   await assetsReady();
-  const art = await assets.load('ui.item_art', (f) => {
+  // bộ gốc (ui.item_art) và bộ 20 vật phẩm mới (ui.item_art_v3, A25) dùng chung một bảng tra
+  const load = (id: string, prefix: RegExp) => assets.load(id, (f) => {
     const urls = new Map<string, string>();
     f.entry.files.forEach((file, i) => {
-      const key = file.path.replace(/^ui\/item_art\/v\d+\//, '');
-      urls.set(key, URL.createObjectURL(new Blob([f.bytes('main', i)], { type: 'image/webp' })));
+      urls.set(file.path.replace(prefix, ''), URL.createObjectURL(new Blob([f.bytes('main', i)], { type: 'image/webp' })));
     });
-    const art: ItemArt = {
-      url: (id, size) => urls.get(`${size}/${id.replace(/^item\./, '')}.webp`) ?? null,
-      fx: (kind) => urls.get(`fx/${kind}.webp`) ?? null,
-    };
-    return art;
-  }, 'item-art');
+    return urls;
+  }, id === 'ui.item_art' ? 'item-art' : id === 'ui.item_art_v3' ? 'item-art-v3' : 'item-art-v4').catch(() => new Map<string, string>());
+  const [base0, v30, v40] = await Promise.all([load('ui.item_art', /^ui\/item_art\/v\d+\//), load('ui.item_art_v3', /^ui\/item_art_v3\/v\d+\//), load('ui.item_art_v4', /^ui\/item_art_v4\/v\d+\//)]);
+  const base = base0 ?? new Map<string, string>(), extra = new Map<string, string>([...(v30 ?? []), ...(v40 ?? [])]);
+  const find = (key: string) => base.get(key) ?? extra.get(key);
+  const art: ItemArt = {
+    // bộ mới chỉ có 128 và 256: ô trên bàn cờ dùng bản 256
+    url: (id, size) => find(`${size}/${id.replace(/^item\./, '')}.webp`) ?? (size === 'board' ? extra.get(`256/${id.replace(/^item\./, '')}.webp`) ?? null : null),
+    fx: (kind) => base.get(`fx/${kind}.webp`) ?? null,
+  };
   itemArtLoaded = art;
   return art;
 }

@@ -5,7 +5,11 @@
     "perTurn": 5,
     "gain": {
       "spawn": 5,
-      "capture": [15, 25, 35],
+      "capture": [
+        15,
+        25,
+        35
+      ],
       "captured": 10,
       "goal": 10
     },
@@ -15,6 +19,15 @@
       "rare": 20,
       "epic": 30,
       "legendary": 40
+    },
+    "levels": {
+      "captures": [
+        2,
+        4,
+        7,
+        10
+      ],
+      "capPerLevel": 25
     }
   },
   "skills": {

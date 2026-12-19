@@ -2,6 +2,7 @@
 import { BALANCE, CHARACTERS, ENERGY, ITEMS, SKILLS, type AbilityDef, type ItemDef, type SkillDef } from '@ccn/content';
 import { getMap, tileIndex } from './map';
 import { blockReason, hasRemovable, hasStatus, seatHasStatus } from './status';
+import { rarityRank } from './items';
 import type { MatchState, Piece, Seat } from './types';
 
 export const skillOf = (state: MatchState, seat: Seat): SkillDef | null => {
@@ -25,7 +26,7 @@ export const onSafeTile = (state: Pick<MatchState, 'mapId'>, piece: Piece): bool
 };
 
 /** Nhóm hiệu ứng không được cộng dồn giữa kỹ năng và vật phẩm trong cùng một lượt chính. */
-const EFFECT_CLASS: Record<string, string> = { modify_die: 'die_mod', adjust_die: 'die_mod', reroll_die: 'reroll', move_by: 'forced_move', shield: 'shield', quake: 'forced_move', tide: 'forced_move', tune_die: 'die_mod', swap: 'swap', sleep: 'control', stride: 'die_mod', dual_roll: 'die_mod', chain_lightning: 'forced_move' };
+const EFFECT_CLASS: Record<string, string> = { modify_die: 'die_mod', adjust_die: 'die_mod', reroll_die: 'reroll', move_by: 'forced_move', shield: 'shield', quake: 'forced_move', tide: 'forced_move', tune_die: 'die_mod', split_move: 'die_mod', swap: 'swap', sleep: 'control', stride: 'die_mod', dual_roll: 'die_mod', chain_lightning: 'forced_move' };
 export const effectClass = (def: AbilityDef): string | undefined => EFFECT_CLASS[def.effects[0].op];
 
 /** Khoảng cách ngắn nhất (theo ô trên vòng) từ quân `enemy` tới một quân trên đường vòng của `seat`. */
@@ -90,7 +91,7 @@ export function victimsOnTile(state: MatchState, seat: Seat, tile: number): Piec
 }
 /** Quân đối thủ mà kỹ năng tấn công có thể nhắm: trên đường đua, không ở ô an toàn, không phải cặp (khiên vẫn là mục tiêu hợp lệ). */
 export const hittable = (state: MatchState, seat: Seat, p: Piece): boolean =>
-  p.seat !== seat && !state.left.includes(p.seat) && state.seats[p.seat].active && onTrack(state, p) && p.prog >= 1 && !onSafeTile(state, p) && !isPaired(state, p);
+  p.seat !== seat && !hasStatus(state, p.id, 'stealth') && !hasStatus(state, p.id, 'stasis') && !state.left.includes(p.seat) && state.seats[p.seat].active && onTrack(state, p) && p.prog >= 1 && !onSafeTile(state, p) && !isPaired(state, p);
 
 /** Ô lùi `steps` (rút ngắn dần nếu bị chiếm); không về chuồng, không đè quân khác. */
 export function forcedBack(state: MatchState, piece: Piece, steps: number): number | null {
@@ -242,7 +243,37 @@ type Usable = { targets: number[] | null; targets2?: Record<number, number[]> };
 const FACES = [1, 2, 3, 4, 5, 6];
 
 /** Các lựa chọn nếu dùng được lúc này, hoặc undefined nếu không dùng được. */
-function usable(state: MatchState, def: AbilityDef, probe: Probe): Usable | undefined {
+/** Các ghế đối thủ còn trong trận. */
+export const rivalSeats = (state: MatchState, seat: Seat): Seat[] =>
+  state.seats.filter((s) => s.seat !== seat && s.active && !state.left.includes(s.seat) && !state.ranking.includes(s.seat)).map((s) => s.seat);
+
+/** Ô có đứng được không: không có quân đối thủ, và quân mình chưa tới 3. */
+const freeForOwn = (state: MatchState, piece: Piece, prog: number): boolean => {
+  const map = getMap(state.mapId);
+  const tile = tileIndex(map, piece.seat, prog);
+  const there = state.pieces.filter((p) => p.id !== piece.id && onTrack(state, p) && ringTile(state, p) === tile);
+  return !there.some((p) => p.seat !== piece.seat) && there.length < 3;
+};
+
+/** Chỗ quân đứng ở đầu `turnsBack` lượt trước, nếu quay về được (lùi lại, ô còn trống). */
+export function rewindTarget(state: MatchState, piece: Piece, turnsBack: number): number | null {
+  const prog = state.hist?.[piece.seat]?.[turnsBack]?.[piece.id - piece.seat * 4];
+  if (prog === undefined || !onTrack(state, piece) || prog < 1 || prog >= piece.prog) return null;
+  return freeForOwn(state, piece, prog) ? prog : null;
+}
+
+/** Ô xuất quân có nhận thêm một quân của `seat` được không (không có đối thủ đang có khiên đứng đó). */
+const spawnOpen = (state: MatchState, seat: Seat, extra: number): boolean => {
+  const map = getMap(state.mapId);
+  const tile = map.players[seat].spawnIndex;
+  const there = state.pieces.filter((p) => onTrack(state, p) && ringTile(state, p) === tile);
+  const own = there.filter((p) => p.seat === seat).length;
+  return own + extra < 3 && !there.some((p) => p.seat !== seat && isShielded(state, p.id));
+};
+
+const bagOthers = (state: MatchState, seat: Seat, slot: number | undefined) => (state.inventory?.[seat] ?? []).flatMap((id, i) => (i === slot || !ITEMS[id] ? [] : [ITEMS[id]]));
+
+function usable(state: MatchState, def: AbilityDef, probe: Probe, slot?: number): Usable | undefined {
   const { seat, phase, dice, natural, reverse } = state.turn;
   if ((def.activation.phase === 'pre_roll') !== (phase === 'ROLL')) return undefined;
   // đã đi một viên, hoặc đã chọn đi lùi, thì không còn tác động vào xúc xắc
@@ -390,6 +421,15 @@ function usable(state: MatchState, def: AbilityDef, probe: Probe): Usable | unde
       if (effect.op === 'shield') return !isShielded(state, p.id) && blockReason(state, p.id, 'shield') === null;
       if (effect.op === 'status') return blockReason(state, p.id, effect.status) === null && !hasStatus(state, p.id, effect.status);
       if (effect.op === 'cleanse') return hasRemovable(state, p.id, 'cleanse');
+      if (effect.op === 'displacement_immunity') return !hasStatus(state, p.id, 'anchor');
+      if (effect.op === 'stasis') return !hasStatus(state, p.id, 'stasis');
+      if (effect.op === 'on_capture_reward') return !hasStatus(state, p.id, 'bounty');
+      if (effect.op === 'ignore_obstacles') return state.turn.ghost !== 'all' && !(state.turn.ghost ?? []).includes(p.id);
+      if (effect.op === 'rewind_position') return rewindTarget(state, p, effect.turnsBack) !== null;
+      if (effect.op === 'place_barrier') {
+        const tile = tileIndex(map, seat, p.prog);
+        return map.tiles[tile].type !== 'spawn' && !(state.barriers ?? []).some((b) => b.tile === tile) && (state.barriers ?? []).filter((b) => b.owner === seat).length < 6;
+      }
       if (effect.op !== 'place_trap') return true;
       const idx = tileIndex(map, seat, p.prog);
       // chỉ xét bẫy của chính mình: lựa chọn không được làm lộ bẫy người khác
@@ -397,23 +437,55 @@ function usable(state: MatchState, def: AbilityDef, probe: Probe): Usable | unde
     });
   } else if (def.target === 'enemy_piece') {
     candidates = state.pieces.filter((p) => {
-      if (p.seat === seat || state.left.includes(p.seat)) return false;
+      if (p.seat === seat || state.left.includes(p.seat) || hasStatus(state, p.id, 'stealth')) return false;
       if (effect.op === 'move_by') return pushTarget(state, p, effect.steps) !== null && (effect.range === undefined || nearestOwn(state, seat, p) <= effect.range);
       if (effect.op === 'status') {
         if (!(p.prog >= 0 && p.prog < L) || hasStatus(state, p.id, effect.status)) return false;
         const why = blockReason(state, p.id, effect.status);
         if (effect.breakShield && (onSafeTile(state, p) || p.prog < 1)) return false;
-        return why === null || (why === 'immune' && isShielded(state, p.id));
+        return why === null || (why === 'immune' && (isShielded(state, p.id) || hasStatus(state, p.id, 'reflect')));
       }
+      if (effect.op === 'status_area') return p.prog >= 0 && p.prog < L && !onSafeTile(state, p);
+      if (effect.op === 'energy_steal') return onTrack(state, p) && (state.energy?.[p.seat] ?? 0) > 0;
+      if (effect.op === 'item_steal' || effect.op === 'reveal_inventory') return onTrack(state, p) && (state.inventory?.[p.seat]?.length ?? 0) > 0;
+      if (effect.op === 'item_lock') return onTrack(state, p) && !seatHasStatus(state, p.seat, 'item_lock') && blockReason(state, p.id, 'item_lock') === null;
+      if (effect.op === 'cooldown_increase') return onTrack(state, p) && !!skillOf(state, p.seat);
+      if (effect.op === 'mark_target') return onTrack(state, p) && !hasStatus(state, p.id, 'marked');
       if (effect.op === 'dispel') return hasRemovable(state, p.id, 'dispel');
-      if (effect.op === 'sleep') return p.prog >= 0 && p.prog < L && !isAsleep(state, p.id) && !isPaired(state, p) && !onSafeTile(state, p) && (isShielded(state, p.id) || blockReason(state, p.id, 'sleep') === null) && !(effect.repeatLock && state.lastFrozen?.[seat] === p.id);
+      if (effect.op === 'sleep') return p.prog >= 0 && p.prog < L && !isAsleep(state, p.id) && !isPaired(state, p) && !onSafeTile(state, p) && (isShielded(state, p.id) || hasStatus(state, p.id, 'reflect') || blockReason(state, p.id, 'sleep') === null) && !(effect.repeatLock && state.lastFrozen?.[seat] === p.id);
       return true;
     });
   }
   if (candidates) return candidates.length ? { targets: candidates.map((p) => p.id) } : undefined;
   if (effect.op === 'modify_die' && !probe.movable(effect.amount)) return undefined;
   if (effect.op === 'reverse' && !probe.reversible()) return undefined;
-  if (effect.op === 'energy_restore' && (state.energy?.[seat] ?? 0) >= ENERGY.max) return undefined;
+  if (effect.op === 'energy_restore' && (state.energy?.[seat] ?? 0) >= energyCap(state, seat)) return undefined;
+  if (effect.op === 'cooldown_reduce' && (state.cooldowns?.[seat] ?? 0) <= 0) return undefined;
+  const rivals = rivalSeats(state, seat);
+  if (effect.op === 'energy_steal') return rivals.some((r) => (state.energy?.[r] ?? 0) > 0) ? { targets: null } : undefined;
+  if (effect.op === 'item_lock') return rivals.some((r) => !seatHasStatus(state, r, 'item_lock')) ? { targets: null } : undefined;
+  if (effect.op === 'cooldown_increase') return rivals.some((r) => !!skillOf(state, r)) ? { targets: null } : undefined;
+  if (effect.op === 'reveal_inventory') return rivals.some((r) => (state.inventory?.[r]?.length ?? 0) > 0) ? { targets: null } : undefined;
+  if (effect.op === 'item_upgrade') {
+    const own = bagOthers(state, seat, slot);
+    return own.some((it) => rarityRank(it.rarity) < 5) ? { targets: null } : undefined;
+  }
+  if (effect.op === 'item_duplicate') {
+    const limit = rarityRank(effect.maxRarity);
+    return bagOthers(state, seat, slot).some((it) => rarityRank(it.rarity) <= limit) ? { targets: null } : undefined;
+  }
+  if (effect.op === 'displacement_immunity') return state.pieces.some((p) => p.seat === seat && onTrack(state, p) && !hasStatus(state, p.id, 'anchor')) ? { targets: null } : undefined;
+  if (effect.op === 'on_capture_reward') return state.pieces.some((p) => p.seat === seat && onTrack(state, p) && !hasStatus(state, p.id, 'bounty')) ? { targets: null } : undefined;
+  if (effect.op === 'rewind_position') return state.pieces.some((p) => p.seat === seat && rewindTarget(state, p, effect.turnsBack) !== null) ? { targets: null } : undefined;
+  if (effect.op === 'ignore_obstacles') return state.turn.ghost === 'all' ? undefined : { targets: null };
+  if (effect.op === 'force_deploy') {
+    const yard = state.pieces.filter((p) => p.seat === seat && p.prog === -1).length;
+    return yard > 0 && spawnOpen(state, seat, 0) ? { targets: null } : undefined;
+  }
+  if (effect.op === 'split_move') {
+    const d = state.turn.dice;
+    return d?.length === 1 && state.turn.natural?.length === 1 && !state.turn.reverse && !state.turn.adjusted && d[0] >= 2 ? { targets: null } : undefined;
+  }
   return { targets: null };
 }
 
@@ -427,6 +499,13 @@ export function skillOptionFor(state: MatchState, probe: Probe): SkillOption | n
   return found ? { skill, ...found } : null;
 }
 
+/** Cấp độ ứng với tổng số quân đã đá. */
+export const levelForCaptures = (captures: number): number => ENERGY.levels.captures.filter((n) => captures >= n).length;
+/** Cấp độ của một ghế trong trận. */
+export const levelOf = (s: Pick<MatchState, "stats">, seat: Seat): number => levelForCaptures(s.stats[seat]?.captures ?? 0);
+/** Trần năng lượng của một ghế: 100 cộng thêm theo cấp. */
+export const energyCap = (s: Pick<MatchState, "stats">, seat: Seat): number => ENERGY.max + levelOf(s, seat) * ENERGY.levels.capPerLevel;
+
 /** Năng lượng phải trả khi dùng vật phẩm (theo độ hiếm; vật phẩm hồi năng lượng thì miễn). */
 export function itemEnergyCost(item: { rarity: string; effects: { op: string }[] }): number {
   if (item.effects.some((e) => e.op === 'energy_restore')) return 0;
@@ -435,13 +514,14 @@ export function itemEnergyCost(item: { rarity: string; effects: { op: string }[]
 
 /** Vật phẩm trong túi ghế đang đi dùng được ngay lúc này. */
 export function itemOptionsFor(state: MatchState, probe: Probe): ItemOption[] {
-  const { seat, itemUsed } = state.turn;
-  if (state.status !== 'playing' || itemUsed || state.turn.fate) return [];
+  const { seat } = state.turn;
+  if (seatHasStatus(state, seat, 'item_lock')) return [];
+  if (state.status !== 'playing' || state.turn.fate) return [];
   return (state.inventory?.[seat] ?? []).flatMap((id, slot) => {
     const item = ITEMS[id];
     if (!item) return []; // vật phẩm bị che trong góc nhìn của người khác
     if ((state.energy?.[seat] ?? 0) < itemEnergyCost(item)) return [];
-    const found = usable(state, item, probe);
+    const found = usable(state, item, probe, slot);
     return found ? [{ slot, item, ...found }] : [];
   });
 }

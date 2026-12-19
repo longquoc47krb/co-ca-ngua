@@ -106,6 +106,8 @@ export interface TurnInfo {
   cooldowns: Record<number, number>;
   /** năng lượng từng ghế (công khai) */
   energy: Record<number, number>;
+  /** cấp độ từng ghế (theo số quân đã đá); trần năng lượng = 100 + 25 mỗi cấp */
+  levels: Record<number, number>;
   shields: { pieceId: number; turns: number }[];
   /** các trạng thái khác (chậm, câm lặng, miễn khống chế…) đang có trên bàn */
   statuses: { pieceId: number; status: string; turns: number; amount?: number }[];
@@ -121,6 +123,8 @@ export interface TurnInfo {
   draft: { id: string; seat: Seat; choices: string[]; seconds: number; source: 'pickup' | 'pity'; deadline: number | null } | null;
   /** vùng cấm công khai của Mộc */
   zones: { tiles: number[]; owner: Seat; turns: number }[];
+  /** Tường chắn công khai (vật phẩm Tường Đá, Hàng Rào Gai) */
+  barriers: { tile: number; owner: Seat; expires: number }[];
   /** Song Mệnh đang chờ chọn một trong hai kết quả */
   fate: number[][] | null;
   /** bẫy của chính người xem */

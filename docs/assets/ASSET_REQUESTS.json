@@ -3244,6 +3244,182 @@
       ],
       "milestone": "M5",
       "status": "INTEGRATED"
+    },
+    {
+      "id": "ui.item_icon_atlas_d",
+      "category": "ui",
+      "description": "Icon 20 vật phẩm mới (A25): firecracker_rat, wind_sandal, thorn_clamp, cool_water, fishing_net, straw_hat, incense, lucky_coin, hook_rope, mirror, thunder_drum, hourglass, compass, smoke_bomb, dragon_scale, storm_flag, phoenix_feather, time_lotus, swap_jade, heaven_seal. Chi tiết: docs/assets/CODEX_PROMPT_ITEMS_V3.md.",
+      "visualReference": "Cùng bộ với ui.item_icon_atlas, _b, _c: nét đậm, bo tròn, cùng độ dày, hình đặc một màu trắng.",
+      "format": "png + atlas JSON",
+      "resolution": "1024x1280 (lưới 4x5, ô 256x256)",
+      "aspectRatio": "n/a",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "trắng, code tô màu",
+      "budget": {
+        "maxBytes": 204800
+      },
+      "priority": "P2",
+      "milestone": "M4",
+      "acceptanceCriteria": [
+        "Đủ 20 frame đúng tên, nền trong suốt",
+        "Đọc được ở 20px",
+        "Hình đặc một màu trắng (dùng làm mask)",
+        "Silhouette khác nhau và khác các icon cũ"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.item_art_v3",
+      "category": "ui",
+      "description": "Ảnh màu 20 vật phẩm mới (A25), cùng phong cách ui.item_art: firecracker_rat, wind_sandal, thorn_clamp, cool_water, fishing_net, straw_hat, incense, lucky_coin, hook_rope, mirror, thunder_drum, hourglass, compass, smoke_bomb, dragon_scale, storm_flag, phoenix_feather, time_lotus, swap_jade, heaven_seal. Chi tiết: docs/assets/CODEX_PROMPT_ITEMS_V3.md.",
+      "visualReference": "Cùng phong cách ui.item_art: stylized fantasy, ánh sáng viền, nền tối, một chủ thể lớn; viền/huy hiệu màu theo độ hiếm.",
+      "format": "webp",
+      "resolution": "game 256x256, tối ưu 128x128",
+      "aspectRatio": "1:1",
+      "cameraAngle": "3/4 hoặc góc động",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "màu đầy đủ, không tô bằng code",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P2",
+      "milestone": "M4",
+      "acceptanceCriteria": [
+        "Đủ 20 tệp ở 128/ và 256/",
+        "Nhận diện được ở 32, 48, 64 px",
+        "Không chữ, số, watermark, logo",
+        "Contact sheet và bổ sung ITEM_ART_STYLE.md mục A25"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.level_up_burst",
+      "category": "vfx",
+      "description": "Hiệu ứng lên cấp trên bàn cờ và giữa màn hình: cột sáng vàng bốc lên từ chân quân, vòng sóng mở rộng, tia sáng tỏa, tàn lấp lánh bay lên. 4 hàng tăng dần theo cấp 1–4 (hàng 4 rực rỡ nhất, thêm cánh sáng), cùng bố cục để code chọn hàng theo cấp.",
+      "visualReference": "Cùng phong cách vfx.combo_burst (A23): chất lượng MOBA, vẽ raster nhiều lớp, nguyên bản, vàng-cam ấm; chibi men sứ ngà, viền đồng vàng (docs/assets/CODEX_PROMPT_COMBO_FX.md). Chi tiết: docs/assets/CODEX_PROMPT_LEVEL_UP.md (A26).",
+      "format": "webp spritesheet",
+      "resolution": "2048x1024 (lưới 8x4, ô 256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard hướng camera, bàn nhìn chếch từ trên",
+      "anchor": "[0.5, 0.75]",
+      "animation": "8 khung mỗi hàng, 12 fps, không lặp",
+      "colorCustomization": "vàng–cam (code có thể nhuộm nhẹ)",
+      "budget": {
+        "maxBytes": 614400
+      },
+      "priority": "P2",
+      "acceptanceCriteria": [
+        "Khung cuối gần trong suốt",
+        "Mỗi hàng rực hơn hàng trước nhưng cùng tâm và cùng bố cục",
+        "Hình chiếm tối đa 85% ô, không che mặt ngựa quá lâu",
+        "Không chữ, số, watermark",
+        "Đọc rõ trên ô màu kem và ô màu đậm; không trắng thuần",
+        "Không nhấp nháy sáng mạnh (an toàn động kinh)",
+        "Kèm nguồn trong assets/source/A26/ và preview.png"
+      ],
+      "milestone": "M5",
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.level_badge_atlas",
+      "category": "ui",
+      "description": "Huy hiệu cấp độ cạnh thanh năng lượng: 4 khung (cấp 1–4), mỗi cấp tinh xảo hơn (cấp 1 đồng, 2 bạc, 3 vàng, 4 vàng kim cương/cánh). Không có chữ hay số, code đè số cấp lên giữa huy hiệu.",
+      "visualReference": "Cùng phong cách vfx.combo_burst (A23): chất lượng MOBA, vẽ raster nhiều lớp, nguyên bản, vàng-cam ấm; chibi men sứ ngà, viền đồng vàng (docs/assets/CODEX_PROMPT_COMBO_FX.md). Chi tiết: docs/assets/CODEX_PROMPT_LEVEL_UP.md (A26).",
+      "format": "png + atlas JSON",
+      "resolution": "1024x256 (lưới 4x1, ô 256x256)",
+      "aspectRatio": "n/a",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "màu đầy đủ, không tô bằng code",
+      "budget": {
+        "maxBytes": 153600
+      },
+      "priority": "P2",
+      "milestone": "M5",
+      "acceptanceCriteria": [
+        "Đủ 4 frame level_1..level_4 trong atlas JSON",
+        "Phần giữa huy hiệu để trống đủ lớn (≥ 50% ô) để đè số 1–4",
+        "Đọc được ở 32 px, nền trong suốt",
+        "Không chữ, số, watermark"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "audio.sfx_ui_levelup",
+      "category": "audio",
+      "description": "Tiếng lên cấp: một âm `level_up` (ogg + mp3) fanfare tăng dần kiểu arcade, 1,0–1,4 s, vui tươi (chuông đồng, sáo trúc, trống nhỏ). Thêm vào gói audio.sfx_ui (phiên bản mới v3 giữ nguyên các âm cũ).",
+      "visualReference": "docs/assets/CODEX_PROMPT_AUDIO.md (A24) và docs/assets/CODEX_PROMPT_LEVEL_UP.md (A26): gỗ, sứ, chuông đồng, sáo trúc; không giọng nói; nguồn gốc/CC0.",
+      "format": "ogg + mp3 (role main = ogg, fallback = mp3)",
+      "resolution": "44.1 kHz, mono",
+      "aspectRatio": "không áp dụng",
+      "cameraAngle": "không áp dụng",
+      "anchor": "không áp dụng",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 61440
+      },
+      "priority": "P2",
+      "milestone": "M5",
+      "acceptanceCriteria": [
+        "Tệp level_up.ogg và level_up.mp3 trong audio.sfx_ui v3, các âm cũ không đổi",
+        "Không chói, đỉnh khoảng −3 dBFS, không click đầu/cuối",
+        "Ghi nguồn và giấy phép trong notes và assets/source/A24/SOURCES.md"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.item_art_v4",
+      "category": "ui",
+      "description": "Ảnh màu 26 vật phẩm mới (A27) cùng phong cách ui.item_art: spirit_leech, soul_siphon, thief_hand, chain_seal, whetstone, alchemy_furnace, twin_mirror, twin_box, stone_wall, reverse_clock, time_thread, time_shackle, amber_crystal, eternal_amber, hunt_mark, war_spoils, hunter_medal, portal_gate, split_blade, twin_swords, spy_glass, oracle_eye, trap_detector, dowsing_rod, flying_carpet, fate_dice. Chi tiết: docs/assets/CODEX_PROMPT_ITEMS_V4.md.",
+      "visualReference": "Cùng phong cách ui.item_art: stylized fantasy, ánh sáng viền, nền tối, một chủ thể lớn; viền/huy hiệu màu theo độ hiếm.",
+      "format": "webp",
+      "resolution": "game 256x256, tối ưu 128x128",
+      "aspectRatio": "1:1",
+      "cameraAngle": "3/4 hoặc góc động",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "màu đầy đủ, không tô bằng code",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P2",
+      "milestone": "M4",
+      "acceptanceCriteria": [
+        "Đủ 26 tệp ở 128/ và 256/",
+        "Nhận diện được ở 32, 48, 64 px",
+        "Không chữ, số, watermark, logo",
+        "Contact sheet và bổ sung ITEM_ART_STYLE.md mục A27"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "vfx.barrier_tile",
+      "category": "vfx",
+      "description": "Tường đá chắn đường phủ MỘT ô đường đua (vật phẩm Tường Đá, Hàng Rào Gai): khối đá/hàng rào gai thấp nhìn từ trên, dùng chung mọi chủ (viền trung tính), lặp nhẹ (bụi/ánh rune) khi tường còn tồn tại.",
+      "visualReference": "Cùng chất lượng kiểu game MOBA, vẽ raster nguyên bản; xem docs/assets/CODEX_PROMPT_SKILL_VFX_V4.md.",
+      "format": "webp spritesheet có alpha",
+      "resolution": "1024x512 (lưới 4x2, mỗi khung 256x256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "nhìn thẳng từ trên (dán dẹt trên mặt ô)",
+      "anchor": "[0.5, 0.5]",
+      "animation": "8 khung, 8 fps, lặp",
+      "colorCustomization": "không: vẽ sẵn màu",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "meta có loop=true",
+        "Giữa ô còn đủ trống để thấy ô là chướng ngại, không nhầm với rễ cây (vfx.root_tile)",
+        "Đọc được trên ô màu kem và ô màu đậm"
+      ],
+      "status": "REQUESTED"
     }
   ]
 }

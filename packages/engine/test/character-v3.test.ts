@@ -26,7 +26,7 @@ function old(c0: string, progs: Record<number, number>): MatchState {
 function give(s: MatchState, seat: Seat, d: number): MatchState {
   const roll = { dice: [d], natural: [d] };
   const moves = movesFor(s, seat, roll);
-  s.turn = { ...s.turn, seat, phase: 'MOVE', ...roll, chain: 0, priorChain: 0, moves, legal: [...new Set(moves.map((m) => m.pieceId))], skillUsed: false, itemUsed: false, used: [], main: true, adjusted: false, reverse: false };
+  s.turn = { ...s.turn, seat, phase: 'MOVE', ...roll, chain: 0, priorChain: 0, moves, legal: [...new Set(moves.map((m) => m.pieceId))], skillUsed: false, used: [], main: true, adjusted: false, reverse: false };
   return s;
 }
 const types = (events: GameEvent[]) => events.map((e) => e.type);
@@ -269,7 +269,7 @@ describe('V3: Hỏa — Hỏa Long Xung Kích', () => {
     expect(r.state.turn.seat === 1 || r.state.turn.phase === 'ROLL').toBe(true); // lượt kết thúc hoặc tung thưởng theo luật
   });
   it('đá liên tiếp mọi quân đối thủ trên đường tới mục tiêu, bỏ qua quân có khiên', () => {
-    const s = setup('c08', { 0: 10, 4: sameTile(1, 12), 5: sameTile(1, 14), 8: sameTile(2, 13) });
+    const s = setup('c08', { 0: 10, 4: sameTile(1, 13), 5: sameTile(1, 14), 8: sameTile(2, 13) });
     s.effects.push({ kind: 'shield', pieceId: 8, turns: 1 });
     const r = use(give(s, 0, 6), 0, 5);
     expect(r.events.filter((e) => e.type === 'captured').map((e) => (e as { pieceId: number }).pieceId)).toEqual([4, 5]);
@@ -277,16 +277,16 @@ describe('V3: Hỏa — Hỏa Long Xung Kích', () => {
     expect(r.state.pieces[8].prog).toBe(s.pieces[8].prog);
   });
   it('năng lượng thưởng tăng theo số quân đá liên tiếp trong lượt, từ quân thứ 3 giữ nguyên', () => {
-    const s = give(setup('c08', { 0: 10, 4: sameTile(1, 11), 5: sameTile(1, 12), 6: sameTile(1, 13), 7: sameTile(1, 14) }), 0, 6);
+    const s = give(setup('c08', { 0: 10, 4: sameTile(1, 11), 5: sameTile(1, 13), 6: sameTile(1, 14), 7: sameTile(1, 15) }), 0, 6);
     s.energy[0] = 60; // vừa đủ trả chi phí kỹ năng (Hỏa 60)
     const r = use(s, 0, 7);
     const gains = r.events.flatMap((e) => (e.type === 'energy' && e.reason === 'capture' ? [e.amount] : []));
-    expect(gains).toEqual([15, 25, 35, 25]); // quân thứ 4 được 35 nhưng thanh chạm trần 100
+    expect(gains).toEqual([15, 25, 35, 35]); // lên cấp 1 ở quân thứ 2 và cấp 2 ở quân thứ 4 nên trần nâng lên, quân thứ 4 nhận đủ 35
     expect(r.events.flatMap((e) => (e.type === 'captured' ? [e.streak] : []))).toEqual([1, 2, 3, 4]);
   });
   it('2 xúc xắc: tầm là viên lớn; chỉ ô cách đúng tổng hai viên mới đá liên tiếp', () => {
     const two = (target: number) => {
-      const s = setup('c08', { 0: 10, 4: sameTile(1, 12), 5: sameTile(1, 14), 6: sameTile(1, 17) });
+      const s = setup('c08', { 0: 10, 4: sameTile(1, 13), 5: sameTile(1, 14), 6: sameTile(1, 17) });
       s.config = { ...s.config, dice: 2 };
       const roll = { dice: [3, 4], natural: [3, 4] };
       s.turn = { ...give(s, 0, 3).turn, ...roll, moves: movesFor(s, 0, roll) };

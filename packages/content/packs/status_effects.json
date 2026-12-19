@@ -45,7 +45,9 @@
       "tick": "owner_turn_end",
       "blockedBy": [
         "shield",
-        "cc_immunity"
+        "cc_immunity",
+        "reflect",
+        "stasis"
       ],
       "afterEnd": {
         "status": "cc_immunity",
@@ -65,7 +67,9 @@
       "cleansable": true,
       "tick": "owner_turn_end",
       "blockedBy": [
-        "cc_immunity"
+        "cc_immunity",
+        "reflect",
+        "stasis"
       ]
     },
     "silence": {
@@ -80,7 +84,9 @@
       "cleansable": true,
       "tick": "owner_turn_end",
       "blockedBy": [
-        "cc_immunity"
+        "cc_immunity",
+        "reflect",
+        "stasis"
       ],
       "afterEnd": {
         "status": "cc_immunity",
@@ -99,7 +105,9 @@
       "cleansable": true,
       "tick": "owner_turn_end",
       "blockedBy": [
-        "shield"
+        "shield",
+        "reflect",
+        "stasis"
       ]
     },
     "water_phantom": {
@@ -115,6 +123,114 @@
       "tick": "owner_turn_start",
       "blockedBy": [
         "shield"
+      ]
+    },
+    "reflect": {
+      "id": "reflect",
+      "name": "Phản chiếu",
+      "description": "Hiệu ứng bất lợi kế tiếp bị phản lại một quân của kẻ tung, rồi gương vỡ.",
+      "category": "buff",
+      "scope": "piece",
+      "stacking": "refresh",
+      "hardCc": false,
+      "dispellable": true,
+      "cleansable": false,
+      "tick": "owner_turn_start",
+      "blockedBy": []
+    },
+    "stealth": {
+      "id": "stealth",
+      "name": "Ẩn mình",
+      "description": "Không bị chọn làm mục tiêu của vật phẩm và kỹ năng nhắm đơn.",
+      "category": "buff",
+      "scope": "piece",
+      "stacking": "refresh",
+      "hardCc": false,
+      "dispellable": true,
+      "cleansable": false,
+      "tick": "owner_turn_start",
+      "blockedBy": []
+    },
+    "revive": {
+      "id": "revive",
+      "name": "Hồi sinh",
+      "description": "Nếu bị đá, quân trở về ô xuất phát thay vì về chuồng.",
+      "category": "buff",
+      "scope": "piece",
+      "stacking": "refresh",
+      "hardCc": false,
+      "dispellable": true,
+      "cleansable": false,
+      "tick": "owner_turn_start",
+      "blockedBy": []
+    },
+    "anchor": {
+      "id": "anchor",
+      "name": "Neo",
+      "description": "Không bị đẩy lùi, kéo hay đổi chỗ.",
+      "category": "buff",
+      "scope": "piece",
+      "stacking": "refresh",
+      "hardCc": false,
+      "dispellable": true,
+      "cleansable": false,
+      "tick": "owner_turn_start",
+      "blockedBy": []
+    },
+    "stasis": {
+      "id": "stasis",
+      "name": "Ngưng đọng",
+      "description": "Bất động nhưng miễn nhiễm mọi tác động và không bị đá.",
+      "category": "buff",
+      "scope": "piece",
+      "stacking": "refresh",
+      "hardCc": false,
+      "dispellable": true,
+      "cleansable": false,
+      "tick": "owner_turn_start",
+      "blockedBy": []
+    },
+    "bounty": {
+      "id": "bounty",
+      "name": "Thưởng đá",
+      "description": "Lần đá quân kế tiếp được thêm năng lượng.",
+      "category": "buff",
+      "scope": "piece",
+      "stacking": "refresh",
+      "hardCc": false,
+      "dispellable": true,
+      "cleansable": false,
+      "tick": "owner_turn_start",
+      "blockedBy": []
+    },
+    "marked": {
+      "id": "marked",
+      "name": "Bị truy nã",
+      "description": "Ai đá được quân này nhận thêm năng lượng; không ẩn mình được.",
+      "category": "debuff",
+      "scope": "piece",
+      "stacking": "refresh",
+      "hardCc": false,
+      "dispellable": false,
+      "cleansable": true,
+      "tick": "owner_turn_end",
+      "blockedBy": []
+    },
+    "item_lock": {
+      "id": "item_lock",
+      "name": "Khóa túi",
+      "description": "Không dùng được vật phẩm.",
+      "category": "debuff",
+      "scope": "seat",
+      "stacking": "refresh",
+      "hardCc": false,
+      "dispellable": false,
+      "cleansable": true,
+      "tick": "owner_turn_end",
+      "blockedBy": [
+        "cc_immunity",
+        "reflect",
+        "stasis"
       ]
     }
   }

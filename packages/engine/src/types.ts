@@ -39,6 +39,8 @@ export interface PityState {
 }
 
 /** Bẫy ẩn trên đường vòng: chỉ chủ bẫy được biết. */
+/** Chướng ngại công khai: quân đối thủ không đi qua hay dừng ở ô này được. */
+export interface Barrier { tile: number; owner: Seat; expires: number }
 export interface Trap { tile: number; owner: Seat; back: number; /** vòng cuối cùng bẫy còn hiệu lực */ expires: number }
 
 /** Vùng cấm công khai trên đường đua chung (Mộc): quân đối thủ dừng trong vùng bị kéo lùi, rồi vùng biến mất. */
@@ -89,13 +91,14 @@ export interface MatchState {
     /** nước sắp đi là đi lùi */
     reverse: boolean;
     skillUsed: boolean;
-    itemUsed: boolean;
     /** xúc xắc đã được kỹ năng chỉnh ±1 */
     adjusted: boolean;
     /** ±1 đã chọn trước khi tung, áp dụng cho lần tung kế tiếp (Phong) */
     pendingDelta?: number;
     /** Phong Hành đã chọn: quân này, sau nước đi thường, tiến thêm `extra` ô */
     stride?: { pieceId: number; extra: number; capture?: boolean };
+    /** quân được đi xuyên quân cản và chướng ngại trong lượt này ('all' = mọi quân của ghế) */
+    ghost?: number[] | 'all';
     /** Song Mệnh: hai kết quả đã tung, chờ chọn một (mọi người đều thấy) */
     fate?: number[][];
     /** lượt chính (false = lượt tung thưởng) */
@@ -119,6 +122,9 @@ export interface MatchState {
   /** tiến độ (0–100) cuối các lượt cá nhân gần nhất, để chống khai thác tụt hạng */
   progressHistory: Record<number, number[]>;
   traps: Trap[];
+  barriers: Barrier[];
+  /** chỗ đứng của 4 quân mỗi ghế ở đầu các lượt gần nhất của chính ghế đó (mới nhất trước) */
+  hist: Record<number, number[][]>;
   zones: Zone[];
   /** RNG riêng cho hộp và vật phẩm — bí mật như `rng` */
   loot: RngState;
@@ -162,7 +168,7 @@ export type Action =
 
 export type GameEvent =
   | { type: 'rolled'; seat: Seat; values: number[]; chain: number }
-  | { type: 'moved'; seat: Seat; pieceId: number; from: number; to: number; spawn?: boolean; path: number[]; /** dash: Hỏa lao tới; stride: đoạn đi thêm của Phong */ kind?: 'dash' | 'stride' }
+  | { type: 'moved'; seat: Seat; pieceId: number; from: number; to: number; spawn?: boolean; path: number[]; /** dash: Hỏa lao tới; stride: đoạn đi thêm của Phong; rewind: quay về chỗ cũ */ kind?: 'dash' | 'stride' | 'rewind' }
   | { type: 'captured'; seat: Seat; victimSeat: Seat; pieceId: number; fromProg: number; /** quân thứ mấy bị ghế này đá trong lượt (1 = đầu tiên) */ streak: number }
   | { type: 'entered_home'; seat: Seat; pieceId: number; step: number }
   | { type: 'no_moves'; seat: Seat; values: number[]; partial?: boolean }
@@ -189,8 +195,15 @@ export type GameEvent =
   | { type: 'pity_reward'; seat: Seat; kind: 'draft' | 'bonus' | 'defense' | 'mobility' }
   | { type: 'trap_placed'; seat: Seat; tile: number }
   | { type: 'trap_expired'; seat: Seat; tile: number }
+  | { type: 'barrier_placed'; seat: Seat; tiles: number[] }
+  | { type: 'barrier_expired'; tile: number }
+  /** vật phẩm đổi chủ hoặc đổi dạng; ngoài người liên quan thì không thấy `itemId` */
+  | { type: 'item_changed'; seat: Seat; kind: 'steal' | 'upgrade' | 'duplicate'; itemId: string | null; fromItemId?: string | null; victim?: Seat }
+  | { type: 'inventory_revealed'; seat: Seat; target: Seat; items: string[] }
+  | { type: 'traps_revealed'; seat: Seat; tiles: number[] }
   | { type: 'trap_triggered'; seat: Seat; owner: Seat; pieceId: number; from: number; to: number; path: number[] }
-  | { type: 'energy'; seat: Seat; amount: number; total: number; reason: 'turn' | 'spawn' | 'capture' | 'captured' | 'goal' | 'skill' | 'item' | 'item_cost' }
+  | { type: 'energy'; seat: Seat; amount: number; total: number; reason: 'turn' | 'spawn' | 'capture' | 'captured' | 'goal' | 'skill' | 'item' | 'item_cost' | 'level' | 'steal' | 'stolen' | 'bounty' }
+  | { type: 'level_up'; seat: Seat; level: number; cap: number }
   | { type: 'status_applied'; seat: Seat; pieceId: number; status: string; turns: number; amount?: number }
   | { type: 'status_ended'; pieceId: number; status: string }
   | { type: 'status_blocked'; pieceId: number; status: string; reason: 'immune' | 'dr' | 'cap' }

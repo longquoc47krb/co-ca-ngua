@@ -18,7 +18,7 @@ Bắt đầu 18/12/2026 theo đề bài "kỹ năng kiểu MOBA" của Owner. T�
 | Trạng thái | `Effect { kind: 'shield' \| 'sleep'; pieceId; turns }`, xử lý rải rác ở `advanceTurn` | Cần một registry trạng thái (xếp chồng, miễn nhiễm, giảm dần) trước khi thêm CC mới. |
 | Pha lượt | Chỉ có `ROLL` và `MOVE`; kỹ năng có `pre_roll`/`post_roll` | 12 pha của đề bài chưa có. Xem "Ánh xạ pha lượt". |
 | Hồi chiêu | `cooldowns[seat]` một số cho một kỹ năng | Giữ một kỹ năng mỗi nhân vật; nếu sau này có nhiều kỹ năng thì theo từng kỹ năng. |
-| Vật phẩm | `ItemDef = AbilityDef`, túi 2, hộp ở ô đường vòng, một vật phẩm mỗi lượt | Chưa có nhóm/độ hiếm. |
+| Vật phẩm | `ItemDef = AbilityDef`, túi 2, hộp ở ô đường vòng, dùng liên tiếp được | Chưa có nhóm/độ hiếm. |
 | Thông tin ẩn | `view.ts` che túi đồ, bẫy, mục tiêu bẫy của người khác | Mọi trạng thái ẩn mới (ẩn thân…) phải đi qua `view.ts`. |
 | Server | server-authoritative, `MatchController` phát `game:turn` riêng từng người | Năng lượng công khai nên đi thẳng vào `TurnInfo`. |
 | Bot | `bot.ts` chấm điểm theo `ai.min`, không nhìn trộm RNG | Cần thêm tính toán Energy khi có thêm kỹ năng. |

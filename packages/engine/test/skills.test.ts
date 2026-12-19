@@ -145,7 +145,7 @@ describe('cặp quân với kỹ năng', () => {
 });
 
 describe('trận có nhân vật', () => {
-  it('bot chơi hết trận, mỗi ô không quá hai quân một màu, phát lại đúng kết quả', () => {
+  it('bot chơi hết trận, mỗi ô không quá ba quân một màu, phát lại đúng kết quả', () => {
     const characters = { 0: 'c01', 1: 'c02', 2: 'c03', 3: 'c04' } as const;
     const config = RULE_PRESETS['chuan-viet'];
     let s = createMatch({ seats: [0, 1, 2, 3], config, seed: 7, characters });
@@ -158,7 +158,7 @@ describe('trận có nhân vật', () => {
       for (const e of r.events) if (e.type === 'skill_used') used.add(e.skillId);
       actions.push({ action });
       s = r.state;
-      for (const p of s.pieces) if (p.prog >= 0) expect(s.pieces.filter((o) => o.seat === p.seat && o.prog === p.prog).length).toBeLessThanOrEqual(2);
+      for (const p of s.pieces) if (p.prog >= 0) expect(s.pieces.filter((o) => o.seat === p.seat && o.prog === p.prog).length).toBeLessThanOrEqual(3);
     }
     expect(s.status).toBe('finished');
     expect(used.size).toBeGreaterThanOrEqual(3);

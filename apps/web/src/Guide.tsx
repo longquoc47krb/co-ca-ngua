@@ -19,7 +19,7 @@ export function Guide({ onClose }: { onClose: () => void }) {
         {Object.values(CHARACTERS).map((c) => <li key={c.id}><Portrait id={c.id} size={40} /><span><b>{c.name} · {SKILLS[c.skill].name}</b><br />{SKILLS[c.skill].description} <span className="muted">Dùng lại sau {SKILLS[c.skill].activation.cooldownTurns} lượt.</span></span></li>)}
       </ul>
       <h3>Vật phẩm</h3>
-      <p>Dừng đúng ô có hộp thì nhặt được một vật phẩm (giữ tối đa 2, dùng nhiều nhất một cái mỗi lượt, tách biệt với kỹ năng). Mỗi đội chỉ có tối đa một hộp trong phần vòng của mình; hộp mới xuất hiện sau một số lượt. Vật phẩm hiếm ít xuất hiện hơn vật phẩm thường. Vật phẩm giữ kín cho đến lúc dùng. Nhật ký góc trái dưới ghi lại mọi lần dùng kỹ năng (✦) và vật phẩm (◆).</p>
+      <p>Dừng đúng ô có hộp thì nhặt được một vật phẩm (giữ tối đa 2, dùng liên tiếp được nhiều cái trong một lượt nếu đủ năng lượng, tách biệt với kỹ năng). Mỗi đội chỉ có tối đa một hộp trong phần vòng của mình; hộp mới xuất hiện sau một số lượt. Vật phẩm hiếm ít xuất hiện hơn vật phẩm thường. Vật phẩm giữ kín cho đến lúc dùng. Nhật ký góc trái dưới ghi lại mọi lần dùng kỹ năng (✦) và vật phẩm (◆).</p>
       <ul className="guide-list">
         {Object.values(ITEMS).map((i) => <li key={i.id}><span className="guide-icon"><ItemIcon item={i} /></span><span><b>{i.name}</b> <span className="muted">· {CATEGORY[i.category]} · {RARITY[i.rarity]}</span><br />{i.description}</span></li>)}
       </ul>

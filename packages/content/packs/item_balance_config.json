@@ -20,7 +20,7 @@
       "maxDuplicateItems": 2,
       "maxLegendaryItems": 1,
       "maxPickupsPerTurn": 1,
-      "maxActiveUsesPerTurn": 1,
+      "maxActiveUsesPerTurn": 4,
       "maxReactiveUsesPerOpponentTurn": 1
     },
     "rarityWeights": {

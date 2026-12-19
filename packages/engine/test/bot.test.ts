@@ -12,8 +12,8 @@ const at = (progs: Record<number, number>, seat: Seat, dice: number): MatchState
 
 describe('bot Khó', () => {
   it('đá được thì đá', () => {
-    // ghế 1 xuất quân ở ô 12 của ghế 0: quân 4 (prog 0) nằm ngay trước mặt quân 0 (prog 9)
-    const s = at({ 0: 9, 1: 30, 4: 0 }, 0, 3);
+    // ghế 1 có quân 4 (prog 1) ở ô 13 của ghế 0, ngay trước mặt quân 0 (prog 9); ô ra quân (prog 0) thì không đá được
+    const s = at({ 0: 9, 1: 30, 4: 1 }, 0, 4);
     expect(chooseMove(s, 'hard', makeRng(1)).pieceId).toBe(0);
   });
 

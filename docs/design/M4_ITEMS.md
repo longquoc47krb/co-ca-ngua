@@ -7,7 +7,7 @@ Repo chưa có GDD, nên tên, tác dụng và con số dưới đây là đề 
 - Đi quân **dừng đúng** ô có hộp thì nhặt được một vật phẩm ngẫu nhiên. Đi ngang qua, bị đẩy lùi hay ra quân không nhặt.
 - Mỗi người giữ tối đa 2. Túi đầy thì hộp ở lại.
 - Hộp mới xuất hiện sau 16 lượt.
-- Dùng nhiều nhất một vật phẩm mỗi lượt, độc lập với kỹ năng.
+- Dùng liên tiếp nhiều vật phẩm trong một lượt (chỉ bị giới hạn bởi túi 2 ô và năng lượng), độc lập với kỹ năng.
 
 ## Hệ nhóm và độ hiếm (Owner yêu cầu 18/12/2026)
 
@@ -36,7 +36,7 @@ Icon: `ui.item_icon_atlas_b` gồm 11 frame (A13), chờ Codex; chờ thì dùng
 
 ## Tám Phù Kỹ Năng (Owner yêu cầu 18/12/2026)
 
-Mỗi nhân vật có một vật phẩm "Phù" sao chép đúng kỹ năng của họ (cùng thời điểm dùng, mục tiêu, số liệu, hiệu ứng hạt), để người chơi khác dùng được kỹ năng của nhân vật không chọn. Dùng một lần, không bị cooldown, vẫn tính vào giới hạn một vật phẩm mỗi lượt, độc lập với kỹ năng của chính mình.
+Mỗi nhân vật có một vật phẩm "Phù" sao chép đúng kỹ năng của họ (cùng thời điểm dùng, mục tiêu, số liệu, hiệu ứng hạt), để người chơi khác dùng được kỹ năng của nhân vật không chọn. Dùng một lần, không bị cooldown, không bị giới hạn một vật phẩm mỗi lượt, độc lập với kỹ năng của chính mình.
 
 Bùa Thêm Một Điểm, Bùa Khiên Đá, Bùa Tung Lại, Bùa Đẩy Lùi, Bùa Bẫy Rễ, Bùa Đóng Băng, Bùa Đi Ngược, Bùa Đổi Chỗ (tên tiếng Việt thuần, "Bùa" + tên kỹ năng) (`item.phu_<kỹ năng>`). Dữ liệu sinh từ `skills.json`: đổi số liệu kỹ năng thì phải đổi cả phù. Không đổi code engine, nhưng nhóm vật phẩm lớn hơn làm đổi kết quả bốc ngẫu nhiên: `ENGINE_VERSION` lên 7. Icon dùng chung một frame `scroll` (`ui.item_icon_atlas_b`, đang yêu cầu Codex), chờ icon thì dùng 📜.
 

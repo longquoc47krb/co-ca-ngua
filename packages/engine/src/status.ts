@@ -59,6 +59,16 @@ export function applyStatus(state: MatchState, pieceId: number, kind: string, tu
   const reason = blockReason(state, pieceId, kind);
   if (reason) {
     events.push({ type: 'status_blocked', pieceId, status: kind, reason });
+    // Gương Phản Chiếu: hiệu ứng bất lợi dội về một quân của kẻ tung, gương vỡ
+    if (reason === 'immune' && hasStatus(state, pieceId, 'reflect') && STATUSES[kind]?.category === 'debuff') {
+      state.effects = state.effects.filter((e) => !(e.kind === 'reflect' && e.pieceId === pieceId));
+      events.push({ type: 'status_ended', pieceId, status: 'reflect' });
+      const attacker = state.pieces
+        .filter((p) => p.seat === state.turn.seat && p.seat !== seatOf(state, pieceId) && p.prog >= 0 && !hasStatus(state, p.id, kind))
+        .sort((a, b) => b.prog - a.prog || a.id - b.id)[0];
+      if (attacker) applyStatus(state, attacker.id, kind, turns, amount, events);
+      return false;
+    }
     // khiên đỡ một hiệu ứng bất lợi thì vỡ ngay
     const hostile = STATUSES[kind]?.category === 'debuff' && STATUSES[kind].blockedBy.includes('shield');
     if (hostile && hasStatus(state, pieceId, 'shield')) {

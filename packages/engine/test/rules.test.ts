@@ -49,13 +49,15 @@ describe('luật Chuẩn Việt', () => {
     expect(r.state.pieces[0].prog).toBe(0);
   });
 
-  it('không cản; hai quân mình được đứng chung, quân thứ ba thì không', () => {
+  it('không cản; ba quân mình được đứng chung, quân thứ tư thì không', () => {
     const s = fresh();
     put(s, 0, 0, 5);
     put(s, 0, 1, 8);
     expect(to(s, 0, 4)).toBe(9); // đi ngang qua
     expect(to(s, 0, 3)).toBe(8); // ghép cặp
     put(s, 0, 2, 8);
+    expect(to(s, 0, 3)).toBe(8); // ba quân một ô
+    put(s, 0, 3, 8);
     expect(to(s, 0, 3)).toBeNull();
   });
 

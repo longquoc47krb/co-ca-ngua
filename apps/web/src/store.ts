@@ -37,6 +37,8 @@ interface GameStore {
   diceValue: number[] | null;
   /** 2 xúc xắc: người chơi đang chọn đi bằng viên nào */
   dieChoice: DieChoice | null;
+  /** hiệu ứng lên cấp đang chiếu */
+  levelUp: { id: number; seat: number; level: number; cap: number } | null;
   banner: { text: string; kind: 'info' | 'good' | 'bad' | 'streak'; id: number; /** mức combo 1–3 (chọn khung dải băng) */ tier?: number } | null;
   log: LogLine[];
   chat: ChatMsg[];
@@ -69,7 +71,7 @@ interface GameStore {
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 export const useGame = create<GameStore>((set) => ({
   booted: false, profile: null, pendingRecovery: null, connected: false, room: null, match: null, pieces: [], turn: null, busy: false,
-  diceValue: null, dieChoice: null, banner: null, log: [], chat: [], emotes: [], conn: {}, result: null, localSeats: null, localSetup: false, targeting: null, firstTarget: null, inspect: null, inspectAt: null, cutin: null, version: 0, eventSeq: 0, snap: 0, toast: null, lowQuality: false,
+  diceValue: null, dieChoice: null, banner: null, levelUp: null, log: [], chat: [], emotes: [], conn: {}, result: null, localSeats: null, localSetup: false, targeting: null, firstTarget: null, inspect: null, inspectAt: null, cutin: null, version: 0, eventSeq: 0, snap: 0, toast: null, lowQuality: false,
   ui: { profileOpen: false, sound: true, fast: false, chatOpen: false, menuOpen: false },
   set: (p) => set(p),
   setUi: (p) => set((s) => ({ ui: { ...s.ui, ...p } })),

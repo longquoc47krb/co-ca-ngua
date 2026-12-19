@@ -215,6 +215,8 @@ function zoneValue(state: MatchState, seat: Seat, _choice: Choice): number {
   return value;
 }
 
+const NEW_OPS = new Set<string>(['energy_steal', 'item_steal', 'item_lock', 'item_upgrade', 'item_duplicate', 'displacement_immunity', 'place_barrier', 'rewind_position', 'cooldown_increase', 'stasis', 'mark_target', 'on_capture_reward', 'force_deploy', 'split_move', 'reveal_inventory', 'reveal_traps', 'ignore_obstacles', 'random_effect']);
+
 function judge(state: MatchState, level: BotLevel, def: AbilityDef, choices: Choice[], make: (choice: Choice) => Action): Action | null {
   const seat = state.turn.seat;
   const lossOf = level === 'hard' ? expectedLoss : roughLoss;
@@ -275,6 +277,10 @@ function judge(state: MatchState, level: BotLevel, def: AbilityDef, choices: Cho
     return best ? make(best) : null;
   }
 
+  // cơ chế vật phẩm mới: máy chưa biết định giá nên bỏ qua (người chơi mới dùng)
+  if (NEW_OPS.has(effect.op)) return null;
+  if (effect.op === 'cooldown_reduce') return (state.cooldowns[seat] ?? 0) > 0 ? make({}) : null;
+  if (effect.op === 'extra_turn') return make({});
   if (effect.op === 'energy_restore') return (state.energy[seat] ?? 0) <= 60 ? make({}) : null;
 
   // có lựa chọn: lấy cái lợi nhất

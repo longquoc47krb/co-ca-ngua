@@ -255,6 +255,8 @@ export const sfx = {
   bonus() { if (!clip('sfx_board', 'bonus_turn')) [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.16, 'triangle', 0.12, i * 0.08)); },
   home() { if (!clip('sfx_board', 'home')) { tone(660, 0.12, 'sine', 0.12); tone(880, 0.18, 'sine', 0.12, 0.1); } },
   /** lên bậc chuồng cao nhất */
+  /** lên cấp: dùng clip `level_up` khi Codex bàn giao, tạm thời là hợp âm đi lên */
+  levelUp() { if (!clip('sfx_ui', 'level_up')) [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, 0.28, 'triangle', 0.13, i * 0.09)); },
   homeBonus() { if (!clip('sfx_board', 'home_bonus')) this.bonus(); },
   /** đến lượt mình */
   turn() { if (!clip('sfx_board', 'turn_start')) { tone(740, 0.12, 'sine', 0.1); tone(990, 0.16, 'sine', 0.1, 0.1); } },

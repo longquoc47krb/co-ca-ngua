@@ -1,7 +1,7 @@
 // Điều phối một trận: lượt, bot, timeout, reconnect. Thuần TypeScript (không Node, không DOM):
 // server dùng cho PvP online, trình duyệt dùng cho PvE/hot-seat offline.
 import {
-  ruleConfig, apply, chooseAction, chooseMove, createMatch, filterEvents, itemOptions, makeRng, redactFor, skillOption, validateAction, viewFor,
+  ruleConfig, apply, levelOf, chooseAction, chooseMove, createMatch, filterEvents, itemOptions, makeRng, redactFor, skillOption, validateAction, viewFor,
   IllegalActionError, type Action, type BotLevel, type GameEvent, type MatchState, type Rng, type Seat,
   type StampedEvent, type RulePreset, type RuleConfig,
 } from '@ccn/engine';
@@ -193,7 +193,7 @@ export class MatchController {
     const option = this.ended ? null : skillOption(this.state);
     return {
       matchId: this.id, seat: t.seat, phase: t.phase, dice: t.dice, natural: t.natural, moves: t.moves, legal: t.legal, round: this.state.round, deadline: this.deadline,
-      skill: option && { targets: option.targets, targets2: option.targets2 }, cooldowns: { ...this.state.cooldowns }, energy: { ...this.state.energy },
+      skill: option && { targets: option.targets, targets2: option.targets2 }, cooldowns: { ...this.state.cooldowns }, energy: { ...this.state.energy }, levels: Object.fromEntries(this.state.seats.map((s) => [s.seat, levelOf(this.state, s.seat)])),
       shields: this.state.effects.filter((e) => e.kind === 'shield').map(({ pieceId, turns }) => ({ pieceId, turns })),
       statuses: this.state.effects.filter((e) => e.kind !== 'shield' && e.kind !== 'sleep').map(({ kind, pieceId, turns, amount }) => ({ pieceId, status: kind, turns, ...(amount !== undefined ? { amount } : {}) })),
       sleeping: this.state.effects.filter((e) => e.kind === 'sleep').map((e) => e.pieceId), reverse: t.reverse,
@@ -201,6 +201,7 @@ export class MatchController {
       itemTiles: this.state.itemTiles.map(({ tile, status, readyRound }) => ({ tile, status, ...(readyRound !== undefined ? { readyRound } : {}) })),
       draft: view.draft && { id: view.draft.id, seat: view.draft.seat, choices: view.draft.choices, seconds: view.draft.seconds, source: view.draft.source, deadline: this.draftDeadline },
       traps: view.traps.map(({ tile, owner }) => ({ tile, owner })),
+      barriers: this.state.barriers.map(({ tile, owner, expires }) => ({ tile, owner, expires })),
       zones: this.state.zones.map(({ tiles, owner, turns }) => ({ tiles: [...tiles], owner, turns })),
       fate: t.fate ? t.fate.map((f) => [...f]) : null,
       items: viewer === 'spectator' ? [] : [...view.inventory[viewer]],

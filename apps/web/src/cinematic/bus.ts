@@ -5,6 +5,8 @@ export type CinematicEvent =
   | { type: 'SKILL_IMPACT'; seat: number; skillId: string }
   | { type: 'CINEMATIC_COMPLETED'; seat: number; skillId: string }
   | { type: 'CINEMATIC_SKIPPED'; seat: number; skillId: string }
+  /** cut-in đã tắt hẳn (xong hoặc bỏ qua, kể cả khi không có kịch bản): hiệu ứng lên quân cờ bắt đầu từ đây */
+  | { type: 'CINEMATIC_ENDED'; seat: number; skillId: string; skipped: boolean }
   | { type: 'STATUS_EFFECT_APPLIED'; pieceId: number; status: string };
 
 type Handler = (e: CinematicEvent) => void;

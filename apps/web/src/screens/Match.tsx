@@ -153,6 +153,7 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
     boardRef.current?.setItemTiles(turn.itemTiles);
     boardRef.current?.setTraps(turn.traps);
     // vùng cấm của Mộc công khai: rễ phủ lên từng ô của vùng
+    boardRef.current?.setBarriers(turn.barriers ?? []);
     boardRef.current?.setRoots((turn.zones ?? []).flatMap((z) => z.tiles.map((tile) => ({ tile, owner: z.owner }))));
   }, [turn, busy]);
 
@@ -217,8 +218,10 @@ function PlayerCard({ seat, mySeat, onOpen }: { seat: Seat; mySeat: Seat; onOpen
   const bag = match.items ? turn?.itemCounts[seat] ?? 0 : 0;
   const cooldown = turn?.cooldowns[seat] ?? 0;
   const energy = turn?.energy[seat] ?? 0;
+  const level = turn?.levels?.[seat] ?? 0;
+  const cap = ENERGY.max + level * ENERGY.levels.capPerLevel;
   return (
-    <button type="button" title={character ? `Năng lượng ${energy}/${ENERGY.max}` : undefined} className={`pcard ${active ? 'active' : ''} ${seat === mySeat && !hotSeat ? 'me' : ''}`} style={{ ['--c' as any]: look.color }}
+    <button type="button" title={character ? `Năng lượng ${energy}/${cap}${level ? ` · Cấp ${level}` : ''}` : undefined} className={`pcard ${active ? 'active' : ''} ${seat === mySeat && !hotSeat ? 'me' : ''}`} style={{ ['--c' as any]: look.color }}
       onClick={onOpen} aria-label={`${info.name}, ${look.name}, ${home}/4 quân về đích${active ? ', đang tới lượt' : ''}. Xem chi tiết`}>
       <span className="ring" style={{ background: `conic-gradient(${look.color} ${frac * 360}deg, var(--cream-2) 0)` }}>
         <span className="ring-in">{character ? <Portrait id={character.id} size={40} /> : <SeatBadge seat={seat} size={32} />}</span>
@@ -238,8 +241,8 @@ function PlayerCard({ seat, mySeat, onOpen }: { seat: Seat; mySeat: Seat; onOpen
         </span>
       </span>
       {character && (
-        <span className="pbar" role="meter" aria-label="Năng lượng" aria-valuenow={energy} aria-valuemin={0} aria-valuemax={ENERGY.max}>
-          <i style={{ width: `${Math.min(100, (energy / ENERGY.max) * 100)}%` }} /><em>{energy}</em>
+        <span className="pbar" role="meter" aria-label="Năng lượng" aria-valuenow={energy} aria-valuemin={0} aria-valuemax={cap}>
+          <i style={{ width: `${Math.min(100, (energy / cap) * 100)}%` }} /><em>{level > 0 ? `Lv${level} · ` : ''}{energy}</em>
         </span>
       )}
       {secs !== null && <span className={`secs ${secs <= 5 ? 'low' : ''}`}>{secs}</span>}
@@ -302,6 +305,8 @@ function ActionBar() {
   // đang hồi chiêu: kỹ năng chưa dùng được nên `turn.skill` rỗng, vẫn hiện nút mờ kèm số lượt còn lại
   const mySkill = info?.character ? SKILLS[CHARACTERS[info.character].skill] : null;
   const energy = turn?.energy?.[turn.seat] ?? 0;
+  const myLevel = turn?.levels?.[turn.seat] ?? 0;
+  const cap = ENERGY.max + myLevel * ENERGY.levels.capPerLevel;
   const lacking = !!mySkill && energy < mySkill.activation.energyCost && (turn?.cooldowns[turn!.seat] ?? 0) === 0;
   const cooling = mine && !busy && !turn?.skill && mySkill && ((turn?.cooldowns[turn.seat] ?? 0) > 0 || lacking) ? mySkill : null;
   const stuck = mine && !busy && turn?.phase === 'MOVE' && turn.moves.length === 0;
@@ -367,11 +372,11 @@ function ActionBar() {
         </button>
       )}
       {mine && !busy && mySkill && (
-        <div className="energy" title={`Năng lượng ${energy}/${ENERGY.max}. Chỉ tăng khi đá được quân đối thủ (đá liên tiếp trong một lượt: +${ENERGY.gain.capture.join(' / +')}).`}>
-          <i className="energy-ghost" style={{ width: `${Math.min(100, (energy / ENERGY.max) * 100)}%` }} />
-          <span style={{ width: `${Math.min(100, (energy / ENERGY.max) * 100)}%` }} />
-          {Array.from({ length: Math.floor(ENERGY.max / (mySkill.activation.energyCost || ENERGY.max)) - 1 }, (_, k) => <u key={k} style={{ left: `${((k + 1) * (mySkill.activation.energyCost || ENERGY.max) / ENERGY.max) * 100}%` }} />)}
-          <small><Icon from={THEME.assets.statusIcons} name="energy" fallback="⚡" /> {energy} / {ENERGY.max}</small>
+        <div className="energy" title={`Năng lượng ${energy}/${cap}${myLevel ? ` (cấp ${myLevel})` : ''}. Đá đủ ${ENERGY.levels.captures[Math.min(myLevel, ENERGY.levels.captures.length - 1)]} quân để lên cấp, mỗi cấp nâng trần +${ENERGY.levels.capPerLevel}.`}>
+          <i className="energy-ghost" style={{ width: `${Math.min(100, (energy / cap) * 100)}%` }} />
+          <span style={{ width: `${Math.min(100, (energy / cap) * 100)}%` }} />
+          {Array.from({ length: Math.floor(cap / (mySkill.activation.energyCost || cap)) - 1 }, (_, k) => <u key={k} style={{ left: `${((k + 1) * (mySkill.activation.energyCost || cap) / cap) * 100}%` }} />)}
+          <small><Icon from={THEME.assets.statusIcons} name="energy" fallback="⚡" /> {myLevel > 0 && <b className="lv">Lv{myLevel}</b>} {energy} / {cap}</small>
         </div>
       )}
       {cooling && (
@@ -604,6 +609,8 @@ export function Match() {
   const room = useGame((s) => s.room);
   const result = useGame((s) => s.result);
   const banner = useGame((s) => s.banner);
+  const levelUp = useGame((s) => s.levelUp);
+  const levelName = (seat: number) => match?.seats.find((x) => x.seat === seat)?.name ?? '';
   const ui = useGame((s) => s.ui);
   const connected = useGame((s) => s.connected);
   const low = useGame((s) => s.lowQuality);
@@ -636,6 +643,7 @@ export function Match() {
       <MatchFeed looks={looks} text={text} setText={setText} send={send} canChat={!local} />
       <div className="board-area">
         <BoardCanvas key={match.matchId} mySeat={mySeat} />
+        {levelUp && <div key={levelUp.id} className="levelup" role="status" aria-label={`${levelName(levelUp.seat)} lên cấp ${levelUp.level}`}><i className="lu-rays" /><i className="lu-ring" /><b>LÊN CẤP {levelUp.level}</b><small>Trần năng lượng {levelUp.cap}</small></div>}
         {banner && <div key={banner.id} className={`banner ${banner.kind}${banner.tier ? ` t${banner.tier}` : ''}`}>{banner.tier && <ComboRibbon tier={banner.tier} />}<span>{banner.text}</span></div>}
         {low && <div className="lowq">Đã giảm chất lượng đồ họa để mượt hơn</div>}
       </div>

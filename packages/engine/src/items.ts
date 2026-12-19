@@ -8,6 +8,15 @@ import type { Draft, GameEvent, ItemTile, MatchState, PityState, Seat } from './
 export const RARITIES: ItemRarity[] = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
 const RARITY_VALUE: Record<ItemRarity, number> = { common: 1, uncommon: 2, rare: 3, epic: 4, legendary: 5 };
 
+/** Thứ hạng độ hiếm (1 = thường … 5 = huyền thoại). */
+export const rarityRank = (r: ItemRarity): number => RARITY_VALUE[r];
+/** Số nguyên ngẫu nhiên trong [0, n) từ RNG vật phẩm. */
+export function lootInt(s: MatchState, n: number): number {
+  const r = randomInt(s.loot, n);
+  s.loot = r.state;
+  return r.value;
+}
+
 // ---------- RNG riêng của vật phẩm ----------
 /** Số thực trong [0, 1) từ RNG vật phẩm (bí mật như `loot`). */
 function lootFloat(s: MatchState): number {

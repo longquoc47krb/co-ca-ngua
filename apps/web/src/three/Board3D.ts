@@ -259,6 +259,8 @@ export class Board3D {
   private boxes = new THREE.Group();
   private traps = new THREE.Group();
   private roots = new THREE.Group();
+  private barrierGroup = new THREE.Group();
+  private barrierEpoch = 0;
   private rootEpoch = 0;
   private disposed = false;
   private diceTex: THREE.CanvasTexture[] = [];
@@ -299,7 +301,7 @@ export class Board3D {
     this.controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_ROTATE };
 
     this.scene.add(this.world);
-    this.world.add(this.boxes, this.traps, this.roots);
+    this.world.add(this.boxes, this.traps, this.roots, this.barrierGroup);
     this.buildLights();
     this.buildBoard();
     for (const die of this.dice) {
@@ -726,6 +728,37 @@ export class Board3D {
       }
     });
   }
+  /** Tường chắn: dùng spritesheet Codex vẽ (`vfx.barrier_tile`) dán lên ô; chưa có asset thì dùng khối đá tạm. */
+  setBarriers(list: { tile: number; owner: Seat }[]) {
+    const epoch = ++this.barrierEpoch;
+    void this.fxSheet('barrier_tile').then((sheet) => {
+      if (epoch !== this.barrierEpoch || this.disposed) return;
+      this.clearLoops('barriers');
+      for (const n of this.barrierGroup.children) n.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); (o.material as THREE.Material).dispose(); } });
+      this.barrierGroup.clear();
+      for (const { tile, owner } of list) {
+        if (sheet) {
+          const map = sheet.texture.clone();
+          map.repeat.set(1 / sheet.cols, 1 / sheet.rows);
+          const node = new THREE.Mesh(new THREE.PlaneGeometry(K, K), new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false }));
+          node.rotation.x = -Math.PI / 2;
+          node.renderOrder = 1;
+          node.userData = { group: 'barriers' };
+          this.barrierGroup.add(this.onTile(node, tile));
+          Board3D.frame(map, sheet, 0);
+          this.loops.add({ map, sheet, node });
+          continue;
+        }
+        const g = new THREE.Group();
+        const stone = new THREE.Mesh(new THREE.BoxGeometry(K * 0.8, K * 0.55, K * 0.8), new THREE.MeshStandardMaterial({ color: 0x8a8478, roughness: 0.9 }));
+        stone.position.y = K * 0.275;
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(K * 0.86, K * 0.1, K * 0.86), new THREE.MeshStandardMaterial({ color: SEAT_HEX[owner], roughness: 0.6 }));
+        cap.position.y = K * 0.6;
+        g.add(stone, cap);
+        this.barrierGroup.add(this.onTile(g, tile));
+      }
+    });
+  }
   private onTile(node: THREE.Object3D, tile: number): THREE.Object3D {
     node.position.copy(this.worldOf(this.map.tiles[tile].pos, TILE_Y + 0.05));
     return node;
@@ -960,7 +993,7 @@ export class Board3D {
     Board3D.frame(map, sheet, 0);
     this.loops.add({ map, sheet, node });
   }
-  private clearLoops(group: 'status' | 'reverse' | 'roots') {
+  private clearLoops(group: 'status' | 'reverse' | 'roots' | 'barriers') {
     for (const loop of this.loops) {
       if (loop.node.userData.group !== group) continue;
       loop.node.removeFromParent(); loop.node.material.dispose(); loop.map.dispose();

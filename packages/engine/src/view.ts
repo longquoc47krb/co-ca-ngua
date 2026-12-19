@@ -30,6 +30,9 @@ const isTrap = (def: { effects: { op: string }[] } | undefined) => !!def?.effect
 /** Lọc sự kiện theo người xem, giữ nguyên số lượng và thứ tự. */
 export function filterEvents<E extends GameEvent>(events: E[], viewer: Viewer): E[] {
   return events.map((e) => {
+    if (e.type === 'item_changed' && e.seat !== viewer && e.victim !== viewer) return { ...e, itemId: null, fromItemId: null };
+    if (e.type === 'inventory_revealed' && e.seat !== viewer) return { ...e, items: [] };
+    if (e.type === 'traps_revealed' && e.seat !== viewer) return { ...e, tiles: [] };
     if (e.type === 'item_gained' && e.seat !== viewer) return { ...e, itemId: null };
     if (e.type === 'item_draft_created' && e.seat !== viewer) return { ...e, choices: [] };
     if (e.type === 'item_draft_selected' && e.seat !== viewer) return { ...e, itemId: null, replaced: null };

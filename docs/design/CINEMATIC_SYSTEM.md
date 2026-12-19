@@ -21,7 +21,7 @@ Cảnh cut-in 1,65 giây khi một kỹ năng nhân vật được dùng, chạy
 
 Kịch bản từng nhân vật nằm ở dữ liệu: `packages/content/packs/cinematics.json` (schema `cinematicSchema`): tên chiêu, nguyên tố, ba màu, nền, loại hạt, đường tốc độ, **timeline riêng** (5 mốc ms), thông số âm thanh, có hiện xúc xắc hay không.
 
-## Timeline mặc định (tỉ lệ; manager co giãn tổng thành 2000ms, rút gọn 1200ms)
+## Timeline mặc định (tỉ lệ; manager co giãn tổng thành 3000ms, rút gọn 1800ms)
 0–200 làm tối + nhấn khung · 200–550 chân dung từ trái, tên chiêu từ phải · 550–950 tích năng lượng (hạt hội tụ) · 950–1450 tung chiêu + va chạm (gọi hiệu ứng trên bàn cờ, rung nhẹ) · 1450–1650 mờ dần. Lôi có giai đoạn tung chiêu dài hơn (600ms).
 
 ## Ba chế độ (Menu → Cảnh tuyệt chiêu)
