@@ -3,7 +3,7 @@ import { claimTile, draftChoices, draftPickAllowed, emptyPity, endPersonalTurn, 
 import { getMap, tileIndex } from './map';
 import { deriveState, randomInt, rollDie, seedState } from './rng';
 import { applyStatus, dropPieceStatuses, removeStatuses, tickStatuses, statusAmount, hasStatus } from './status';
-import { effectClass, forcedBack, isAsleep, isPaired, lightningChain, onTrack, piecesOnTile, strideValid, swapProgs, isShielded, itemEnergyCost, itemOptionsFor, pushTarget, skillOf, skillOptionFor, zoneAt, zoneTiles, type ItemOption, type SkillOption } from './skills';
+import { effectClass, dashVictimsOnTile, victimsOnTile, onSafeTile, frostVictims, phantomSpot, quakeVictims, rootCost, forcedBack, isAsleep, isPaired, lightningChain, onTrack, piecesOnTile, strideValid, swapProgs, isShielded, itemEnergyCost, itemOptionsFor, pushTarget, skillOf, skillOptionFor, zoneTiles, type ItemOption, type SkillOption } from './skills';
 import {
   type Action, type ApplyResult, type GameEvent, type MapDef, type MatchState, type Piece, type RuleConfig,
   type Seat, type MoveOption, SEATS, COLORS, IllegalActionError,
@@ -110,7 +110,12 @@ export function targetFor(state: MatchState, piece: Piece, roll: Roll, die?: num
   // Chậm: mỗi nước đi ngắn hơn (không ảnh hưởng ra quân và đi lùi), ít nhất còn 1 bước
   if (!roll.reverse && piece.prog >= 0 && hasStatus(state, piece.id, 'slow')) d = Math.max(1, d - statusAmount(state, piece.id, 'slow'));
   // Hàn Ấn: nước đi đầu tiên trên đường đua giảm quãng đường, tối thiểu 1 ô (không đụng tới ra quân hay lên chuồng)
-  if (!roll.reverse && piece.prog >= 0 && piece.prog < GATE && hasStatus(state, piece.id, 'frost_mark')) d = Math.max(1, d - statusAmount(state, piece.id, 'frost_mark'));
+  if (!roll.reverse && piece.prog >= 0 && piece.prog < GATE && hasStatus(state, piece.id, 'frost_mark')) d = Math.max(1, Math.floor((d * (100 - statusAmount(state, piece.id, 'frost_mark'))) / 100));
+  // Rễ cổ thụ: mỗi ô của đối thủ tốn thêm điểm di chuyển, hết điểm thì dừng ở ô hợp lệ cuối cùng
+  const walked = piece.prog >= 0 && piece.prog < L && state.zones?.length ? rootedSteps(state, piece, d, roll.reverse ? -1 : 1) : d;
+  const rooted = walked < d;
+  d = walked;
+  if (rooted && d < 1) return null;
   if (roll.reverse) {
     // đi lùi chỉ trên đường vòng và không lùi quá ô xuất quân
     const back = p - d;
@@ -148,7 +153,23 @@ export function targetFor(state: MatchState, piece: Piece, roll: Roll, die?: num
       if (piecesAt(state, piece.seat, q, piece.id).length) return null;
     }
   }
-  return canStop(state, piece, t) ? t : null;
+  if (canStop(state, piece, t)) return t;
+  if (rooted && p >= 0) for (let q = t - 1; q > p; q--) if (canStop(state, piece, q)) return q;
+  return null;
+}
+
+/** Số ô thật sự đi được với `points` điểm di chuyển khi trên đường có rễ (ngoài đường đua mỗi bước tốn 1). */
+function rootedSteps(state: MatchState, piece: Piece, points: number, dir: 1 | -1): number {
+  const map = getMap(state.mapId), L = map.loopLength;
+  let left = points, steps = 0;
+  while (left > 0) {
+    const q = piece.prog + dir * (steps + 1);
+    const cost = q >= 0 && q < L ? rootCost(state, piece.seat, tileIndex(map, piece.seat, q)) : 1;
+    if (cost > left) break;
+    left -= cost;
+    steps += 1;
+  }
+  return steps;
 }
 
 /** Mức phản chấn của khiên trên quân (0 = khiên thường). */
@@ -214,6 +235,7 @@ const probe = (state: MatchState) => {
   return {
     targetOf: (piece: Piece, die?: number) => targetProg(state, piece, die),
     movable: (amount: number, die?: number, adjusted?: boolean) => movesWith((roll) => ({ ...roll, adjusted: adjusted || roll.adjusted, dice: roll.dice.map((d, i) => (die === undefined || i === die ? d + amount : d)) })),
+    tunable: (amount: number, die: number) => movesWith(({ dice }) => { const next = dice.map((d, i) => (i === die ? d + amount : d)); return { dice: next, natural: next }; }),
     reversible: () => movesWith((roll) => ({ ...roll, reverse: true })),
   };
 };
@@ -540,12 +562,14 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
       events.push({ type: 'trap_placed', seat, tile });
     } else if (effect.op === 'move_by') {
       const piece = s.pieces[target!];
+      if (isShielded(s, piece.id)) { breakShield(s, piece.id, events); continue; }
       const from = piece.prog;
       const to = pushTarget(s, piece, effect.steps)!;
       piece.prog = to;
       events.push({ type: 'pushed', seat: piece.seat, pieceId: piece.id, from, to, path: backPath(from, to) });
     } else if (effect.op === 'swap') {
       const own = s.pieces[target!], other = s.pieces[target2!];
+      if (isShielded(s, other.id)) { breakShield(s, other.id, events); continue; }
       const [to, otherTo] = swapProgs(s, own, other, effect.range)!;
       events.push({ type: 'swapped', seat, pieceId: own.id, from: own.prog, to, otherId: other.id, otherFrom: other.prog, otherTo });
       own.prog = to;
@@ -559,12 +583,12 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
         breakShield(s, target!, events);
       } else applyStatus(s, target!, effect.status, effect.turns, effect.amount, events);
     } else if (effect.op === 'stride') {
-      const stride = { pieceId: target!, extra: target2! };
+      const stride = { pieceId: target!, extra: target2!, capture: effect.capture };
       s.turn.stride = stride;
       // chỉ còn các nước đi của quân đã chọn mà đoạn đi thêm hợp lệ
       s.turn.moves = s.turn.moves.filter((m) => {
         const to = m.pieceId === stride.pieceId ? targetProg(s, s.pieces[m.pieceId], m.die) : null;
-        return to !== null && strideValid(s, s.pieces[m.pieceId], to, stride.extra);
+        return to !== null && strideValid(s, s.pieces[m.pieceId], to, stride.extra, stride.capture);
       });
       s.turn.legal = piecesOf(s.turn.moves);
     } else if (effect.op === 'dual_roll') {
@@ -585,8 +609,26 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
       if (blockedBy !== undefined) breakShield(s, blockedBy, events);
     } else if (effect.op === 'root_zone') {
       const tiles = zoneTiles(s, s.pieces[target!], target2! - effect.range, effect.size);
-      s.zones.push({ tiles, owner: seat, back: effect.back, turns: effect.turns });
+      s.zones.push({ tiles, owner: seat, cost: effect.cost, turns: effect.turns });
       events.push({ type: 'zone_placed', seat, tiles, turns: effect.turns });
+    } else if (effect.op === 'quake') {
+      const own = s.pieces[target!];
+      // quân đi sau bị đẩy trước để không chặn chỗ lùi của quân đi trước
+      for (const piece of quakeVictims(s, own, effect.range).sort((a, b) => a.prog - b.prog || a.id - b.id)) pushBack(s, piece, effect.knockback, events);
+      if (!isShielded(s, own.id)) applyStatus(s, own.id, 'shield', effect.shieldTurns, undefined, events);
+    } else if (effect.op === 'frost_field') {
+      for (const v of frostVictims(s, s.pieces[target!], effect.bands)) applyStatus(s, v.id, 'frost_mark', effect.turns, v.percent, events);
+    } else if (effect.op === 'tide') {
+      const piece = s.pieces[target!];
+      if (piece.seat === seat) applyStatus(s, piece.id, 'water_phantom', effect.turns, effect.reach, events);
+      else pushBack(s, piece, effect.knockback, events);
+    } else if (effect.op === 'tune_die') {
+      // số mới thay số tung (ra quân, về đích theo số mới); thêm lượt đã chốt lúc tung nên không đổi
+      const from = s.turn.dice as number[];
+      const to = from.map((d, i) => (i === (target2 ?? 0) ? d + target! : d));
+      s.turn.natural = to;
+      setDice(s, seat, to);
+      events.push({ type: 'die_changed', seat, from, to });
     } else if (effect.op === 'dragon_dash') {
       dragonDash(s, seat, target!, target2!, events);
     } else if (effect.op === 'energy_restore') {
@@ -621,22 +663,29 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
 
 const backPath = (from: number, to: number) => Array.from({ length: from - to }, (_, i) => from - 1 - i);
 
+/** Đẩy một quân lùi tối đa `steps` ô (rút ngắn nếu bị chiếm). */
+function pushBack(s: MatchState, piece: Piece, steps: number, events: GameEvent[]) {
+  if (isShielded(s, piece.id)) { breakShield(s, piece.id, events); return; }
+  const to = forcedBack(s, piece, steps);
+  if (to === null) return;
+  const from = piece.prog;
+  piece.prog = to;
+  events.push({ type: 'pushed', seat: piece.seat, pieceId: piece.id, from, to, path: backPath(from, to) });
+}
+
 /** Gỡ khiên của quân (một lớp đã dùng). */
 function breakShield(s: MatchState, pieceId: number, events: GameEvent[]) {
   s.effects = s.effects.filter((e) => !(e.kind === 'shield' && e.pieceId === pieceId));
   events.push({ type: 'shield_ended', pieceId });
 }
 
-/** Quân vừa dừng trên đường vòng: nhặt hộp, rồi tới bẫy, rồi vùng cấm (thứ tự cố định). `normal`: chỉ nước đi thường mới kích hoạt vùng cấm. */
-function landOn(s: MatchState, piece: Piece, resume: { die?: number }, events: GameEvent[], normal = true) {
+/** Quân vừa dừng trên đường vòng: nhặt hộp, rồi tới bẫy (thứ tự cố định). */
+function landOn(s: MatchState, piece: Piece, resume: { die?: number }, events: GameEvent[]) {
   const map = getMap(s.mapId);
   const tile = tileIndex(map, piece.seat, piece.prog);
   claimTile(s, piece.seat, tile, resume, events);
   const trap = s.traps.findIndex((t) => t.tile === tile && t.owner !== piece.seat);
-  if (trap < 0) {
-    if (normal) triggerZone(s, piece, tile, events);
-    return;
-  }
+  if (trap < 0) return;
   const { owner, back } = s.traps.splice(trap, 1)[0];
   const from = piece.prog;
   let to = from;
@@ -653,28 +702,13 @@ function landOn(s: MatchState, piece: Piece, resume: { die?: number }, events: G
   events.push({ type: 'trap_triggered', seat: piece.seat, owner, pieceId: piece.id, from, to, path: backPath(from, to) });
 }
 
-/** Vùng cấm của Mộc: quân đối thủ kết thúc nước đi thường trong vùng bị kéo lùi; vùng biến mất dù khiên có chặn. */
-function triggerZone(s: MatchState, piece: Piece, tile: number, events: GameEvent[]) {
-  const zone = zoneAt(s, tile);
-  if (!zone || zone.owner === piece.seat || isPaired(s, piece)) return;
-  s.zones = s.zones.filter((z) => z !== zone);
-  const from = piece.prog;
-  if (isShielded(s, piece.id)) {
-    breakShield(s, piece.id, events);
-    events.push({ type: 'zone_triggered', seat: zone.owner, pieceId: piece.id, from, to: from, path: [], blocked: true });
-    return;
-  }
-  const to = forcedBack(s, piece, zone.back) ?? from;
-  piece.prog = to;
-  events.push({ type: 'zone_triggered', seat: zone.owner, pieceId: piece.id, from, to, path: backPath(from, to) });
-}
-
 /**
  * Xử lý quân đối thủ ở ô `to` sau khi `attacker` (đi từ `from`) dừng tại đó. Trả về true nếu quân tấn công bị phản chấn
  * (khi đó không nhặt vật phẩm, không dính bẫy). Thứ tự: khiên phản chấn, Thủy Ảnh, đá quân thường.
  */
-function resolveVictims(s: MatchState, seat: Seat, attacker: Piece, from: number, to: number, events: GameEvent[]): boolean {
+function resolveVictims(s: MatchState, seat: Seat, attacker: Piece, from: number, to: number, events: GameEvent[], only?: ReadonlySet<number>): boolean {
   for (const victim of victimsAt(s, seat, to)) {
+    if (only && !only.has(victim.id)) continue;
     const counter = isShielded(s, victim.id) ? counterOf(s, victim.id) : 0;
     if (counter) {
       // phản chấn: khiên vỡ, quân tấn công bật lùi tối đa `counter` ô (không quá ô xuất phát)
@@ -691,13 +725,13 @@ function resolveVictims(s: MatchState, seat: Seat, attacker: Piece, from: number
     }
     if (hasStatus(s, victim.id, 'water_phantom')) {
       // Thủy Ảnh: dịch chuyển lùi tới ô trống xa nhất trong phạm vi thay vì về chuồng
-      const dest = forcedBack(s, victim, statusAmount(s, victim.id, 'water_phantom'));
+      const dest = phantomSpot(s, victim, statusAmount(s, victim.id, 'water_phantom'));
       if (dest !== null) {
         const old = victim.prog;
         victim.prog = dest;
         s.effects = s.effects.filter((e) => !(e.kind === 'water_phantom' && e.pieceId === victim.id));
         events.push({ type: 'status_ended', pieceId: victim.id, status: 'water_phantom' });
-        events.push({ type: 'phantom_relocated', seat: victim.seat, attacker: seat, pieceId: victim.id, from: old, to: dest, path: backPath(old, dest) });
+        events.push({ type: 'phantom_relocated', seat: victim.seat, attacker: seat, pieceId: victim.id, from: old, to: dest, path: dest < old ? backPath(old, dest) : Array.from({ length: dest - old }, (_, i) => old + 1 + i) });
         continue;
       }
     }
@@ -713,7 +747,10 @@ function resolveVictims(s: MatchState, seat: Seat, attacker: Piece, from: number
   return false;
 }
 
-/** Hỏa Long Xung Kích: quân mình lao tới ô quân đối thủ, đá nó, bỏ phần di chuyển còn lại. */
+/**
+ * Hỏa Long: quân mình lao tới ô quân được chọn và đá, bỏ phần di chuyển còn lại.
+ * Chơi 2 xúc xắc: chỉ khi ô đích cách đúng tổng hai viên mới đá luôn mọi quân đối thủ đá được trên đường.
+ */
 function dragonDash(s: MatchState, seat: Seat, ownId: number, enemyId: number, events: GameEvent[]) {
   const map = getMap(s.mapId);
   const piece = s.pieces[ownId];
@@ -722,11 +759,20 @@ function dragonDash(s: MatchState, seat: Seat, ownId: number, enemyId: number, e
   const to = (tile - map.players[piece.seat].spawnIndex + map.loopLength) % map.loopLength;
   const from = piece.prog;
   const path = Array.from({ length: to - from }, (_, i) => from + 1 + i);
-  piece.prog = to;
+  const sweep = s.config.dice !== 2 || to - from === (s.turn.natural ?? []).reduce((a, b) => a + b, 0);
+  // chốt danh sách trước khi đá: quân Thủy Ảnh lùi lại không bị đá lần thứ hai
+  const passed = (sweep ? path.slice(0, -1) : []).map((prog) => ({ prog, ids: new Set(dashVictimsOnTile(s, piece, tileIndex(map, piece.seat, prog)).map((p) => p.id)) })).filter((x) => x.ids.size);
+  const swept = (sweep ? path.slice(0, -1) : []).flatMap((prog) => victimsOnTile(s, seat, tileIndex(map, piece.seat, prog)).filter((v) => isShielded(s, v.id) && !onSafeTile(s, v)));
   s.stats[seat].distance += to - from;
   s.moveCount += 1;
   events.push({ type: 'moved', seat, pieceId: piece.id, from, to, path, kind: 'dash' });
-  if (!resolveVictims(s, seat, piece, from, to, events)) landOn(s, piece, {}, events, false);
+  for (const v of swept) breakShield(s, v.id, events);
+  for (const { prog, ids } of passed) {
+    piece.prog = prog;
+    resolveVictims(s, seat, piece, from, prog, events, ids);
+  }
+  piece.prog = to;
+  if (!resolveVictims(s, seat, piece, from, to, events)) landOn(s, piece, {}, events);
   if (!s.draft) afterMove(s, seat, undefined, events);
 }
 
@@ -847,12 +893,20 @@ export function apply(state: MatchState, action: Action): ApplyResult {
     s.turn.stride = undefined;
     if (to < L) {
       if (!resolveVictims(s, seat, piece, from, to, events)) landOn(s, piece, { die: action.die }, events);
-      // Phong Hành: đoạn đi thêm chỉ khi nước thường không kích hoạt gì (đá quân, vật phẩm, bẫy, vùng cấm)
-      if (stride && stride.pieceId === piece.id && piece.prog === to && !s.draft && strideValid(state, state.pieces[piece.id], to, stride.extra)) {
+      // Phong Hành: đi thêm sau nước thường; bị bẫy hay phản chấn đẩy đi thì thôi
+      if (stride && stride.pieceId === piece.id && piece.prog === to && strideValid(s, { ...piece, prog: from }, to, stride.extra, stride.capture)) {
         const end = to + stride.extra;
+        const captured = events.some((e) => (e.type === 'captured' && e.seat === seat) || (e.type === 'phantom_relocated' && e.attacker === seat));
+        const map2 = getMap(s.mapId);
+        const ids = new Set(dashVictimsOnTile(s, piece, tileIndex(map2, seat, end)).map((v) => v.id));
         piece.prog = end;
         s.stats[seat].distance += stride.extra;
         events.push({ type: 'moved', seat, pieceId: piece.id, from: to, to: end, path: Array.from({ length: stride.extra }, (_, i) => to + 1 + i), kind: 'stride' });
+        if (stride.capture && !captured && ids.size) {
+          const bonus = s.turn.bonus;
+          resolveVictims(s, seat, piece, to, end, events, ids);
+          s.turn.bonus = bonus; // đoạn thêm không thưởng thêm lượt
+        }
       }
     } else {
       dropPieceStatuses(s, piece.id);

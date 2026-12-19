@@ -1,6 +1,6 @@
 {
   "contractVersion": "1.2",
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-19",
   "assets": [
     {
       "id": "ui.app_icon",
@@ -2092,33 +2092,33 @@
     },
     {
       "id": "ui.status_icon_atlas",
-      "version": 1,
+      "version": 2,
       "status": "READY",
       "type": "atlas",
       "files": [
         {
           "role": "main",
-          "path": "ui/status_icon_atlas/v1/status_icon_atlas.png",
-          "bytes": 43815,
-          "sha256": "e2d225a9ed04a7886a9a2ebccf700e0c98733f73237e0906264d9a8ca33ae805"
+          "path": "ui/status_icon_atlas/v2/status_icon_atlas.png",
+          "bytes": 49638,
+          "sha256": "3f632f9a6769f55470ab7c52677e99823b42ad322970ce6feec5ffa7afee0b80"
         },
         {
           "role": "atlas_data",
-          "path": "ui/status_icon_atlas/v1/status_icon_atlas.json",
-          "bytes": 263,
-          "sha256": "40eabf4aa2ab244589885caffdf5e3b64999334dd76cb1fab2c26ae4954e6f83"
+          "path": "ui/status_icon_atlas/v2/status_icon_atlas.json",
+          "bytes": 358,
+          "sha256": "3e5260fbff65163afc8775eff2c208cf44e5a441b1f9761e18803b517475f500"
         }
       ],
       "meta": {
-        "width": 768,
+        "width": 1024,
         "height": 512,
         "anchor": [
           0.5,
           0.5
         ]
       },
-      "updatedAt": "2026-12-18",
-      "notes": "Original vector artwork for the bamboo series. Source assets/source/status_icon_atlas.svg"
+      "updatedAt": "2026-12-19",
+      "notes": "Original A22 artwork in assets/source/A22/frost_mark.svg and water_phantom.svg. Six v1 frames unchanged. Fourth column holds the two new masks."
     },
     {
       "id": "prop.item_tile",
@@ -2364,6 +2364,1403 @@
       },
       "updatedAt": "2026-12-18",
       "notes": "Original Canvas artwork for A16 based on project match HUD reference. White alpha masks for runtime tint."
+    },
+    {
+      "id": "ui.item_icon_atlas_c",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/item_icon_atlas_c/v1/item_icon_atlas_c.png",
+          "bytes": 53628,
+          "sha256": "f785330dd7c57628f1b02d1d6a195e1437e07fd7fd5ac78ffb9afb37ff42f238"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/item_icon_atlas_c/v1/item_icon_atlas_c.json",
+          "bytes": 734,
+          "sha256": "afad85960de4dadba07784d16f29b60b8bae0809a2fbdf5ac764878144725207"
+        }
+      ],
+      "meta": {
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "width": 1024,
+        "height": 512
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "Project artwork restored from assets/source/A18/backup/item_icon_atlas_c. White charm masks."
+    },
+    {
+      "id": "ui.item_art",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/128/ao_giap_vang.webp",
+          "bytes": 4306,
+          "sha256": "3ddc4b5aad343a60a73ae15a1c0191cabf0319ef8c5e31f7dc2fd2aef940d1a1"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/128/binh_nang_luong.webp",
+          "bytes": 3738,
+          "sha256": "97e9befb2ebf45ba2b315cfddd5f534ea14ea39d3d3a7d6307330fe907e4548c"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/128/bua_pha_khien.webp",
+          "bytes": 4064,
+          "sha256": "813fbefbcfac7b1793ac3d193bb4dd586b628fa1edbbfbb9e2361149f386ae16"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/128/bua_thanh_tay.webp",
+          "bytes": 3648,
+          "sha256": "65b30b48ebcec08e350ea883aff053da7048586ed6b7e94b6e2251e29ad6d0f0"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/128/day_troi_chan.webp",
+          "bytes": 3874,
+          "sha256": "34b356dd009f74cfef293c67294e607098fe180efc78370b9025ce131a063ff8"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/128/giay_than_toc.webp",
+          "bytes": 4024,
+          "sha256": "b58bd20fbd0af2e783eb9a31c131dbb265e1fc8d087f34bf2d119593a58232bb"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/128/gong_nang.webp",
+          "bytes": 3132,
+          "sha256": "bd2df3a7a0cd9838d505631bca4425fb5389729dc7625f20342722902cb7764a"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/128/khien_day.webp",
+          "bytes": 3462,
+          "sha256": "31581c815bf6da55a479eb10b24c782610596d33d7fa8afdb4edb4861c3f237e"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/128/khoa_mieng.webp",
+          "bytes": 3844,
+          "sha256": "e6afabd9c1b5bec19d25e92aa745b841e9133c6c80fad4c9c6f70efa00c3462b"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/128/phu_ao_lua.webp",
+          "bytes": 3112,
+          "sha256": "5a44e427cb11c4d3f3d795d85c87303d8f3239b2114f41fd66b594f0b9e397a6"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/128/phu_dong_bang.webp",
+          "bytes": 4174,
+          "sha256": "2200dc812546d0f7264dd4fabe7c7a9ffd0da8de77937c3a5a32f07799bd15dc"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/128/phu_gieo_lai.webp",
+          "bytes": 3716,
+          "sha256": "1ed3e81ffe0891b58cf804465229f43c75c982d13624e523b0c36c16e9b3b6f7"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/128/phu_hat_lui.webp",
+          "bytes": 3754,
+          "sha256": "8db4315404dc43b4447e6af2223706a6eca1bef59fdaace92711dfeebe68a7d9"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/128/phu_khien_men.webp",
+          "bytes": 4382,
+          "sha256": "f87e7bcccd26aa355f80ee85c670a1c7780dc78aab544932cca04cf36df68e7b"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/128/phu_re_cuon.webp",
+          "bytes": 4082,
+          "sha256": "7c52f3571ad6747f7978fd85e5092c6789f80ed56d467d24226d78a1d85a4e50"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/128/phu_song_nguoc.webp",
+          "bytes": 3360,
+          "sha256": "b9002be05300c2cb7cb8f3f715fe3bd1e76b22647ab9226f1f20b3aa3db4a07d"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/128/phu_thuc_ngua.webp",
+          "bytes": 4112,
+          "sha256": "66ef39a1395ffcb884ac0aef45e17bfff2322a9b7fde01dd5cd330b8434bd2f2"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/128/song_than.webp",
+          "bytes": 4356,
+          "sha256": "363f8265eac1570e25e95df6a8c0fc4e0c5a24f29d807435e2e9bbbc0af06fb2"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/128/tui_than_tai.webp",
+          "bytes": 5034,
+          "sha256": "83eb3348c2d4f1fa923e5d2e7b61266acb777f288837828e16f4321ab3abc3e3"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/256/ao_giap_vang.webp",
+          "bytes": 12322,
+          "sha256": "c573af48f0535a19b3332ebbacf6d000712eca1a71a7ef4f4938b074787573a7"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/256/binh_nang_luong.webp",
+          "bytes": 10190,
+          "sha256": "51c3663427da0ef04236f05ad0ecb595629abdf4830fd2d4e86ce6ca6ffbc732"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/256/bua_pha_khien.webp",
+          "bytes": 11294,
+          "sha256": "adeae741b5642fe93440c623614aef51365928088c46bf91018a2f01497059b9"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/256/bua_thanh_tay.webp",
+          "bytes": 9212,
+          "sha256": "44f7306108b9608c511eba37cea260f9c13070199a88847aa53776c8abd47ff4"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/256/day_troi_chan.webp",
+          "bytes": 10186,
+          "sha256": "045e53c7ed57fddc22f13aa9d631e82871dac6a9dc7e2cb79190fd1eda8f0536"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/256/giay_than_toc.webp",
+          "bytes": 10806,
+          "sha256": "f8b593e558ebab140abf69f6f38a7c1975cd4725378b939c8c53fc9533667a3c"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/256/gong_nang.webp",
+          "bytes": 7974,
+          "sha256": "7b4c4713857686b562d99d8a7d2ccf3cb35399086bc3086a3ae9715f000b3573"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/256/khien_day.webp",
+          "bytes": 9342,
+          "sha256": "6ed62ad5fb660de1431356e9ce654a0c6992706853706d09bb915e5555929e20"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/256/khoa_mieng.webp",
+          "bytes": 10604,
+          "sha256": "2fdbc8592e79529055ee21de23b2fad39d328430579aef877396048e74f3a7d0"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/256/phu_ao_lua.webp",
+          "bytes": 7798,
+          "sha256": "24345e7b89d9d961c3166dc9bd10dac03f4d8330eae0e7a4540ef415da20d117"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/256/phu_dong_bang.webp",
+          "bytes": 11386,
+          "sha256": "74f7ad48a7816d703f87376d5864a4a714af9d0b1f84c0b10289b6c621e53102"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/256/phu_gieo_lai.webp",
+          "bytes": 9420,
+          "sha256": "cbf2a75f67c163da98d1008249380637a3ea0d9897b7d1c8f60c4abcf8dd9d4e"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/256/phu_hat_lui.webp",
+          "bytes": 9524,
+          "sha256": "6ea0a8cfece0db0ae90b506dddb5678a3a9f7f6d3e86a6f81ea0e12ec0f178de"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/256/phu_khien_men.webp",
+          "bytes": 12760,
+          "sha256": "7dd18eec2518212c3604c6a229fc1203a76cf90cfb4036e97ab8be49e56d4a6a"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/256/phu_re_cuon.webp",
+          "bytes": 11500,
+          "sha256": "d54d1572a9d48edfccc9a8d2343af2106306e5fbdf1b8a33ce0598464ea4df07"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/256/phu_song_nguoc.webp",
+          "bytes": 8304,
+          "sha256": "7e320f6fffe39827236c2af050e2382134b8a7cae6cfab41d12005733c333c86"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/256/phu_thuc_ngua.webp",
+          "bytes": 11458,
+          "sha256": "2b2c26f897b61f51de7f737939e354f723a1b7e35a16e5a58c022d022bd28e8b"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/256/song_than.webp",
+          "bytes": 12122,
+          "sha256": "ae625d52b9f0403c05d2326b2c2c71824754b3b9443487a1fea1e345a4a50036"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/256/tui_than_tai.webp",
+          "bytes": 15206,
+          "sha256": "0d1b17542e0b9b3c8508a239fc5b1a55bf357238ea26633f5e504a32aaab292d"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/board/ao_giap_vang.webp",
+          "bytes": 24430,
+          "sha256": "9a3f2d0a1d4076114e6a5dd23c50b30fab9fd00f0a265c51df5ae2e0feae203a"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/board/binh_nang_luong.webp",
+          "bytes": 20740,
+          "sha256": "b29318ec2d780db28b9c141348196e8217e959962871fdd68987072989c20701"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/board/bua_pha_khien.webp",
+          "bytes": 24622,
+          "sha256": "678333f6449c3523da6c1287ba992114f06181430238e2cf967e78883cae4530"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/board/bua_thanh_tay.webp",
+          "bytes": 25260,
+          "sha256": "fa1cc340686d5b3b1164d11308f2dccbcfa3b5b3ee574664597b78caeb48d05a"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/board/day_troi_chan.webp",
+          "bytes": 30490,
+          "sha256": "2bebf4a88f795b66477327afc5ea9c470ef851a8e418d2843a0635885f1e6eef"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/board/giay_than_toc.webp",
+          "bytes": 28284,
+          "sha256": "044233bd002cc7818cce30ceeda77b5a2522431ba2b762f60e45d0406da07d94"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/board/gong_nang.webp",
+          "bytes": 21178,
+          "sha256": "4aa246c47b3528f7ec6ebceb177a0c3981f5a0e635fd1ed36aae913465423f56"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/board/khien_day.webp",
+          "bytes": 18116,
+          "sha256": "ec93ec3c40e27c7127dd2993f6768d410dff3807bf49b0ea496eb92f3df5376d"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/board/khoa_mieng.webp",
+          "bytes": 21650,
+          "sha256": "9e3e7ec333458ab03466bbc6693b385348c79ea5a6060dce7501c6bda375874a"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/board/phu_ao_lua.webp",
+          "bytes": 25724,
+          "sha256": "4543417c1078b9903343515d5b428c276057ce451022e253693e4bf99349ef8a"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/board/phu_dong_bang.webp",
+          "bytes": 22452,
+          "sha256": "02cd09c05851c9045f596e1923de55e9c6d3bdce9621725943872f3f375e968b"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/board/phu_gieo_lai.webp",
+          "bytes": 25628,
+          "sha256": "9b58b7e4cb832362fb5675f1db1462be42ece3d6f1f303559dc8b1d5e637dd76"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/board/phu_hat_lui.webp",
+          "bytes": 28136,
+          "sha256": "ba6dd13af2c2eb4facaddf44bf42febaec11aea748dd8d03e33fb67debdb783c"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/board/phu_khien_men.webp",
+          "bytes": 21060,
+          "sha256": "64926001842d153384b72e2c221bec4fb99c6f69bc6113146b537b48e0c9b930"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/board/phu_re_cuon.webp",
+          "bytes": 29090,
+          "sha256": "9063b4fd000c0b3836124418a53a595a639dbf61787409dc70f95ea721975916"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/board/phu_song_nguoc.webp",
+          "bytes": 20776,
+          "sha256": "90771f619f8797f5a57949c427e11464d262b869df608a8590e609cdc1c69d05"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/board/phu_thuc_ngua.webp",
+          "bytes": 25814,
+          "sha256": "924bbb3647cd4764070d3397750513bd6fcc54347f215da4b2ec0985b89b5b23"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/board/song_than.webp",
+          "bytes": 29106,
+          "sha256": "115cc4661da4b701b45e868d300d60303e87d4ed5d6493e71bfbb937680a0b63"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/board/tui_than_tai.webp",
+          "bytes": 24394,
+          "sha256": "d48b7c3d12f3111df2a0293ea8089f7271a5960b3cc076851cb072e851aa112e"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/fx/active.webp",
+          "bytes": 27554,
+          "sha256": "0ce7cb69f42f3d287066e108a9eb47e0f3eb2f38b5899d61b91aa8ddee10f0cc"
+        },
+        {
+          "role": "main",
+          "path": "ui/item_art/v1/fx/pickup.webp",
+          "bytes": 26018,
+          "sha256": "0f3f7cdf98fb001ba3863432f31971129f8ff8fc836e83af6873d1e2a5c99d75"
+        }
+      ],
+      "meta": {
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "sizes": [
+          128,
+          256
+        ]
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "Original project ImageGen artwork, assets/source/A18. Full color. Transparent board and fx variants."
+    },
+    {
+      "id": "ui.skill_art",
+      "version": 2,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/128/ao_lua.webp",
+          "bytes": 4786,
+          "sha256": "558f59802812d00b7a066bca9b1b1413f20787714a1c0d580b0424d04ad581d4"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/128/chain_lightning.webp",
+          "bytes": 4918,
+          "sha256": "1c0f1c152d4b3b74bc9b9315c0a4c60bdb67f8fde30af67145127b51cacc2bb3"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/128/dong_bang.webp",
+          "bytes": 5580,
+          "sha256": "a6834ef13d6e7d4af8084a4a9480aa6e140056305d0b5e4c12692877a96c0657"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/128/dual_fate.webp",
+          "bytes": 4626,
+          "sha256": "6066715dc81ad3d11d8bd7db8fd2e7fcf4d9a096be353c38930092b0a9489494"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/128/flame_dragon_rush.webp",
+          "bytes": 6044,
+          "sha256": "cce11a1026383c59822ddcca44c8f1bcb2805e0284e4dca45d453fcccc4efddd"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/128/frost_mark.webp",
+          "bytes": 5734,
+          "sha256": "bafb8a0b49b54490a81a0ae2fd32ee21c1e6d4e88f2270efc1dfa03423eaadb8"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/128/gieo_lai.webp",
+          "bytes": 4388,
+          "sha256": "c59c404d617fc079c69f9583a52b2f37856d6881b8b0dceb955610ce9d1489cb"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/128/hat_lui.webp",
+          "bytes": 5734,
+          "sha256": "c72f4818791dec583b7e5a4f44432c8835ae0e65ded310813b89612fa489cc18"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/128/khien_men.webp",
+          "bytes": 5262,
+          "sha256": "1e8b45fb6c9b7e8cb8363fd8db0cab672b05536428b32c9969f269e992be4947"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/128/re_cuon.webp",
+          "bytes": 5712,
+          "sha256": "e59b01599e6225bd815e472a4c30480926ef26d5bb1854f6128ae0b88db60db8"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/128/root_zone.webp",
+          "bytes": 5692,
+          "sha256": "3eaaf2f29552bcc08fcf2845706b426f7ebd3386a9a6c2d2514594adae16b462"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/128/song_nguoc.webp",
+          "bytes": 5520,
+          "sha256": "856705b252c05773b5bf8153bf8d96a82b997a98125ed24fa56c6484a1b25814"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/128/stone_retribution.webp",
+          "bytes": 5318,
+          "sha256": "5cc5dade8bddb48948e531a9e92f2a60e47a1efaa2732f7d4ed8458c090d64f0"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/128/thuc_ngua.webp",
+          "bytes": 5214,
+          "sha256": "753afeb7e721eb42ee66c7fbc2bb6a8d80d01936ca48f93bd50e5f16afd9102b"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/128/water_phantom.webp",
+          "bytes": 6450,
+          "sha256": "38dbdad4afce04dff0c33c5ac0d4da87563fa1323984b0ab469cac88e32703b8"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/128/wind_stride.webp",
+          "bytes": 4858,
+          "sha256": "c8504370b5c0780b2d44b44c1152cb4523db281b52e0022fcbf60523c65a0854"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/256/ao_lua.webp",
+          "bytes": 11620,
+          "sha256": "a6a14fffabc84a5eae130e239a08b71e9be56b5aa1755c89098256f29f173a01"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/256/chain_lightning.webp",
+          "bytes": 11780,
+          "sha256": "a220254b12e8ddac2d1f5414109eb84eecfa319056c64cd4283402714d591992"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/256/dong_bang.webp",
+          "bytes": 14850,
+          "sha256": "1ce2631c796e46a73caedee518ceeea048a323aa1e1ca3e09dcd26b3b5a2eb39"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/256/dual_fate.webp",
+          "bytes": 10408,
+          "sha256": "04cfab2af6b3074080c64fc07ae0e67f3e0eb6e2ad3ed4c3633b4416f6a181d3"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/256/flame_dragon_rush.webp",
+          "bytes": 15422,
+          "sha256": "f8b89a993ef3a7a6759ff796187c40d4307afeaec1f9fd261fea9cf7e6e0a138"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/256/frost_mark.webp",
+          "bytes": 14118,
+          "sha256": "b71b92f6ab9d9d1b32f8e489b3362e47e95c9492d8dfe170d390794cf4969413"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/256/gieo_lai.webp",
+          "bytes": 10800,
+          "sha256": "be5c4bbb791c68633fe587025666f61b6410bd4a603d0a415f86773a3b7b32d3"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/256/hat_lui.webp",
+          "bytes": 15182,
+          "sha256": "0d179580e75e41639d2f801b3041ceff10128833d697f661f2ecc9ec2bb59f49"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/256/khien_men.webp",
+          "bytes": 14506,
+          "sha256": "a48b2e81125e89667047d624ea91a68f91187b2315836ccf24a7ab1213e04efd"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/256/re_cuon.webp",
+          "bytes": 15676,
+          "sha256": "c04c6e35281fbbe3605433aea34ba5ad105dbb91106df57b42e2e7bf659b80ec"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/256/root_zone.webp",
+          "bytes": 15096,
+          "sha256": "be9b385c0817817d7b6cb65b3807627b2f48ba02c1eb7cd25872a972bb6f14c9"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/256/song_nguoc.webp",
+          "bytes": 14818,
+          "sha256": "a564adfb109a86f53b49ccbde57a0089e914ed5f5a999f07d9da5a878af41334"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/256/stone_retribution.webp",
+          "bytes": 13546,
+          "sha256": "ff22f57b93ffa55e46dd07efb694240be6b6111c75347448733dfd981cdaf5f3"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/256/thuc_ngua.webp",
+          "bytes": 13486,
+          "sha256": "334fe71497ce4e04807de5d839694a0bc07aa1674a2d467d002626b61e088376"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/256/water_phantom.webp",
+          "bytes": 17168,
+          "sha256": "6636ee0e2e78444938ed9d20dffa17ac30fd7dd2c23e44541206a6012ff3c619"
+        },
+        {
+          "role": "main",
+          "path": "ui/skill_art/v2/256/wind_stride.webp",
+          "bytes": 11386,
+          "sha256": "87d527e5ae5e76db891feb33656d845fe9d9ee48e11d5d291b26988e8d78209c"
+        }
+      ],
+      "meta": {
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "sizes": [
+          128,
+          256
+        ]
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "A20 original OpenAI ImageGen artwork from assets/source/A20/source.png plus eight A19 badge designs re-encoded for v2. Original v1 files unchanged. Full color with transparent corners."
+    },
+    {
+      "id": "character.c01.cutin_pose",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c01_cutin_pose/v1/cutin_pose.webp",
+          "bytes": 243956,
+          "sha256": "824c24f0c0133cb633d873c410c0dcef982d494f6623e8713e106b5a852557cc"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1536,
+        "anchor": [
+          0.5,
+          1
+        ]
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "A21 original ImageGen artwork based on character.c01.cutin. Source assets/source/A21/c01.png"
+    },
+    {
+      "id": "character.c02.cutin_pose",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c02_cutin_pose/v1/cutin_pose.webp",
+          "bytes": 244354,
+          "sha256": "01f08b4e400887ce53380411131a07015628fc51465717308063945bed96a641"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1536,
+        "anchor": [
+          0.5,
+          1
+        ]
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "A21 original ImageGen artwork based on character.c02.cutin. Source assets/source/A21/c02.png"
+    },
+    {
+      "id": "character.c03.cutin_pose",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c03_cutin_pose/v1/cutin_pose.webp",
+          "bytes": 240080,
+          "sha256": "c8e9592baa956e6348cba415520d7d4eef92c9cc6b29f37f70ffd4cc712a6519"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1536,
+        "anchor": [
+          0.5,
+          1
+        ]
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "A21 original ImageGen artwork based on character.c03.cutin. Source assets/source/A21/c03.png"
+    },
+    {
+      "id": "character.c04.cutin_pose",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c04_cutin_pose/v1/cutin_pose.webp",
+          "bytes": 243658,
+          "sha256": "375046cebda7683c4f11ecbf956b9b8e8f9b160423eacdb992c5cd430596a65e"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1536,
+        "anchor": [
+          0.5,
+          1
+        ]
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "A21 original ImageGen artwork based on character.c04.cutin. Source assets/source/A21/c04.png"
+    },
+    {
+      "id": "character.c05.cutin_pose",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c05_cutin_pose/v1/cutin_pose.webp",
+          "bytes": 242596,
+          "sha256": "e27247a797719ddbbb5dc1c9958b339c6e3b5114b10174bc9f4880be9bfcd073"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1536,
+        "anchor": [
+          0.5,
+          1
+        ]
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "A21 original ImageGen artwork based on character.c05.cutin. Source assets/source/A21/c05.png"
+    },
+    {
+      "id": "character.c06.cutin_pose",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c06_cutin_pose/v1/cutin_pose.webp",
+          "bytes": 243946,
+          "sha256": "f0442eefa708f7e37c92b6fd7bb0597a8fe4f92251a66a9ae13ad412d040a3bb"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1536,
+        "anchor": [
+          0.5,
+          1
+        ]
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "A21 original ImageGen artwork based on character.c06.cutin. Source assets/source/A21/c06.png"
+    },
+    {
+      "id": "character.c07.cutin_pose",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c07_cutin_pose/v1/cutin_pose.webp",
+          "bytes": 245184,
+          "sha256": "28758e6a3eaf8f993c211789d3df98db34488a45b0531caf886fdd169b22cbc1"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1536,
+        "anchor": [
+          0.5,
+          1
+        ]
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "A21 original ImageGen artwork based on character.c07.cutin. Source assets/source/A21/c07.png"
+    },
+    {
+      "id": "character.c08.cutin_pose",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "character/c08_cutin_pose/v1/cutin_pose.webp",
+          "bytes": 239382,
+          "sha256": "f87d05d49897758b210506f5dd5068912453c6087a5e7f7dc42a7c4904fb9477"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1536,
+        "anchor": [
+          0.5,
+          1
+        ]
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "A21 original ImageGen artwork based on character.c08.cutin. Source assets/source/A21/c08.png"
+    },
+    {
+      "id": "ui.cutin_bg_atlas",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/cutin_bg_atlas/v1/cutin_bg_atlas.webp",
+          "bytes": 364842,
+          "sha256": "f30cceae93b163f4f7c423bff63abb022de40d355ffff2a42afc3c2c37805274"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/cutin_bg_atlas/v1/cutin_bg_atlas.json",
+          "bytes": 336,
+          "sha256": "425b8cfe7fe343c9c0c8e4ba261cb60a58097981c6079ea7bfd9ba5178350c5f"
+        }
+      ],
+      "meta": {
+        "width": 2048,
+        "height": 2048,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "A21 original ImageGen elemental backgrounds. Source assets/source/A21/bg.png"
+    },
+    {
+      "id": "ui.cutin_title_atlas",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/cutin_title_atlas/v1/cutin_title_atlas.png",
+          "bytes": 78936,
+          "sha256": "354dc944b005eca5a69b10902294e340274d2b3992b7e83470c2b53ed4f48d6a"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/cutin_title_atlas/v1/cutin_title_atlas.json",
+          "bytes": 326,
+          "sha256": "987fdf98782137735cf1ac09a48543e9c761195797fa7869d9ff3be7af704344"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 2048,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "A21 original Canvas white masks. Elemental title ornaments c01 to c08."
+    },
+    {
+      "id": "vfx.cutin_impact_atlas",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "role": "main",
+          "path": "vfx/cutin_impact_atlas/v1/cutin_impact_atlas.png",
+          "bytes": 401501,
+          "sha256": "ac7e248fad623602c83d366d1f995c409456adf535ae6125d6fc7135ed28d68f"
+        },
+        {
+          "role": "atlas_data",
+          "path": "vfx/cutin_impact_atlas/v1/cutin_impact_atlas.json",
+          "bytes": 2732,
+          "sha256": "7858ce63ba1f1a26ec57bbb1d04825bd41fabe18b1c4f5bd004066f4d04481c7"
+        }
+      ],
+      "meta": {
+        "width": 2048,
+        "height": 2048,
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 8,
+        "fps": 24,
+        "loop": false,
+        "rows": 8
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "A21 original Canvas white masks. Rows c01 to c08, frames _0 to _7 per row, final frame transparent."
+    },
+    {
+      "id": "vfx.aura_frost",
+      "version": 2,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "role": "main",
+          "path": "vfx/aura_frost/v2/aura_frost.webp",
+          "bytes": 364276,
+          "sha256": "75b3f0ba63e8d1a57a213f693753d9ab7e2fe04a8b1bc4bf49334d315ceeb28b"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 12,
+        "loop": true
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "Original layered raster artwork. Source layers in assets/source/A22/v2/aura_frost_{halo,bloom,body,particles,core}.png. No external art."
+    },
+    {
+      "id": "vfx.aura_water",
+      "version": 2,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "role": "main",
+          "path": "vfx/aura_water/v2/aura_water.webp",
+          "bytes": 298416,
+          "sha256": "1254302e25db57fd3b7fb1ed5b97c2ce3218c14426a6d08f8f8a407eb4771253"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 12,
+        "loop": true
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "Original layered raster artwork. Source layers in assets/source/A22/v2/aura_water_{halo,bloom,body,particles,core}.png."
+    },
+    {
+      "id": "vfx.chain_bolt",
+      "version": 2,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "role": "main",
+          "path": "vfx/chain_bolt/v2/chain_bolt.webp",
+          "bytes": 359722,
+          "sha256": "7ae3d64ce94681a3ca58bd4e2853e3749adf728bc54280348375c0c085e60195"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "frameWidth": 1024,
+        "frameHeight": 128,
+        "frames": 8,
+        "fps": 24,
+        "loop": true
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "Original layered raster artwork. Source layers in assets/source/A22/v2/chain_bolt_{halo,bloom,body,particles,core}.png. No external art."
+    },
+    {
+      "id": "vfx.trail_fire",
+      "version": 2,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "role": "main",
+          "path": "vfx/trail_fire/v2/trail_fire.webp",
+          "bytes": 44706,
+          "sha256": "48a010a2152a441ed05799588e2dc2ed41d637da433dd94576de3a5128ac01a4"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 8,
+        "fps": 16,
+        "loop": false
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "Original layered raster artwork. Source layers in assets/source/A22/v2/trail_fire_{halo,bloom,body,particles,core}.png."
+    },
+    {
+      "id": "vfx.trail_wind",
+      "version": 2,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "role": "main",
+          "path": "vfx/trail_wind/v2/trail_wind.webp",
+          "bytes": 66558,
+          "sha256": "e0bd009d3456d2f1b4e5c451babca817402b04d8c796d66a07f631d2276b1011"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 8,
+        "fps": 16,
+        "loop": false
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "Original layered raster artwork. Source layers in assets/source/A22/v2/trail_wind_{halo,bloom,body,accent,particles,core}.png."
+    },
+    {
+      "id": "vfx.aura_slow",
+      "version": 2,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "role": "main",
+          "path": "vfx/aura_slow/v2/aura_slow.webp",
+          "bytes": 230594,
+          "sha256": "3c41a283f3be679f03344a43b58052f9100048c89fa07fd4add021bbc736b18c"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 12,
+        "loop": true
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "Original layered raster artwork. Source layers in assets/source/A23/v2/aura_slow_{halo,bloom,body,shadow,particles,core}.png."
+    },
+    {
+      "id": "vfx.aura_silence",
+      "version": 2,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "role": "main",
+          "path": "vfx/aura_silence/v2/aura_silence.webp",
+          "bytes": 95732,
+          "sha256": "eb5250b28b1c6bf525b1922d4d7d64b62382f47d58b51958e85be3c97cc53bbb"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 12,
+        "loop": true
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "Original layered raster artwork. Source layers in assets/source/A23/v2/aura_silence_{halo,bloom,body,accent,particles,core}.png."
+    },
+    {
+      "id": "vfx.aura_armor",
+      "version": 2,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "role": "main",
+          "path": "vfx/aura_armor/v2/aura_armor.webp",
+          "bytes": 259884,
+          "sha256": "7b7203eed1ed90278228057b9c1b6b62058d73d095a686d7b4a4ecf092005a17"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 12,
+        "loop": true
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "Original layered raster artwork. Source layers in assets/source/A23/v2/aura_armor_{halo,bloom,body,accent,particles,core}.png."
+    },
+    {
+      "id": "vfx.aura_sleep",
+      "version": 2,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "role": "main",
+          "path": "vfx/aura_sleep/v2/aura_sleep.webp",
+          "bytes": 270316,
+          "sha256": "94f56ae6bc6abaa256f04b1c9773b3ab97e2dd67204042458004e793e3c101d3"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 12,
+        "loop": true
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "Original layered raster artwork. Source layers in assets/source/A23/v2/aura_sleep_{halo,bloom,body,particles,core}.png."
+    },
+    {
+      "id": "vfx.aura_reverse",
+      "version": 2,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "role": "main",
+          "path": "vfx/aura_reverse/v2/aura_reverse.webp",
+          "bytes": 234244,
+          "sha256": "b1a9ab1c978d01b748085e0127a612ded004d7cb9ccaa3dd78ef5dc25c8eb56a"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 12,
+        "loop": true
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "Original layered raster artwork. Source layers in assets/source/A23/v2/aura_reverse_{halo,bloom,body,particles,core}.png."
+    },
+    {
+      "id": "vfx.hit_cleanse",
+      "version": 2,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "role": "main",
+          "path": "vfx/hit_cleanse/v2/hit_cleanse.webp",
+          "bytes": 217826,
+          "sha256": "86eecebc94897980a3f7d8ad60cd029222cf94121984c820cef19d4552f7de9d"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 768,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 12,
+        "fps": 18,
+        "loop": false
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "Original layered raster artwork. Source layers in assets/source/A23/v2/hit_cleanse_{halo,bloom,body,shadow,accent,particles,core}.png."
+    },
+    {
+      "id": "vfx.hit_shield_break",
+      "version": 2,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "role": "main",
+          "path": "vfx/hit_shield_break/v2/hit_shield_break.webp",
+          "bytes": 124492,
+          "sha256": "b2ffb1d87699e8cf8fbaf9025455fedc4b7ec5bee9b17782b0a39e2a7436b877"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 768,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 12,
+        "fps": 18,
+        "loop": false
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "Original layered raster artwork. Source layers in assets/source/A23/v2/hit_shield_break_{halo,bloom,body,shadow,accent,particles,core}.png."
+    },
+    {
+      "id": "vfx.trail_speed",
+      "version": 2,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "role": "main",
+          "path": "vfx/trail_speed/v2/trail_speed.webp",
+          "bytes": 99106,
+          "sha256": "2d5558b526a03b9ed687a454c0b02dd8ec810cbe7ed9d527d79267f687d016dd"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 768,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 12,
+        "fps": 18,
+        "loop": false
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "Original layered raster artwork. Source layers in assets/source/A23/v2/trail_speed_{halo,bloom,body,shadow,particles,core}.png."
+    },
+    {
+      "id": "vfx.fx_water_dragon",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "role": "main",
+          "path": "vfx/fx_water_dragon/v1/fx_water_dragon.webp",
+          "bytes": 346794,
+          "sha256": "fc26928835db6c275d59a6c5f67ed76b923bd8ee892940c584be173da40b9cae"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 16,
+        "loop": false
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "Original A24 raster artwork for skill set V4. Source layers in assets/source/A24/fx_water_dragon_{halo,bloom,depth,body,gold,particles,core}.png."
+    },
+    {
+      "id": "vfx.fx_quake",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "role": "main",
+          "path": "vfx/fx_quake/v1/fx_quake.webp",
+          "bytes": 342274,
+          "sha256": "1918994bf305acc604364d968d304ac12cdc6727741a42a175720ec672566b10"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 16,
+        "loop": false
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "Original A24 raster artwork for skill set V4. Source layers in assets/source/A24/fx_quake_*.png."
+    },
+    {
+      "id": "vfx.fx_frost_domain",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "role": "main",
+          "path": "vfx/fx_frost_domain/v1/fx_frost_domain.webp",
+          "bytes": 381916,
+          "sha256": "8d5587b87c70d905cf47351a23f7d4608b516f431e76baa0ba8350090d82f3f0"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 16,
+        "loop": false
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "Original A24 raster artwork for skill set V4. Source layers in assets/source/A24/fx_frost_domain_*.png."
+    },
+    {
+      "id": "vfx.root_tile",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "role": "main",
+          "path": "vfx/root_tile/v1/root_tile.webp",
+          "bytes": 254888,
+          "sha256": "47f5ee66db0cb6d094286738c80ef785cd9a9d0584dd2e7ee94ee33a09f1b5a1"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 8,
+        "fps": 8,
+        "loop": true
+      },
+      "updatedAt": "2026-12-19",
+      "notes": "Original A24 raster artwork for skill set V4. Source layers in assets/source/A24/root_tile_*.png."
     }
   ]
 }

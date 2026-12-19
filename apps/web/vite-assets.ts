@@ -27,10 +27,12 @@ function appIcons(usable: Entry[]): Record<string, string> {
   return Object.fromEntries((icon?.meta?.sizes ?? []).flatMap((size, i) => (mains[i] ? [[`icons/app-${size}.webp`, mains[i].path]] : [])));
 }
 
-/** Áo khoác chỉ tải khi mở bảng chọn hoặc khi có người mặc (rồi được cache): tải sẵn cả bộ sẽ vượt ngân sách nạp ban đầu. */
+/** Áo khoác chỉ tải khi mở bảng chọn hoặc khi có người mặc, tư thế cut-in chỉ tải cho nhân vật có trong trận (rồi được cache): tải sẵn cả bộ sẽ vượt ngân sách nạp ban đầu. */
 function onDemand(usable: Entry[]): Set<string> {
   const theme = JSON.parse(readFileSync(resolve(root, 'packages/content/packs/theme.san-dinh.json'), 'utf8')) as { outfits: { asset: string }[] };
-  const ids = new Set(theme.outfits.map((o) => o.asset));
+  const characters = JSON.parse(readFileSync(resolve(root, 'packages/content/packs/characters.json'), 'utf8')) as Record<string, unknown>;
+  const poses = JSON.stringify(characters).match(/character\.c\d+\.cutin_pose/g) ?? [];
+  const ids = new Set([...theme.outfits.map((o) => o.asset), ...poses]);
   return new Set(usable.filter((a) => ids.has(a.id)).flatMap((a) => a.files.map((f) => `game-assets/${f.path}`)));
 }
 

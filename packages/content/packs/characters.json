@@ -6,27 +6,27 @@
     "skill": "skill.wind_stride",
     "assets": {
       "portrait": "character.c01.portrait",
-      "cutin": "character.c01.cutin"
+      "cutin": "character.c01.cutin", "cutinPose": "character.c01.cutin_pose"
     }
   },
   "c02": {
     "id": "c02",
     "name": "Thạch",
     "color": "#a89279",
-    "skill": "skill.stone_retribution",
+    "skill": "skill.earthquake",
     "assets": {
       "portrait": "character.c02.portrait",
-      "cutin": "character.c02.cutin"
+      "cutin": "character.c02.cutin", "cutinPose": "character.c02.cutin_pose"
     }
   },
   "c03": {
     "id": "c03",
     "name": "Vân",
     "color": "#cfd8ea",
-    "skill": "skill.dual_fate",
+    "skill": "skill.fate_tune",
     "assets": {
       "portrait": "character.c03.portrait",
-      "cutin": "character.c03.cutin"
+      "cutin": "character.c03.cutin", "cutinPose": "character.c03.cutin_pose"
     }
   },
   "c04": {
@@ -36,7 +36,7 @@
     "skill": "skill.chain_lightning",
     "assets": {
       "portrait": "character.c04.portrait",
-      "cutin": "character.c04.cutin"
+      "cutin": "character.c04.cutin", "cutinPose": "character.c04.cutin_pose"
     }
   },
   "c05": {
@@ -46,27 +46,27 @@
     "skill": "skill.root_zone",
     "assets": {
       "portrait": "character.c05.portrait",
-      "cutin": "character.c05.cutin"
+      "cutin": "character.c05.cutin", "cutinPose": "character.c05.cutin_pose"
     }
   },
   "c06": {
     "id": "c06",
     "name": "Băng",
     "color": "#6fc4f2",
-    "skill": "skill.frost_mark",
+    "skill": "skill.frost_domain",
     "assets": {
       "portrait": "character.c06.portrait",
-      "cutin": "character.c06.cutin"
+      "cutin": "character.c06.cutin", "cutinPose": "character.c06.cutin_pose"
     }
   },
   "c07": {
     "id": "c07",
     "name": "Thủy",
     "color": "#3b7fd0",
-    "skill": "skill.water_phantom",
+    "skill": "skill.tide",
     "assets": {
       "portrait": "character.c07.portrait",
-      "cutin": "character.c07.cutin"
+      "cutin": "character.c07.cutin", "cutinPose": "character.c07.cutin_pose"
     }
   },
   "c08": {
@@ -76,7 +76,7 @@
     "skill": "skill.flame_dragon_rush",
     "assets": {
       "portrait": "character.c08.portrait",
-      "cutin": "character.c08.cutin"
+      "cutin": "character.c08.cutin", "cutinPose": "character.c08.cutin_pose"
     }
   }
 }

@@ -1,4 +1,4 @@
-import { describeEffect, EFFECT_EVENTS, ITEMS, SKILLS, STATUSES, type Seat, type StampedEvent } from '@ccn/engine';
+import { CHARACTERS, describeEffect, EFFECT_EVENTS, ITEMS, SKILLS, STATUSES, type Seat, type StampedEvent } from '@ccn/engine';
 import type { Board3D } from './three/Board3D';
 import { sfx } from './sound';
 import { cinematicManager } from './cinematic/manager';
@@ -9,6 +9,8 @@ import { SEAT_NAME } from './theme';
 
 let board: Board3D | null = null;
 let lastMoved: number | null = null;
+/** ghế vừa dùng vật phẩm cộng điểm: nước đi kế tiếp để lại vệt tốc độ */
+let boosted: number | null = null;
 /** hiệu ứng của kỹ năng / vật phẩm vừa dùng, cho các sự kiện đi sau nó */
 let lastFx: string | null = null;
 export const setBoard = (b: Board3D | null) => { board = b; };
@@ -126,7 +128,11 @@ async function handle(ev: StampedEvent, speed: number) {
       lastMoved = ev.pieceId;
       if (ev.from === -1) pushLog(`${nameOf(ev.seat)} ra quân`);
       for (let i = 0; i < ev.path.length; i++) setTimeout(() => sfx.hop(), (i * 130) / speed);
-      if (board) await board.animateMove(ev.pieceId, ev.path, speed, victimsOfMove()); else await sleep(200 / speed);
+      // lao tới / đi thêm bằng kỹ năng: để lại vệt theo hiệu ứng của kỹ năng nhân vật
+      const character = ev.kind ? st.match?.seats.find((x) => x.seat === ev.seat)?.character : undefined;
+      const trail = character ? SKILLS[CHARACTERS[character].skill]?.presentation.fx : boosted === ev.seat ? 'speed' : undefined;
+      if (!ev.kind) boosted = null;
+      if (board) await board.animateMove(ev.pieceId, ev.path, speed, victimsOfMove(), trail); else await sleep(200 / speed);
       if (gen === generation) setPiece(ev.pieceId, ev.to);
       break;
     }
@@ -156,7 +162,9 @@ async function handle(ev: StampedEvent, speed: number) {
       for (const e of after) summarized.add(e.seq);
       pushLog(`${nameOf(ev.seat)} dùng kỹ năng ${skill.name}: ${eff.text}`, 'skill', ev.seat);
       board?.highlight(eff.pieceIds, 1700 / speed);
-      lastFx = skill.presentation.fx;
+      const onAlly = after.some((e) => e.type === 'status_applied' && e.seat === ev.seat);
+      const fxName = (onAlly && skill.presentation.fxAlly) || skill.presentation.fx;
+      lastFx = fxName;
       // Cinematic chỉ phản ánh sự kiện đã được máy chủ xác nhận. Bẫy ẩn: người khác không có vị trí (ev.target rỗng).
       const owner = useGame.getState().match?.seats.find((x) => x.seat === ev.seat);
       const changed = after.find((e) => e.type === 'die_changed') as Extract<StampedEvent, { type: 'die_changed' }> | undefined;
@@ -168,7 +176,7 @@ async function handle(ev: StampedEvent, speed: number) {
         seat: ev.seat, skillId: ev.skillId, characterId: owner?.character, ownerName: nameOf(ev.seat), text: eff.text, speed,
         dice: changed ? { from: changed.from, to: changed.to } : skill.effects[0].op === 'reroll_die' ? { from: useGame.getState().diceValue ?? undefined } : undefined,
         points: () => ids.flatMap((id) => { const p = board?.screenPoint(id); return p ? [p] : []; }),
-        onImpact: () => { if (gen === generation) fx = board?.playFx(skill.presentation.fx, ev.seat, ev.target, speed); },
+        onImpact: () => { if (gen === generation) fx = board?.playFx(fxName, ev.seat, ev.target, speed); },
       });
       if (gen !== generation) break;
       await fx;
@@ -189,7 +197,7 @@ async function handle(ev: StampedEvent, speed: number) {
       break;
     }
     case 'shielded': summarized.delete(ev.seq); break;
-    case 'shield_ended': break; // khiên vẽ theo trạng thái lượt
+    case 'shield_ended': summarized.delete(ev.seq); break; // khiên vẽ theo trạng thái lượt
     case 'no_moves': {
       const text = ev.partial ? `Bỏ số ${ev.values.join(', ')}` : 'Không có nước đi';
       banner(text, 'info');
@@ -222,6 +230,10 @@ async function handle(ev: StampedEvent, speed: number) {
       // vật phẩm giấu (bẫy của người khác) không được lộ vị trí hay loại
       if (!hidden && ev.itemId) void itemFloat('active', ev.itemId, ev.target !== undefined ? board?.screenPoint(ev.target) ?? null : lastMoved !== null ? board?.screenPoint(lastMoved) ?? null : null);
       if (lastFx) await board?.playFx(lastFx, ev.seat, ev.target, speed);
+      // cú tác động riêng theo loại hiệu ứng, và vệt tốc độ cho nước đi được cộng điểm
+      const ops = hidden || !ev.itemId ? [] : ITEMS[ev.itemId].effects.map((e) => e.op);
+      for (const op of ['cleanse', 'dispel'] as const) if (ops.includes(op)) await board?.playFx(`hit_${op}`, ev.seat, ev.target, speed);
+      if (ops.includes('modify_die')) boosted = ev.seat;
       break;
     }
     case 'swapped': {
@@ -261,7 +273,7 @@ async function handle(ev: StampedEvent, speed: number) {
     case 'phantom_relocated': {
       sfx.turn();
       banner('Thủy Ảnh!', 'info');
-      pushLog(`Quân của ${nameOf(ev.seat)} hóa thành dòng nước, tránh cú đá và lùi ${ev.from - ev.to} ô`);
+      pushLog(`Quân của ${nameOf(ev.seat)} hóa thành dòng nước, tránh cú đá và ${ev.to > ev.from ? `trôi tới ${ev.to - ev.from}` : `lùi ${ev.from - ev.to}`} ô`);
       board?.react(ev.pieceId, 'cool');
       if (ev.path.length && board) await board.animateMove(ev.pieceId, ev.path, speed); else await sleep(500 / speed);
       if (gen === generation) setPiece(ev.pieceId, ev.to);
@@ -269,19 +281,14 @@ async function handle(ev: StampedEvent, speed: number) {
     }
     case 'zone_placed': pushLog(`${nameOf(ev.seat)} dựng vùng cấm ${ev.tiles.length} ô, kéo dài ${ev.turns} vòng`); break;
     case 'zone_expired': pushLog(`Vùng cấm của ${nameOf(ev.seat)} biến mất`); break;
-    case 'zone_triggered': {
-      sfx.capture();
-      const blocked = !!ev.blocked || ev.from === ev.to;
-      banner(blocked ? 'Khiên chặn rễ cây' : 'Rễ cây kéo lùi!', blocked ? 'info' : 'bad');
-      pushLog(`Quân bị rễ cây của ${nameOf(ev.seat)} ${blocked ? 'chặn lại nhưng không sao' : `kéo lùi ${ev.from - ev.to} ô`}`);
-      board?.react(ev.pieceId, blocked ? 'cool' : 'angry');
-      if (ev.path.length && board) await board.animateMove(ev.pieceId, ev.path, speed); else await sleep(500 / speed);
-      if (gen === generation) setPiece(ev.pieceId, ev.to);
-      break;
-    }
     case 'fate_rolled': banner(`Song Mệnh: ${ev.options.map((o) => o.join('+')).join(' hoặc ')}`, 'info'); pushLog(`${nameOf(ev.seat)} tung hai kết quả: ${ev.options.map((o) => o.join('+')).join(' / ')}`); await sleep(600 / speed); break;
     case 'fate_picked': pushLog(`${nameOf(ev.seat)} chọn ${ev.values.join('+')}`); break;
-    case 'lightning_chain': pushLog(`Sét lan qua ${ev.targets.length} quân${ev.blockedBy !== undefined ? ', bị khiên cắt đứt' : ''}`); break;
+    case 'lightning_chain': {
+      pushLog(`Sét lan qua ${ev.targets.length} quân${ev.blockedBy !== undefined ? ', bị khiên cắt đứt' : ''}`);
+      const chain = [...new Set([ev.source, ...ev.targets, ...(ev.blockedBy !== undefined ? [ev.blockedBy] : [])])];
+      await board?.playChain(chain, 0xd9b8ff, speed);
+      break;
+    }
     case 'trap_triggered': {
       sfx.capture();
       const blocked = ev.from === ev.to;

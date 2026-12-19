@@ -55,6 +55,7 @@ describe('trạng thái hiệu ứng', () => {
   it('Câm lặng gắn vào chủ quân: khóa kỹ năng, không mất khi quân bị đá', () => {
     const s = setup();
     s.turn.seat = 1;
+    s.skillOverrides = { ...s.skillOverrides, 1: 'skill.khien_men' };
     expect(skillOption(s)).not.toBeNull();
     applyStatus(s, 4, 'silence', 1, undefined, ev());
     expect(seatHasStatus(s, 1, 'silence')).toBe(true);

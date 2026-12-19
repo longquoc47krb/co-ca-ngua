@@ -67,6 +67,13 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 | BAL-AI | P2 | Bot: dùng kỹ năng V2 (Phong, Mộc, Hỏa). Chưa phải Skill Utility Score đầy đủ | PARTIAL |
 | CIN-01 | P1 | Hệ thống cảnh tuyệt chiêu (`apps/web/src/cinematic/`, `cinematics.json`): 6 lớp, 8 nguyên tố, timeline riêng, 3 chế độ, bỏ qua, giảm chuyển động, âm thanh riêng; `docs/design/CINEMATIC_SYSTEM.md` | DONE (chưa đo FPS trên máy thật) |
 | A17 | P1 | Codex: 8 icon Bùa không trùng (`ui.item_icon_atlas_c`, `docs/assets/CODEX_PROMPT_ITEM_ICONS_UNIQUE.md`) | REQUESTED |
+| A20 | P1 | Codex: icon màu 8 kỹ năng nhân vật mới V3 (`ui.skill_art` v2, `docs/assets/CODEX_PROMPT_SKILL_ART_V3.md`); sau đó Claude đổi `presentation.art` | — | DONE |
+| A21 | P1 | Codex: bộ cut-in riêng từng nhân vật (8 `character.cNN.cutin_pose`, `ui.cutin_bg_atlas`, `ui.cutin_title_atlas`, `vfx.cutin_impact_atlas`); prompt `docs/assets/CODEX_PROMPT_CUTIN_KIT.md` | A20 | DONE |
+| T520 | P1 | Ghép bộ cut-in A21 vào `CinematicOverlay` (có dự phòng, tải lười theo nhân vật, đo ngân sách tải) | A21 | DONE |
+| A22 | P2 | Codex: hiệu ứng trên quân (`vfx.aura_frost`, `vfx.aura_water`, `vfx.chain_bolt`, `vfx.trail_fire`, `vfx.trail_wind`, `ui.status_icon_atlas` v2); prompt `docs/assets/CODEX_PROMPT_VFX_V2.md` | - | DONE |
+| T521 | P2 | Ghép asset A22 vào `Board3D` (data-driven qua theme, giữ bản vẽ bằng code làm dự phòng) | A22 | DONE |
+| A23 | P2 | Codex: hiệu ứng vật phẩm trên quân (5 quầng trạng thái, `vfx.hit_cleanse`, `vfx.hit_shield_break`, `vfx.trail_speed`); prompt `docs/assets/CODEX_PROMPT_VFX_V2.md` | A22 | DONE |
+| T522 | P2 | Ghép asset A23 theo trạng thái và loại hiệu ứng (data-driven) | A23 | DONE |
 
 ## Phân công
 
@@ -107,6 +114,8 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 | T518 | P2 | Hệ vật phẩm Phase 6–10: UI/VFX hộp & độ hiếm, AI, mô phỏng 10.000 trận, cân bằng | T517 | IN_PROGRESS: đã chỉnh số (ENGINE_VERSION 14); còn mô phỏng ≥5.000 trận/chế độ, bot Hard, từng vật phẩm; AI dùng vật phẩm; UI |
 | A15 | P1 | Codex: asset ô vật phẩm cố định và thẻ chọn (`prop.item_tile`, `ui.rarity_atlas`, `ui.draft_card_frame`, `vfx.item_pickup`, `vfx.item_respawn`, `vfx.item_contact_shadow`); prompt `docs/assets/CODEX_PROMPT_ITEM_TILES.md` | T517 | DONE |
 | A16 | P1 | Codex: asset HUD trong trận theo ảnh mẫu `docs/design/ui/match_hud_reference.png` (`ui.hud_atlas`, `ui.hud_glow_atlas`, `ui.hud_icon_atlas`); prompt `docs/assets/CODEX_PROMPT_MATCH_HUD.md` | — | DONE (Codex giao; mới ghép `ui.hud_atlas`) |
+| T521 | P1 | Bộ kỹ năng nhân vật V4 (engine, bot, UI chọn mục tiêu, quy tắc khiên mới) | — | DONE; còn mô phỏng cân bằng |
+| A24 | P2 | Codex: hiệu ứng kỹ năng V4; prompt `docs/assets/CODEX_PROMPT_SKILL_VFX_V4.md` | T521 | DONE |
 | T519 | P1 | Dựng lại bố cục màn trong trận theo ảnh mẫu bằng asset A16 (thẻ người chơi, khung phải, bảng Kỹ năng & Vật phẩm, thanh biểu cảm); chốt trước với Owner: Lv., Nhiệm vụ, đồng hồ ván | A16 | TODO |
 | T510 | P1 | So 10 áo ở 64 px, hai hướng, bốn ghế; đối chiếu HEX; đo draw call trên điện thoại | A07, A08 | TODO |
 

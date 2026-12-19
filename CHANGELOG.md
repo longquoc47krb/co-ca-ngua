@@ -1,6 +1,28 @@
 # Changelog
 
 ## [Unreleased]
+### Thẻ lượt và hiệu ứng kỹ năng V4
+- Cột phải trong trận thành thẻ lượt: chân dung, kỹ năng của người đang đi (mô tả, hồi chiêu/câm lặng), số quân trong chuồng và về đích, hiệu ứng đang chịu. Diễn biến ở góc dưới trái hiện 10 dòng.
+- Ghép A24 của Codex: địa chấn, làn băng, rồng nước và rễ cây phủ trên từng ô vùng cấm.
+### Bộ kỹ năng nhân vật V4 (ENGINE_VERSION 16)
+- Phong Hành đá được quân ở ô đích của đoạn đi thêm (mỗi lần tối đa một quân); Vạn Mộc Cấm Địa (4 ô, mỗi ô tốn 2 bước); Địa Chấn (đẩy lùi quanh quân, thêm khiên); Băng Vực (giảm 80/50/20% nước đi theo khoảng cách); Thủy Thế (chọn quân địch: Nộ Hải đẩy lùi; chọn quân mình: Thủy Ảnh); Thiên Mệnh (chỉnh một viên xúc xắc tối đa ±2).
+- Khiên mất ngay khi đỡ một hiệu ứng bất lợi (đẩy, ngủ, trạng thái, đổi chỗ, hiệu ứng vùng), không đợi hết hạn.
+- Sửa: chơi online chọn được mức giảm xúc xắc (giao thức trước đó chặn số âm).
+- Nới mốc thời gian smoke test lên 240 giây. Chưa mô phỏng cân bằng. Trận đang dở lưu trước đó bị bỏ khi server khởi động.
+- Đăng ký asset `vfx.fx_quake`, `vfx.fx_frost_domain`, `vfx.fx_water_dragon`, `vfx.root_tile` (đang dùng tạm hiệu ứng nguyên tố có sẵn).
+### Hỏa Long đá liên tiếp (ENGINE_VERSION 15)
+- Lao tới quân được chọn; đá mọi quân đối thủ đá được trên đường (chơi 2 xúc xắc: tầm lao là viên lớn hơn và chỉ đá quân được chọn; quân cách đúng tổng hai viên vẫn lao tới được và đá cả đường). Chưa mô phỏng cân bằng lại. Trận đang dở lưu trước đó bị bỏ khi server khởi động.
+### Hiệu ứng trên quân
+- Ghép bộ hiệu ứng v2 của Codex (A22/A23): quầng trạng thái, tia sét, vệt lửa/gió/tốc độ, thanh tẩy, phá khiên; bản vẽ bằng code chỉ còn làm dự phòng.
+- Quầng duy trì cho Hàn Ấn (băng) và Thủy Ảnh (nước); vệt lửa khi Hỏa Long lao tới, vệt gió khi Phong Hành đi thêm; tia sét nối các quân bị Lôi Chấn lan tới.
+- Sửa: huy hiệu Hàn Ấn và Thủy Ảnh hiện dấu "?" vì atlas trạng thái không có khung; nay vẽ bằng code.
+### Cut-in riêng từng nhân vật (A21/T520)
+- Cảnh tuyệt chiêu dùng tư thế, nền, dải tên và hiệu ứng va chạm riêng của từng nhân vật; thiếu tệp thì về chân dung cũ và hạt vẽ bằng code.
+- Tư thế chỉ tải cho nhân vật có trong trận (không nằm trong precache).
+- Xóa 25 file asset v1 không còn trong manifest.
+- Cut-in có hai lớp tên: tiêu đề 4 chữ Hán Việt (`cinematics.json`) và tên kỹ năng 2 chữ. Đổi tên kỹ năng: Lôi Điện Liên Hoàn → Lôi Chấn, Vùng Cấm → Cấm Địa, Hỏa Long Xung Kích → Hỏa Long.
+### Icon kỹ năng
+- Ghép `ui.skill_art` v2 (Codex, A20): icon màu cho 8 kỹ năng nhân vật mới (Phong Hành, Phản Chấn, Song Mệnh, Lôi Điện Liên Hoàn, Vùng Cấm, Hàn Ấn, Thủy Ảnh, Hỏa Long Xung Kích). Bỏ phần mượn hình kỹ năng cũ trong `skills.json`. Sửa `SkillIcon` để đọc `presentation.art` (trước đó bỏ qua nên kỹ năng mới hiện icon trắng đen).
 ### Chỉnh cân bằng vật phẩm (ENGINE_VERSION 14)
 - Anti-snowball mạnh hơn (`leadGap` 10, `rareMultiplier` 0.6, `highRarityMultiplier` 0.3) và Pity bớt dày (bảo đảm sau 8 lượt, cooldown 4 vòng, điểm bù sau 4 lượt) theo kết quả mô phỏng `docs/design/ITEM_BALANCE.md`. Trận đang dở lưu trước đó bị bỏ khi server khởi động.
 - Sửa: bot chọn hành động mà trạng thái thật từ chối (vd Phong Hành gặp bẫy ẩn) không còn làm trận đứng yên; điều phối trận thay bằng nước an toàn.

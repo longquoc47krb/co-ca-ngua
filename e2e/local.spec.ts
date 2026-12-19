@@ -33,6 +33,12 @@ async function act(page: Page): Promise<'roll' | 'move' | 'wait'> {
     if (await skipDraft.isVisible()) await skipDraft.click({ timeout: 1000 }).catch(() => {});
     return 'move';
   }
+  // Song Mệnh: phải chọn một trong hai kết quả rồi trận mới đi tiếp
+  const fate = page.getByRole('group', { name: /chọn một kết quả/ }).getByRole('button').first();
+  if (await fate.isVisible()) {
+    await fate.click({ timeout: 1000 }).catch(() => {});
+    return 'move';
+  }
   const skip = page.getByRole('button', { name: /bỏ lượt/ });
   if (await skip.isVisible()) {
     await skip.click({ timeout: 1000 }).catch(() => {});
@@ -127,13 +133,13 @@ test('cảnh tuyệt chiêu: chọn chế độ ở menu, được nhớ sau khi
   await page.getByTitle('Menu').click();
   const group = page.getByRole('radiogroup', { name: 'Chế độ cảnh tuyệt chiêu' });
   await expect(group.getByRole('radio', { name: 'Đầy đủ' })).toHaveAttribute('aria-checked', 'true');
-  await group.getByRole('radio', { name: 'Tối giản' }).click();
-  await expect(group.getByRole('radio', { name: 'Tối giản' })).toHaveAttribute('aria-checked', 'true');
+  await group.getByRole('radio', { name: 'Rút gọn' }).click();
+  await expect(group.getByRole('radio', { name: 'Rút gọn' })).toHaveAttribute('aria-checked', 'true');
   await page.getByLabel('Âm thanh tuyệt chiêu').uncheck();
   await page.reload();
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ccn.cinematic.v1') ?? '{}'));
-  expect(saved).toMatchObject({ mode: 'minimal', skillSfx: false });
-  // chơi tiếp với chế độ tối giản: không có lớp phủ nào kẹt lại
+  expect(saved).toMatchObject({ mode: 'quick', skillSfx: false });
+  // chơi tiếp với chế độ rút gọn: không có lớp phủ nào kẹt lại
   await setup(page, ['human', 'none', 'medium', 'none']);
   await page.getByRole('button', { name: 'Bắt đầu' }).click();
   await playUntil(page, async () => (await page.locator('.log div').count()) >= 4);

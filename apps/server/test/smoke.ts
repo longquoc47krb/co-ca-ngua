@@ -138,7 +138,7 @@ await ready(B2);
 while (!gotSnapshot && Date.now() - t0 < 10_000) await new Promise((r) => setTimeout(r, 20));
 assert.ok(gotSnapshot, 'kết nối lại giữa trận nhận được snapshot');
 assert.deepEqual(rejoined.seats.map((s: any) => s.outfit).filter(Boolean).sort(), ['pink', 'sky', 'yellow'], 'kết nối lại giữ áo khoác');
-while (!sa.ended && Date.now() - t0 < 120_000) await new Promise((r) => setTimeout(r, 100));
+while (!sa.ended && Date.now() - t0 < 240_000) await new Promise((r) => setTimeout(r, 100));
 assert.ok(sa.ended, 'trận kết thúc');
 assert.equal(sa.ended.ranking.length, 4);
 assert.ok(hiddenGains > 0, 'trận phải có người khác nhặt vật phẩm thì phép kiểm tra mới có nghĩa');

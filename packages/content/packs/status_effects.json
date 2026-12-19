@@ -7,7 +7,7 @@
     "shield": {
       "id": "shield",
       "name": "Khiên",
-      "description": "Chặn một hiệu ứng bất lợi (đá, đẩy lùi, đổi chỗ, khống chế...).",
+      "description": "Chặn một hiệu ứng bất lợi (đá, đẩy lùi, đổi chỗ, khống chế...). Đỡ được một lần là vỡ ngay.",
       "category": "buff",
       "scope": "piece",
       "stacking": "refresh",
@@ -90,7 +90,7 @@
     "frost_mark": {
       "id": "frost_mark",
       "name": "Hàn Ấn",
-      "description": "Nước đi kế tiếp của quân này bị giảm quãng đường (tối thiểu 1 ô).",
+      "description": "Nước đi kế tiếp của quân này bị giảm một phần quãng đường theo phần trăm (tối thiểu 1 ô).",
       "category": "debuff",
       "scope": "piece",
       "stacking": "ignore",
@@ -105,7 +105,7 @@
     "water_phantom": {
       "id": "water_phantom",
       "name": "Thủy Ảnh",
-      "description": "Khi bị đá, quân dịch chuyển lùi thay vì về chuồng.",
+      "description": "Khi bị đá, quân dịch chuyển tới ô trống gần đó thay vì về chuồng.",
       "category": "buff",
       "scope": "piece",
       "stacking": "ignore",

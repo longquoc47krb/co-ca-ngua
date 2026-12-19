@@ -123,7 +123,14 @@ export function createFx(name: string, to?: THREE.Vector3): Fx | null {
 }
 
 const statusTextures = new Map<string, THREE.Texture>();
-const STATUS_COLOR: Record<string, string> = { shield: '#6fc0ff', sleep: '#c7a4ff', slow: '#ffb266', silence: '#ff8a9a', cc_immunity: '#9ff0c0' };
+const STATUS_COLOR: Record<string, string> = { shield: '#6fc0ff', sleep: '#c7a4ff', slow: '#ffb266', silence: '#ff8a9a', cc_immunity: '#9ff0c0', frost_mark: '#9fe2ff', water_phantom: '#5aa8ff' };
+/** Trạng thái chưa có khung trong atlas: huy hiệu dùng hình vẽ sẵn. */
+const STATUS_SHAPE: Record<string, Shape> = { frost_mark: 'flake', water_phantom: 'drop' };
+/** Trạng thái có quầng duy trì quanh quân. */
+export const AURAS: Record<string, { shape: Shape; color: number; ring: number }> = {
+  frost_mark: { shape: 'flake', color: 0xd8f4ff, ring: 0x9fe2ff },
+  water_phantom: { shape: 'drop', color: 0x8fd0ff, ring: 0x3b8fe0 },
+};
 
 /** Atlas icon trạng thái do Codex làm (ui.status_icon_atlas); chưa tải được thì huy hiệu vẽ bằng code. */
 let statusIcons: { img: HTMLImageElement; frames: Record<string, { x: number; y: number; w: number; h: number }> } | null = null;
@@ -165,6 +172,12 @@ export function statusTexture(kind: string, turns?: number, amount?: number): TH
   if (!drawIcon(g, kind, color)) {
     if (kind === 'shield') {
       g.beginPath(); g.moveTo(48, 20); g.lineTo(70, 29); g.quadraticCurveTo(68, 58, 48, 72); g.quadraticCurveTo(28, 58, 26, 29); g.closePath(); g.fill();
+    } else if (STATUS_SHAPE[kind]) {
+      const tmp = document.createElement('canvas'); tmp.width = tmp.height = 64;
+      const t2 = tmp.getContext('2d')!;
+      t2.drawImage(shapeTexture(STATUS_SHAPE[kind]).image as HTMLCanvasElement, 0, 0);
+      t2.globalCompositeOperation = 'source-in'; t2.fillStyle = color; t2.fillRect(0, 0, 64, 64);
+      g.drawImage(tmp, 20, 20, 56, 56);
     } else {
       const glyph = ({ sleep: 'Zz', slow: '~', silence: 'x', cc_immunity: 'O' } as Record<string, string>)[kind] ?? '?';
       g.font = 'bold 40px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(glyph, 48, 50);
@@ -178,4 +191,35 @@ export function statusTexture(kind: string, turns?: number, amount?: number): TH
   t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   statusTextures.set(key, t);
   return t;
+}
+
+/** Quầng duy trì: vòng sáng dưới chân và vài hạt quay quanh quân. `update` nhận thời gian tính bằng giây. */
+export function createAura(kind: string): { node: THREE.Group; update: (t: number) => void; dispose: () => void } | null {
+  const a = AURAS[kind];
+  if (!a) return null;
+  const node = new THREE.Group();
+  const geo = new THREE.RingGeometry(0.46, 0.62, 40);
+  const ringMat = new THREE.MeshBasicMaterial({ color: a.ring, transparent: true, side: THREE.DoubleSide, depthWrite: false });
+  const ring = new THREE.Mesh(geo, ringMat);
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05;
+  node.add(ring);
+  const materials: THREE.Material[] = [ringMat];
+  const motes = Array.from({ length: 6 }, () => {
+    const mat = new THREE.SpriteMaterial({ map: shapeTexture(a.shape), color: a.color, transparent: true, depthWrite: false });
+    materials.push(mat);
+    const sprite = new THREE.Sprite(mat);
+    sprite.scale.setScalar(0.22);
+    node.add(sprite);
+    return sprite;
+  });
+  const update = (t: number) => {
+    ringMat.opacity = 0.55 + Math.sin(t * 4) * 0.25;
+    ring.scale.setScalar(1 + Math.sin(t * 4) * 0.06);
+    motes.forEach((s, i) => {
+      const angle = t * 1.8 + (i / motes.length) * Math.PI * 2;
+      s.position.set(Math.cos(angle) * 0.55, 0.25 + ((t * 0.4 + i * 0.618) % 1) * 0.9, Math.sin(angle) * 0.55);
+    });
+  };
+  update(0);
+  return { node, update, dispose: () => { materials.forEach((m) => m.dispose()); geo.dispose(); node.removeFromParent(); } };
 }

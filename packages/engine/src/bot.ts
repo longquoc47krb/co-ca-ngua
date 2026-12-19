@@ -1,7 +1,7 @@
 import { getMap, tileIndex } from './map';
 import { ITEMS, ITEM_CONFIG, STATUSES, type AbilityDef } from '@ccn/content';
 import { abilityChoices, apply, itemOptions, movesFor, skillOption, targetFor, targetProg, victimsAt } from './rules';
-import { forcedBack, isShielded } from './skills';
+import { forcedBack, frostVictims, isShielded, phantomSpot } from './skills';
 import type { Action, MatchState, MoveOption, Seat } from './types';
 import type { Rng } from './rng';
 
@@ -232,7 +232,7 @@ function judge(state: MatchState, level: BotLevel, def: AbilityDef, choices: Cho
     // chọn trước khi tung nên không biết kết quả: +1 để tiến nhanh hơn (đơn giản, chưa tính rủi ro)
     return choices.some((c) => c.target === 1) ? make({ target: 1 }) : null;
   }
-  if (effect.op === 'adjust_die') {
+  if (effect.op === 'adjust_die' || effect.op === 'tune_die') {
     // thử từng cách chỉnh, chọn cách cho nước đi tốt nhất
     const now = state.turn.moves.length ? bestScore(state, seat, lossOf) : -min;
     let best: Choice | null = null, bestGain = min;
@@ -265,10 +265,10 @@ function judge(state: MatchState, level: BotLevel, def: AbilityDef, choices: Cho
       if (effect.op === 'stride') gain = bestScore(after.state, seat, lossOf) - now;
       else {
         // Hỏa Long: giá trị của cú đá trừ đi nước đi thường tốt nhất mà ta bỏ lỡ
-        const hit = after.events.find((e) => e.type === 'captured') as { fromProg: number } | undefined;
+        const hits = after.events.filter((e) => e.type === 'captured') as { fromProg: number }[];
         const own = state.pieces[choice.target!];
         const moved = after.events.find((e) => e.type === 'moved') as { to: number } | undefined;
-        gain = (hit ? W.capture + hit.fromProg * W.victim : 0) + (moved ? (moved.to - own.prog) * W.step : 0) - lossOf(after.state, seat) * W.risk - now;
+        gain = hits.reduce((sum, h) => sum + W.capture + h.fromProg * W.victim, 0) + (moved ? (moved.to - own.prog) * W.step : 0) - lossOf(after.state, seat) * W.risk - now;
       }
       if (gain >= bestGain) { bestGain = gain; best = choice; }
     }
@@ -282,7 +282,9 @@ function judge(state: MatchState, level: BotLevel, def: AbilityDef, choices: Cho
   for (const choice of choices) {
     const target = choice.target as number;
     let value: number;
-    if (effect.op === 'place_trap') {
+    // đánh vào quân có khiên chỉ làm vỡ khiên
+    if (def.target === 'enemy_piece' && effect.op !== 'dispel' && isShielded(state, target)) value = state.pieces[target].prog / 6;
+    else if (effect.op === 'place_trap') {
       value = opponentThreats(state, seat, state.pieces[target].prog - (choice.target2 ?? 0)); // càng nhiều quân đang bám theo càng dễ dính
     } else {
       const after = apply(state, make(choice)).state;
@@ -300,6 +302,15 @@ function judge(state: MatchState, level: BotLevel, def: AbilityDef, choices: Cho
         } else {
           value = zoneValue(after, seat, choice) * W.zone;
         }
+      } else if (effect.op === 'quake' || (effect.op === 'tide' && state.pieces[target].seat !== seat)) {
+        // tiến độ đối thủ mất đi, quân càng gần đích càng đáng
+        const L = getMap(state.mapId).loopLength;
+        value = state.pieces.reduce((t, p) => t + (p.seat !== seat ? Math.max(0, p.prog - after.pieces[p.id].prog) * (1 + 2 * Math.max(0, p.prog) / L) : 0), 0);
+      } else if (effect.op === 'frost_field') {
+        value = frostVictims(state, state.pieces[target], effect.bands).reduce((t, v) => t + (v.percent / 100) * (3 + state.pieces[v.id].prog / 4), 0);
+      } else if (effect.op === 'tide') {
+        const p = state.pieces[target];
+        value = phantomSpot(state, p, effect.reach) === null ? -Infinity : (captureChance(state, seat).get(target) ?? 0) * (p.prog + W.keep) * 1.2;
       } else if (effect.op === 'status' && effect.status === 'water_phantom') {
         const p = state.pieces[target];
         value = forcedBack(state, p, effect.amount ?? 6) === null ? -Infinity : (captureChance(state, seat).get(target) ?? 0) * (p.prog + W.keep) * 1.2;

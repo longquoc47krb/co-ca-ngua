@@ -73,7 +73,7 @@ export interface ThemeDef {
   /** tên hiệu ứng (`presentation.fx`) → spritesheet; chưa có asset thì vẽ bằng code */
   fx: Record<string, string>;
   /** vai trò hiển thị → Asset ID */
-  assets: Record<'board' | 'background' | 'dice' | 'piece' | 'captureVfx' | 'skillVfx' | 'shieldVfx' | 'skillIcons' | 'itemIcons' | 'itemIconsB' | 'statusIcons' | 'emotes' | 'emoteOverlay' | 'itemBox' | 'trap' | 'tilePath' | 'tileSpawn' | 'tileGate' | 'tileHome' | 'yard' | 'centerEmblem' | 'cornerDecor' | 'logo' | 'icons' | 'emblems' | 'appIcon' | 'lobbyBackground' | 'navIcons' | 'lobbyArt' | 'victoryArt' | 'cutinFrame' | 'itemTile' | 'rarityAtlas' | 'draftCardFrame' | 'itemPickupVfx' | 'itemRespawnVfx' | 'itemShadow' | 'hudAtlas' | 'hudGlowAtlas' | 'hudIconAtlas', string>;
+  assets: Record<'board' | 'background' | 'dice' | 'piece' | 'captureVfx' | 'skillVfx' | 'shieldVfx' | 'skillIcons' | 'itemIcons' | 'itemIconsB' | 'statusIcons' | 'emotes' | 'emoteOverlay' | 'itemBox' | 'trap' | 'tilePath' | 'tileSpawn' | 'tileGate' | 'tileHome' | 'yard' | 'centerEmblem' | 'cornerDecor' | 'logo' | 'icons' | 'emblems' | 'appIcon' | 'lobbyBackground' | 'navIcons' | 'lobbyArt' | 'victoryArt' | 'cutinFrame' | 'itemTile' | 'rarityAtlas' | 'draftCardFrame' | 'itemPickupVfx' | 'itemRespawnVfx' | 'itemShadow' | 'hudAtlas' | 'hudGlowAtlas' | 'hudIconAtlas' | 'cutinBgAtlas' | 'cutinTitleAtlas' | 'cutinImpactAtlas', string>;
 }
 
 export type SkillOp =
@@ -90,10 +90,14 @@ export type SkillOp =
   | { op: 'status'; status: string; turns: number; amount?: number; /** nhắm được quân có khiên: khiên chặn hiệu ứng và mất */ breakShield?: boolean } // gắn trạng thái theo status_effects.json
   | { op: 'cleanse' } // chủ xóa hiệu ứng bất lợi trên quân mình
   | { op: 'dispel' }
-  | { op: 'stride'; extra: number[] } // sau nước đi thường, quân được chọn tiến thêm một trong các số ô này (không đá, không nhặt, không về đích)
+  | { op: 'stride'; extra: number[]; capture?: boolean } // sau nước đi thường, quân được chọn tiến thêm; `capture`: ô đích đá được một quân nếu nước thường chưa đá
   | { op: 'dual_roll' } // tung hai kết quả độc lập, chọn một
   | { op: 'chain_lightning'; range: number; chainRange: number; knockback: number[] } // sét lan: mục tiêu đầu trong `range`, các mục tiêu sau trong `chainRange`
-  | { op: 'root_zone'; size: number; range: number; turns: number; back: number; maxActive: number } // vùng `size` ô liên tiếp trong `range` ô quanh quân mình
+  | { op: 'root_zone'; size: number; range: number; turns: number; cost: number; maxActive: number } // vùng rễ: đối thủ tốn `cost` điểm di chuyển cho mỗi ô
+  | { op: 'quake'; range: number; knockback: number; shieldTurns: number } // đẩy lùi mọi đối thủ quanh quân mình, quân mình nhận khiên
+  | { op: 'frost_field'; bands: { within: number; percent: number }[]; turns: number } // chậm theo phần trăm, tùy khoảng cách phía trước
+  | { op: 'tide'; range: number; knockback: number; turns: number; reach: number } // chọn đối thủ: đẩy lùi; chọn quân mình: Thủy Ảnh
+  | { op: 'tune_die'; max: number } // chỉnh một viên ±1..max, dùng như số tung
   | { op: 'dragon_dash' } // lao tới đá một quân đối thủ trong phạm vi điểm xúc xắc gốc
   | { op: 'energy_restore'; amount: number }; // hồi năng lượng cho người dùng // xóa hiệu ứng có lợi trên quân đối thủ
 
@@ -115,11 +119,11 @@ export interface AbilityDef {
   description: string;
   activation: { phase: 'pre_roll' | 'post_roll'; /** không dùng được trong lượt tung thưởng */ mainTurnOnly?: boolean };
   /** `swap`: chọn quân mình rồi quân đối thủ; `face`: chọn mặt cho từng viên xúc xắc */
-  target: 'self' | 'own_piece' | 'enemy_piece' | 'swap' | 'face' | 'delta' | 'trap_spot' | 'stride' | 'chain' | 'zone' | 'dash';
+  target: 'self' | 'own_piece' | 'enemy_piece' | 'swap' | 'face' | 'delta' | 'trap_spot' | 'stride' | 'chain' | 'zone' | 'dash' | 'any_piece';
   effects: SkillOp[];
   /** ngưỡng lợi ích để bot quyết định dùng */
   ai: { min: number };
-  presentation: { fx: string; icon: string; fallback: string; /** khóa art `ui.skill_art` nếu khác phần sau `skill.` của id */ art?: string };
+  presentation: { fx: string; /** hiệu ứng khi mục tiêu là quân mình */ fxAlly?: string; icon: string; fallback: string; /** khóa art `ui.skill_art` nếu khác phần sau `skill.` của id */ art?: string };
 }
 
 export interface CharacterDef {
@@ -127,7 +131,7 @@ export interface CharacterDef {
   name: string;
   color: string; // màu nguyên tố, dùng khi chưa có chân dung
   skill: string;
-  assets: { portrait: string; cutin: string };
+  assets: { portrait: string; cutin: string; cutinPose: string };
 }
 
 /** Năng lượng kỹ năng (cấu hình ở balance_config.json). */

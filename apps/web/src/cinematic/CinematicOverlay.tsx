@@ -2,12 +2,23 @@
 // Chỉ vẽ; kết quả chơi không phụ thuộc vào overlay. Giải phóng canvas và vòng lặp ngay khi cảnh kết thúc.
 import { useEffect, useRef } from 'react';
 import { CHARACTERS } from '@ccn/engine';
-import { useImage } from '../assets';
+import { useAtlas, useImage, type Atlas } from '../assets';
 import { useGame } from '../store';
+import { THEME } from '../theme';
 import { Portrait } from '../ui';
 import { ParticleManager } from './particles';
 import { prefersReducedMotion } from './settings';
 import { useCinematic } from './manager';
+
+/** Đặt một khung của atlas lấp đầy phần tử, bằng phần trăm nên không phụ thuộc kích thước hiển thị. */
+function frameStyle(atlas: Atlas, name: string) {
+  const f = atlas.frames[name];
+  if (!f) return null;
+  const at = (pos: number, len: number, total: number) => (total === len ? 0 : (pos / (total - len)) * 100);
+  return { image: `url(${atlas.url})`, size: `${(atlas.width / f.w) * 100}% ${(atlas.height / f.h) * 100}%`, position: `${at(f.x, f.w, atlas.width)}% ${at(f.y, f.h, atlas.height)}%` };
+}
+/** Atlas trắng một màu được tô bằng màu nguyên tố qua mask. */
+const maskStyle = (s: { image: string; size: string; position: string }): React.CSSProperties => ({ maskImage: s.image, maskSize: s.size, maskPosition: s.position, WebkitMaskImage: s.image, WebkitMaskSize: s.size, WebkitMaskPosition: s.position });
 
 export function CinematicOverlay() {
   const run = useCinematic((s) => s.run);
@@ -23,7 +34,17 @@ function Scene({ skip }: { skip: () => void }) {
   const lastImpact = useRef(0);
   const lowQuality = useGame((s) => s.lowQuality);
   const { def } = run;
-  const art = useImage(CHARACTERS[run.characterId].assets.cutin);
+  const cutin = useImage(CHARACTERS[run.characterId].assets.cutin);
+  const pose = useImage(CHARACTERS[run.characterId].assets.cutinPose);
+  const art = pose ?? cutin;
+  const bgAtlas = useAtlas(THEME.assets.cutinBgAtlas);
+  const titleAtlas = useAtlas(THEME.assets.cutinTitleAtlas);
+  const impactAtlas = useAtlas(THEME.assets.cutinImpactAtlas);
+  const bg = bgAtlas && frameStyle(bgAtlas, run.characterId);
+  const ribbon = titleAtlas && frameStyle(titleAtlas, run.characterId);
+  const hit = impactAtlas && frameStyle(impactAtlas, `${run.characterId}_0`);
+  // khung 0 của hàng: chỉ lấy vị trí dọc, CSS chạy ngang qua 8 khung
+  const hitRow = hit?.position.split(' ')[1];
   const reduced = prefersReducedMotion();
   const dur = (i: number) => def.timeline[i] * run.scale;
 
@@ -63,10 +84,13 @@ function Scene({ skip }: { skip: () => void }) {
     <div className={`cin ph${run.phase} el-${def.element} ${reduced ? 'calm' : ''}`} style={style} role="status" aria-live="polite" aria-label={`${run.ownerName} dùng ${def.title}`} onClick={skip}>
       <div className="cin-dim" />
       <div className="cin-band">
-        <div className={`cin-bg bg-${def.background}`} />
+        <div className={`cin-bg bg-${def.background}`}>
+          {bg && <i className="cin-art" style={{ backgroundImage: bg.image, backgroundSize: bg.size, backgroundPosition: bg.position }} />}
+        </div>
         <div className="cin-type">
           <span className="cin-who">{CHARACTERS[run.characterId].name} · {run.ownerName}</span>
           <b className="cin-title">{def.title}</b>
+          {ribbon && <i className="cin-ribbon" aria-hidden style={maskStyle(ribbon)} />}
           <span className="cin-skill">{run.skillName}</span>
           {run.text && <span className="cin-text">{run.text}</span>}
         </div>
@@ -84,6 +108,11 @@ function Scene({ skip }: { skip: () => void }) {
         )}
       </div>
       <canvas ref={canvas} className="cin-fx" />
+      {hit && run.impacts > 0 && (run.points.length ? run.points.slice(0, 4) : [null]).map((pt, i) => (
+        <div key={i} className={`cin-hit ${pt ? 'at' : ''}`} aria-hidden style={pt ? { left: pt.x, top: pt.y } : undefined}>
+          <i style={{ ...maskStyle(hit), ['--row' as any]: hitRow, animationDuration: `${Math.max(260, dur(3) * 0.8)}ms, 120ms`, animationDelay: `0ms, ${Math.max(260, dur(3) * 0.8)}ms` }} />
+        </div>
+      ))}
       <button className="cin-skip" onClick={(e) => { e.stopPropagation(); skip(); }}>Bỏ qua</button>
     </div>
   );

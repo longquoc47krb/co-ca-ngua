@@ -59,6 +59,12 @@ export function applyStatus(state: MatchState, pieceId: number, kind: string, tu
   const reason = blockReason(state, pieceId, kind);
   if (reason) {
     events.push({ type: 'status_blocked', pieceId, status: kind, reason });
+    // khiên đỡ một hiệu ứng bất lợi thì vỡ ngay
+    const hostile = STATUSES[kind]?.category === 'debuff' && STATUSES[kind].blockedBy.includes('shield');
+    if (hostile && hasStatus(state, pieceId, 'shield')) {
+      state.effects = state.effects.filter((e) => !(e.kind === 'shield' && e.pieceId === pieceId));
+      events.push({ type: 'shield_ended', pieceId });
+    }
     return false;
   }
   const d = defOf(kind);

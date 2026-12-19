@@ -50,3 +50,6 @@ Bỏ qua bằng chạm vào cảnh hoặc nút "Bỏ qua". Tiếng tuyệt chiê
 
 ## Asset còn thiếu (tùy chọn, hiện vẽ bằng code)
 Chưa có yêu cầu nào chặn việc chạy. Nếu muốn nâng cấp, Codex có thể làm: nền năng lượng 8 nguyên tố dạng texture lặp; atlas hạt (lá, tuyết, tàn lửa, mảnh đá, giọt nước); sprite khung va chạm (impact frame); 5 tiếng × 8 nhân vật thay cho âm tổng hợp. Chưa thêm vào `ASSET_REQUESTS.json` vì chưa có quyết định của Project Owner.
+
+## Bộ cut-in A21
+Nhân vật khai báo `assets.cutinPose`; theme khai báo `cutinBgAtlas`, `cutinTitleAtlas`, `cutinImpactAtlas`. Frame nền và dải tên đặt theo ID nhân vật; frame va chạm là `<id>_0..7`. Atlas trắng được tô bằng màu trong `cinematics.json`.

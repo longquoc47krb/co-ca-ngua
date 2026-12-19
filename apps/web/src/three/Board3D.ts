@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { getMap, progPosition, tileIndex, type FaceFit, type MapDef, type Seat, type SeatLook } from '@ccn/engine';
 import { THEME } from '../theme';
-import { createFx, loadStatusIcons, shapeTexture, statusTexture } from './fx';
+import { createAura, createFx, loadStatusIcons, shapeTexture, statusTexture } from './fx';
 import { loadBadgeTexture, loadEmoteTextures, loadFrameTexture, loadModel, loadPieceTextures, loadSharedEmoteTextures, loadSheet, loadTexture, type Sheet } from './loaders';
 
 /** màu ghế của bàn đang hiện (mỗi lúc chỉ có một bàn), đặt trong constructor */
@@ -234,6 +234,11 @@ export class Board3D {
   private shieldFx = new Map<number, { node: THREE.Sprite; map: THREE.Texture | null }>();
   private statuses: { pieceId: number; kind: string; turns?: number; amount?: number }[] = [];
   private statusMarks: THREE.Sprite[] = [];
+  private auras: NonNullable<ReturnType<typeof createAura>>[] = [];
+  private trail: { pieceId: number; name: string; next: number } | null = null;
+  /** sprite hoạt hình lặp (quầng duy trì), chạy trong vòng lặp */
+  private loops = new Set<{ map: THREE.Texture; sheet: Sheet; node: THREE.Sprite | THREE.Mesh<THREE.BufferGeometry, THREE.Material> }>();
+  private statusEpoch = 0;
   private badges: (THREE.Texture | null)[] = [];
   private boxModel: THREE.Object3D = placeholderBox();
   private trapModel: THREE.Object3D | null = null;
@@ -244,6 +249,8 @@ export class Board3D {
   private trapList: { tile: number; owner: Seat }[] = [];
   private boxes = new THREE.Group();
   private traps = new THREE.Group();
+  private roots = new THREE.Group();
+  private rootEpoch = 0;
   private disposed = false;
   private diceTex: THREE.CanvasTexture[] = [];
   private diceHome = new THREE.Vector3(0, 0.55, 0);
@@ -281,7 +288,7 @@ export class Board3D {
     this.controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_ROTATE };
 
     this.scene.add(this.world);
-    this.world.add(this.boxes, this.traps);
+    this.world.add(this.boxes, this.traps, this.roots);
     this.buildLights();
     this.buildBoard();
     for (const die of this.dice) {
@@ -684,6 +691,28 @@ export class Board3D {
     this.trapList = list;
     this.drawTraps();
   }
+  /** Ô rễ cây: tấm phẳng phủ mặt ô; thiếu asset thì đánh dấu như bẫy. */
+  setRoots(list: { tile: number; owner: Seat }[]) {
+    const epoch = ++this.rootEpoch;
+    void this.fxSheet('root_tile').then((sheet) => {
+      if (epoch !== this.rootEpoch || this.disposed) return;
+      this.clearLoops('roots');
+      for (const node of this.roots.children) if (node instanceof THREE.Mesh && node.userData.group === 'roots') node.geometry.dispose();
+      this.roots.clear();
+      for (const { tile, owner } of list) {
+        if (!sheet) { this.roots.add(this.onTile(placeholderTrap(SEAT_HEX[owner]), tile)); continue; }
+        const map = sheet.texture.clone();
+        map.repeat.set(1 / sheet.cols, 1 / sheet.rows);
+        const node = new THREE.Mesh(new THREE.PlaneGeometry(K, K), new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false }));
+        node.rotation.x = -Math.PI / 2;
+        node.renderOrder = 1;
+        node.userData = { group: 'roots' };
+        this.roots.add(this.onTile(node, tile));
+        Board3D.frame(map, sheet, 0);
+        this.loops.add({ map, sheet, node });
+      }
+    });
+  }
   private onTile(node: THREE.Object3D, tile: number): THREE.Object3D {
     node.position.copy(this.worldOf(this.map.tiles[tile].pos, TILE_Y + 0.05));
     return node;
@@ -742,6 +771,7 @@ export class Board3D {
         this.sleepTex = new THREE.CanvasTexture(c); this.sleepTex.colorSpace = THREE.SRGBColorSpace;
       }
       const ice = this.frozen.has(id);
+      if (ice && THEME.fx.aura_sleep) continue; // khối băng đã có trong quầng ngủ
       const mark = new THREE.Sprite(new THREE.SpriteMaterial({ map: ice ? shapeTexture('flake') : this.sleepTex, color: ice ? 0xbfeaff : 0xffffff, transparent: true, depthTest: false }));
       mark.position.y = ice ? 0.6 : 1.15; mark.scale.setScalar(ice ? 1.2 : 0.45); mark.renderOrder = 2;
       if (ice) mark.material.opacity = 0.75;
@@ -760,6 +790,25 @@ export class Board3D {
   private refreshStatuses() {
     for (const m of this.statusMarks) { m.removeFromParent(); m.material.map?.dispose(); m.material.dispose(); }
     this.statusMarks = [];
+    for (const a of this.auras) a.dispose();
+    this.auras = [];
+    this.clearLoops('status');
+    const epoch = ++this.statusEpoch;
+    for (const s of this.statuses) {
+      if (!this.pieces.has(s.pieceId)) continue;
+      void this.fxSheet(`aura_${s.kind}`).then((sheet) => {
+        const pv = this.pieces.get(s.pieceId);
+        if (epoch !== this.statusEpoch || !pv) return;
+        if (sheet) { this.addLoop(sheet, pv, 'status'); return; }
+        const aura = createAura(s.kind);
+        if (!aura) return;
+        // `fx`: giữ nguyên khi quân được thay bằng sprite
+        aura.node.userData.fx = true;
+        aura.node.traverse((o) => { o.userData.fx = true; o.userData.pieceId = s.pieceId; });
+        pv.group.add(aura.node);
+        this.auras.push(aura);
+      });
+    }
     const byPiece = new Map<number, typeof this.statuses>();
     for (const s of this.statuses) byPiece.set(s.pieceId, [...(byPiece.get(s.pieceId) ?? []), s]);
     for (const [id, list] of byPiece) {
@@ -767,7 +816,7 @@ export class Board3D {
       list.forEach((s, i) => {
         const mark = new THREE.Sprite(new THREE.SpriteMaterial({ map: statusTexture(s.kind, s.turns, s.amount), transparent: true, depthTest: false }));
         mark.scale.setScalar(0.55);
-        mark.position.set((i - (list.length - 1) / 2) * 0.55, 1.7, 0);
+        mark.position.set((i - (list.length - 1) / 2) * 0.55, 2.05, 0);
         mark.renderOrder = 4;
         mark.userData = { fx: true, pieceId: id };
         pv.group.add(mark);
@@ -805,10 +854,17 @@ export class Board3D {
   setReversing(ids: number[]) {
     for (const node of this.reversing.values()) { node.removeFromParent(); node.traverse((o) => (o as THREE.Sprite).material?.dispose()); }
     this.reversing.clear();
+    this.clearLoops('reverse');
     for (const id of ids) {
       const pv = this.pieces.get(id); if (!pv) continue;
       const node = new THREE.Group();
       node.userData = { fx: true };
+      pv.group.add(node);
+      this.reversing.set(id, node);
+      if (THEME.fx.aura_reverse) {
+        void this.fxSheet('aura_reverse').then((sheet) => { if (sheet && this.reversing.get(id) === node) this.addLoop(sheet, pv, 'reverse', node); });
+        continue;
+      }
       for (let i = 0; i < 6; i++) {
         const drop = new THREE.Sprite(new THREE.SpriteMaterial({ map: shapeTexture('drop'), color: 0x6fc0ff, transparent: true, depthWrite: false }));
         const a = (i / 6) * Math.PI * 2;
@@ -816,8 +872,6 @@ export class Board3D {
         drop.userData = { fx: true };
         node.add(drop);
       }
-      pv.group.add(node);
-      this.reversing.set(id, node);
     }
   }
 
@@ -878,6 +932,109 @@ export class Board3D {
     void this.runFx(name, b.group.position, speed);
   }
 
+  /** Khung `i` của spritesheet lưới đều. */
+  private static frame(map: THREE.Texture, sheet: Sheet, i: number) {
+    map.offset.set((i % sheet.cols) / sheet.cols, 1 - (Math.floor(i / sheet.cols) + 1) / sheet.rows);
+  }
+  private addLoop(sheet: Sheet, pv: PieceView, group: 'status' | 'reverse', parent: THREE.Object3D = pv.group) {
+    const map = sheet.texture.clone();
+    map.repeat.set(1 / sheet.cols, 1 / sheet.rows);
+    const node = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthTest: false }));
+    node.center.set(0.5, 0.25); // anchor [0.5, 0.75]: chân quân
+    node.position.y = 0.1; node.scale.setScalar(1.7); node.renderOrder = 3;
+    node.userData = { fx: true, pieceId: pv.id, group };
+    parent.add(node);
+    Board3D.frame(map, sheet, 0);
+    this.loops.add({ map, sheet, node });
+  }
+  private clearLoops(group: 'status' | 'reverse' | 'roots') {
+    for (const loop of this.loops) {
+      if (loop.node.userData.group !== group) continue;
+      loop.node.removeFromParent(); loop.node.material.dispose(); loop.map.dispose();
+      this.loops.delete(loop);
+    }
+  }
+
+  /** Dải tia sét phẳng kéo từ `a` tới `b`, luôn quay mặt về camera. */
+  private boltStrip(sheet: Sheet, a: THREE.Vector3, b: THREE.Vector3): { mesh: THREE.Mesh; map: THREE.Texture } {
+    const map = sheet.texture.clone();
+    map.repeat.set(1 / sheet.cols, 1 / sheet.rows);
+    const along = b.clone().sub(a);
+    const mid = a.clone().add(b).multiplyScalar(0.5);
+    const up = this.camera.position.clone().sub(mid).cross(along).normalize();
+    const x = along.clone().normalize();
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(along.length(), 0.9), new THREE.MeshBasicMaterial({ map, transparent: true, depthTest: false, side: THREE.DoubleSide }));
+    mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, up, x.clone().cross(up)));
+    mesh.position.copy(mid);
+    mesh.renderOrder = 6;
+    return { mesh, map };
+  }
+
+  /** Tia sét nối lần lượt các quân bị lan; chỉ một quân thì đánh từ trên xuống. */
+  async playChain(ids: number[], color: number, speed = 1): Promise<void> {
+    const at = ids.flatMap((id) => { const pv = this.pieces.get(id); return pv ? [pv.group.position.clone().setY(pv.group.position.y + 0.7)] : []; });
+    if (!at.length) return;
+    if (at.length === 1) at.unshift(at[0].clone().setY(at[0].y + 3));
+    const sheet = await this.fxSheet('chain');
+    if (sheet) {
+      const strips = at.slice(1).map((b, i) => this.boltStrip(sheet, at[i], b));
+      for (const s of strips) { Board3D.frame(s.map, sheet, 0); this.world.add(s.mesh); }
+      await this.tween(0.75 / speed, (k) => {
+        for (const s of strips) {
+          Board3D.frame(s.map, sheet, Math.floor(k * 0.75 * sheet.fps) % sheet.frames);
+          (s.mesh.material as THREE.MeshBasicMaterial).opacity = k < 0.7 ? 1 : (1 - k) / 0.3;
+        }
+      }, (k) => k);
+      for (const s of strips) { s.mesh.removeFromParent(); s.mesh.geometry.dispose(); (s.mesh.material as THREE.Material).dispose(); s.map.dispose(); }
+      return;
+    }
+    const material = new THREE.MeshBasicMaterial({ color, transparent: true, depthTest: false, blending: THREE.AdditiveBlending });
+    const group = new THREE.Group();
+    this.world.add(group);
+    const clear = () => { for (const m of group.children as THREE.Mesh[]) m.geometry.dispose(); group.clear(); };
+    const bolt = () => {
+      clear();
+      for (let i = 1; i < at.length; i++) {
+        const points = Array.from({ length: 9 }, (_, k) => {
+          const p = at[i - 1].clone().lerp(at[i], k / 8);
+          const amp = k === 0 || k === 8 ? 0 : 0.28;
+          return p.add(new THREE.Vector3((Math.random() - 0.5) * amp, (Math.random() - 0.5) * amp, (Math.random() - 0.5) * amp));
+        });
+        const path = new THREE.CurvePath<THREE.Vector3>();
+        for (let k = 1; k < points.length; k++) path.add(new THREE.LineCurve3(points[k - 1], points[k]));
+        const mesh = new THREE.Mesh(new THREE.TubeGeometry(path, 32, 0.055, 5), material);
+        mesh.renderOrder = 6;
+        group.add(mesh);
+      }
+    };
+    let step = -1;
+    await this.tween(0.75 / speed, (k) => {
+      const s = Math.floor(k * 9);
+      if (s !== step) { step = s; bolt(); }
+      material.opacity = 1 - k * k;
+    }, (k) => k);
+    clear(); material.dispose(); group.removeFromParent();
+  }
+
+  /** Vệt hiệu ứng bám theo quân trong lúc đi. */
+  private dropTrail(name: string, at: THREE.Vector3, speed: number) {
+    const spot = at.clone();
+    void this.fxSheet(`trail_${name}`).then((sheet) => (sheet ? this.playSheet(sheet, spot, speed, 1.3) : this.dropTrailShape(name, spot, speed)));
+  }
+  private dropTrailShape(name: string, at: THREE.Vector3, speed: number) {
+    const look = name === 'fire' ? { shape: 'flame' as const, color: 0xff7a2a } : { shape: 'streak' as const, color: 0x5ff0d0 };
+    const material = new THREE.SpriteMaterial({ map: shapeTexture(look.shape), color: look.color, transparent: true, depthWrite: false });
+    const sprite = new THREE.Sprite(material);
+    sprite.position.copy(at);
+    sprite.position.y += 0.35 + Math.random() * 0.5;
+    sprite.position.x += (Math.random() - 0.5) * 0.3;
+    this.world.add(sprite);
+    void this.tween(0.55 / speed, (k) => {
+      sprite.scale.setScalar(Math.max(0.001, (name === 'fire' ? 0.75 : 1.15) * (1 - k)));
+      material.opacity = 1 - k;
+    }, (k) => k).then(() => { sprite.removeFromParent(); material.dispose(); });
+  }
+
   /** Spritesheet riêng của hiệu ứng, nạp khi dùng lần đầu; chưa có asset thì null. */
   private fxSheet(name: string): Promise<Sheet | null> {
     const id = THEME.fx[name];
@@ -920,16 +1077,18 @@ export class Board3D {
   }
 
   /** `victims`: quân sẽ bị đá ngay sau nước đi này. */
-  async animateMove(pieceId: number, path: number[], speed = 1, victims: number[] = []): Promise<void> {
+  async animateMove(pieceId: number, path: number[], speed = 1, victims: number[] = [], trail?: string): Promise<void> {
     const pv = this.pieces.get(pieceId); if (!pv) return;
     for (const id of victims) this.leaving.add(id);
     pv.group.scale.setScalar(1);
     const per = Math.min(0.14, 1.1 / Math.max(1, path.length)) / speed;
+    this.trail = trail ? { pieceId, name: trail, next: 0 } : null;
     for (const prog of path) {
       const to = this.pieceWorld(pv.seat, prog, pieceId % 4);
       await this.hop(pv, to, pv.prog === -1 ? 0.45 / speed : per, pv.prog === -1 ? 1.1 : 0.4);
       pv.prog = prog;
     }
+    this.trail = null;
     this.arrange();
   }
 
@@ -1050,6 +1209,13 @@ export class Board3D {
       for (const fx of this.shieldFx.values()) fx.map?.offset.set((i % cols) / cols, 1 - (Math.floor(i / cols) + 1) / rows);
     }
     for (const crate of this.crates) crate.rotation.y = this.time;
+    for (const aura of this.auras) aura.update(this.time);
+    for (const l of this.loops) Board3D.frame(l.map, l.sheet, Math.floor(this.time * l.sheet.fps) % l.sheet.frames);
+    if (this.trail && this.time >= this.trail.next) {
+      const pv = this.pieces.get(this.trail.pieceId);
+      this.trail.next = this.time + (THEME.fx[`trail_${this.trail.name}`] ? 0.09 : 0.025);
+      if (pv) this.dropTrail(this.trail.name, pv.group.position, 1);
+    }
     // quân xoay về hướng đi, quân hợp lệ nhấp nhô
     for (const pv of this.pieces.values()) {
       const cur = pv.group.rotation.y;

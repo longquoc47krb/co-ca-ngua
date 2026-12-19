@@ -476,7 +476,7 @@
       "id": "vfx.shield",
       "category": "vfx",
       "description": "Khiên bảo vệ quanh quân.",
-      "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a",
+      "visualReference": "Phong cách đã duyệt (Owner, 2026-12-17): chibi men sứ ngà, viền đồng vàng, theo assets/source/STYLE_GUIDE.md và ngựa trong assets/source/horse.png. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a Phiên bản 2: theo docs/assets/CODEX_PROMPT_VFX_V2.md.",
       "format": "png spritesheet",
       "resolution": "1024x512, lưới 4x2, ô 256x256",
       "aspectRatio": "2:1",
@@ -485,15 +485,16 @@
       "animation": "8 frame, 12 fps, lặp",
       "colorCustomization": "trắng, code tô màu",
       "budget": {
-        "maxBytes": 204800
+        "maxBytes": 409600
       },
       "priority": "P3",
       "milestone": "M3",
       "acceptanceCriteria": [
         "Lặp liền mạch",
-        "Vẫn nhìn rõ quân bên trong"
+        "Vẫn nhìn rõ quân bên trong",
+        "v2: lõi sáng, quầng phát sáng mềm, hạt tách lớp, dấu dưới đất; không kiểu sticker phẳng"
       ],
-      "status": "INTEGRATED"
+      "status": "REQUESTED"
     },
     {
       "id": "ui.item_icon_atlas",
@@ -1160,7 +1161,7 @@
       "id": "vfx.fx_wind",
       "category": "vfx",
       "description": "Hiệu ứng \"Thuận Gió\": vệt gió và lá non xoáy quanh quân rồi bay lên.",
-      "visualReference": "Màu chính #7fd6c2; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "visualReference": "Màu chính #7fd6c2; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md. Phiên bản 2: theo docs/assets/CODEX_PROMPT_VFX_V2.md.",
       "format": "webp spritesheet có alpha",
       "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
       "aspectRatio": "1:1",
@@ -1169,7 +1170,7 @@
       "animation": "16 khung, khoảng 0.9 giây, không lặp",
       "colorCustomization": "không: vẽ sẵn màu",
       "budget": {
-        "maxBytes": 163840
+        "maxBytes": 409600
       },
       "priority": "P3",
       "milestone": "M6",
@@ -1177,15 +1178,16 @@
         "meta có frameWidth, frameHeight, frames, fps, loop=false",
         "Khung đầu và cuối gần như trống",
         "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
-        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ",
+        "v2: lõi sáng, quầng phát sáng mềm, hạt tách lớp, dấu dưới đất; không kiểu sticker phẳng"
       ],
-      "status": "INTEGRATED"
+      "status": "REQUESTED"
     },
     {
       "id": "vfx.fx_stone",
       "category": "vfx",
       "description": "Hiệu ứng \"Giáp Đá\": đá từ xung quanh tụ lại, hiện khiên đá rồi tan.",
-      "visualReference": "Màu chính #b59a7c; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "visualReference": "Màu chính #b59a7c; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md. Phiên bản 2: theo docs/assets/CODEX_PROMPT_VFX_V2.md.",
       "format": "webp spritesheet có alpha",
       "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
       "aspectRatio": "1:1",
@@ -1194,7 +1196,7 @@
       "animation": "16 khung, khoảng 1.0 giây, không lặp",
       "colorCustomization": "không: vẽ sẵn màu",
       "budget": {
-        "maxBytes": 163840
+        "maxBytes": 409600
       },
       "priority": "P3",
       "milestone": "M6",
@@ -1202,15 +1204,16 @@
         "meta có frameWidth, frameHeight, frames, fps, loop=false",
         "Khung đầu và cuối gần như trống",
         "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
-        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ",
+        "v2: lõi sáng, quầng phát sáng mềm, hạt tách lớp, dấu dưới đất; không kiểu sticker phẳng"
       ],
-      "status": "INTEGRATED"
+      "status": "REQUESTED"
     },
     {
       "id": "vfx.fx_cloud",
       "category": "vfx",
       "description": "Hiệu ứng \"Mây Đổi\": mây trắng cuộn một vòng, sao vàng bắn ra.",
-      "visualReference": "Màu chính #e8eefc; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "visualReference": "Màu chính #e8eefc; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md. Phiên bản 2: theo docs/assets/CODEX_PROMPT_VFX_V2.md.",
       "format": "webp spritesheet có alpha",
       "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
       "aspectRatio": "1:1",
@@ -1219,7 +1222,7 @@
       "animation": "16 khung, khoảng 1.0 giây, không lặp",
       "colorCustomization": "không: vẽ sẵn màu",
       "budget": {
-        "maxBytes": 163840
+        "maxBytes": 409600
       },
       "priority": "P3",
       "milestone": "M6",
@@ -1227,15 +1230,16 @@
         "meta có frameWidth, frameHeight, frames, fps, loop=false",
         "Khung đầu và cuối gần như trống",
         "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
-        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ",
+        "v2: lõi sáng, quầng phát sáng mềm, hạt tách lớp, dấu dưới đất; không kiểu sticker phẳng"
       ],
-      "status": "INTEGRATED"
+      "status": "REQUESTED"
     },
     {
       "id": "vfx.fx_lightning",
       "category": "vfx",
       "description": "Hiệu ứng \"Sấm Giật\": sét đánh thẳng từ trên xuống, tia tím văng ra.",
-      "visualReference": "Màu chính #fff27a; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "visualReference": "Màu chính #fff27a; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md. Phiên bản 2: theo docs/assets/CODEX_PROMPT_VFX_V2.md.",
       "format": "webp spritesheet có alpha",
       "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
       "aspectRatio": "1:1",
@@ -1244,7 +1248,7 @@
       "animation": "16 khung, khoảng 0.8 giây, không lặp",
       "colorCustomization": "không: vẽ sẵn màu",
       "budget": {
-        "maxBytes": 163840
+        "maxBytes": 409600
       },
       "priority": "P3",
       "milestone": "M6",
@@ -1252,15 +1256,16 @@
         "meta có frameWidth, frameHeight, frames, fps, loop=false",
         "Khung đầu và cuối gần như trống",
         "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
-        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ",
+        "v2: lõi sáng, quầng phát sáng mềm, hạt tách lớp, dấu dưới đất; không kiểu sticker phẳng"
       ],
-      "status": "INTEGRATED"
+      "status": "REQUESTED"
     },
     {
       "id": "vfx.fx_roots",
       "category": "vfx",
       "description": "Hiệu ứng \"Rễ Cuốn\": rễ và dây leo mọc lên quấn chân, lá non bay.",
-      "visualReference": "Màu chính #6fbf5a; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "visualReference": "Màu chính #6fbf5a; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md. Phiên bản 2: theo docs/assets/CODEX_PROMPT_VFX_V2.md.",
       "format": "webp spritesheet có alpha",
       "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
       "aspectRatio": "1:1",
@@ -1269,7 +1274,7 @@
       "animation": "16 khung, khoảng 1.0 giây, không lặp",
       "colorCustomization": "không: vẽ sẵn màu",
       "budget": {
-        "maxBytes": 163840
+        "maxBytes": 409600
       },
       "priority": "P3",
       "milestone": "M6",
@@ -1277,15 +1282,16 @@
         "meta có frameWidth, frameHeight, frames, fps, loop=false",
         "Khung đầu và cuối gần như trống",
         "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
-        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ",
+        "v2: lõi sáng, quầng phát sáng mềm, hạt tách lớp, dấu dưới đất; không kiểu sticker phẳng"
       ],
-      "status": "INTEGRATED"
+      "status": "REQUESTED"
     },
     {
       "id": "vfx.fx_ice",
       "category": "vfx",
       "description": "Hiệu ứng \"Đóng Băng\": tinh thể băng mọc từ đất, bông tuyết rơi.",
-      "visualReference": "Màu chính #9fe2ff; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "visualReference": "Màu chính #9fe2ff; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md. Phiên bản 2: theo docs/assets/CODEX_PROMPT_VFX_V2.md.",
       "format": "webp spritesheet có alpha",
       "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
       "aspectRatio": "1:1",
@@ -1294,7 +1300,7 @@
       "animation": "16 khung, khoảng 1.1 giây, không lặp",
       "colorCustomization": "không: vẽ sẵn màu",
       "budget": {
-        "maxBytes": 163840
+        "maxBytes": 409600
       },
       "priority": "P3",
       "milestone": "M6",
@@ -1302,15 +1308,16 @@
         "meta có frameWidth, frameHeight, frames, fps, loop=false",
         "Khung đầu và cuối gần như trống",
         "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
-        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ",
+        "v2: lõi sáng, quầng phát sáng mềm, hạt tách lớp, dấu dưới đất; không kiểu sticker phẳng"
       ],
-      "status": "INTEGRATED"
+      "status": "REQUESTED"
     },
     {
       "id": "vfx.fx_wave",
       "category": "vfx",
       "description": "Hiệu ứng \"Sóng Ngược\": sóng nước cuộn ngược quanh quân, giọt nước bắn.",
-      "visualReference": "Màu chính #5aa8ff; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "visualReference": "Màu chính #5aa8ff; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md. Phiên bản 2: theo docs/assets/CODEX_PROMPT_VFX_V2.md.",
       "format": "webp spritesheet có alpha",
       "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
       "aspectRatio": "1:1",
@@ -1319,7 +1326,7 @@
       "animation": "16 khung, khoảng 1.1 giây, không lặp",
       "colorCustomization": "không: vẽ sẵn màu",
       "budget": {
-        "maxBytes": 163840
+        "maxBytes": 409600
       },
       "priority": "P3",
       "milestone": "M6",
@@ -1327,15 +1334,16 @@
         "meta có frameWidth, frameHeight, frames, fps, loop=false",
         "Khung đầu và cuối gần như trống",
         "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
-        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ",
+        "v2: lõi sáng, quầng phát sáng mềm, hạt tách lớp, dấu dưới đất; không kiểu sticker phẳng"
       ],
-      "status": "INTEGRATED"
+      "status": "REQUESTED"
     },
     {
       "id": "vfx.fx_fire",
       "category": "vfx",
       "description": "Hiệu ứng \"Ảo Lửa\": cột lửa ảo ảnh bùng lên, tàn lửa bay.",
-      "visualReference": "Màu chính #ff8a3d; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "visualReference": "Màu chính #ff8a3d; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md. Phiên bản 2: theo docs/assets/CODEX_PROMPT_VFX_V2.md.",
       "format": "webp spritesheet có alpha",
       "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
       "aspectRatio": "1:1",
@@ -1344,7 +1352,7 @@
       "animation": "16 khung, khoảng 1.0 giây, không lặp",
       "colorCustomization": "không: vẽ sẵn màu",
       "budget": {
-        "maxBytes": 163840
+        "maxBytes": 409600
       },
       "priority": "P3",
       "milestone": "M6",
@@ -1352,15 +1360,16 @@
         "meta có frameWidth, frameHeight, frames, fps, loop=false",
         "Khung đầu và cuối gần như trống",
         "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
-        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ",
+        "v2: lõi sáng, quầng phát sáng mềm, hạt tách lớp, dấu dưới đất; không kiểu sticker phẳng"
       ],
-      "status": "INTEGRATED"
+      "status": "REQUESTED"
     },
     {
       "id": "vfx.fx_talisman",
       "category": "vfx",
       "description": "Hiệu ứng \"Bùa Hộ Mệnh\": lá bùa vàng xoay, khiên sáng hiện ra.",
-      "visualReference": "Màu chính #ffd45a; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "visualReference": "Màu chính #ffd45a; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md. Phiên bản 2: theo docs/assets/CODEX_PROMPT_VFX_V2.md.",
       "format": "webp spritesheet có alpha",
       "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
       "aspectRatio": "1:1",
@@ -1369,7 +1378,7 @@
       "animation": "16 khung, khoảng 1.0 giây, không lặp",
       "colorCustomization": "không: vẽ sẵn màu",
       "budget": {
-        "maxBytes": 163840
+        "maxBytes": 409600
       },
       "priority": "P3",
       "milestone": "M6",
@@ -1377,15 +1386,16 @@
         "meta có frameWidth, frameHeight, frames, fps, loop=false",
         "Khung đầu và cuối gần như trống",
         "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
-        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ",
+        "v2: lõi sáng, quầng phát sáng mềm, hạt tách lớp, dấu dưới đất; không kiểu sticker phẳng"
       ],
-      "status": "INTEGRATED"
+      "status": "REQUESTED"
     },
     {
       "id": "vfx.fx_grass",
       "category": "vfx",
       "description": "Hiệu ứng \"Cỏ Non\": khóm cỏ non mọc nhanh, lá bay lên.",
-      "visualReference": "Màu chính #9be15a; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "visualReference": "Màu chính #9be15a; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md. Phiên bản 2: theo docs/assets/CODEX_PROMPT_VFX_V2.md.",
       "format": "webp spritesheet có alpha",
       "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
       "aspectRatio": "1:1",
@@ -1394,7 +1404,7 @@
       "animation": "16 khung, khoảng 0.9 giây, không lặp",
       "colorCustomization": "không: vẽ sẵn màu",
       "budget": {
-        "maxBytes": 163840
+        "maxBytes": 409600
       },
       "priority": "P3",
       "milestone": "M6",
@@ -1402,9 +1412,10 @@
         "meta có frameWidth, frameHeight, frames, fps, loop=false",
         "Khung đầu và cuối gần như trống",
         "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
-        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ",
+        "v2: lõi sáng, quầng phát sáng mềm, hạt tách lớp, dấu dưới đất; không kiểu sticker phẳng"
       ],
-      "status": "INTEGRATED"
+      "status": "REQUESTED"
     },
     {
       "id": "vfx.fx_firecracker",
@@ -1460,7 +1471,7 @@
       "id": "vfx.fx_rope",
       "category": "vfx",
       "description": "Hiệu ứng \"Dây Thừng\": dây thừng quấn một vòng rồi siết (game tự nối hai quân bằng hạt).",
-      "visualReference": "Màu chính #e6c27a; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "visualReference": "Màu chính #e6c27a; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md. Phiên bản 2: theo docs/assets/CODEX_PROMPT_VFX_V2.md.",
       "format": "webp spritesheet có alpha",
       "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
       "aspectRatio": "1:1",
@@ -1469,7 +1480,7 @@
       "animation": "16 khung, khoảng 1.0 giây, không lặp",
       "colorCustomization": "không: vẽ sẵn màu",
       "budget": {
-        "maxBytes": 163840
+        "maxBytes": 409600
       },
       "priority": "P3",
       "milestone": "M6",
@@ -1477,9 +1488,10 @@
         "meta có frameWidth, frameHeight, frames, fps, loop=false",
         "Khung đầu và cuối gần như trống",
         "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
-        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ",
+        "v2: lõi sáng, quầng phát sáng mềm, hạt tách lớp, dấu dưới đất; không kiểu sticker phẳng"
       ],
-      "status": "INTEGRATED"
+      "status": "REQUESTED"
     },
     {
       "id": "vfx.fx_horseshoe",
@@ -1510,7 +1522,7 @@
       "id": "vfx.fx_bell",
       "category": "vfx",
       "description": "Hiệu ứng \"Chuông Ngủ\": chuông đồng lắc, vòng âm lan ra, nốt nhạc bay.",
-      "visualReference": "Màu chính #ffe08a; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "visualReference": "Màu chính #ffe08a; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md. Phiên bản 2: theo docs/assets/CODEX_PROMPT_VFX_V2.md.",
       "format": "webp spritesheet có alpha",
       "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
       "aspectRatio": "1:1",
@@ -1519,7 +1531,7 @@
       "animation": "16 khung, khoảng 1.1 giây, không lặp",
       "colorCustomization": "không: vẽ sẵn màu",
       "budget": {
-        "maxBytes": 163840
+        "maxBytes": 409600
       },
       "priority": "P3",
       "milestone": "M6",
@@ -1527,15 +1539,16 @@
         "meta có frameWidth, frameHeight, frames, fps, loop=false",
         "Khung đầu và cuối gần như trống",
         "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
-        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ",
+        "v2: lõi sáng, quầng phát sáng mềm, hạt tách lớp, dấu dưới đất; không kiểu sticker phẳng"
       ],
-      "status": "INTEGRATED"
+      "status": "REQUESTED"
     },
     {
       "id": "vfx.fx_fortune",
       "category": "vfx",
       "description": "Hiệu ứng \"Túi Thần Tài\": túi gấm mở, tiền xu vàng rơi.",
-      "visualReference": "Màu chính #ffc83a; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md.",
+      "visualReference": "Màu chính #ffc83a; cùng nét đồng quê tre nứa với bộ icon và ngựa men sứ. Xem docs/assets/CODEX_PROMPT_FX.md. Phiên bản 2: theo docs/assets/CODEX_PROMPT_VFX_V2.md.",
       "format": "webp spritesheet có alpha",
       "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
       "aspectRatio": "1:1",
@@ -1544,7 +1557,7 @@
       "animation": "16 khung, khoảng 1.0 giây, không lặp",
       "colorCustomization": "không: vẽ sẵn màu",
       "budget": {
-        "maxBytes": 163840
+        "maxBytes": 409600
       },
       "priority": "P3",
       "milestone": "M6",
@@ -1552,9 +1565,10 @@
         "meta có frameWidth, frameHeight, frames, fps, loop=false",
         "Khung đầu và cuối gần như trống",
         "Không che kín quân: vùng giữa vẫn nhìn thấy ngựa",
-        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ"
+        "Đọc được trên nền nâu, đỏ, xanh, vàng của bàn cờ",
+        "v2: lõi sáng, quầng phát sáng mềm, hạt tách lớp, dấu dưới đất; không kiểu sticker phẳng"
       ],
-      "status": "INTEGRATED"
+      "status": "REQUESTED"
     },
     {
       "id": "vfx.fx_capture",
@@ -1970,7 +1984,7 @@
     {
       "id": "ui.status_icon_atlas",
       "category": "ui",
-      "description": "Icon sáu trạng thái hiệu ứng hiện trên đầu quân và trong log: shield (Khiên), sleep (Ngủ), slow (Chậm), silence (Câm lặng), cc_immunity (Miễn khống chế), energy (năng lượng ⚡ cho thanh năng lượng).",
+      "description": "Icon sáu trạng thái hiệu ứng hiện trên đầu quân và trong log: shield (Khiên), sleep (Ngủ), slow (Chậm), silence (Câm lặng), cc_immunity (Miễn khống chế), energy (năng lượng ⚡ cho thanh năng lượng). Phiên bản 2: giữ nguyên 6 frame cũ, thêm `frost_mark` (bông tuyết có dấu ấn) và `water_phantom` (giọt nước đôi bóng); trắng một màu, cùng nét.",
       "visualReference": "Cùng bộ với ui.item_icon_atlas: nét đậm, bo tròn, cùng độ dày, hình đặc một màu trắng. Phân biệt rõ ở 20px: khiên (hình khiên), ngủ (chữ z và trăng), chậm (ốc sên hoặc mũi tên cong xuống), câm lặng (miệng bị khóa), miễn khống chế (khiên có vòng sáng), năng lượng (tia chớp).",
       "format": "png + atlas JSON",
       "resolution": "768x512 (lưới 3x2, ô 256x256)",
@@ -1988,9 +2002,10 @@
         "Đủ 6 frame: shield, sleep, slow, silence, cc_immunity, energy",
         "Đọc được ở 20px",
         "Nền trong suốt",
-        "Hình đặc một màu trắng (dùng làm mask)"
+        "Hình đặc một màu trắng (dùng làm mask)",
+        "v2: đủ 8 frame, gồm frost_mark và water_phantom"
       ],
-      "status": "INTEGRATED"
+      "status": "REQUESTED"
     },
     {
       "id": "prop.item_tile",
@@ -2266,7 +2281,7 @@
     {
       "id": "ui.skill_art",
       "category": "ui",
-      "description": "Icon màu đầy đủ cho 8 kỹ năng nhân vật theo phong cách ui.item_art (A18). Chi tiết trong docs/assets/CODEX_PROMPT_SKILL_ART.md.",
+      "description": "v2 (A20): thêm 8 icon màu cho kỹ năng nhân vật MỚI (Character Rework V3.0): wind_stride, stone_retribution, dual_fate, chain_lightning, root_zone, frost_mark, water_phantom, flame_dragon_rush, cùng phong cách ui.item_art và 8 hình v1. Giữ 8 tệp cũ. Chi tiết: docs/assets/CODEX_PROMPT_SKILL_ART_V3.md.",
       "visualReference": "Cùng phong cách ui.item_art: stylized fantasy, ánh sáng viền, nền tối, một chủ thể lớn; màu theo nguyên tố nhân vật; có khung/huy hiệu để phân biệt với vật phẩm.",
       "format": "webp hoặc png",
       "resolution": "game 256x256, tối ưu 128x128",
@@ -2281,10 +2296,734 @@
       "priority": "P2",
       "milestone": "M4",
       "acceptanceCriteria": [
-        "Đủ 8 kỹ năng, giữ nguyên ID/tên/công dụng",
-        "Nhận diện được ở 32, 48, 64 px và khác hẳn icon vật phẩm",
+        "Đủ 8 tệp mới ở 128/ và 256/ (tên theo ID bỏ tiền tố skill.), giữ 8 tệp v1",
+        "Nhận diện được ở 32, 48, 64 px; khác hẳn icon vật phẩm",
         "Không chữ, số, watermark, logo",
-        "Có bản sao lưu atlas kỹ năng cũ, contact sheet, Before/After"
+        "Contact sheet, Before/After, bổ sung ITEM_ART_STYLE.md mục A20"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "character.c01.cutin_pose",
+      "category": "character",
+      "description": "Tranh cut-in tuyệt chiêu riêng của Phong (Phong Hành): nhân vật chibi cỡ nửa người đến toàn thân đang tung chiêu, lao về phía trước, bước dài, áo choàng và dải lụa xanh ngọc cuốn theo gió, hai vệt gió dưới chân. Khác bản `character.c01.cutin` hiện có (chân dung tươi cười tĩnh): đây là tư thế hành động, dùng trong cảnh tuyệt chiêu.",
+      "visualReference": "Phong cách đã duyệt: chibi men sứ, bộ nhân vật assets/runtime/character/cNN_cutin và khung ui.cutin_frame (sơn mài đỏ vàng, họa tiết dân gian Việt), cùng độ chi tiết với ui.skill_art v2 (A20): ánh sáng viền, nền tối, một chủ thể lớn. Nguyên bản, không sao chép tài sản của hãng nào. Xem docs/design/CINEMATIC_SYSTEM.md. Màu chủ đạo #7fd6c2.",
+      "format": "webp",
+      "resolution": "1024x1536",
+      "aspectRatio": "2:3",
+      "cameraAngle": "nghiêng nhẹ, dáng động",
+      "anchor": "[0.5, 1.0] (chân/đáy ở giữa dưới)",
+      "animation": "không (code trượt vào, nảy nhẹ)",
+      "colorCustomization": "không, màu đầy đủ",
+      "budget": {
+        "maxBytes": 245760
+      },
+      "acceptanceCriteria": [
+        "Nền trong suốt, viền cắt sạch, không halo trắng",
+        "Mặt và tay tung chiêu nằm ở nửa trên, không bị khung chữ đè (chữ nằm bên phải)",
+        "Cùng nhân vật, cùng trang phục với character.c01.cutin",
+        "Không chữ, số, watermark",
+        "Đọc được khi thu nhỏ còn cao 240 px"
+      ],
+      "priority": "P1",
+      "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "character.c02.cutin_pose",
+      "category": "character",
+      "description": "Tranh cut-in tuyệt chiêu riêng của Thạch (Phản Chấn): nhân vật chibi cỡ nửa người đến toàn thân đang tung chiêu, dậm chân, giương khiên đá tròn chắn trước người, sóng chấn động vàng đồng bật ra. Khác bản `character.c02.cutin` hiện có (chân dung tươi cười tĩnh): đây là tư thế hành động, dùng trong cảnh tuyệt chiêu.",
+      "visualReference": "Phong cách đã duyệt: chibi men sứ, bộ nhân vật assets/runtime/character/cNN_cutin và khung ui.cutin_frame (sơn mài đỏ vàng, họa tiết dân gian Việt), cùng độ chi tiết với ui.skill_art v2 (A20): ánh sáng viền, nền tối, một chủ thể lớn. Nguyên bản, không sao chép tài sản của hãng nào. Xem docs/design/CINEMATIC_SYSTEM.md. Màu chủ đạo #a89279.",
+      "format": "webp",
+      "resolution": "1024x1536",
+      "aspectRatio": "2:3",
+      "cameraAngle": "nghiêng nhẹ, dáng động",
+      "anchor": "[0.5, 1.0] (chân/đáy ở giữa dưới)",
+      "animation": "không (code trượt vào, nảy nhẹ)",
+      "colorCustomization": "không, màu đầy đủ",
+      "budget": {
+        "maxBytes": 245760
+      },
+      "acceptanceCriteria": [
+        "Nền trong suốt, viền cắt sạch, không halo trắng",
+        "Mặt và tay tung chiêu nằm ở nửa trên, không bị khung chữ đè (chữ nằm bên phải)",
+        "Cùng nhân vật, cùng trang phục với character.c02.cutin",
+        "Không chữ, số, watermark",
+        "Đọc được khi thu nhỏ còn cao 240 px"
+      ],
+      "priority": "P1",
+      "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "character.c03.cutin_pose",
+      "category": "character",
+      "description": "Tranh cut-in tuyệt chiêu riêng của Vân (Song Mệnh): nhân vật chibi cỡ nửa người đến toàn thân đang tung chiêu, hai tay tung hai viên xúc xắc lơ lửng giữa mây trắng, nét mặt tinh nghịch. Khác bản `character.c03.cutin` hiện có (chân dung tươi cười tĩnh): đây là tư thế hành động, dùng trong cảnh tuyệt chiêu.",
+      "visualReference": "Phong cách đã duyệt: chibi men sứ, bộ nhân vật assets/runtime/character/cNN_cutin và khung ui.cutin_frame (sơn mài đỏ vàng, họa tiết dân gian Việt), cùng độ chi tiết với ui.skill_art v2 (A20): ánh sáng viền, nền tối, một chủ thể lớn. Nguyên bản, không sao chép tài sản của hãng nào. Xem docs/design/CINEMATIC_SYSTEM.md. Màu chủ đạo #cfd8ea.",
+      "format": "webp",
+      "resolution": "1024x1536",
+      "aspectRatio": "2:3",
+      "cameraAngle": "nghiêng nhẹ, dáng động",
+      "anchor": "[0.5, 1.0] (chân/đáy ở giữa dưới)",
+      "animation": "không (code trượt vào, nảy nhẹ)",
+      "colorCustomization": "không, màu đầy đủ",
+      "budget": {
+        "maxBytes": 245760
+      },
+      "acceptanceCriteria": [
+        "Nền trong suốt, viền cắt sạch, không halo trắng",
+        "Mặt và tay tung chiêu nằm ở nửa trên, không bị khung chữ đè (chữ nằm bên phải)",
+        "Cùng nhân vật, cùng trang phục với character.c03.cutin",
+        "Không chữ, số, watermark",
+        "Đọc được khi thu nhỏ còn cao 240 px"
+      ],
+      "priority": "P1",
+      "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "character.c04.cutin_pose",
+      "category": "character",
+      "description": "Tranh cut-in tuyệt chiêu riêng của Lôi (Lôi Điện Liên Hoàn): nhân vật chibi cỡ nửa người đến toàn thân đang tung chiêu, giơ một tay triệu tia sét tím tách nhánh nối ba điểm sáng, nháy mắt tự tin. Khác bản `character.c04.cutin` hiện có (chân dung tươi cười tĩnh): đây là tư thế hành động, dùng trong cảnh tuyệt chiêu.",
+      "visualReference": "Phong cách đã duyệt: chibi men sứ, bộ nhân vật assets/runtime/character/cNN_cutin và khung ui.cutin_frame (sơn mài đỏ vàng, họa tiết dân gian Việt), cùng độ chi tiết với ui.skill_art v2 (A20): ánh sáng viền, nền tối, một chủ thể lớn. Nguyên bản, không sao chép tài sản của hãng nào. Xem docs/design/CINEMATIC_SYSTEM.md. Màu chủ đạo #b58cf0.",
+      "format": "webp",
+      "resolution": "1024x1536",
+      "aspectRatio": "2:3",
+      "cameraAngle": "nghiêng nhẹ, dáng động",
+      "anchor": "[0.5, 1.0] (chân/đáy ở giữa dưới)",
+      "animation": "không (code trượt vào, nảy nhẹ)",
+      "colorCustomization": "không, màu đầy đủ",
+      "budget": {
+        "maxBytes": 245760
+      },
+      "acceptanceCriteria": [
+        "Nền trong suốt, viền cắt sạch, không halo trắng",
+        "Mặt và tay tung chiêu nằm ở nửa trên, không bị khung chữ đè (chữ nằm bên phải)",
+        "Cùng nhân vật, cùng trang phục với character.c04.cutin",
+        "Không chữ, số, watermark",
+        "Đọc được khi thu nhỏ còn cao 240 px"
+      ],
+      "priority": "P1",
+      "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "character.c05.cutin_pose",
+      "category": "character",
+      "description": "Tranh cut-in tuyệt chiêu riêng của Mộc (Vùng Cấm): nhân vật chibi cỡ nửa người đến toàn thân đang tung chiêu, quỳ một gối, ấn tay xuống đất, rễ cây có gai trồi lên thành vòng cấm. Khác bản `character.c05.cutin` hiện có (chân dung tươi cười tĩnh): đây là tư thế hành động, dùng trong cảnh tuyệt chiêu.",
+      "visualReference": "Phong cách đã duyệt: chibi men sứ, bộ nhân vật assets/runtime/character/cNN_cutin và khung ui.cutin_frame (sơn mài đỏ vàng, họa tiết dân gian Việt), cùng độ chi tiết với ui.skill_art v2 (A20): ánh sáng viền, nền tối, một chủ thể lớn. Nguyên bản, không sao chép tài sản của hãng nào. Xem docs/design/CINEMATIC_SYSTEM.md. Màu chủ đạo #6fbf5a.",
+      "format": "webp",
+      "resolution": "1024x1536",
+      "aspectRatio": "2:3",
+      "cameraAngle": "nghiêng nhẹ, dáng động",
+      "anchor": "[0.5, 1.0] (chân/đáy ở giữa dưới)",
+      "animation": "không (code trượt vào, nảy nhẹ)",
+      "colorCustomization": "không, màu đầy đủ",
+      "budget": {
+        "maxBytes": 245760
+      },
+      "acceptanceCriteria": [
+        "Nền trong suốt, viền cắt sạch, không halo trắng",
+        "Mặt và tay tung chiêu nằm ở nửa trên, không bị khung chữ đè (chữ nằm bên phải)",
+        "Cùng nhân vật, cùng trang phục với character.c05.cutin",
+        "Không chữ, số, watermark",
+        "Đọc được khi thu nhỏ còn cao 240 px"
+      ],
+      "priority": "P1",
+      "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "character.c06.cutin_pose",
+      "category": "character",
+      "description": "Tranh cut-in tuyệt chiêu riêng của Băng (Hàn Ấn): nhân vật chibi cỡ nửa người đến toàn thân đang tung chiêu, đưa tay ấn xuống, để lại dấu ấn bông tuyết tinh thể băng, hơi lạnh tỏa ra. Khác bản `character.c06.cutin` hiện có (chân dung tươi cười tĩnh): đây là tư thế hành động, dùng trong cảnh tuyệt chiêu.",
+      "visualReference": "Phong cách đã duyệt: chibi men sứ, bộ nhân vật assets/runtime/character/cNN_cutin và khung ui.cutin_frame (sơn mài đỏ vàng, họa tiết dân gian Việt), cùng độ chi tiết với ui.skill_art v2 (A20): ánh sáng viền, nền tối, một chủ thể lớn. Nguyên bản, không sao chép tài sản của hãng nào. Xem docs/design/CINEMATIC_SYSTEM.md. Màu chủ đạo #6fc4f2.",
+      "format": "webp",
+      "resolution": "1024x1536",
+      "aspectRatio": "2:3",
+      "cameraAngle": "nghiêng nhẹ, dáng động",
+      "anchor": "[0.5, 1.0] (chân/đáy ở giữa dưới)",
+      "animation": "không (code trượt vào, nảy nhẹ)",
+      "colorCustomization": "không, màu đầy đủ",
+      "budget": {
+        "maxBytes": 245760
+      },
+      "acceptanceCriteria": [
+        "Nền trong suốt, viền cắt sạch, không halo trắng",
+        "Mặt và tay tung chiêu nằm ở nửa trên, không bị khung chữ đè (chữ nằm bên phải)",
+        "Cùng nhân vật, cùng trang phục với character.c06.cutin",
+        "Không chữ, số, watermark",
+        "Đọc được khi thu nhỏ còn cao 240 px"
+      ],
+      "priority": "P1",
+      "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "character.c07.cutin_pose",
+      "category": "character",
+      "description": "Tranh cut-in tuyệt chiêu riêng của Thủy (Thủy Ảnh): nhân vật chibi cỡ nửa người đến toàn thân đang tung chiêu, xoay người, bóng phân thân bằng nước tách ra phía sau, sóng nước cuộn quanh. Khác bản `character.c07.cutin` hiện có (chân dung tươi cười tĩnh): đây là tư thế hành động, dùng trong cảnh tuyệt chiêu.",
+      "visualReference": "Phong cách đã duyệt: chibi men sứ, bộ nhân vật assets/runtime/character/cNN_cutin và khung ui.cutin_frame (sơn mài đỏ vàng, họa tiết dân gian Việt), cùng độ chi tiết với ui.skill_art v2 (A20): ánh sáng viền, nền tối, một chủ thể lớn. Nguyên bản, không sao chép tài sản của hãng nào. Xem docs/design/CINEMATIC_SYSTEM.md. Màu chủ đạo #3b7fd0.",
+      "format": "webp",
+      "resolution": "1024x1536",
+      "aspectRatio": "2:3",
+      "cameraAngle": "nghiêng nhẹ, dáng động",
+      "anchor": "[0.5, 1.0] (chân/đáy ở giữa dưới)",
+      "animation": "không (code trượt vào, nảy nhẹ)",
+      "colorCustomization": "không, màu đầy đủ",
+      "budget": {
+        "maxBytes": 245760
+      },
+      "acceptanceCriteria": [
+        "Nền trong suốt, viền cắt sạch, không halo trắng",
+        "Mặt và tay tung chiêu nằm ở nửa trên, không bị khung chữ đè (chữ nằm bên phải)",
+        "Cùng nhân vật, cùng trang phục với character.c07.cutin",
+        "Không chữ, số, watermark",
+        "Đọc được khi thu nhỏ còn cao 240 px"
+      ],
+      "priority": "P1",
+      "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "character.c08.cutin_pose",
+      "category": "character",
+      "description": "Tranh cut-in tuyệt chiêu riêng của Hỏa (Hỏa Long Xung Kích): nhân vật chibi cỡ nửa người đến toàn thân đang tung chiêu, hóa thân, đầu rồng lửa gầm phía sau lưng lao tới, tóc và áo bốc lửa. Khác bản `character.c08.cutin` hiện có (chân dung tươi cười tĩnh): đây là tư thế hành động, dùng trong cảnh tuyệt chiêu.",
+      "visualReference": "Phong cách đã duyệt: chibi men sứ, bộ nhân vật assets/runtime/character/cNN_cutin và khung ui.cutin_frame (sơn mài đỏ vàng, họa tiết dân gian Việt), cùng độ chi tiết với ui.skill_art v2 (A20): ánh sáng viền, nền tối, một chủ thể lớn. Nguyên bản, không sao chép tài sản của hãng nào. Xem docs/design/CINEMATIC_SYSTEM.md. Màu chủ đạo #f0663a.",
+      "format": "webp",
+      "resolution": "1024x1536",
+      "aspectRatio": "2:3",
+      "cameraAngle": "nghiêng nhẹ, dáng động",
+      "anchor": "[0.5, 1.0] (chân/đáy ở giữa dưới)",
+      "animation": "không (code trượt vào, nảy nhẹ)",
+      "colorCustomization": "không, màu đầy đủ",
+      "budget": {
+        "maxBytes": 245760
+      },
+      "acceptanceCriteria": [
+        "Nền trong suốt, viền cắt sạch, không halo trắng",
+        "Mặt và tay tung chiêu nằm ở nửa trên, không bị khung chữ đè (chữ nằm bên phải)",
+        "Cùng nhân vật, cùng trang phục với character.c08.cutin",
+        "Không chữ, số, watermark",
+        "Đọc được khi thu nhỏ còn cao 240 px"
+      ],
+      "priority": "P1",
+      "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "ui.cutin_bg_atlas",
+      "category": "ui",
+      "description": "Tám nền cảnh tuyệt chiêu theo nguyên tố, mỗi nền một ô, thứ tự trùng ID nhân vật c01..c08: Phong xoáy gió ngọc lam; Thạch địa tầng hổ phách; Vân sương mây ngọc trai; Lôi bão tím; Mộc tán lá xanh; Băng vách băng xanh; Thủy dòng nước chảy ngược; Hỏa lửa đỏ cam. Frame đặt tên c01..c08.",
+      "visualReference": "Phong cách đã duyệt: chibi men sứ, bộ nhân vật assets/runtime/character/cNN_cutin và khung ui.cutin_frame (sơn mài đỏ vàng, họa tiết dân gian Việt), cùng độ chi tiết với ui.skill_art v2 (A20): ánh sáng viền, nền tối, một chủ thể lớn. Nguyên bản, không sao chép tài sản của hãng nào. Xem docs/design/CINEMATIC_SYSTEM.md. Cảnh vẽ tay, bố cục để trống phần giữa-phải cho chữ tên chiêu, chủ thể mờ dần về mép; cắt an toàn cho màn dọc 9:16 và ngang 16:9.",
+      "format": "webp + atlas JSON",
+      "resolution": "2048x2048 (lưới 2x4, ô 1024x512)",
+      "aspectRatio": "2:1 mỗi ô",
+      "cameraAngle": "2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không (code cuộn/zoom nhẹ)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 614400
+      },
+      "acceptanceCriteria": [
+        "Đủ 8 frame c01..c08",
+        "Vùng giữa-phải (x 0.4–0.95, y 0.25–0.75) đủ tương phản cho chữ trắng viền đen",
+        "Tông tối ở mép để hòa với lớp làm tối",
+        "Không chữ, số, watermark"
+      ],
+      "priority": "P1",
+      "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "ui.cutin_title_atlas",
+      "category": "ui",
+      "description": "Tám dải trang trí đặt dưới tên chiêu (nét bút/lụa/khung hoa văn theo nguyên tố), hình đặc trắng để code tô màu theo nhân vật. KHÔNG chứa chữ: tên chiêu là dữ liệu do UI vẽ bằng tiếng Việt đủ dấu. Frame đặt tên c01..c08.",
+      "visualReference": "Phong cách đã duyệt: chibi men sứ, bộ nhân vật assets/runtime/character/cNN_cutin và khung ui.cutin_frame (sơn mài đỏ vàng, họa tiết dân gian Việt), cùng độ chi tiết với ui.skill_art v2 (A20): ánh sáng viền, nền tối, một chủ thể lớn. Nguyên bản, không sao chép tài sản của hãng nào. Xem docs/design/CINEMATIC_SYSTEM.md. Nét cọ/lụa bay ngang, hai đầu nhọn; mỗi nguyên tố một dạng: gió=lụa cuộn, đá=vệt đục, mây=sóng mây, sét=tia gấp khúc, mộc=dây leo, băng=tinh thể, nước=sóng, lửa=ngọn lửa.",
+      "format": "png + atlas JSON",
+      "resolution": "1024x2048 (lưới 1x8, ô 1024x256)",
+      "aspectRatio": "4:1 mỗi ô",
+      "cameraAngle": "2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "trắng, code tô màu",
+      "budget": {
+        "maxBytes": 122880
+      },
+      "priority": "P2",
+      "acceptanceCriteria": [
+        "Đủ 8 frame c01..c08",
+        "Hình đặc trắng, nền trong suốt",
+        "Không chữ"
+      ],
+      "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.cutin_impact_atlas",
+      "category": "vfx",
+      "description": "Hiệu ứng va chạm lúc tung chiêu trong cảnh tuyệt chiêu, mỗi nhân vật một hàng 8 khung: c01 luồng xoáy; c02 mảnh đá ghép thành khiên; c03 mây tỏa; c04 sét đánh + sóng xung kích; c05 rễ vươn lên; c06 tinh thể băng nở; c07 nước bắn; c08 cột lửa và rồng lửa lao. Trắng một màu để code tô theo nguyên tố; khung cuối trong suốt.",
+      "visualReference": "Phong cách đã duyệt: chibi men sứ, bộ nhân vật assets/runtime/character/cNN_cutin và khung ui.cutin_frame (sơn mài đỏ vàng, họa tiết dân gian Việt), cùng độ chi tiết với ui.skill_art v2 (A20): ánh sáng viền, nền tối, một chủ thể lớn. Nguyên bản, không sao chép tài sản của hãng nào. Xem docs/design/CINEMATIC_SYSTEM.md. Thay phần hạt vẽ bằng code hiện nay ở apps/web/src/cinematic/particles.ts; code vẫn giữ hạt nền.",
+      "format": "png spritesheet + atlas JSON",
+      "resolution": "2048x2048 (lưới 8x8, ô 256x256; hàng i = nhân vật c0(i+1), 8 khung)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard hướng camera",
+      "anchor": "[0.5, 0.5]",
+      "animation": "8 khung, 24 fps, không lặp",
+      "colorCustomization": "trắng, code tô màu",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "acceptanceCriteria": [
+        "Đủ 8 hàng × 8 khung",
+        "Khung cuối trong suốt hoàn toàn",
+        "Không che quá nửa chân dung quá 0.35 giây",
+        "Không nhấp nháy sáng mạnh (độ sáng ≤ 35% một khung)"
+      ],
+      "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.aura_frost",
+      "category": "vfx",
+      "description": "Quầng băng quanh quân ngựa bị Hàn Ấn: vòng tinh thể băng dưới chân và vài bông tuyết bay lên, giữa để trống cho quân.",
+      "visualReference": "Phiên bản 2: chất lượng hiệu ứng kiểu game MOBA (Liên Minh Huyền Thoại) theo docs/assets/CODEX_PROMPT_VFX_V2.md; vẽ raster nhiều lớp, nguyên bản. Bản v1 (vector phẳng) không đạt.",
+      "format": "webp spritesheet",
+      "resolution": "1024x1024 (lưới 4x4, ô 256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard hướng camera, bàn nhìn chếch từ trên",
+      "anchor": "[0.5, 0.75]",
+      "animation": "16 khung, 12 fps, lặp liền mạch",
+      "colorCustomization": "đủ màu, tông #9fe2ff",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "acceptanceCriteria": [
+        "Lặp không giật",
+        "Vùng giữa (nơi đứng quân) trong suốt",
+        "Đọc rõ ở cỡ 80 px",
+        "v2: lõi sáng, quầng phát sáng mềm và hạt nhỏ tách lớp; không viền mực kiểu sticker",
+        "v2: đọc rõ trên ô màu kem và ô màu đậm"
+      ],
+      "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.aura_water",
+      "category": "vfx",
+      "description": "Quầng nước quanh quân ngựa đang có Thủy Ảnh: vòng sóng dưới chân và giọt nước xoay quanh, giữa để trống.",
+      "visualReference": "Phiên bản 2: chất lượng hiệu ứng kiểu game MOBA (Liên Minh Huyền Thoại) theo docs/assets/CODEX_PROMPT_VFX_V2.md; vẽ raster nhiều lớp, nguyên bản. Bản v1 (vector phẳng) không đạt.",
+      "format": "webp spritesheet",
+      "resolution": "1024x1024 (lưới 4x4, ô 256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard hướng camera, bàn nhìn chếch từ trên",
+      "anchor": "[0.5, 0.75]",
+      "animation": "16 khung, 12 fps, lặp liền mạch",
+      "colorCustomization": "đủ màu, tông #5aa8ff",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "acceptanceCriteria": [
+        "Lặp không giật",
+        "Vùng giữa trong suốt",
+        "Đọc rõ ở cỡ 80 px",
+        "v2: lõi sáng, quầng phát sáng mềm và hạt nhỏ tách lớp; không viền mực kiểu sticker",
+        "v2: đọc rõ trên ô màu kem và ô màu đậm"
+      ],
+      "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.chain_bolt",
+      "category": "vfx",
+      "description": "Đoạn tia sét TÍM nằm ngang để kéo giãn nối hai quân (Lôi Chấn). Lõi trắng mảnh, viền tím đậm #a45cff, chạm đúng giữa mép trái và mép phải.",
+      "visualReference": "Phiên bản 2: chất lượng hiệu ứng kiểu game MOBA (Liên Minh Huyền Thoại) theo docs/assets/CODEX_PROMPT_VFX_V2.md; vẽ raster nhiều lớp, nguyên bản. Bản v1 (vector phẳng) không đạt.",
+      "format": "webp spritesheet",
+      "resolution": "1024x1024 (8 hàng, mỗi khung 1024x128)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard hướng camera, bàn nhìn chếch từ trên",
+      "anchor": "[0.5, 0.5]",
+      "animation": "8 khung, 24 fps, lặp",
+      "colorCustomization": "đủ màu (tím), alpha thẳng",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "acceptanceCriteria": [
+        "Hai đầu chạm giữa mép trái/phải ở mọi khung",
+        "Kéo giãn 1–6 lần chiều dài vẫn đẹp",
+        "Màu tím rõ trên nền sáng",
+        "v2: lõi sáng, quầng phát sáng mềm và hạt nhỏ tách lớp; không viền mực kiểu sticker",
+        "v2: đọc rõ trên ô màu kem và ô màu đậm"
+      ],
+      "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.trail_fire",
+      "category": "vfx",
+      "description": "Cụm lửa nhỏ để lại phía sau quân khi Hỏa Long lao tới: bùng rồi tàn. Gọn, không che quân.",
+      "visualReference": "Phiên bản 2: chất lượng hiệu ứng kiểu game MOBA (Liên Minh Huyền Thoại) theo docs/assets/CODEX_PROMPT_VFX_V2.md; vẽ raster nhiều lớp, nguyên bản. Bản v1 (vector phẳng) không đạt.",
+      "format": "webp spritesheet",
+      "resolution": "1024x512 (lưới 4x2, ô 256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard hướng camera, bàn nhìn chếch từ trên",
+      "anchor": "[0.5, 0.5]",
+      "animation": "8 khung, 16 fps, không lặp",
+      "colorCustomization": "đủ màu cam–vàng",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P2",
+      "acceptanceCriteria": [
+        "Khung cuối gần trong suốt",
+        "Hình chiếm tối đa 60% ô",
+        "Không nhấp nháy sáng mạnh",
+        "v2: lõi sáng, quầng phát sáng mềm và hạt nhỏ tách lớp; không viền mực kiểu sticker",
+        "v2: đọc rõ trên ô màu kem và ô màu đậm"
+      ],
+      "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.trail_wind",
+      "category": "vfx",
+      "description": "Lốc gió nhỏ màu xanh ngọc kèm lá tre, để lại phía sau quân khi Phong Hành đi thêm.",
+      "visualReference": "Phiên bản 2: chất lượng hiệu ứng kiểu game MOBA (Liên Minh Huyền Thoại) theo docs/assets/CODEX_PROMPT_VFX_V2.md; vẽ raster nhiều lớp, nguyên bản. Bản v1 (vector phẳng) không đạt.",
+      "format": "webp spritesheet",
+      "resolution": "1024x512 (lưới 4x2, ô 256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard hướng camera, bàn nhìn chếch từ trên",
+      "anchor": "[0.5, 0.5]",
+      "animation": "8 khung, 16 fps, không lặp",
+      "colorCustomization": "đủ màu xanh ngọc #5ff0d0",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P2",
+      "acceptanceCriteria": [
+        "Khung cuối gần trong suốt",
+        "Đọc rõ trên ô màu kem",
+        "Hình chiếm tối đa 70% ô",
+        "v2: lõi sáng, quầng phát sáng mềm và hạt nhỏ tách lớp; không viền mực kiểu sticker",
+        "v2: đọc rõ trên ô màu kem và ô màu đậm"
+      ],
+      "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.aura_slow",
+      "category": "vfx",
+      "description": "Quân bị làm chậm (Dây Trói Chân, Gông Nặng): dây thừng và xích gỗ quấn quanh chân, kéo ghì xuống.",
+      "visualReference": "Phiên bản 2: chất lượng hiệu ứng kiểu game MOBA (Liên Minh Huyền Thoại) theo docs/assets/CODEX_PROMPT_VFX_V2.md; vẽ raster nhiều lớp, nguyên bản. Bản v1 (vector phẳng) không đạt.",
+      "format": "webp spritesheet",
+      "resolution": "1024x1024 (lưới 4x4, ô 256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard hướng camera, bàn nhìn chếch từ trên",
+      "anchor": "[0.5, 0.75]",
+      "animation": "16 khung, 12 fps, lặp liền mạch",
+      "colorCustomization": "đủ màu, nâu cam #ffb266",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "acceptanceCriteria": [
+        "Lặp không giật",
+        "Không che mặt ngựa",
+        "Đọc rõ ở cỡ 80 px",
+        "Phân biệt được với các quầng khác khi nhìn thoáng",
+        "v2: lõi sáng, quầng phát sáng mềm và hạt nhỏ tách lớp; không viền mực kiểu sticker",
+        "v2: đọc rõ trên ô màu kem và ô màu đậm"
+      ],
+      "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.aura_silence",
+      "category": "vfx",
+      "description": "Quân bị câm lặng (Khóa Miệng): chuông đồng bị dán bùa niêm phong lơ lửng trên đầu.",
+      "visualReference": "Phiên bản 2: chất lượng hiệu ứng kiểu game MOBA (Liên Minh Huyền Thoại) theo docs/assets/CODEX_PROMPT_VFX_V2.md; vẽ raster nhiều lớp, nguyên bản. Bản v1 (vector phẳng) không đạt.",
+      "format": "webp spritesheet",
+      "resolution": "1024x1024 (lưới 4x4, ô 256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard hướng camera, bàn nhìn chếch từ trên",
+      "anchor": "[0.5, 0.75]",
+      "animation": "16 khung, 12 fps, lặp liền mạch",
+      "colorCustomization": "đủ màu, hồng đỏ #ff8a9a",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "acceptanceCriteria": [
+        "Lặp không giật",
+        "Không che mặt ngựa",
+        "Đọc rõ ở cỡ 80 px",
+        "Phân biệt được với các quầng khác khi nhìn thoáng",
+        "v2: lõi sáng, quầng phát sáng mềm và hạt nhỏ tách lớp; không viền mực kiểu sticker",
+        "v2: đọc rõ trên ô màu kem và ô màu đậm"
+      ],
+      "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.aura_armor",
+      "category": "vfx",
+      "description": "Quân được Áo Giáp Vàng (miễn khống chế): vảy giáp vàng và ánh hào quang xoay quanh thân.",
+      "visualReference": "Phiên bản 2: chất lượng hiệu ứng kiểu game MOBA (Liên Minh Huyền Thoại) theo docs/assets/CODEX_PROMPT_VFX_V2.md; vẽ raster nhiều lớp, nguyên bản. Bản v1 (vector phẳng) không đạt.",
+      "format": "webp spritesheet",
+      "resolution": "1024x1024 (lưới 4x4, ô 256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard hướng camera, bàn nhìn chếch từ trên",
+      "anchor": "[0.5, 0.75]",
+      "animation": "16 khung, 12 fps, lặp liền mạch",
+      "colorCustomization": "đủ màu, vàng ngọc",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "acceptanceCriteria": [
+        "Lặp không giật",
+        "Không che mặt ngựa",
+        "Đọc rõ ở cỡ 80 px",
+        "Phân biệt được với các quầng khác khi nhìn thoáng",
+        "v2: lõi sáng, quầng phát sáng mềm và hạt nhỏ tách lớp; không viền mực kiểu sticker",
+        "v2: đọc rõ trên ô màu kem và ô màu đậm"
+      ],
+      "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.aura_sleep",
+      "category": "vfx",
+      "description": "Quân bị Bùa Đóng Băng (đứng yên một lượt): khối băng mờ bao chân và thân dưới, hơi lạnh bốc lên.",
+      "visualReference": "Phiên bản 2: chất lượng hiệu ứng kiểu game MOBA (Liên Minh Huyền Thoại) theo docs/assets/CODEX_PROMPT_VFX_V2.md; vẽ raster nhiều lớp, nguyên bản. Bản v1 (vector phẳng) không đạt.",
+      "format": "webp spritesheet",
+      "resolution": "1024x1024 (lưới 4x4, ô 256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard hướng camera, bàn nhìn chếch từ trên",
+      "anchor": "[0.5, 0.75]",
+      "animation": "16 khung, 12 fps, lặp liền mạch",
+      "colorCustomization": "đủ màu, xanh băng, bán trong suốt",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "acceptanceCriteria": [
+        "Lặp không giật",
+        "Không che mặt ngựa",
+        "Đọc rõ ở cỡ 80 px",
+        "Phân biệt được với các quầng khác khi nhìn thoáng",
+        "v2: lõi sáng, quầng phát sáng mềm và hạt nhỏ tách lớp; không viền mực kiểu sticker",
+        "v2: đọc rõ trên ô màu kem và ô màu đậm"
+      ],
+      "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.aura_reverse",
+      "category": "vfx",
+      "description": "Quân đang đi ngược (Bùa Đi Ngược): vòng mũi tên nước xoay ngược chiều dưới chân.",
+      "visualReference": "Phiên bản 2: chất lượng hiệu ứng kiểu game MOBA (Liên Minh Huyền Thoại) theo docs/assets/CODEX_PROMPT_VFX_V2.md; vẽ raster nhiều lớp, nguyên bản. Bản v1 (vector phẳng) không đạt.",
+      "format": "webp spritesheet",
+      "resolution": "1024x1024 (lưới 4x4, ô 256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard hướng camera, bàn nhìn chếch từ trên",
+      "anchor": "[0.5, 0.75]",
+      "animation": "16 khung, 12 fps, lặp liền mạch",
+      "colorCustomization": "đủ màu, xanh nước",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "acceptanceCriteria": [
+        "Lặp không giật",
+        "Không che mặt ngựa",
+        "Đọc rõ ở cỡ 80 px",
+        "Phân biệt được với các quầng khác khi nhìn thoáng",
+        "v2: lõi sáng, quầng phát sáng mềm và hạt nhỏ tách lớp; không viền mực kiểu sticker",
+        "v2: đọc rõ trên ô màu kem và ô màu đậm"
+      ],
+      "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.hit_cleanse",
+      "category": "vfx",
+      "description": "Bùa Thanh Tẩy lên quân mình: lá tre và ánh xanh cuốn từ dưới lên, cuốn đi vệt đen.",
+      "visualReference": "Phiên bản 2: chất lượng hiệu ứng kiểu game MOBA (Liên Minh Huyền Thoại) theo docs/assets/CODEX_PROMPT_VFX_V2.md; vẽ raster nhiều lớp, nguyên bản. Bản v1 (vector phẳng) không đạt.",
+      "format": "webp spritesheet",
+      "resolution": "1024x768 (lưới 4x3, ô 256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard hướng camera, bàn nhìn chếch từ trên",
+      "anchor": "[0.5, 0.75]",
+      "animation": "12 khung, 18 fps, không lặp",
+      "colorCustomization": "đủ màu, xanh lá",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P2",
+      "acceptanceCriteria": [
+        "Khung cuối trong suốt hoàn toàn",
+        "Đọc rõ trên ô màu kem",
+        "Không nhấp nháy sáng mạnh",
+        "v2: lõi sáng, quầng phát sáng mềm và hạt nhỏ tách lớp; không viền mực kiểu sticker",
+        "v2: đọc rõ trên ô màu kem và ô màu đậm"
+      ],
+      "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.hit_shield_break",
+      "category": "vfx",
+      "description": "Búa Phá Khiên lên quân đối thủ: búa gỗ giáng xuống, khiên vỡ thành mảnh văng ra.",
+      "visualReference": "Phiên bản 2: chất lượng hiệu ứng kiểu game MOBA (Liên Minh Huyền Thoại) theo docs/assets/CODEX_PROMPT_VFX_V2.md; vẽ raster nhiều lớp, nguyên bản. Bản v1 (vector phẳng) không đạt.",
+      "format": "webp spritesheet",
+      "resolution": "1024x768 (lưới 4x3, ô 256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard hướng camera, bàn nhìn chếch từ trên",
+      "anchor": "[0.5, 0.75]",
+      "animation": "12 khung, 18 fps, không lặp",
+      "colorCustomization": "đủ màu, tím và vàng",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P2",
+      "acceptanceCriteria": [
+        "Khung cuối trong suốt hoàn toàn",
+        "Đọc rõ trên ô màu kem",
+        "Không nhấp nháy sáng mạnh",
+        "v2: lõi sáng, quầng phát sáng mềm và hạt nhỏ tách lớp; không viền mực kiểu sticker",
+        "v2: đọc rõ trên ô màu kem và ô màu đậm"
+      ],
+      "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.trail_speed",
+      "category": "vfx",
+      "description": "Vệt tốc độ sau quân khi đi nhờ Giày Thần Tốc / Bùa Thêm Một Điểm: dấu móng ngựa phát sáng và bụi.",
+      "visualReference": "Phiên bản 2: chất lượng hiệu ứng kiểu game MOBA (Liên Minh Huyền Thoại) theo docs/assets/CODEX_PROMPT_VFX_V2.md; vẽ raster nhiều lớp, nguyên bản. Bản v1 (vector phẳng) không đạt.",
+      "format": "webp spritesheet",
+      "resolution": "1024x768 (lưới 4x3, ô 256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard hướng camera, bàn nhìn chếch từ trên",
+      "anchor": "[0.5, 0.75]",
+      "animation": "12 khung, 18 fps, không lặp",
+      "colorCustomization": "đủ màu, vàng cam",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P2",
+      "acceptanceCriteria": [
+        "Khung cuối trong suốt hoàn toàn",
+        "Đọc rõ trên ô màu kem",
+        "Không nhấp nháy sáng mạnh",
+        "v2: lõi sáng, quầng phát sáng mềm và hạt nhỏ tách lớp; không viền mực kiểu sticker",
+        "v2: đọc rõ trên ô màu kem và ô màu đậm"
+      ],
+      "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "vfx.fx_quake",
+      "category": "vfx",
+      "description": "Địa Chấn: vòng chấn động đất đá lan ra quanh quân, vết nứt trên đất, bụi và đá văng.",
+      "visualReference": "Cùng chất lượng kiểu game MOBA, vẽ raster nguyên bản; xem docs/assets/CODEX_PROMPT_SKILL_VFX_V4.md.",
+      "format": "webp spritesheet có alpha",
+      "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.75]",
+      "animation": "16 khung, khoảng 1.0 giây, không lặp",
+      "colorCustomization": "không: vẽ sẵn màu",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "meta có frameWidth, frameHeight, frames, fps, loop=false",
+        "Khung cuối trong suốt",
+        "Không che kín quân",
+        "Đọc được trên ô màu kem và ô màu đậm"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "vfx.fx_frost_domain",
+      "category": "vfx",
+      "description": "Băng Vực: làn sóng băng quét tới trước, gai băng mọc theo đường, tuyết bay.",
+      "visualReference": "Cùng chất lượng kiểu game MOBA, vẽ raster nguyên bản; xem docs/assets/CODEX_PROMPT_SKILL_VFX_V4.md.",
+      "format": "webp spritesheet có alpha",
+      "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.75]",
+      "animation": "16 khung, khoảng 1.0 giây, không lặp",
+      "colorCustomization": "không: vẽ sẵn màu",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "meta có frameWidth, frameHeight, frames, fps, loop=false",
+        "Khung cuối trong suốt",
+        "Không che kín quân",
+        "Đọc được trên ô màu kem và ô màu đậm"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "vfx.fx_water_dragon",
+      "category": "vfx",
+      "description": "Nộ Hải: rồng nước lao xuống quân mục tiêu rồi vỡ thành sóng.",
+      "visualReference": "Cùng chất lượng kiểu game MOBA, vẽ raster nguyên bản; xem docs/assets/CODEX_PROMPT_SKILL_VFX_V4.md.",
+      "format": "webp spritesheet có alpha",
+      "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.75]",
+      "animation": "16 khung, khoảng 1.0 giây, không lặp",
+      "colorCustomization": "không: vẽ sẵn màu",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "meta có frameWidth, frameHeight, frames, fps, loop=false",
+        "Khung cuối trong suốt",
+        "Không che kín quân",
+        "Đọc được trên ô màu kem và ô màu đậm"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "vfx.root_tile",
+      "category": "vfx",
+      "description": "Rễ cây cổ đại mọc phủ MỘT ô đường đua (Vạn Mộc Cấm Địa), nhìn thẳng từ trên, lặp nhẹ khi vùng còn tồn tại.",
+      "visualReference": "Cùng chất lượng kiểu game MOBA, vẽ raster nguyên bản; xem docs/assets/CODEX_PROMPT_SKILL_VFX_V4.md.",
+      "format": "webp spritesheet có alpha",
+      "resolution": "1024x512 (lưới 4x2, mỗi khung 256x256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "nhìn thẳng từ trên (dán dẹt trên mặt ô)",
+      "anchor": "[0.5, 0.5]",
+      "animation": "8 khung, 8 fps, lặp",
+      "colorCustomization": "không: vẽ sẵn màu",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "meta có loop=true",
+        "Giữa ô còn đủ trống để thấy quân",
+        "Đọc được trên ô màu kem và ô màu đậm"
       ],
       "status": "REQUESTED"
     }

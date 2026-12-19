@@ -150,9 +150,10 @@ export function ItemIcon({ item, size = '128' }: { item: { id: string; presentat
 }
 
 /** Tranh kỹ năng màu; thiếu asset (vd. Lôi Kích thử nghiệm) thì dùng icon mask cũ. */
-export function SkillIcon({ skill, size = '128' }: { skill: { id: string; presentation: { icon: string; fallback: string } }; size?: '128' | '256' }) {
+export function SkillIcon({ skill, size = '128' }: { skill: { id: string; presentation: { icon: string; fallback: string; art?: string } }; size?: '128' | '256' }) {
   const art = useSkillArt();
-  const url = art?.url(skill.id, size);
+  // kỹ năng mới mượn tranh của kỹ năng cũ cùng nhân vật qua `presentation.art` cho tới khi có tranh riêng (A20)
+  const url = art?.url(skill.presentation.art ?? skill.id, size);
   return url ? <img className="skill-art" src={url} alt="" draggable={false} /> : <Icon from={THEME.assets.skillIcons} name={skill.presentation.icon} fallback={skill.presentation.fallback} />;
 }
 

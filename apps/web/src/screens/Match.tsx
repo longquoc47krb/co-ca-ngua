@@ -6,14 +6,15 @@ import { setBoard } from '../playback';
 import { pauseLocal, rematchLocal } from '../local';
 import { castSkill, chooseTarget, leaveLocal, move, pass, pickDraft, pickFate, playItem, roll, targetOf } from '../session';
 import { sfx } from '../sound';
-import { activeDie, canAct, dieOf, movableNow, mySeatOf, useGame, type DieChoice, type LogLine } from '../store';
-import { preloadTheme, useImage } from '../assets';
+import { activeDie, canAct, dieOf, movableNow, mySeatOf, useGame, type DieChoice } from '../store';
+import { assets, assetsReady, preloadTheme, useImage } from '../assets';
 import { Looks, useLooks } from '../looks';
 import { installHudSkin } from '../hud';
 import { THEME, SEAT_CSS } from '../theme';
 import { Board3D } from '../three/Board3D';
 import { EMOTES, Emote, Glyph, Icon, ItemIcon, Modal, Portrait, SeatBadge, SkillIcon, SoundButton, useNow } from '../ui';
 import { Result } from './Result';
+import { TurnCard } from './TurnCard';
 import { CinematicOverlay } from '../cinematic/CinematicOverlay';
 import { useCinematicSettings, type CinematicMode } from '../cinematic/settings';
 
@@ -39,7 +40,7 @@ function targetsOf(turn: NonNullable<ReturnType<typeof useGame.getState>['turn']
 /** vật phẩm đang ngắm chọn mặt xúc xắc chứ không chọn quân */
 const picksFace = (turn: NonNullable<ReturnType<typeof useGame.getState>['turn']>, targeting: 'skill' | number | null) =>
   typeof targeting === 'number' && ITEMS[turn.items[targeting]]?.target === 'face';
-/** các nút lựa chọn (không phải chọn quân): mặt xúc xắc, ±1 của Phong, ô đặt bẫy của Mộc */
+/** các nút lựa chọn (không phải chọn quân): mặt xúc xắc, mức chỉnh xúc xắc, vị trí vùng rễ */
 function choiceButtons(turn: NonNullable<ReturnType<typeof useGame.getState>['turn']>, targeting: 'skill' | number | null, first: number | null, twoDice: boolean): { value: number; label: string }[] {
   if (targeting === null) return [];
   const def = targeting === 'skill' ? skillOfTurn(turn) : ITEMS[turn.items[targeting]];
@@ -134,8 +135,9 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
   useEffect(() => {
     if (busy || !turn) return;
     boardRef.current?.setItemTiles(turn.itemTiles);
-    // vùng cấm của Mộc công khai: vẽ như bẫy trên từng ô của vùng
-    boardRef.current?.setTraps([...turn.traps, ...(turn.zones ?? []).flatMap((z) => z.tiles.map((tile) => ({ tile, owner: z.owner })))]);
+    boardRef.current?.setTraps(turn.traps);
+    // vùng cấm của Mộc công khai: rễ phủ lên từng ô của vùng
+    boardRef.current?.setRoots((turn.zones ?? []).flatMap((z) => z.tiles.map((tile) => ({ tile, owner: z.owner }))));
   }, [turn, busy]);
 
   useEffect(() => {
@@ -261,21 +263,6 @@ function PlayerDetails({ seat, onClose }: { seat: Seat; onClose: () => void }) {
   );
 }
 
-/** Nhãn lượt và chân dung người đang đi (khung bên phải trên màn rộng). */
-function TurnBadge({ mySeat }: { mySeat: Seat }) {
-  const turn = useGame((s) => s.turn);
-  const match = useGame((s) => s.match)!;
-  const hotSeat = useGame((s) => (s.localSeats?.length ?? 0) > 1);
-  const info = match.seats.find((s) => s.seat === turn?.seat);
-  if (!info) return <div className="turnpanel" />;
-  return (
-    <div className="turnpanel">
-      {info.character ? <Portrait id={info.character} size={150} /> : <SeatBadge seat={info.seat as Seat} size={72} />}
-      <p className="title-pill" role="status">{info.seat === mySeat && !hotSeat ? 'Lượt của bạn' : `Lượt của ${info.name}`}</p>
-    </div>
-  );
-}
-
 function ActionBar() {
   const [tip, setTip] = useState<{ slot: number; x: number; y: number } | null>(null);
   const turn = useGame((s) => s.turn);
@@ -315,8 +302,9 @@ function ActionBar() {
     : (targeting === 'skill' ? skill?.target : ITEMS[turn && typeof targeting === 'number' ? turn.items[targeting] : '']?.target) === 'swap'
       ? firstTarget === null ? 'Chạm quân của bạn muốn đổi chỗ' : 'Chạm quân đối thủ muốn đổi chỗ'
       : skill && targeting === 'skill' && skill.target === 'trap_spot' ? 'Chạm quân của bạn để đặt bẫy tại hoặc sau nó'
-      : skill && targeting === 'skill' && skill.target === 'delta' ? 'Chọn +1 hoặc −1 cho xúc xắc'
-      : skill && targeting === 'skill' && (skill.target === 'stride' || skill.target === 'zone') ? 'Chạm quân của bạn'
+      : skill && targeting === 'skill' && skill.target === 'delta' ? 'Chọn mức chỉnh xúc xắc'
+      : skill && targeting === 'skill' && skill.target === 'any_piece' ? 'Chạm quân địch để đẩy lùi, hoặc quân mình để bảo vệ'
+      : skill && targeting === 'skill' && (skill.target === 'own_piece' || skill.target === 'stride' || skill.target === 'zone') ? 'Chạm quân của bạn'
       : skill && targeting === 'skill' && (skill.target === 'chain' || skill.target === 'dash') ? (firstTarget === null ? 'Chạm quân của bạn' : 'Chạm quân đối thủ làm mục tiêu')
       : null;
   const toggleSkill = () => {
@@ -514,12 +502,20 @@ function CutIn() {
   );
 }
 
-/** 3 dòng thường gần nhất + 2 dòng kỹ năng/vật phẩm gần nhất (giữ lâu hơn), theo thứ tự thời gian. */
-function visibleLog(log: LogLine[]) {
-  const all = log.map((l, i) => ({ ...l, i }));
-  const keep = new Set([...all.filter((l) => l.kind === 'normal').slice(-3), ...all.filter((l) => l.kind !== 'normal').slice(-2)].map((l) => l.i));
-  return all.filter((l) => keep.has(l.i));
+/** Diễn biến ở góc dưới cột trái (màn ngang); mới nhất nằm dưới cùng, thiếu chỗ thì dòng cũ bị che trước. */
+function MatchLog() {
+  const log = useGame((s) => s.log);
+  return (
+    <div className="log" aria-live="polite">
+      {log.slice(-LOG_LINES).reverse().map((l, i) => (
+        <div key={log.length - i} className={`log-${l.kind}`} style={l.seat !== undefined ? { '--c': SEAT_CSS[l.seat] } as React.CSSProperties : undefined}>
+          {l.kind === 'skill' ? '✦ ' : l.kind === 'item' ? '◆ ' : ''}{l.text}
+        </div>
+      ))}
+    </div>
+  );
 }
+const LOG_LINES = 10;
 
 export function Match() {
   const profile = useGame((s) => s.profile);
@@ -529,7 +525,6 @@ export function Match() {
   const room = useGame((s) => s.room);
   const result = useGame((s) => s.result);
   const banner = useGame((s) => s.banner);
-  const log = useGame((s) => s.log);
   const chat = useGame((s) => s.chat);
   const ui = useGame((s) => s.ui);
   const connected = useGame((s) => s.connected);
@@ -541,6 +536,9 @@ export function Match() {
   const looks = useMemo(() => seatLooks(THEME, match?.seats ?? []), [match]);
   const [hud, setHud] = useState(false);
   useEffect(() => { void preloadTheme(); void installHudSkin().then(setHud); }, []);
+  // tư thế tung chiêu: chỉ tải cho nhân vật có trong trận
+  const poses = (match?.seats ?? []).flatMap((s) => (s.character ? [CHARACTERS[s.character].assets.cutinPose] : [])).join(',');
+  useEffect(() => { if (poses) void assetsReady().then(() => assets.preload(poses.split(','))); }, [poses]);
   // mở menu khi chơi offline thì trận dừng lại
   useEffect(() => { if (local) pauseLocal(ui.menuOpen); }, [local, ui.menuOpen]);
   if (!match || mySeat === null) return <div className="center">Đang vào trận…</div>;
@@ -556,7 +554,7 @@ export function Match() {
       <div className="self"><PlayerCard seat={self} mySeat={mySeat} onOpen={() => setDetail(self)} /></div>
       <div className="players">{order.filter((s) => s !== self).map((s) => <PlayerCard key={s} seat={s} mySeat={mySeat} onOpen={() => setDetail(s)} />)}</div>
 
-      <div className="log" aria-live="polite">{visibleLog(log).map((l) => <div key={l.i} className={`log-${l.kind}`} style={l.seat !== undefined ? { '--c': SEAT_CSS[l.seat] } as React.CSSProperties : undefined}>{l.kind === 'skill' ? '✦ ' : l.kind === 'item' ? '◆ ' : ''}{l.text}</div>)}</div>
+      <MatchLog />
       <div className="board-area">
         <BoardCanvas key={match.matchId} mySeat={mySeat} />
         {banner && <div key={banner.id} className={`banner ${banner.kind}`}>{banner.text}</div>}
@@ -571,7 +569,7 @@ export function Match() {
         <button className="icon-btn" aria-label="Menu" title="Menu" onClick={() => useGame.getState().setUi({ menuOpen: true })}><Icon name="menu" fallback="Menu" /></button>
       </div>
 
-      <TurnBadge mySeat={mySeat} />
+      <TurnCard mySeat={mySeat} />
       <CutIn />
       <CinematicOverlay />
       <DraftPicker />

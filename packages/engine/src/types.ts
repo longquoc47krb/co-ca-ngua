@@ -42,7 +42,7 @@ export interface PityState {
 export interface Trap { tile: number; owner: Seat; back: number; /** vòng cuối cùng bẫy còn hiệu lực */ expires: number }
 
 /** Vùng cấm công khai trên đường đua chung (Mộc): quân đối thủ dừng trong vùng bị kéo lùi, rồi vùng biến mất. */
-export interface Zone { tiles: number[]; owner: Seat; back: number; /** số lần tới lượt chủ vùng trước khi hết */ turns: number }
+export interface Zone { tiles: number[]; owner: Seat; cost: number; /** số lần tới lượt chủ vùng trước khi hết */ turns: number }
 
 export const SEATS: Seat[] = [0, 1, 2, 3];
 export type Color = 'red' | 'blue' | 'yellow' | 'green';
@@ -95,7 +95,7 @@ export interface MatchState {
     /** ±1 đã chọn trước khi tung, áp dụng cho lần tung kế tiếp (Phong) */
     pendingDelta?: number;
     /** Phong Hành đã chọn: quân này, sau nước đi thường, tiến thêm `extra` ô */
-    stride?: { pieceId: number; extra: number };
+    stride?: { pieceId: number; extra: number; capture?: boolean };
     /** Song Mệnh: hai kết quả đã tung, chờ chọn một (mọi người đều thấy) */
     fate?: number[][];
     /** lượt chính (false = lượt tung thưởng) */
@@ -198,7 +198,6 @@ export type GameEvent =
   /** Lôi: chuỗi sét theo thứ tự (nguồn → các mục tiêu), `blockedBy` là quân có khiên làm đứt chuỗi */
   | { type: 'lightning_chain'; seat: Seat; source: number; targets: number[]; blockedBy?: number }
   | { type: 'zone_placed'; seat: Seat; tiles: number[]; turns: number }
-  | { type: 'zone_triggered'; seat: Seat; pieceId: number; from: number; to: number; path: number[]; blocked?: boolean }
   | { type: 'zone_expired'; seat: Seat }
   /** Thủy Ảnh kích hoạt: quân bị đá được dịch chuyển lùi thay vì về chuồng */
   | { type: 'phantom_relocated'; seat: Seat; attacker: Seat; pieceId: number; from: number; to: number; path: number[] }

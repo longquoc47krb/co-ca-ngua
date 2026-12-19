@@ -5,7 +5,7 @@ import type { GameEvent } from './types';
 export interface EffectLine { text: string; pieceIds: number[] }
 
 /** Các sự kiện là hệ quả của một lần dùng kỹ năng / vật phẩm (đi ngay sau `skill_used` / `item_used`). */
-export const EFFECT_EVENTS = new Set<GameEvent['type']>(['die_changed', 'shielded', 'pushed', 'slept', 'swapped', 'trap_placed', 'trap_expired', 'status_applied', 'status_blocked', 'status_ended', 'energy', 'fate_rolled', 'zone_placed']);
+export const EFFECT_EVENTS = new Set<GameEvent['type']>(['die_changed', 'shielded', 'pushed', 'slept', 'swapped', 'trap_placed', 'trap_expired', 'status_applied', 'status_blocked', 'status_ended', 'energy', 'fate_rolled', 'zone_placed', 'shield_ended']);
 
 const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const stripPhase = (s: string) => s.replace(/^(Trước|Sau) khi tung:\s*/u, '');
@@ -26,10 +26,11 @@ export function describeEffect(def: AbilityDef | undefined, followUps: readonly 
       case 'shielded':
         parts.push(`${label(e.pieceId)} không bị đá${shieldTurns?.op === 'shield' ? ` trong ${shieldTurns.turns} vòng` : ''}`);
         pieceIds.push(e.pieceId); break;
+      case 'shield_ended': parts.push(`khiên của ${label(e.pieceId)} vỡ`); pieceIds.push(e.pieceId); break;
       case 'pushed': parts.push(`${label(e.pieceId)} bị đẩy lùi ${e.from - e.to} ô`); pieceIds.push(e.pieceId); break;
       case 'slept': parts.push(`${label(e.pieceId)} không đi được trong lượt kế`); pieceIds.push(e.pieceId); break;
       case 'swapped': parts.push(`${label(e.pieceId)} đổi chỗ với ${label(e.otherId)}`); pieceIds.push(e.pieceId, e.otherId); break;
-      case 'zone_placed': parts.push(`dựng vùng cấm ${e.tiles.length} ô, ai dừng trong đó bị kéo lùi`); break;
+      case 'zone_placed': parts.push(`dựng vùng cấm ${e.tiles.length} ô, đối thủ đi qua tốn gấp đôi số bước`); break;
       case 'fate_rolled': parts.push(`tung hai kết quả ${e.options.map((o) => o.join('+')).join(' và ')}, chọn một`); break;
       case 'trap_expired': parts.push('bẫy hết hạn'); break;
       case 'trap_placed': parts.push(`giấu bẫy${trap?.op === 'place_trap' ? `, ai dừng ở đó bị lùi ${trap.back} ô` : ''}`); break;

@@ -17,7 +17,7 @@ const settings = {
 const action = z.union([
   z.object({ type: z.literal('roll') }),
   z.object({ type: z.literal('move'), pieceId: z.number().int().min(0).max(15), die: z.number().int().min(0).max(1).optional() }),
-  z.object({ type: z.literal('use_skill'), target: z.number().int().min(0).max(15).optional(), target2: z.number().int().min(0).max(15).optional() }),
+  z.object({ type: z.literal('use_skill'), target: z.number().int().min(-6).max(15).optional(), target2: z.number().int().min(0).max(15).optional() }),
   z.object({
     type: z.literal('use_item'), slot: z.number().int().min(0).max(3),
     target: z.number().int().min(0).max(15).optional(), target2: z.number().int().min(0).max(15).optional(),

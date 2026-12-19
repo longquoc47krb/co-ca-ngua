@@ -68,6 +68,7 @@ export const themeSchema = z.strictObject({
     tilePath: assetId, tileSpawn: assetId, tileGate: assetId, tileHome: assetId, yard: assetId, centerEmblem: assetId, cornerDecor: assetId,
     logo: assetId, icons: assetId, emblems: assetId, appIcon: assetId,
     lobbyBackground: assetId, navIcons: assetId, lobbyArt: assetId, victoryArt: assetId, cutinFrame: assetId, itemTile: assetId, rarityAtlas: assetId, draftCardFrame: assetId, itemPickupVfx: assetId, itemRespawnVfx: assetId, itemShadow: assetId, hudAtlas: assetId, hudGlowAtlas: assetId, hudIconAtlas: assetId,
+    cutinBgAtlas: assetId, cutinTitleAtlas: assetId, cutinImpactAtlas: assetId,
   }),
 });
 
@@ -76,7 +77,7 @@ export const skillSchema = z.strictObject({
   name: z.string(),
   description: z.string(),
   activation: z.strictObject({ phase: z.enum(['pre_roll', 'post_roll']), cooldownTurns: z.number().int().min(1), energyCost: z.number().int().min(0).max(100), mainTurnOnly: z.boolean().optional() }),
-  target: z.enum(['self', 'own_piece', 'enemy_piece', 'swap', 'face', 'delta', 'trap_spot', 'stride', 'chain', 'zone', 'dash']),
+  target: z.enum(['self', 'own_piece', 'enemy_piece', 'swap', 'face', 'delta', 'trap_spot', 'stride', 'chain', 'zone', 'dash', 'any_piece']),
   effects: z.array(z.discriminatedUnion('op', [
     z.strictObject({ op: z.literal('modify_die'), amount: z.number().int().min(1).max(3) }),
     z.strictObject({ op: z.literal('adjust_die'), max: z.number().int().min(1).max(3) }),
@@ -91,15 +92,19 @@ export const skillSchema = z.strictObject({
     z.strictObject({ op: z.literal('status'), status: z.string(), turns: z.number().int().min(1), amount: z.number().int().min(1).optional(), breakShield: z.boolean().optional() }),
     z.strictObject({ op: z.literal('cleanse') }),
     z.strictObject({ op: z.literal('dispel') }),
-    z.strictObject({ op: z.literal('stride'), extra: z.array(z.number().int().min(1).max(6)).min(1) }),
+    z.strictObject({ op: z.literal('stride'), extra: z.array(z.number().int().min(1).max(6)).min(1), capture: z.boolean().optional() }),
     z.strictObject({ op: z.literal('dual_roll') }),
     z.strictObject({ op: z.literal('chain_lightning'), range: z.number().int().min(1), chainRange: z.number().int().min(1), knockback: z.array(z.number().int().min(1).max(6)).min(1).max(4) }),
-    z.strictObject({ op: z.literal('root_zone'), size: z.number().int().min(1).max(5), range: z.number().int().min(1), turns: z.number().int().min(1), back: z.number().int().min(1), maxActive: z.number().int().min(1) }),
+    z.strictObject({ op: z.literal('root_zone'), size: z.number().int().min(1).max(5), range: z.number().int().min(1), turns: z.number().int().min(1), cost: z.number().int().min(2).max(3), maxActive: z.number().int().min(1) }),
+    z.strictObject({ op: z.literal('quake'), range: z.number().int().min(1), knockback: z.number().int().min(1), shieldTurns: z.number().int().min(1) }),
+    z.strictObject({ op: z.literal('frost_field'), bands: z.array(z.strictObject({ within: z.number().int().min(1), percent: z.number().int().min(1).max(99) })).min(1), turns: z.number().int().min(1) }),
+    z.strictObject({ op: z.literal('tide'), range: z.number().int().min(1), knockback: z.number().int().min(1), turns: z.number().int().min(1), reach: z.number().int().min(1) }),
+    z.strictObject({ op: z.literal('tune_die'), max: z.number().int().min(1).max(3) }),
     z.strictObject({ op: z.literal('dragon_dash') }),
     z.strictObject({ op: z.literal('energy_restore'), amount: z.number().int().min(1).max(100) }),
   ])).min(1),
   ai: z.strictObject({ min: z.number() }),
-  presentation: z.strictObject({ fx: z.string(), icon: z.string(), fallback: z.string(), art: z.string().optional() }),
+  presentation: z.strictObject({ fx: z.string(), fxAlly: z.string().optional(), icon: z.string(), fallback: z.string(), art: z.string().optional() }),
 });
 
 export const itemSchema = skillSchema.extend({
@@ -115,7 +120,7 @@ export const characterSchema = z.strictObject({
   name: z.string(),
   color: z.string().regex(/^#[0-9a-f]{6}$/),
   skill: z.string(),
-  assets: z.strictObject({ portrait: assetId, cutin: assetId }),
+  assets: z.strictObject({ portrait: assetId, cutin: assetId, cutinPose: assetId }),
 });
 
 export const balanceSchema = z.strictObject({

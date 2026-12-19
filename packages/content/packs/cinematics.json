@@ -1,6 +1,6 @@
 {
   "c01": {
-    "title": "Phong Vũ Chuyển Mệnh",
+    "title": "Truy Phong Trục Ảnh",
     "element": "wind",
     "colors": {
       "primary": "#19d9b0",
@@ -25,7 +25,7 @@
     "showDice": true
   },
   "c02": {
-    "title": "Bất Động Thạch Thành",
+    "title": "Huyền Thạch Chấn Giáp",
     "element": "earth",
     "colors": {
       "primary": "#b9772f",
@@ -100,7 +100,7 @@
     "showDice": false
   },
   "c05": {
-    "title": "Vạn Mộc Phục Kích",
+    "title": "Vạn Mộc Cấm Địa",
     "element": "wood",
     "colors": {
       "primary": "#2fbf4a",
@@ -175,7 +175,7 @@
     "showDice": false
   },
   "c08": {
-    "title": "Hỏa Ảnh Hoán Vị",
+    "title": "Hỏa Long Xung Kích",
     "element": "fire",
     "colors": {
       "primary": "#ff4a1c",
