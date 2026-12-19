@@ -1,6 +1,9 @@
 # Changelog
 
 ## [Unreleased]
+### Thưởng năng lượng khi đá liên tiếp (ENGINE_VERSION 17)
+- Trong cùng một lượt (gồm cả lượt tung thêm): quân đá thứ 1/2/3 được 15/25/35, từ quân thứ 4 giữ 35; đá bằng kỹ năng có tính. Bảng ở `balance_config.json`. Chưa mô phỏng cân bằng.
+- Từ quân thứ 2 trong lượt: băng rôn Song Cước / Tam Cước / Liên Hoàn Cước, âm thanh tăng dần, tia vàng (tạm dùng `vfx.fx_fortune`), pháo giấy từ quân thứ 3.
 ### Thẻ lượt và hiệu ứng kỹ năng V4
 - Cột phải trong trận thành thẻ lượt: chân dung, kỹ năng của người đang đi (mô tả, hồi chiêu/câm lặng), số quân trong chuồng và về đích, hiệu ứng đang chịu. Diễn biến ở góc dưới trái hiện 10 dòng.
 - Ghép A24 của Codex: địa chấn, làn băng, rồng nước và rễ cây phủ trên từng ô vùng cấm.

@@ -75,7 +75,7 @@ export function createMatch(opts: CreateMatchOptions): MatchState {
 }
 
 const freshTurn = (seat: Seat): MatchState['turn'] =>
-  ({ seat, phase: 'ROLL', dice: null, chain: 0, moves: [], legal: [], natural: null, priorChain: 0, retries: 0, bonus: false, reverse: false, skillUsed: false, itemUsed: false, main: true, adjusted: false, used: [], pickups: 0 });
+  ({ seat, phase: 'ROLL', dice: null, chain: 0, moves: [], legal: [], natural: null, priorChain: 0, retries: 0, bonus: false, reverse: false, skillUsed: false, itemUsed: false, main: true, adjusted: false, used: [], pickups: 0, captures: 0 });
 
 const gateProg = (loop: number) => loop - 1;
 const hasMove = (s: MatchState, pieceId: number, die?: number) => s.turn.moves.some((m) => m.pieceId === pieceId && m.die === die);
@@ -484,8 +484,8 @@ function resolveRoll(s: MatchState, seat: Seat, values: number[], events: GameEv
     // ra mặt đặc biệt mà không đi được: được tung lại; ra liên tiếp tới MAX_SPECIAL_RETRIES lần mới mất lượt
     const retries = s.turn.retries + 1;
     if (isSpecial(s.config, values) && retries < MAX_SPECIAL_RETRIES) {
-      const { chain: c, skillUsed, itemUsed, pickups, used, main } = s.turn;
-      s.turn = { ...freshTurn(seat), chain: c, skillUsed, itemUsed, pickups, used, main, retries };
+      const { chain: c, skillUsed, itemUsed, pickups, captures, used, main } = s.turn;
+      s.turn = { ...freshTurn(seat), chain: c, skillUsed, itemUsed, pickups, captures, used, main, retries };
       s.turnCount += 1;
       events.push({ type: 'extra_turn', seat });
       events.push({ type: 'turn', seat, phase: 'ROLL', round: s.round });
@@ -499,10 +499,10 @@ function resolveRoll(s: MatchState, seat: Seat, values: number[], events: GameEv
 
 /** Đã xong lần tung: tung tiếp nếu được thêm lượt, không thì sang người sau. */
 function endRoll(s: MatchState, events: GameEvent[], finished: boolean) {
-  const { seat, chain, bonus, skillUsed, itemUsed, pickups, used } = s.turn;
+  const { seat, chain, bonus, skillUsed, itemUsed, pickups, captures, used } = s.turn;
   if ((chain > 0 || bonus) && !finished) {
     // lượt thêm vẫn là lượt này: chuỗi thêm lượt và việc đã dùng kỹ năng được giữ nguyên
-    s.turn = { ...freshTurn(seat), chain, skillUsed, itemUsed, pickups, used, main: false };
+    s.turn = { ...freshTurn(seat), chain, skillUsed, itemUsed, pickups, captures, used, main: false };
     s.turnCount += 1;
     events.push({ type: 'extra_turn', seat });
     events.push({ type: 'turn', seat, phase: 'ROLL', round: s.round });
@@ -735,11 +735,12 @@ function resolveVictims(s: MatchState, seat: Seat, attacker: Piece, from: number
         continue;
       }
     }
-    events.push({ type: 'captured', seat, victimSeat: victim.seat, pieceId: victim.id, fromProg: victim.prog });
+    events.push({ type: 'captured', seat, victimSeat: victim.seat, pieceId: victim.id, fromProg: victim.prog, streak: s.turn.captures + 1 });
     victim.prog = -1;
     dropPieceStatuses(s, victim.id);
     s.stats[seat].captures += 1;
-    gainEnergy(s, seat, ENERGY.gain.capture, 'capture', events);
+    gainEnergy(s, seat, ENERGY.gain.capture[Math.min(s.turn.captures, ENERGY.gain.capture.length - 1)], 'capture', events);
+    s.turn.captures += 1;
     s.stats[victim.seat].captured += 1;
     noteCaptured(s, victim.seat);
     if (s.config.extraOnCapture) s.turn.bonus = true;

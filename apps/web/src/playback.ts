@@ -39,7 +39,7 @@ function confetti() {
   setTimeout(() => box.remove(), 2000);
 }
 
-function banner(text: string, kind: 'info' | 'good' | 'bad' = 'info') {
+function banner(text: string, kind: 'info' | 'good' | 'bad' | 'streak' = 'info') {
   useGame.setState({ banner: { text, kind, id: ++bannerId } });
   const id = bannerId;
   setTimeout(() => { if (useGame.getState().banner?.id === id) useGame.setState({ banner: null }); }, 1500);
@@ -138,8 +138,15 @@ async function handle(ev: StampedEvent, speed: number) {
     }
     case 'captured': {
       sfx.capture();
-      banner(`${nameOf(ev.seat)} đá ${nameOf(ev.victimSeat)}!`, 'bad');
-      pushLog(`${nameOf(ev.seat)} đá quân của ${nameOf(ev.victimSeat)}`);
+      // đá liên tiếp trong cùng lượt: tên chiêu lớn dần, kèm âm thanh, tia vàng và pháo giấy
+      const combo = ev.streak >= 2 ? (['Song Cước', 'Tam Cước'][ev.streak - 2] ?? 'Liên Hoàn Cước') : null;
+      if (combo) {
+        sfx.streak(ev.streak);
+        banner(`${combo}! ×${ev.streak}`, 'streak');
+        if (lastMoved !== null) void board?.playFx('streak', ev.seat, lastMoved, speed);
+        if (ev.streak >= 3) confetti();
+      } else banner(`${nameOf(ev.seat)} đá ${nameOf(ev.victimSeat)}!`, 'bad');
+      pushLog(`${nameOf(ev.seat)} đá quân của ${nameOf(ev.victimSeat)}${combo ? ` — ${combo} ×${ev.streak}` : ''}`);
       // quân vừa đi tới là quân đá: nó cười, quân bị đá khóc
       if (board && lastMoved !== null) board.react(lastMoved, 'laugh');
       board?.react(ev.pieceId, 'cry');

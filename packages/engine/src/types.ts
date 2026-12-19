@@ -104,6 +104,8 @@ export interface MatchState {
     used: string[];
     /** số vật phẩm đã nhận trong lượt cá nhân này (giữ qua các lượt thêm) */
     pickups: number;
+    /** số quân đã đá trong lượt cá nhân này (giữ qua các lượt thêm), để tính thưởng đá liên tiếp */
+    captures: number;
   };
   /** trận có vật phẩm */
   itemsOn: boolean;
@@ -161,7 +163,7 @@ export type Action =
 export type GameEvent =
   | { type: 'rolled'; seat: Seat; values: number[]; chain: number }
   | { type: 'moved'; seat: Seat; pieceId: number; from: number; to: number; spawn?: boolean; path: number[]; /** dash: Hỏa lao tới; stride: đoạn đi thêm của Phong */ kind?: 'dash' | 'stride' }
-  | { type: 'captured'; seat: Seat; victimSeat: Seat; pieceId: number; fromProg: number }
+  | { type: 'captured'; seat: Seat; victimSeat: Seat; pieceId: number; fromProg: number; /** quân thứ mấy bị ghế này đá trong lượt (1 = đầu tiên) */ streak: number }
   | { type: 'entered_home'; seat: Seat; pieceId: number; step: number }
   | { type: 'no_moves'; seat: Seat; values: number[]; partial?: boolean }
   | { type: 'skill_used'; seat: Seat; skillId: string; target?: number }

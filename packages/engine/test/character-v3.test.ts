@@ -274,6 +274,14 @@ describe('V3: Hỏa — Hỏa Long Xung Kích', () => {
     expect(r.state.pieces[0].prog).toBe(14);
     expect(r.state.pieces[8].prog).toBe(s.pieces[8].prog);
   });
+  it('năng lượng thưởng tăng theo số quân đá liên tiếp trong lượt, từ quân thứ 3 giữ nguyên', () => {
+    const s = give(setup('c08', { 0: 10, 4: sameTile(1, 11), 5: sameTile(1, 12), 6: sameTile(1, 13), 7: sameTile(1, 14) }), 0, 6);
+    s.energy[0] = 0;
+    const r = use(s, 0, 7);
+    const gains = r.events.flatMap((e) => (e.type === 'energy' && e.reason === 'capture' ? [e.amount] : []));
+    expect(gains).toEqual([15, 25, 35, 25]); // quân thứ 4 được 35 nhưng thanh chạm trần 100
+    expect(r.events.flatMap((e) => (e.type === 'captured' ? [e.streak] : []))).toEqual([1, 2, 3, 4]);
+  });
   it('2 xúc xắc: tầm là viên lớn; chỉ ô cách đúng tổng hai viên mới đá liên tiếp', () => {
     const two = (target: number) => {
       const s = setup('c08', { 0: 10, 4: sameTile(1, 12), 5: sameTile(1, 14), 6: sameTile(1, 17) });

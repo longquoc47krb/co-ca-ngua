@@ -38,6 +38,7 @@
     "fortune": "vfx.fx_fortune",
     "capture": "vfx.fx_capture",
     "trap": "vfx.fx_trap",
+    "streak": "vfx.fx_fortune",
     "quake": "vfx.fx_quake",
     "frost_domain": "vfx.fx_frost_domain",
     "water_dragon": "vfx.fx_water_dragon",

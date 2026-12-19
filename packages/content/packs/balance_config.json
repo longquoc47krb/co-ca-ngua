@@ -5,7 +5,7 @@
     "perTurn": 0,
     "gain": {
       "spawn": 0,
-      "capture": 15,
+      "capture": [15, 25, 35],
       "goal": 0
     },
     "itemCost": {

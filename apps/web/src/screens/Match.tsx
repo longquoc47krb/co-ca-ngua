@@ -345,7 +345,7 @@ function ActionBar() {
         </button>
       )}
       {mine && !busy && mySkill && (
-        <div className="energy" title={`Năng lượng ${energy}/${ENERGY.max}. Chỉ tăng khi đá được quân đối thủ (+${ENERGY.gain.capture}).`}>
+        <div className="energy" title={`Năng lượng ${energy}/${ENERGY.max}. Chỉ tăng khi đá được quân đối thủ (đá liên tiếp trong một lượt: +${ENERGY.gain.capture.join(' / +')}).`}>
           <i className="energy-ghost" style={{ width: `${Math.min(100, (energy / ENERGY.max) * 100)}%` }} />
           <span style={{ width: `${Math.min(100, (energy / ENERGY.max) * 100)}%` }} />
           {Array.from({ length: Math.floor(ENERGY.max / (mySkill.activation.energyCost || ENERGY.max)) - 1 }, (_, k) => <u key={k} style={{ left: `${((k + 1) * (mySkill.activation.energyCost || ENERGY.max) / ENERGY.max) * 100}%` }} />)}

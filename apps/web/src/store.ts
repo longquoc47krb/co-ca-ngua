@@ -36,7 +36,7 @@ interface GameStore {
   diceValue: number[] | null;
   /** 2 xúc xắc: người chơi đang chọn đi bằng viên nào */
   dieChoice: DieChoice | null;
-  banner: { text: string; kind: 'info' | 'good' | 'bad'; id: number } | null;
+  banner: { text: string; kind: 'info' | 'good' | 'bad' | 'streak'; id: number } | null;
   log: LogLine[];
   chat: ChatMsg[];
   emotes: { seat: number; emoteId: number; id: number }[];
