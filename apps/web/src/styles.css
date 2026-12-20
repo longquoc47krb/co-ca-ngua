@@ -1090,3 +1090,10 @@ html[data-motion="reduce"] .loading * { animation: none !important; transition: 
 .friend-stats dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; }
 .friend-stats dd { margin: 0; font-weight: 800; display: flex; align-items: center; gap: 6px; }
 .invite-banner { position: fixed; z-index: 60; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; width: min(94vw, 460px); padding: 10px 14px; border-radius: 16px; background: var(--cream); color: var(--ink); border: 3px solid var(--gold); box-shadow: var(--shadow); }
+/* điện thoại: thẻ chọn vật phẩm hẹp, mô tả dài phải co chữ và dùng rộng hơn để không bị cắt */
+@media (max-width: 600px), (orientation: landscape) and (max-height: 520px) {
+  .draft-cards { gap: 6px; }
+  .draft-card > span:last-child { left: 13%; right: 13%; top: 55%; max-height: 32%; font-size: clamp(.46rem, 1.55vw + .2rem, .6rem); line-height: 1.15; }
+  .draft-card .rarity { top: 48%; font-size: .6rem; }
+  .draft-card b { top: 36%; font-size: clamp(.62rem, 2.2vw, .8rem); }
+}
