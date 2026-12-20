@@ -2,6 +2,7 @@ import { targetFor, type Action, type StampedEvent } from '@ccn/engine';
 import { api, connectSocket, deviceLabel, emit, getSocket, nextSeq, refreshToken, setToken, type Profile } from './net';
 import { applySnapshot, onConnection, onEnded, onEvents, onMatchStarted, onTurn } from './feed';
 import { localAction, stopLocal } from './local';
+import { bindFriends, joinPendingInvite, rememberInviteLink } from './friendsStore';
 import { savedOutfit } from './outfit';
 import { resetPlayback } from './playback';
 import { sfx } from './sound';
@@ -14,6 +15,7 @@ let refreshTimer: ReturnType<typeof setInterval> | undefined;
 
 let bootP: Promise<void> | null = null;
 export function boot() {
+  rememberInviteLink();
   bootP ??= (async () => {
     const p = await refreshToken();
     set({ profile: p, booted: true });
@@ -77,7 +79,8 @@ export function startSession() {
   const s = connectSocket();
   startRefreshLoop();
 
-  s.on('connect', () => set({ connected: true }));
+  s.on('connect', () => { set({ connected: true }); joinPendingInvite(); });
+  bindFriends(s);
   s.on('disconnect', () => set({ connected: false }));
   s.on('connect_error', async (err) => {
     if (err.message === 'UNAUTHORIZED') {

@@ -1,3 +1,4 @@
+import { Friends, InviteBanner } from './Friends';
 import { useEffect } from 'react';
 import { startLoading, useLoading } from './preload';
 import { Loading } from './screens/Loading';
@@ -54,6 +55,8 @@ export default function App() {
       <RecoveryModal />
       {gate && <Loading stage="match" />}
       <Tour />
+      {profile && <Friends />}
+      {profile && <InviteBanner />}
       {toast && <div className="toast" role="status">{toast}</div>}
     </>
   );

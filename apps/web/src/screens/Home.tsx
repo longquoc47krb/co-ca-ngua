@@ -1,3 +1,4 @@
+import { FriendsButton } from '../Friends';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { findOutfit, seatLooks, type Seat, formatOutfit, outfitColorId, parseOutfit } from '@ccn/engine';
 import { CharacterPicker } from '../CharacterPicker';
@@ -92,6 +93,7 @@ export function Home() {
           <span><b>{profile.displayName}</b><small>{profile.stats.wins} trận thắng</small></span>
         </button>
         <span className="grow" />
+        <FriendsButton />
         <SoundButton />
         <button className="icon-btn" aria-label="Cài đặt tài khoản" title="Cài đặt tài khoản" onClick={openProfile}><Glyph name="profile" /></button>
       </header>

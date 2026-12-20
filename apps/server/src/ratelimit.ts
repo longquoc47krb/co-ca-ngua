@@ -35,6 +35,10 @@ export const SOCKET_LIMITS: Record<string, [number, number]> = {
   'room:list': [30, 10_000],
   'game:action': [60, 10_000],
   'match:resync': [10, 10_000],
+  'friends:search': [15, 10_000],
+  'friends:add': [10, 60_000],
+  'friends:send': [20, 10_000],
+  'friends:invite': [10, 60_000],
 };
 export const SOCKET_DEFAULT: [number, number] = [40, 10_000];
 export const HTTP_LIMIT: [number, number] = [300, 60_000];

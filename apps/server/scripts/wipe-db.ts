@@ -4,7 +4,7 @@
 // Chỉ đụng tới các bảng của game; cấu trúc bảng giữ nguyên.
 import pg from 'pg';
 
-const TABLES = ['users', 'sessions', 'history', 'live_matches'];
+const TABLES = ['friendships', 'users', 'sessions', 'history', 'live_matches'];
 
 const url = process.env.DATABASE_URL?.trim();
 if (!url) {

@@ -300,6 +300,9 @@ export const EMOTES = [
   ['laugh', 'Cười'], ['joy', 'Cười ra nước mắt'], ['cool', 'Ngầu'], ['angry', 'Giận'],
   ['cry', 'Khóc'], ['thumbs_up', 'Hay'], ['fire', 'Cháy'], ['horse', 'Ngựa'],
 ] as const;
+/** Câu nói nhanh: emoteId 8 trở đi. */
+export const PHRASES = ['Ngựa nhà ai mà chậm thế?', 'Đá nhẹ thôi mà!', 'Cho tôi xin số 6!', 'Hên xui thôi!', 'Tới công chuyện rồi!', 'Chơi hay lắm!', 'Đợi tôi với!', 'Hẹn trận sau nhé!'];
+
 export function Emote({ id }: { id: number }) {
   const sheet = useAtlas(THEME.assets.emotes);
   const [frame, label] = EMOTES[id];

@@ -1,3 +1,5 @@
+import { FriendsButton } from '../Friends';
+import { friendAction, inviteLink, useFriends } from '../friendsStore';
 import { useEffect, useRef, useState } from 'react';
 import { CHARACTERS, seatLooks } from '@ccn/engine';
 import type { RoomSeat } from '@ccn/protocol';
@@ -15,6 +17,7 @@ import { Wardrobe } from '../Wardrobe';
 type Sheet = 'character' | 'chat' | { wardrobe: number } | null;
 
 export function Room() {
+  const friends = useFriends((st) => st.list);
   const room = useGame((s) => s.room)!;
   const profile = useGame((s) => s.profile)!;
   const chat = useGame((s) => s.chat);
@@ -40,6 +43,7 @@ export function Room() {
   const checking = room.status === 'READY_CHECK';
   const left = room.readyDeadline ? Math.max(0, Math.ceil((room.readyDeadline - now) / 1000)) : 0;
   const { settings } = room;
+  const friendPids = [...friends.friends, ...friends.outgoing].map((f) => f.pid);
   const locked = !isHost || checking;
   const looks = seatLooks(THEME, room.seats.filter((s) => s.kind));
   const wardrobe = typeof sheet === 'object' && sheet ? room.seats.find((s) => s.seat === sheet.wardrobe) : undefined;
@@ -61,7 +65,7 @@ export function Room() {
           <span className="who"><SeatBadge seat={s.seat} /> <b>Ghế trống</b>{settings.teams && <TeamBadge seat={s.seat} />}</span>
           <span className="card-actions">
             {mine && !checking && <button className="btn small" onClick={() => call('room:seat', { seat: s.seat })}>Ngồi đây</button>}
-            <button className="btn small" onClick={() => { void copy(room.inviteCode); say(`Đã chép mã mời ${room.inviteCode}`); }}>Mời bạn</button>
+            <button className="btn small" onClick={() => useFriends.setState({ open: true, chat: null })}>Mời bạn</button>
             {isHost && !checking && (
               <>
                 <button className="btn small" onClick={() => call('room:addBot', { difficulty: 'easy', seat: s.seat })}>+ Máy Dễ</button>
@@ -89,6 +93,7 @@ export function Room() {
           <span className={`ready ${s.ready ? 'on' : ''}`}>{s.ready ? 'Sẵn sàng' : 'Chờ'}</span>
         </span>
         <span className="card-actions">
+          {s.kind === 'human' && s.pid && s.pid !== profile.publicId && !friendPids.includes(s.pid) && <button className="btn small" onClick={async () => { const r = await friendAction('friends:add', { pid: s.pid }); if (r.ok) say(r.relation === 'friend' ? `Đã kết bạn với ${s.name}` : `Đã gửi lời mời tới ${s.name}`); }}>Kết bạn</button>}
           {isHost && s.kind === 'bot' && !checking && <button className="btn small" aria-label={`Đổi áo ${s.name}`} onClick={() => setSheet({ wardrobe: s.seat })}><Glyph name="shirt" /> Đổi áo</button>}
           {isHost && s.pid !== profile.publicId && !checking && <button className="btn small" onClick={() => call('room:kick', { seat: s.seat })}>Mời ra</button>}
         </span>
@@ -116,6 +121,8 @@ export function Room() {
         <span className="muted">{room.name} · Mã mời</span>
         <span className="code-chip" title="Mã mời">{room.inviteCode}</span>
         <button className="icon-btn" aria-label={copied ? 'Đã chép' : 'Chép mã'} title={copied ? 'Đã chép' : 'Chép mã'} onClick={() => copy(room.inviteCode)}><Glyph name={copied ? 'check' : 'copy'} /></button>
+        <button className="btn small" onClick={() => { void copy(inviteLink(room.inviteCode)); say('Đã chép link mời'); }}>Chép link</button>
+        <FriendsButton />
       </div>
 
       <div className="room-cols">

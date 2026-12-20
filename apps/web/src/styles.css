@@ -1067,3 +1067,26 @@ html[data-motion="reduce"] .home .wf-stage * { animation: none !important; }
 html[data-motion="reduce"] .loading * { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .loading * { animation: none !important; transition: none !important; } }
 @media (orientation: landscape) and (max-height: 520px) { .loading .wf-stage { display: none; } }
+
+/* bạn bè */
+.friends-btn { position: relative; }
+.friends-badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--bad); color: #fff; font: 800 .68rem/1 system-ui; font-style: normal; }
+.friends-btn .friends-badge { position: absolute; right: -4px; top: -4px; }
+.friend-tabs { flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.friend-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.friend-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; border-radius: 12px; background: #fffdf5; color: #222; }
+.friend-list small { display: block; color: var(--muted); font-size: .72rem; }
+.friend-list .grow { flex: 1 1 120px; min-width: 0; overflow-wrap: anywhere; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: #9ca3af; flex: none; }
+.dot.on { background: #16a34a; }
+.friend-chat ul { list-style: none; margin: 8px 0; padding: 8px; max-height: 45vh; min-height: 120px; overflow: auto; display: flex; flex-direction: column; gap: 6px; border-radius: 12px; background: #fffdf5; color: #222; }
+.friend-chat li { display: flex; }
+.friend-chat li.mine { justify-content: flex-end; }
+.friend-chat li > span { max-width: 80%; padding: 6px 12px; border-radius: 14px; background: var(--cream-2); overflow-wrap: anywhere; }
+.friend-chat li.mine > span { background: #c9f0d8; }
+.friend-chat form, .friend-emotes { display: flex; gap: 6px; flex-wrap: wrap; }
+.friend-chat form input { flex: 1; min-width: 0; }
+.friend-emotes { margin-bottom: 6px; }
+.friend-stats dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; }
+.friend-stats dd { margin: 0; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+.invite-banner { position: fixed; z-index: 60; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; width: min(94vw, 460px); padding: 10px 14px; border-radius: 16px; background: var(--cream); color: var(--ink); border: 3px solid var(--gold); box-shadow: var(--shadow); }

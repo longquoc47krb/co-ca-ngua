@@ -4,6 +4,7 @@ import type { z } from 'zod';
 import { verifyAccessToken } from './auth.js';
 import { config } from './config.js';
 import { Lobby, LobbyError, type Player } from './lobby.js';
+import { FriendError, Friends } from './friends.js';
 import { limiter, SOCKET_CONNECT_LIMIT, SOCKET_DEFAULT, SOCKET_LIMITS } from './ratelimit.js';
 import type { Store } from './store.js';
 
@@ -44,6 +45,15 @@ export function setupSockets(io: Server, store: Store) {
     store,
   );
 
+  const friends = new Friends(store, {
+    online: (userId) => userSockets.has(userId),
+    push: (userId, event, payload) => forEachSocket(userId, (s) => s.emit(event, payload)),
+  });
+  /** bạn bè thấy ngay mình vừa vào hay rời mạng */
+  const presence = (userId: string) => {
+    for (const f of store.friendsOf(userId)) if (f.accepted) forEachSocket(f.a === userId ? f.b : f.a, (s) => s.emit('friends:changed', {}));
+  };
+
   const restored = lobby.restoreLive();
   if (restored.restored || restored.dropped) console.log(`[lobby] khôi phục ${restored.restored} trận, bỏ ${restored.dropped} trận không dùng được`);
 
@@ -79,7 +89,7 @@ export function setupSockets(io: Server, store: Store) {
     } else if (!room) {
       socket.emit('room:none', {});
     }
-    void first;
+    if (first) presence(userId);
 
     const on = <E extends ClientEvent>(event: E, fn: (data: z.infer<(typeof clientMessages)[E]>, ack: Ack) => void | Promise<void>) => {
       const schema = clientMessages[event];
@@ -93,7 +103,7 @@ export function setupSockets(io: Server, store: Store) {
         if (!parsed.success) return reply({ ok: false, code: 'BAD_REQUEST', message: 'Dữ liệu không hợp lệ' });
         try { await fn(parsed.data as z.infer<(typeof clientMessages)[E]>, reply); }
         catch (e) {
-          if (e instanceof LobbyError) reply({ ok: false, code: e.code, message: e.message });
+          if (e instanceof LobbyError || e instanceof FriendError) reply({ ok: false, code: e.code, message: e.message });
           else { console.error(`[socket ${event}]`, e); reply({ ok: false, code: 'INTERNAL', message: 'Lỗi máy chủ' }); }
         }
       });
@@ -157,10 +167,25 @@ export function setupSockets(io: Server, store: Store) {
       ack({ ok: true });
     });
 
+    on('friends:list', (_d, ack) => ack({ ok: true, ...friends.list(userId) }));
+    on('friends:search', (d, ack) => ack({ ok: true, results: friends.search(userId, d.q) }));
+    on('friends:add', (d, ack) => ack({ ok: true, relation: friends.add(userId, d.pid) }));
+    on('friends:respond', (d, ack) => { friends.respond(userId, d.pid, d.accept); ack({ ok: true }); });
+    on('friends:remove', (d, ack) => { friends.remove(userId, d.pid); ack({ ok: true }); });
+    on('friends:messages', (d, ack) => ack({ ok: true, messages: friends.messages(userId, d.pid) }));
+    on('friends:send', (d, ack) => ack({ ok: true, message: friends.send(userId, d.pid, d.text && cleanText(d.text), d.emoteId) }));
+    on('friends:read', (d, ack) => { friends.read(userId, d.pid); ack({ ok: true }); });
+    on('friends:invite', (d, ack) => {
+      const room = lobby.roomOf(userId);
+      if (!room) return ack({ ok: false, code: 'ROOM_NOT_FOUND', message: 'Tạo hoặc vào phòng trước rồi mới mời được' });
+      ack({ ok: true, message: friends.invite(userId, d.pid, room.inviteCode) });
+    });
+    on('friends:stats', (d, ack) => ack({ ok: true, stats: friends.stats(userId, d.pid) }));
+
     socket.on('disconnect', () => {
       const s = userSockets.get(userId);
       s?.delete(socket.id);
-      if (!s || s.size === 0) { userSockets.delete(userId); lobby.detach(userId); }
+      if (!s || s.size === 0) { userSockets.delete(userId); lobby.detach(userId); presence(userId); }
     });
   });
 

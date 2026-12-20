@@ -14,14 +14,13 @@ import { installHudSkin } from '../hud';
 import { THEME, SEAT_CSS } from '../theme';
 import { Board3D } from '../three/Board3D';
 import { applyGfx, getGfx, onGfxChange } from '../quality';
-import { AudioPanel, GfxPanel, MotionPanel, ComboRibbon, EMOTES, Emote, Glyph, Icon, ItemIcon, Modal, Portrait, SeatBadge, SkillIcon, SoundButton, TeamBadge, useNow, CinematicSettings } from '../ui';
+import { AudioPanel, GfxPanel, MotionPanel, ComboRibbon, EMOTES, Emote, Glyph, Icon, ItemIcon, Modal, Portrait, SeatBadge, SkillIcon, SoundButton, TeamBadge, useNow, CinematicSettings, PHRASES } from '../ui';
 import { Result } from './Result';
 import { TurnCard } from './TurnCard';
 import { SandboxPanel } from './Sandbox';
 import { Guide } from '../Guide';
 import { CinematicOverlay } from '../cinematic/CinematicOverlay';
 
-const PHRASES = ['Ngựa nhà ai mà chậm thế?', 'Đá nhẹ thôi mà!', 'Cho tôi xin số 6!', 'Hên xui thôi!', 'Tới công chuyện rồi!', 'Chơi hay lắm!', 'Đợi tôi với!', 'Hẹn trận sau nhé!'];
 
 /** Chạm một quân: lần đầu hiện đích, lần hai thì đi. */
 function pickPiece(board: Board3D, id: number) {

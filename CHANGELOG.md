@@ -18,6 +18,7 @@
 - **Khiên:** không còn chặn đường. Đối thủ tung đúng số vẫn đi vào được ô có quân mang khiên: không đá được, khiên vỡ, hai quân đứng chung ô. Khiên phản chấn vẫn đẩy lùi như cũ. Áp dụng mọi chế độ.
 - **Bẫy ở ô an toàn:** kỹ năng Bẫy Rễ đặt được lên ô góc an toàn khi ô đó đang trống (ô ra quân vẫn không được).
 - **Bùa Bẫy Rễ (vật phẩm):** đi ngang qua cũng dính, lùi 3 ô (trước là 6), mỗi người tối đa 2 bẫy, đặt được tại ô quân mình hoặc 1–3 ô phía sau, gồm ô an toàn đang trống.
+- **Bạn bè:** tìm theo ID hoặc tên, gửi và chấp nhận lời mời, kết bạn với người trong phòng; nhắn tin (giữ 100 tin mỗi cặp) và biểu cảm; xem thống kê của bạn; mời bạn vào phòng (người vắng mặt thấy trong tin nhắn) và chép link mời.
 - **Chơi online:** mỗi quyết định có 12 giây, kèm đồng hồ đếm ngược trên bàn cờ.
 - **Màn tải hai chặng:** mở game tải phần giao diện rồi mới vào sảnh, phần còn lại tải ngầm và phải đủ trước khi vào trận; file lỗi thì hiện nút "Thử lại".
 - Yêu cầu Codex tủ đồ mới (3 kiểu bờm, màu lông, màu áo không trùng, 4 kiểu áo): `docs/assets/CODEX_PROMPT_WARDROBE.md`.

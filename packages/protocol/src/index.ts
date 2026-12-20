@@ -29,6 +29,15 @@ const action = z.union([
   z.object({ type: z.literal('draft_pick'), draftId: z.string().max(32), itemId: z.string().max(48).nullable(), replaceSlot: z.number().int().min(0).max(5).optional() }),
 ]);
 
+const pid = z.string().min(1).max(32);
+
+export const FRIEND_LIMITS = { friends: 200, pending: 50, messages: 100, textLength: 200, searchResults: 20 } as const;
+export type FriendRelation = 'none' | 'friend' | 'incoming' | 'outgoing';
+export interface FriendEntry { pid: string; name: string; online: boolean; unread: number }
+export interface FriendsState { friends: FriendEntry[]; incoming: FriendEntry[]; outgoing: FriendEntry[] }
+export interface FriendMessage { id: string; mine: boolean; at: number; text?: string; emoteId?: number; inviteCode?: string }
+export interface FriendStats { pid: string; name: string; games: number; wins: number; captures: number; favorite: string | null }
+
 export const clientMessages = {
   'room:create': z.object({ name: z.string().max(30).optional(), ...settings }),
   'room:join': z.object({ inviteCode: z.string().max(10).optional(), roomId: z.string().max(64).optional() }),
@@ -47,6 +56,16 @@ export const clientMessages = {
   'match:resync': z.object({ matchId: z.string(), lastEventSeq: z.number().int().optional() }),
   'chat:send': z.object({ text: z.string().min(1).max(120) }),
   'emote:send': z.object({ emoteId: z.number().int().min(0).max(15) }),
+  'friends:list': z.object({}),
+  'friends:search': z.object({ q: z.string().max(40) }),
+  'friends:add': z.object({ pid }),
+  'friends:respond': z.object({ pid, accept: z.boolean() }),
+  'friends:remove': z.object({ pid }),
+  'friends:messages': z.object({ pid }),
+  'friends:send': z.object({ pid, text: z.string().max(200).optional(), emoteId: z.number().int().min(0).max(15).optional() }),
+  'friends:read': z.object({ pid }),
+  'friends:invite': z.object({ pid }),
+  'friends:stats': z.object({ pid }),
 };
 export type ClientEvent = keyof typeof clientMessages;
 

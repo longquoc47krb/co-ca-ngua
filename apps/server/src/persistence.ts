@@ -2,10 +2,10 @@ import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import pg from 'pg';
 import { config } from './config.js';
-import type { DbShape, HistoryRow, LiveMatchRow, SessionRow, UserRow } from './store.js';
+import type { DbShape, FriendRow, HistoryRow, LiveMatchRow, SessionRow, UserRow } from './store.js';
 
 /** Một lô thay đổi chưa ghi. */
-export interface Batch { users: UserRow[]; sessions: SessionRow[]; history: HistoryRow[]; live: LiveMatchRow[]; dropLive: string[] }
+export interface Batch { users: UserRow[]; sessions: SessionRow[]; history: HistoryRow[]; live: LiveMatchRow[]; dropLive: string[]; friends: FriendRow[]; dropFriends: string[] }
 
 /** Nơi cất dữ liệu bền. `Store` giữ bản sao trong RAM và chỉ gọi `save` theo lô. */
 export interface Persistence {
@@ -38,6 +38,9 @@ export class JsonPersistence implements Persistence {
     this.snapshot.live ??= {};
     for (const l of b.live) this.snapshot.live[l.matchId] = l;
     for (const id of b.dropLive) delete this.snapshot.live[id];
+    this.snapshot.friends ??= {};
+    for (const f of b.friends) this.snapshot.friends[f.id] = f;
+    for (const id of b.dropFriends) delete this.snapshot.friends[id];
     for (const h of b.history) if (!this.snapshot.history.some((x) => x.matchId === h.matchId)) this.snapshot.history.push(h);
     if (this.snapshot.history.length > HISTORY_CACHE) this.snapshot.history.splice(0, this.snapshot.history.length - HISTORY_CACHE);
     const tmp = this.file + '.tmp';
@@ -86,6 +89,12 @@ create table if not exists live_matches (
   updated_at bigint not null,
   data jsonb not null
 );
+create table if not exists friendships (
+  pair_id text primary key,
+  user_a text not null references users(id) on delete cascade,
+  user_b text not null references users(id) on delete cascade,
+  data jsonb not null
+);
 `;
 
 /** Supabase bật PostgREST cho schema public; khóa RLS để khóa anon/authenticated không đọc được. Server nối bằng vai trò chủ nên không bị chặn. */
@@ -94,6 +103,7 @@ alter table users enable row level security;
 alter table sessions enable row level security;
 alter table history enable row level security;
 alter table live_matches enable row level security;
+alter table friendships enable row level security;
 `;
 
 const isLocal = (url: string) => /@(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/.test(url);
@@ -134,6 +144,8 @@ export class PgPersistence implements Persistence {
     }
     const hist = await this.pool.query('select data from history order by ended_at desc limit $1', [HISTORY_CACHE]);
     db.history = hist.rows.map((r) => r.data as HistoryRow).reverse();
+    db.friends = {};
+    for (const r of (await this.pool.query('select data from friendships')).rows) db.friends[r.data.id] = r.data as FriendRow;
     for (const r of (await this.pool.query('select * from live_matches')).rows) {
       db.live![r.match_id] = { matchId: r.match_id, roomId: r.room_id, updatedAt: Number(r.updated_at), data: r.data };
     }
@@ -171,6 +183,10 @@ export class PgPersistence implements Persistence {
         );
       }
       for (const id of b.dropLive) await c.query('delete from live_matches where match_id = $1', [id]);
+      for (const f of b.friends) {
+        await c.query('insert into friendships (pair_id, user_a, user_b, data) values ($1,$2,$3,$4) on conflict (pair_id) do update set data=$4', [f.id, f.a, f.b, JSON.stringify(f)]);
+      }
+      for (const id of b.dropFriends) await c.query('delete from friendships where pair_id = $1', [id]);
       await c.query('commit');
     } catch (e) {
       await c.query('rollback').catch(() => {});

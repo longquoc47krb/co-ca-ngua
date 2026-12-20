@@ -47,7 +47,22 @@ export interface HistoryRow {
 /** Trận đang chơi, đủ để dựng lại sau khi khởi động lại. `data` do Lobby định dạng. */
 export interface LiveMatchRow { matchId: string; roomId: string; updatedAt: number; data: unknown }
 
+export interface FriendRow {
+  /** hai userId ghép theo thứ tự, mỗi cặp một dòng */
+  id: string;
+  a: string;
+  b: string;
+  /** người gửi lời mời */
+  by: string;
+  accepted: boolean;
+  createdAt: number;
+  /** thời điểm tin mới nhất mỗi người đã đọc */
+  read: Record<string, number>;
+  messages: { id: string; from: string; at: number; text?: string; emoteId?: number; inviteCode?: string }[];
+}
+
 export interface DbShape {
+  friends?: Record<string, FriendRow>;
   users: Record<string, UserRow>;
   sessions: Record<string, SessionRow>;
   history: HistoryRow[];
@@ -65,6 +80,8 @@ export class Store {
   private dirtyUsers = new Set<string>();
   private dirtySessions = new Set<string>();
   private pendingHistory: HistoryRow[] = [];
+  private dirtyFriends = new Set<string>();
+  private droppedFriends = new Set<string>();
   private liveBuilders = new Map<string, { roomId: string; build: () => unknown }>();
   private dirtyLive = new Set<string>();
   private droppedLive = new Set<string>();
@@ -97,13 +114,16 @@ export class Store {
         users: [...this.dirtyUsers].map((id) => this.db.users[id]).filter((x): x is UserRow => !!x),
         sessions: [...this.dirtySessions].map((id) => this.db.sessions[id]).filter((x): x is SessionRow => !!x),
         history: this.pendingHistory,
+        friends: [...this.dirtyFriends].flatMap((id) => this.db.friends?.[id] ?? []),
+        dropFriends: [...this.droppedFriends],
         live: liveIds.flatMap((id) => {
           const b = this.liveBuilders.get(id);
           return b ? [{ matchId: id, roomId: b.roomId, updatedAt: Date.now(), data: b.build() }] : [];
         }),
         dropLive: [...this.droppedLive],
       };
-      if (!batch.users.length && !batch.sessions.length && !batch.history.length && !batch.live.length && !batch.dropLive.length) return;
+      if (!batch.users.length && !batch.sessions.length && !batch.history.length && !batch.live.length && !batch.dropLive.length && !batch.friends.length && !batch.dropFriends.length) return;
+      this.dirtyFriends = new Set(); this.droppedFriends = new Set();
       this.dirtyUsers = new Set(); this.dirtySessions = new Set(); this.pendingHistory = []; this.dirtyLive = new Set(); this.droppedLive = new Set();
       try { await this.persistence.save(batch); }
       catch (e) {
@@ -113,6 +133,8 @@ export class Store {
         this.pendingHistory = [...batch.history, ...this.pendingHistory];
         for (const l of batch.live) if (this.liveBuilders.has(l.matchId)) this.dirtyLive.add(l.matchId);
         for (const id of batch.dropLive) this.droppedLive.add(id);
+        for (const f of batch.friends) this.dirtyFriends.add(f.id);
+        for (const id of batch.dropFriends) this.droppedFriends.add(id);
         this.schedule();
       }
     });
@@ -141,6 +163,24 @@ export class Store {
     this.touchUser(u);
   }
   touchUser(u: UserRow) { this.dirtyUsers.add(u.id); this.schedule(); }
+
+  users() { return Object.values(this.db.users); }
+
+  // bạn bè
+  friend(id: string) { return this.db.friends?.[id]; }
+  friendsOf(userId: string) { return Object.values(this.db.friends ?? {}).filter((f) => f.a === userId || f.b === userId); }
+  saveFriend(f: FriendRow) {
+    (this.db.friends ??= {})[f.id] = f;
+    this.droppedFriends.delete(f.id);
+    this.dirtyFriends.add(f.id);
+    this.schedule();
+  }
+  deleteFriend(id: string) {
+    delete this.db.friends?.[id];
+    this.dirtyFriends.delete(id);
+    this.droppedFriends.add(id);
+    this.schedule();
+  }
 
   // sessions
   addSession(s: SessionRow) { this.db.sessions[s.id] = s; this.touchSession(s); }

@@ -145,3 +145,5 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 | T605 | P3 | Cập nhật `README.md` (còn mô tả V1) | — | TODO |
 | T606 | P1 | Đấu đội 2v2, giai đoạn cuối, ô an toàn, giao diện Nông trại, màn tải hai chặng | — | DONE |
 | T607 | P1 | Tủ đồ ngựa ghép lớp và biểu cảm theo màu lông | — | DONE |
+| T608 | P1 | Bạn bè: tìm theo ID/tên, lời mời, nhắn tin (100 tin/cặp), thống kê, mời vào phòng, link phòng | T504 | DONE |
+| T609 | P1 | Tốc chiến luật mới, 12 giây mỗi quyết định, khiên cho đi chung ô, bẫy chặn đường, chọn kho JSON/database, script xóa database | — | DONE |
