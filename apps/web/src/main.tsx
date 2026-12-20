@@ -2,7 +2,10 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { installFeedback } from './feedback';
+import { installSandboxGate } from './sandboxGate';
 import './styles.css';
+
+installSandboxGate();
 
 installFeedback();
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);

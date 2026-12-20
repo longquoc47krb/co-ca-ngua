@@ -108,7 +108,7 @@ describe('V2: Mộc — Bẫy Rễ', () => {
     const s = setup('c05', { 0: 10 });
     expect(skillOption(s)!.targets2).toEqual({ 0: [0, 1, 2, 3] });
     const r = apply(s, { type: 'use_skill', target: 0, target2: 2 });
-    expect(r.state.traps).toEqual([{ tile: (7 + 8) % 48, owner: 0, back: 4, expires: 4 }]);
+    expect(r.state.traps).toEqual([{ tile: (7 + 8) % 48, owner: 0, back: 4, expires: 5 }]);
     // đã có một bẫy thì không đặt tiếp
     const again = { ...r.state, cooldowns: { ...r.state.cooldowns, 0: 0 }, turn: { ...r.state.turn, skillUsed: false } };
     expect(skillOption(again)).toBeNull();
@@ -117,10 +117,10 @@ describe('V2: Mộc — Bẫy Rễ', () => {
     const s = setup('c05', { 0: 2 });
     expect(skillOption(s)!.targets2).toEqual({ 0: [0, 1] }); // ô thứ ba lùi là ô xuất quân
   });
-  it('bẫy hết hạn sau 4 vòng', () => {
+  it('bẫy hết hạn sau 5 vòng', () => {
     let s = setup('c05', { 0: 10 });
     s = apply(s, { type: 'use_skill', target: 0, target2: 0 }).state;
-    expect(s.traps[0].expires).toBe(s.round + 3);
+    expect(s.traps[0].expires).toBe(s.round + 4);
     s.round = s.traps[0].expires; // vòng cuối còn hiệu lực
     s.turn.seat = 1; setRoll(s, 1, 3); // ghế 1 không có quân ra: bỏ lượt, sang vòng mới
     const r = apply(s, { type: 'pass' });
@@ -187,20 +187,21 @@ describe('V2: Hỏa — Đổi Chỗ', () => {
 });
 
 describe('V2: không cộng dồn kỹ năng và vật phẩm cùng loại', () => {
-  it('khiên kỹ năng rồi khiên vật phẩm trong cùng lượt bị chặn', () => {
+  it('vật phẩm không bị khoá nhóm: khiên vật phẩm dùng được sau khiên kỹ năng', () => {
     let s = setup('c02', { 0: 10, 1: 20 });
     s.itemsOn = true; s.inventory[0] = ['item.phu_khien_men'];
     s = apply(s, { type: 'use_skill', target: 0 }).state;
     expect(s.turn.used).toContain('shield');
-    expect(() => apply(s, { type: 'use_item', slot: 0, target: 1 })).toThrow();
+    s.energy[0] = 100;
+    expect(() => apply(s, { type: 'use_item', slot: 0, target: 1 })).not.toThrow();
   });
 });
 
 describe('Bùa theo V2', () => {
-  it('Bùa Rễ Cuốn tự tan sau 3 vòng và Bùa Hất Lùi có tầm như kỹ năng gốc', () => {
+  it('Bùa Rễ Cuốn tự tan sau 4 vòng và Bùa Hất Lùi có tầm như kỹ năng gốc', () => {
     const trap = ITEMS['item.phu_re_cuon'].effects[0] as any;
     const push = ITEMS['item.phu_hat_lui'].effects[0] as any;
-    expect(trap.lifetimeRounds).toBe(3);
+    expect(trap.lifetimeRounds).toBe(4);
     expect(push.range).toBe((SKILLS['skill.hat_lui'].effects[0] as any).range);
   });
 });

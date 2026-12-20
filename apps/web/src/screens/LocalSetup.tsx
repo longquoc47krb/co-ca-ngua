@@ -5,6 +5,7 @@ import { Guide } from '../Guide';
 import { HorseArt } from '../HorseArt';
 import { startLocal, type LocalPlayer } from '../local';
 import { saveBotOutfit, saveOutfit, savedBotOutfit, savedOutfit } from '../outfit';
+import { sandboxUnlocked } from '../sandboxGate';
 import { useGame } from '../store';
 import { Looks } from '../looks';
 import { THEME } from '../theme';
@@ -58,7 +59,7 @@ export function LocalSetup() {
   const start = () => {
     let n = 0, bots = 0;
     startLocal({
-      preset, dice, stopOnFirstWinner, items,
+      preset, dice, stopOnFirstWinner, items: items || sandboxUnlocked(), sandbox: sandboxUnlocked(),
       players: SEATS.flatMap((seat) => {
         const player = choices[seat];
         if (player === 'none') return [];

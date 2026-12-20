@@ -90,7 +90,7 @@ describe('MatchController', () => {
 });
 
 // seed cho ra một trận có bot đặt bẫy
-const TRAP_SEED = 'ab'.repeat(32); // seed có đặt bẫy; đổi quy tắc sinh hộp thì tìm lại
+const TRAP_SEED = 'cd'.repeat(32); // seed có đặt bẫy; đổi quy tắc sinh hộp thì tìm lại
 
 describe('thông tin ẩn', () => {
   beforeEach(() => { vi.useFakeTimers(); });
@@ -179,5 +179,30 @@ describe('MatchController: khôi phục (T505)', () => {
     b.m.restart();
     await vi.runAllTimersAsync();
     expect(b.result()).toBeNull();
+  });
+
+  it('chế độ thử nghiệm: chỉ khi bật mới sửa được trạng thái và phát lại lượt', () => {
+    const off = make([seat(0, 'human'), seat(1, 'human')], { items: true });
+    off.m.start();
+    expect(() => off.m.sandboxEdit((st) => { st.energy[0] = 99; })).toThrow();
+    const on = make([seat(0, 'human'), seat(1, 'human')], { items: true, sandbox: true });
+    on.m.start();
+    const before = on.events.length;
+    on.m.sandboxEdit((st) => { st.energy[0] = 77; st.inventory[0].push('item.phu_khien_men'); });
+    expect(on.m.state.energy[0]).toBe(77);
+    const turns = on.events.slice(before).filter(([e]) => e === 'game:turn');
+    expect(turns.length).toBeGreaterThan(0);
+    expect(turns[turns.length - 1][1].energy[0]).toBe(77);
+  });
+
+  it('sandbox ép xúc xắc: lần tới rồi trở lại ngẫu nhiên', () => {
+    const on = make([seat(0, 'human'), seat(1, 'human')], { items: true, sandbox: true });
+    on.m.start();
+    const s0 = on.m.state;
+    const who = s0.turn.seat;
+    on.m.sandboxEdit((st) => { st.forcedDice = { seat: who, values: [6], sticky: false }; });
+    expect(on.m.humanAction(`u${who}`, 1, s0.version, { type: 'roll' }).ok).toBe(true);
+    expect(on.m.state.turn.dice?.[0]).toBe(6);
+    expect(on.m.state.forcedDice ?? null).toBeNull();
   });
 });

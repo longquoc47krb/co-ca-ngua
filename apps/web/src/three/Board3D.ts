@@ -728,6 +728,29 @@ export class Board3D {
       }
     });
   }
+  /** Ô bẫy của đối thủ vừa bị phát hiện: đánh dấu đỏ nhấp nháy một lúc. */
+  flashTraps(tiles: number[], ms: number) {
+    const group = new THREE.Group();
+    for (const tile of tiles) {
+      const mark = placeholderTrap(0xff3b30);
+      mark.scale.setScalar(1.6);
+      const ring = new THREE.Mesh(new THREE.RingGeometry(K * 0.32, K * 0.42, 24), new THREE.MeshBasicMaterial({ color: 0xff3b30, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false }));
+      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03;
+      const holder = new THREE.Group();
+      holder.add(mark, ring);
+      group.add(this.onTile(holder, tile));
+    }
+    this.world.add(group);
+    const t0 = performance.now();
+    const blink = () => {
+      if (this.disposed || !group.parent) return;
+      const t = performance.now() - t0;
+      group.visible = Math.floor(t / 250) % 2 === 0 || t > ms - 600;
+      if (t >= ms) { group.removeFromParent(); group.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); (o.material as THREE.Material).dispose(); } }); return; }
+      requestAnimationFrame(blink);
+    };
+    requestAnimationFrame(blink);
+  }
   /** Tường chắn: dùng spritesheet Codex vẽ (`vfx.barrier_tile`) dán lên ô; chưa có asset thì dùng khối đá tạm. */
   setBarriers(list: { tile: number; owner: Seat }[]) {
     const epoch = ++this.barrierEpoch;

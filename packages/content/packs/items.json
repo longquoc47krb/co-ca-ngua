@@ -127,7 +127,7 @@
     "item.phu_re_cuon": {
       "id": "item.phu_re_cuon",
       "name": "Bùa Bẫy Rễ",
-      "description": "Trước khi tung: giấu bẫy tại ô một quân của bạn. Đối thủ dừng ở đó bị lùi 6 ô; bẫy tự tan sau 3 vòng. (sao chép kỹ năng Bẫy Rễ)",
+      "description": "Trước khi tung: giấu bẫy tại ô một quân của bạn. Đối thủ dừng ở đó bị lùi 6 ô; bẫy tự tan sau 4 vòng. (sao chép kỹ năng Bẫy Rễ)",
       "activation": {
         "phase": "pre_roll"
       },
@@ -136,7 +136,7 @@
         {
           "op": "place_trap",
           "back": 6,
-          "lifetimeRounds": 3
+          "lifetimeRounds": 4
         }
       ],
       "ai": {

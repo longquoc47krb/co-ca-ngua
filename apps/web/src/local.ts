@@ -13,6 +13,8 @@ export interface LocalConfig {
   dice?: 1 | 2;
   stopOnFirstWinner: boolean;
   items?: boolean;
+  /** chế độ thử nghiệm: có bảng chỉnh năng lượng, túi, cấp độ để tự kiểm thử */
+  sandbox?: boolean;
 }
 
 let controller: MatchController | null = null;
@@ -90,11 +92,11 @@ export function startLocal(cfg: LocalConfig) {
   }));
   useGame.setState({
     localSeats: cfg.players.filter((p) => p.player === 'human').map((p) => p.seat),
-    localSetup: false, match: null, result: null, pieces: [], turn: null, chat: [], emotes: [],
+    localSetup: false, sandbox: !!cfg.sandbox, match: null, result: null, pieces: [], turn: null, chat: [], emotes: [],
     ui: { ...useGame.getState().ui, chatOpen: false, menuOpen: false },
   });
   controller = new MatchController({
-    id: `local-${++matchNo}`, seats, preset: cfg.preset, stopOnFirstWinner: cfg.stopOnFirstWinner, items: cfg.items, dice: cfg.dice,
+    id: `local-${++matchNo}`, seats, preset: cfg.preset, stopOnFirstWinner: cfg.stopOnFirstWinner, items: cfg.items, dice: cfg.dice, sandbox: cfg.sandbox,
     seed: randomHex(32), seedHash: '', botSeed: (Math.random() * 2 ** 31) | 0,
     emit: receive, onEnd: (r) => onEnded(toResult(r)), delay: (ms) => ms / SPEED, turnTimer: false, chooseBotAction,
   });
@@ -105,6 +107,9 @@ export function localAction(seat: Seat, expectedVersion: number, action: Action)
   return controller?.humanAction(`local-${seat}`, ++seq, expectedVersion, action);
 }
 
+/** Chế độ thử nghiệm: sửa trạng thái trận đang chạy. */
+export const sandboxEdit = (edit: (state: MatchState) => void) => controller?.sandboxEdit(edit);
+
 export const rematchLocal = () => { if (lastConfig) startLocal(lastConfig); };
 export const pauseLocal = (paused: boolean) => (paused ? controller?.pause() : controller?.resume());
 
@@ -113,7 +118,7 @@ export function stopLocal() {
   controller = null;
   resetPlayback();
   useGame.setState({
-    localSeats: null, match: null, result: null, pieces: [], turn: null,
+    localSeats: null, sandbox: false, match: null, result: null, pieces: [], turn: null,
     ui: { ...useGame.getState().ui, menuOpen: false },
   });
 }

@@ -195,13 +195,16 @@ describe('chọn 1 trong 3 và túi đồ', () => {
 });
 
 describe('dùng vật phẩm', () => {
-  it('dùng xong rời túi, mỗi lượt một cái', () => {
+  it('dùng xong rời túi; không khoá nhóm nhưng vẫn chặn lần dùng vô ích', () => {
     const s = setup({ 0: 10 });
     s.inventory[0] = ['item.phu_khien_men', 'item.phu_khien_men'];
     const r = apply(s, { type: 'use_item', slot: 0, target: 0 });
     expect(r.state.inventory[0]).toHaveLength(1);
     expect(r.state.effects).toHaveLength(1);
-    expect(itemOptions(r.state)).toEqual([]);
+    r.state.energy[0] = 0;
+    expect(itemOptions(r.state)).toEqual([]); // hết năng lượng thì không dùng được
+    r.state.energy[0] = 100;
+    // quân 0 đã có khiên: lần dùng vô ích bị chặn
     expect(() => apply(r.state, { type: 'use_item', slot: 0, target: 0 })).toThrow();
   });
 

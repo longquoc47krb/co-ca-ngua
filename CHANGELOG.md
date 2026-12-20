@@ -3,6 +3,8 @@
 ## Unreleased — cấp độ, 20 vật phẩm mới, luật ô, cut-in 3 giây
 
 - 18 effect op mới, mỗi op 2 vật phẩm khác phạm vi (hút năng lượng, trộm/khóa/nâng cấp/nhân bản vật phẩm, miễn đẩy, tường chắn, tua lại vị trí, tăng hồi chiêu, ngưng đọng, đánh dấu săn, thưởng khi đá, triệu quân, chia bước, xem túi/bẫy, xuyên chướng ngại, ngẫu nhiên); túi còn 64 vật phẩm, đã lọc trùng chức năng (bỏ `day_troi_chan`). Bot bỏ qua các op mới.
+- Chế độ thử nghiệm (offline): mở khóa bằng console `ccn.sandbox()`, trong trận nhấn F2 để chỉnh năng lượng, hồi chiêu, cấp độ, túi, đối thủ.
+- Màn chơi điện thoại: bàn cờ cố định (hàng người chơi/túi/actionbar cao cố định), túi 6 ô một hàng, thẻ đối thủ dạng lưới không chồng; xoay ngang dùng bố cục 3 cột. Dùng "Ống Nhòm/Mắt Tiên Tri" hiện bảng túi đối thủ, "Máy Dò Bẫy/Cần Dò Mạch" nhấp nháy ô bẫy; test rà soát mọi vật phẩm dùng được.
 - Túi 6 ô (lưới 3×2, phím Q W E A S D), nút + bảng thống kê trận (phím T), thẻ phải có nút thống kê.
 - Lôi Chấn: chủ các quân trúng sét bị Câm lặng 1 vòng (op `chain_lightning.silenceTurns`); Welcome "Nông trại tuổi thơ" (`FarmWelcome`, tự dùng khi đủ `background.welcome_farm` + `ui.welcome_farm` READY, không thì giữ giao diện cũ); theme thêm welcomeBackground/welcomeArt; e2e `welcome.spec.ts` dùng fixture. Mô tả kỹ năng Vân/Lôi/Băng/Hỏa cập nhật theo số cân bằng mới.
 - Cân bằng V23: chỉnh Vân/Phong/Hỏa/Lôi/Băng (Hàn Ấn chậm suốt thời gian hiệu lực, tầm 6/12/18); thẻ người chơi hiện "Lv N" (docs/balance/BALANCE_V23.md).
@@ -247,3 +249,7 @@
 
 ## [0.1.0]
 - V1: engine Chuẩn Việt/Nhanh, bot, server phòng online, client 3D PWA.
+
+- Chế độ thử nghiệm: ép xúc xắc (lần tới / cố định, `MatchState.forcedDice` chỉ đặt qua `sandboxEdit`), chọn vật phẩm bằng dropdown chia nhóm có hình. Bảng Hướng dẫn chia vật phẩm theo nhóm chức năng. Màn hình chơi có nút Hướng dẫn (nhân vật, vật phẩm theo nhóm, luật chơi).
+- Bẫy Rễ tồn tại lâu hơn 1 vòng: kỹ năng 4 → 5 vòng, Bùa Bẫy Rễ 3 → 4 vòng.
+- Vật phẩm dùng lặp lại được (kể cả trùng nhau) miễn đủ năng lượng: bỏ khoá nhóm hiệu ứng cho vật phẩm (vẫn chặn lần dùng vô ích như khiên lên quân đã có khiên); kỹ năng nhân vật giữ nguyên.

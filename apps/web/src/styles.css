@@ -780,3 +780,108 @@ html[data-gfx="low"] .wf-spark { display: none; }
 .bag-cell { position: relative; }
 .bag-cell > .bag-tip { overflow: visible; }
 .stats-btn .glyph { width: 18px; height: 18px; }
+.reveal-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.reveal-list li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 12px; background: var(--cream-2, #f6ecd2); }
+.reveal-list .reveal-art { flex: none; width: 48px; height: 48px; display: grid; place-items: center; }
+.reveal-list small { display: block; font-weight: 600; opacity: .8; }
+
+/* ---------- điện thoại dọc: bố cục cố định, bàn cờ không đổi kích thước giữa ván ---------- */
+@media (orientation: portrait), (max-width: 699px) {
+  .match { grid-template-rows: auto minmax(0, 1fr) auto auto; }
+  /* mọi hàng ngoài bàn có chiều cao cố định, nội dung đổi (kỹ năng, túi, năng lượng) không làm bàn co giãn */
+  .players { height: 92px; }
+  .self { height: 64px; }
+  .actionbar { height: 190px; min-height: 190px; max-height: 190px; flex-wrap: wrap; align-content: flex-end; row-gap: 8px; }
+  .actionbar .btn.skill, .actionbar .energy { margin-bottom: 0; }
+  .actionbar .btn.skill { flex: 1 1 0; min-width: 0; padding-inline: .5rem; font-size: .85rem; }
+  .actionbar .energy { flex: 0 0 auto; min-width: 8.8rem; }
+  .actionbar .bag-grid { order: 3; }
+  .bag-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+  .bag-slot { padding: 2px 1px; border-radius: 8px; }
+  .bag-slot .atlas-mask, .bag-slot img { width: 62%; font-size: 1.5rem; }
+  .bag-name { display: none; }
+  .bag-slot em { top: auto; bottom: 1px; right: 1px; font-size: .5rem; padding: 0 3px; }
+  .bag-slot kbd { display: none; }
+}
+/* thẻ đối thủ: lưới 2 hàng, các phần tử không đè nhau */
+@media (max-width: 520px) and (orientation: portrait) {
+  .players .pcard { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "ring info" "bar bar"; align-items: center; column-gap: 6px; row-gap: 4px; padding: 6px 6px 5px; text-align: left; }
+  .players .ring { grid-area: ring; width: 36px; height: 36px; } .players .ring-in { width: 30px; height: 30px; } .players .ring-in .portrait { width: 30px; height: 30px; }
+  .players .pinfo { grid-area: info; align-items: flex-start; width: auto; min-width: 0; }
+  .players .pinfo b { font-size: .72rem; -webkit-line-clamp: 1; }
+  .players .sub { justify-content: flex-start; }
+  .players .pbar { grid-area: bar; width: 100%; margin: 0; }
+  .players .secs { position: absolute; right: 5px; top: 1px; font-size: .8rem; }
+  .players .ring-lv { left: -5px; top: -8px; }
+}
+/* điện thoại xoay ngang (thấp): thẻ người đang đi bị nén nên nút thống kê quay về thẻ của mình */
+@media (orientation: landscape) and (max-height: 520px) {
+  .stats-btn.in-panel { display: none; }
+  .self .stats-btn { display: grid; }
+  .match { padding-left: max(6px, env(safe-area-inset-left)); padding-right: max(6px, env(safe-area-inset-right)); }
+  .actionbar .roll { max-width: 100%; box-sizing: border-box; }
+}
+.sbx { border: 1px solid var(--cream-3); border-radius: 12px; margin: 0 0 10px; padding: 8px 10px; }
+.sbx legend { font-weight: 800; padding: 0 6px; }
+.sbx select { min-height: var(--touch); max-width: 100%; border-radius: 10px; padding: 0 8px; }
+.sbx .row.wrap { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* ---------- điện thoại dọc (bản chỉnh 2): mỗi nhóm một hàng riêng, không phần tử nào đè lên bàn hay đè nhau ---------- */
+.lvchip { display: inline-block; flex: none; padding: 0 5px; height: 14px; line-height: 14px; border-radius: 7px; background: #2b2d42; color: #f1e9d2; font-size: .6rem; font-weight: 900; }
+.lvchip.up { background: linear-gradient(#ffe27a, #ffb300); color: #4a2600; }
+.ring-lv { display: none; }
+@media (orientation: portrait), (max-width: 699px) {
+  .match { grid-template-rows: auto auto minmax(0, 1fr) auto auto; grid-template-areas: "players" "tools" "board" "self" "actions"; row-gap: 4px; }
+  .tools { grid-area: tools; justify-self: end; align-self: center; margin: 0; gap: 6px; }
+  .tools .icon-btn { width: 36px; height: 36px; border-radius: 12px; position: relative; font-size: .85rem; }
+  .tools .icon-btn::after { content: ''; position: absolute; inset: -4px; } /* vùng chạm 44 px */
+  .tools .icon-btn svg, .tools .icon-btn .atlas-mask, .tools .icon-btn img { width: 20px; height: 20px; font-size: 1.2rem; }
+  .players { height: 82px; }
+  .self { height: 56px; gap: 8px; align-items: center; }
+  .self .pcard { flex: 1 1 auto; width: auto; max-width: 340px; }
+  .self .stats-btn { position: static; flex: none; width: 40px; height: 40px; }
+  .self .stats-btn::after { inset: -2px; }
+  .actionbar { height: 176px; min-height: 176px; max-height: 176px; }
+}
+@media (max-width: 520px) and (orientation: portrait) {
+  .players .pinfo b { font-size: .7rem; -webkit-line-clamp: 2; line-height: 1.1; }
+  .players .sub { gap: 4px; flex-wrap: wrap; }
+}
+
+/* ---------- điện thoại dọc (bản chỉnh 3): khung HUD có viền dày nên thu nhỏ viền; thanh năng lượng nằm trong lưới thẻ, không đè ---------- */
+@media (orientation: portrait), (max-width: 699px) {
+  .pcard, .match.hud .pcard { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "ring info secs" "bar bar bar"; align-items: center; column-gap: 8px; row-gap: 3px; padding: 3px 6px 4px; margin: 0; min-height: 0; }
+  .match.hud .pcard { border-width: 8px; border-image-width: 8px; }
+  .pcard .ring { grid-area: ring; } .pcard .pinfo { grid-area: info; }
+  .pcard .pbar, .match.hud .pcard .pbar { position: relative; grid-area: bar; left: auto; right: auto; bottom: auto; width: 100%; height: 9px; margin: 0; }
+  .pcard .pbar em { line-height: 9px; }
+  .pcard > .secs { grid-area: secs; position: static; }
+  .players .pcard > .secs { position: absolute; right: 8px; top: 2px; }
+  .self { height: 66px; }
+  .self .pcard .ring { width: 38px; height: 38px; } .self .pcard .ring-in, .self .pcard .ring-in .portrait { width: 32px; height: 32px; }
+  .players { height: 86px; }
+  .match.hud .energy { border-width: 8px; border-image-width: 8px; height: 1.9rem; min-width: 8.8rem; }
+  .match.hud .btn.skill, .match.hud .btn.item { border-width: 9px; border-image-width: 9px; min-height: 44px; padding: 0 .4rem; }
+  .actionbar { height: 188px; min-height: 188px; max-height: 188px; }
+  .actionbar .roll { min-height: 52px; }
+  .match.hud .tools .icon-btn { background-size: 100% 100%; }
+}
+
+/* Sandbox: dropdown vật phẩm theo nhóm + chỉnh xúc xắc */
+.sbx-pick { position: relative; flex: 1 1 220px; min-width: 0; }
+.sbx-cur { display: flex; align-items: center; gap: 8px; width: 100%; justify-content: flex-start; }
+.sbx-ico { width: 28px; height: 28px; flex: none; display: inline-grid; place-items: center; }
+.sbx-ico .item-art, .sbx-ico .art { width: 100%; height: 100%; object-fit: contain; }
+.sbx-list { position: absolute; z-index: 20; left: 0; right: 0; top: 100%; max-height: 46vh; overflow: auto; background: #1b1410; border: 1px solid #6b5338; border-radius: 8px; padding: 4px; box-shadow: 0 8px 24px #000a; }
+.sbx-group { position: sticky; top: 0; background: #2a1f15; color: #e8c97a; font-weight: 700; font-size: .8rem; padding: 4px 8px; border-radius: 4px; }
+.sbx-opt { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 8px; background: transparent; border: 0; color: inherit; text-align: left; cursor: pointer; border-radius: 6px; }
+.sbx-opt:hover, .sbx-opt.on { background: #3a2c1e; }
+.sbx-name { flex: 1; min-width: 0; }
+.sbx-die { min-width: 34px; padding: 4px 0; }
+.sbx-die.on { outline: 2px solid #e8c97a; }
+
+/* Ô vật phẩm: hình lấp đầy ô, tên đè lên đáy ô */
+.bag-slot { padding: 0; }
+.bag-slot > .item-art, .bag-slot > .atlas-mask, .bag-slot > img, .bag-slot > .art { position: absolute; inset: 3px 3px 14px; width: calc(100% - 6px); height: calc(100% - 17px); max-width: none; aspect-ratio: auto; object-fit: contain; font-size: 3.6rem; }
+.bag-slot .bag-name { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 2px 2px; font-size: .64rem; background: linear-gradient(transparent, rgba(6, 10, 16, .88) 60%); text-shadow: 0 1px 2px #000; pointer-events: none; }
+@media (max-width: 760px) and (orientation: portrait) { .bag-slot > .item-art, .bag-slot > .atlas-mask, .bag-slot > img, .bag-slot > .art { inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); } }

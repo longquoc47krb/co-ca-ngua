@@ -16,6 +16,8 @@ import { applyGfx } from '../quality';
 import { AudioPanel, GfxPanel, MotionPanel, ComboRibbon, EMOTES, Emote, Glyph, Icon, ItemIcon, Modal, Portrait, SeatBadge, SkillIcon, SoundButton, useNow } from '../ui';
 import { Result } from './Result';
 import { TurnCard } from './TurnCard';
+import { SandboxPanel } from './Sandbox';
+import { Guide } from '../Guide';
 import { CinematicOverlay } from '../cinematic/CinematicOverlay';
 import { useCinematicSettings, type CinematicMode } from '../cinematic/settings';
 
@@ -226,7 +228,6 @@ function PlayerCard({ seat, mySeat, onOpen }: { seat: Seat; mySeat: Seat; onOpen
       <span className="ring" style={{ background: `conic-gradient(${look.color} ${frac * 360}deg, var(--cream-2) 0)` }}>
         <span className="ring-in">{character ? <Portrait id={character.id} size={40} /> : <SeatBadge seat={seat} size={32} />}</span>
         {/* có chân dung thì huy hiệu ghế thu nhỏ ở góc, vẫn nhận ra ghế bằng họa tiết */}
-        {character && <span className={`ring-lv ${level > 0 ? 'up' : ''}`} aria-label={`Cấp ${level}`}>Lv {level}</span>}
         {character && <span className="ring-badge"><SeatBadge seat={seat} size={18} /></span>}
       </span>
       <span className="pinfo">
@@ -235,6 +236,7 @@ function PlayerCard({ seat, mySeat, onOpen }: { seat: Seat; mySeat: Seat; onOpen
         <span className="sub">
           {away ? <small className="away">{away}</small> : (
             <>
+              {character && <span className={`lvchip ${level > 0 ? 'up' : ''}`} aria-label={`Cấp ${level}`}>Lv{level}</span>}
               <span className="dots" aria-hidden>{[0, 1, 2, 3].map((i) => <i key={i} className={i < home ? 'on' : ''} />)}</span>
               {(bag > 0 || cooldown > 0) && <small>{[bag > 0 && `Túi ${bag}`, cooldown > 0 && `Chờ ${cooldown}`].filter(Boolean).join(' · ')}</small>}
             </>
@@ -638,6 +640,27 @@ function StatsPanel({ onClose }: { onClose: () => void }) {
   );
 }
 
+/** Bảng "túi của đối thủ" sau khi dùng Ống Nhòm Gián Điệp hoặc Mắt Tiên Tri. */
+function RevealPanel() {
+  const reveal = useGame((s) => s.reveal);
+  const match = useGame((s) => s.match);
+  if (!reveal || !match) return null;
+  const name = match.seats.find((s) => s.seat === reveal.target)?.name ?? `Ghế ${reveal.target + 1}`;
+  const close = () => useGame.setState({ reveal: null });
+  return (
+    <Modal title={`Túi của ${name}`} onClose={close}>
+      {reveal.items.length ? (
+        <ul className="reveal-list">
+          {reveal.items.map((id, i) => ITEMS[id] && (
+            <li key={`${id}-${i}`}><span className="reveal-art"><ItemIcon item={ITEMS[id]} size="128" /></span><span><b>{ITEMS[id].name}</b><small>{ITEMS[id].description}</small></span></li>
+          ))}
+        </ul>
+      ) : <p className="hint">Túi trống.</p>}
+      <button className="btn primary" onClick={close}>Đã xem</button>
+    </Modal>
+  );
+}
+
 export function Match() {
   useEffect(() => { preloadSkillSounds(); }, []);
   const profile = useGame((s) => s.profile);
@@ -660,6 +683,15 @@ export function Match() {
   const looks = useMemo(() => seatLooks(THEME, match?.seats ?? []), [match]);
   const [hud, setHud] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
+  const sandbox = useGame((s) => s.sandbox);
+  const [sandboxOpen, setSandboxOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
+  useEffect(() => {
+    if (!sandbox) return;
+    const k = (e: KeyboardEvent) => { if (e.code === 'F2') { e.preventDefault(); setSandboxOpen((v) => !v); } };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [sandbox]);
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.code === 'KeyT' && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e)) setStatsOpen((v) => !v); };
     window.addEventListener('keydown', k);
@@ -698,6 +730,8 @@ export function Match() {
       <div className="tools">
         <button className="icon-btn" aria-label="Về góc nhìn mặc định" title="Về góc nhìn mặc định" onClick={() => window.dispatchEvent(new Event('ccn:reset-camera'))}><Icon name="camera" fallback="Góc" /></button>
         <button className={`icon-btn ${ui.fast ? 'on' : ''}`} aria-label="Tua nhanh hoạt ảnh ×2" aria-pressed={ui.fast} title="Tua nhanh hoạt ảnh ×2" onClick={() => useGame.getState().setUi({ fast: !ui.fast })}><Icon name="fast_forward" fallback="x2" /></button>
+        {sandbox && <button className={`icon-btn ${sandboxOpen ? 'on' : ''}`} aria-label="Chế độ thử nghiệm (F2)" aria-pressed={sandboxOpen} title="Chế độ thử nghiệm (F2)" aria-keyshortcuts="F2" onClick={() => setSandboxOpen((v) => !v)}><Glyph name="bolt" /></button>}
+        <button className={`icon-btn ${guideOpen ? 'on' : ''}`} aria-label="Hướng dẫn (nhân vật, vật phẩm, luật chơi)" aria-pressed={guideOpen} title="Hướng dẫn" onClick={() => setGuideOpen((v) => !v)}><Glyph name="info" /></button>
         <SoundButton />
         {!local && <button className={`icon-btn ${ui.chatOpen ? 'on' : ''}`} aria-label="Trò chuyện & biểu cảm" aria-pressed={ui.chatOpen} title="Trò chuyện & biểu cảm" onClick={() => useGame.getState().setUi({ chatOpen: !ui.chatOpen })}><Icon name="chat" fallback="Chat" /></button>}
         <button className="icon-btn" aria-label="Menu" title="Menu" onClick={() => useGame.getState().setUi({ menuOpen: true })}><Icon name="menu" fallback="Menu" /></button>
@@ -711,6 +745,9 @@ export function Match() {
       {!local && !connected && <div className="offline">Mất kết nối — đang thử lại… (máy sẽ chơi thay bạn nếu bạn vắng quá lâu)</div>}
 
 
+      <RevealPanel />
+      {sandbox && sandboxOpen && <SandboxPanel onClose={() => setSandboxOpen(false)} />}
+      {guideOpen && <Guide onClose={() => setGuideOpen(false)} />}
       {statsOpen && <StatsPanel onClose={() => setStatsOpen(false)} />}
       {ui.menuOpen && (
         <Modal title="Tạm dừng" onClose={() => useGame.getState().setUi({ menuOpen: false })}>

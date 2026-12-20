@@ -66,6 +66,8 @@ export interface SeatInfo {
 }
 
 export interface MatchState {
+  /** CHỈ chế độ thử nghiệm: ép kết quả xúc xắc của một ghế (đặt qua MatchController.sandboxEdit) */
+  forcedDice?: { seat: number; values: number[]; sticky: boolean } | null;
   version: number;
   eventSeq: number;
   mapId: string;

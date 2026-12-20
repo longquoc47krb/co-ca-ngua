@@ -351,6 +351,8 @@ function expireBarriers(state: MatchState, events: GameEvent[]) {
     return false;
   });
 }
+/** Bẫy không đặt `lifetimeRounds` thì chỉ mất khi có người đạp phải (hoặc bị gỡ/chủ bỏ cuộc). */
+const PERMANENT_ROUNDS = 1_000_000;
 function expireTraps(state: MatchState, events: GameEvent[]) {
   state.traps = state.traps.filter((t) => {
     if (t.expires >= state.round) return true;
@@ -424,6 +426,16 @@ function checkEnd(state: MatchState, events: GameEvent[]): boolean {
     return true;
   }
   return false;
+}
+
+/** Xúc xắc của lượt tung thường; chế độ thử nghiệm có thể ép giá trị cho ghế đang tung. */
+function rollTurnDice(s: MatchState): number[] {
+  const f = s.forcedDice;
+  if (f && f.seat === s.turn.seat) {
+    if (!f.sticky) s.forcedDice = null;
+    return Array.from({ length: s.config.dice }, (_, i) => f.values[i] ?? f.values[0] ?? 1);
+  }
+  return rollDice(s);
 }
 
 function rollDice(s: MatchState): number[] {
@@ -591,7 +603,7 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
       applyStatus(s, target!, 'shield', effect.turns, effect.counter, events);
     } else if (effect.op === 'place_trap') {
       const tile = tileIndex(getMap(s.mapId), seat, s.pieces[target!].prog - (target2 ?? 0));
-      s.traps.push({ tile, owner: seat, back: effect.back, expires: s.round + (effect.lifetimeRounds ?? 99) - 1 });
+      s.traps.push({ tile, owner: seat, back: effect.back, expires: s.round + (effect.lifetimeRounds ?? PERMANENT_ROUNDS) - 1 });
       events.push({ type: 'trap_placed', seat, tile });
     } else if (effect.op === 'move_by') {
       const piece = s.pieces[target!];
@@ -841,7 +853,7 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
       setDice(s, seat, to);
       events.push({ type: 'die_changed', seat, from, to });
     } else {
-      resolveRoll(s, seat, rollDice(s), events);
+      resolveRoll(s, seat, rollTurnDice(s), events);
     }
   }
 }
@@ -1062,7 +1074,7 @@ export function apply(state: MatchState, action: Action): ApplyResult {
   } else if (action.type === 'roll') {
     if (s.turn.phase !== 'ROLL') throw new IllegalActionError('WRONG_PHASE');
     s.turn.priorChain = s.turn.chain;
-    resolveRoll(s, s.turn.seat, rollDice(s), events);
+    resolveRoll(s, s.turn.seat, rollTurnDice(s), events);
   } else if (action.type === 'use_skill') {
     applySkill(s, action.target, action.target2, events);
   } else if (action.type === 'use_item') {

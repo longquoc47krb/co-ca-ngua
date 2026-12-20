@@ -7,7 +7,7 @@ import { SPEED } from './speed';
 import { itemFloat } from './itemfx';
 import { atlas } from './assets';
 import { atlasCss } from '@ccn/assets';
-import { useGame, type LogLine } from './store';
+import { mySeatOf, useGame, type LogLine } from './store';
 import { SEAT_NAME } from './theme';
 
 let board: Board3D | null = null;
@@ -60,6 +60,7 @@ function banner(text: string, kind: 'info' | 'good' | 'bad' | 'streak' = 'info',
 }
 let cutinId = 0;
 let levelUpId = 0;
+let revealId = 0;
 /** Băng lớn giữa màn hình; trả về khi đã lướt xong. */
 async function cutIn(kind: 'skill' | 'item', defId: string | null, seat: number, speed: number, text = '') {
   const id = ++cutinId;
@@ -311,8 +312,19 @@ async function handle(ev: StampedEvent, speed: number) {
       else pushLog(`${nameOf(ev.seat)} nhân bản ${nm(ev.itemId)}`);
       break;
     }
-    case 'inventory_revealed': pushLog(`Túi của ${nameOf(ev.target)}: ${ev.items.length ? ev.items.map((i) => ITEMS[i]?.name ?? i).join(', ') : 'trống'}`); break;
-    case 'traps_revealed': pushLog(ev.tiles.length ? `Phát hiện ${ev.tiles.length} bẫy của đối thủ` : 'Không thấy bẫy nào'); break;
+    case 'inventory_revealed': {
+      pushLog(`Túi của ${nameOf(ev.target)}: ${ev.items.length ? ev.items.map((i) => ITEMS[i]?.name ?? i).join(', ') : 'trống'}`);
+      // chỉ người dùng vật phẩm mới thấy nội dung (người khác nhận sự kiện đã bị che)
+      const viewer = mySeatOf(st);
+      if (ev.seat === viewer || (st.localSeats?.length ?? 0) > 1) useGame.setState({ reveal: { id: ++revealId, target: ev.target, items: ev.items } });
+      break;
+    }
+    case 'traps_revealed': {
+      pushLog(ev.tiles.length ? `Phát hiện ${ev.tiles.length} bẫy của đối thủ` : 'Không thấy bẫy nào');
+      banner(ev.tiles.length ? `Phát hiện ${ev.tiles.length} bẫy!` : 'Không có bẫy nào', ev.tiles.length ? 'bad' : 'info');
+      if (ev.tiles.length) board?.flashTraps(ev.tiles, 5000 / speed);
+      break;
+    }
     case 'zone_placed': pushLog(`${nameOf(ev.seat)} dựng vùng cấm ${ev.tiles.length} ô, kéo dài ${ev.turns} vòng`); break;
     case 'zone_expired': pushLog(`Vùng cấm của ${nameOf(ev.seat)} biến mất`); break;
     case 'fate_rolled': banner(`Song Mệnh: ${ev.options.map((o) => o.join('+')).join(' hoặc ')}`, 'info'); pushLog(`${nameOf(ev.seat)} tung hai kết quả: ${ev.options.map((o) => o.join('+')).join(' / ')}`); await sleep(600 / speed); break;

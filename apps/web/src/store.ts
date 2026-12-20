@@ -39,6 +39,8 @@ interface GameStore {
   dieChoice: DieChoice | null;
   /** hiệu ứng lên cấp đang chiếu */
   levelUp: { id: number; seat: number; level: number; cap: number } | null;
+  /** kết quả vật phẩm "xem": túi của đối thủ, hiện ở một bảng nhỏ cho tới khi người chơi đóng */
+  reveal: { id: number; target: number; items: string[] } | null;
   banner: { text: string; kind: 'info' | 'good' | 'bad' | 'streak'; id: number; /** mức combo 1–3 (chọn khung dải băng) */ tier?: number } | null;
   log: LogLine[];
   chat: ChatMsg[];
@@ -47,6 +49,8 @@ interface GameStore {
   result: MatchEnded | null;
   /** khác null = đang chơi offline; danh sách ghế do người trên máy này điều khiển */
   localSeats: Seat[] | null;
+  /** đang chơi offline ở chế độ thử nghiệm */
+  sandbox: boolean;
   localSetup: boolean;
   /** đang chọn mục tiêu: cho kỹ năng, hoặc cho vật phẩm ở ô túi số mấy */
   targeting: 'skill' | number | null;
@@ -71,7 +75,7 @@ interface GameStore {
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 export const useGame = create<GameStore>((set) => ({
   booted: false, profile: null, pendingRecovery: null, connected: false, room: null, match: null, pieces: [], turn: null, busy: false,
-  diceValue: null, dieChoice: null, banner: null, levelUp: null, log: [], chat: [], emotes: [], conn: {}, result: null, localSeats: null, localSetup: false, targeting: null, firstTarget: null, inspect: null, inspectAt: null, cutin: null, version: 0, eventSeq: 0, snap: 0, toast: null, lowQuality: false,
+  diceValue: null, dieChoice: null, banner: null, levelUp: null, reveal: null, log: [], chat: [], emotes: [], conn: {}, result: null, localSeats: null, sandbox: false, localSetup: false, targeting: null, firstTarget: null, inspect: null, inspectAt: null, cutin: null, version: 0, eventSeq: 0, snap: 0, toast: null, lowQuality: false,
   ui: { profileOpen: false, sound: true, fast: false, chatOpen: false, menuOpen: false },
   set: (p) => set(p),
   setUi: (p) => set((s) => ({ ui: { ...s.ui, ...p } })),

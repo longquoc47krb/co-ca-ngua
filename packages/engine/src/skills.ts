@@ -284,7 +284,9 @@ function usable(state: MatchState, def: AbilityDef, probe: Probe, slot?: number)
   const L = map.loopLength;
   // không cộng dồn hiệu ứng cùng loại giữa kỹ năng và vật phẩm trong một lượt chính
   const cls = effectClass(def);
-  if (cls && state.turn.used.includes(cls)) return undefined;
+  // vật phẩm (có `slot`) dùng lặp lại miễn đủ năng lượng: không khoá nhóm hiệu ứng (vẫn chặn lần dùng vô ích)
+  const item = slot !== undefined;
+  if (!item && cls && state.turn.used.includes(cls)) return undefined;
   if (def.activation.mainTurnOnly && !state.turn.main) return undefined;
   let candidates: Piece[] | null = null;
   if (def.target === 'delta' && effect.op === 'tune_die') {

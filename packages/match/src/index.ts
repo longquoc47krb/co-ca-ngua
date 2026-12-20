@@ -72,6 +72,8 @@ export interface MatchOptions {
   timeLimit?: boolean;
   /** thay bộ chọn hành động của bot (vd chạy trong Web Worker) */
   chooseBotAction?: (state: MatchState, level: BotLevel) => Promise<Action>;
+  /** chế độ thử nghiệm (chỉ chơi offline): cho phép chỉnh trạng thái trận qua `sandboxEdit` để tự kiểm thử */
+  sandbox?: boolean;
   /** gọi sau mỗi hành động đã áp dụng (host dùng để lưu trận đang chơi) */
   onProgress?: () => void;
   /** dựng lại trận đang dở: phát lại các hành động từ seed; sau đó gọi `restart()` thay cho `start()` */
@@ -448,6 +450,14 @@ export class MatchController {
       matchId: this.id, ranking: this.state.ranking, seed: this.seed,
       config: this.state.config, reason: this.state.endReason ?? 'all-done', state: this.state, seats: this.seats, actions: this.actions, preset: this.preset,
     });
+  }
+
+  /** Chỉ chế độ thử nghiệm: sửa trực tiếp trạng thái (năng lượng, túi, cấp…) rồi phát lại trạng thái lượt. */
+  sandboxEdit(edit: (state: MatchState) => void) {
+    if (!this.opts.sandbox) throw new Error('Không ở chế độ thử nghiệm');
+    if (this.ended) return;
+    edit(this.state);
+    this.publish('game:turn', (v) => this.turnInfo(v));
   }
 
   destroy() {
