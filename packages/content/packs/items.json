@@ -52,7 +52,7 @@
     "item.phu_khien_men": {
       "id": "item.phu_khien_men",
       "name": "Bùa Khiên Đá",
-      "description": "Trước khi tung: một quân của bạn không bị đá trong 1 vòng. (sao chép kỹ năng Khiên Đá)",
+      "description": "Trước khi tung: một quân của bạn không bị đá trong 1 vòng; đối thủ dừng đúng ô đó thì khiên vỡ, hai quân đứng chung. (sao chép kỹ năng Khiên Đá)",
       "activation": {
         "phase": "pre_roll"
       },
@@ -127,15 +127,18 @@
     "item.phu_re_cuon": {
       "id": "item.phu_re_cuon",
       "name": "Bùa Bẫy Rễ",
-      "description": "Trước khi tung: giấu bẫy tại ô một quân của bạn. Đối thủ dừng ở đó bị lùi 6 ô; bẫy tự tan sau 4 vòng. (sao chép kỹ năng Bẫy Rễ)",
+      "description": "Trước khi tung: giấu bẫy tại ô một quân của bạn hoặc 1–3 ô phía sau nó (đặt được lên ô an toàn đang trống). Đối thủ đi qua hoặc dừng ở đó bị chặn lại rồi lùi 3 ô; bẫy tự tan sau 4 vòng.",
       "activation": {
         "phase": "pre_roll"
       },
-      "target": "own_piece",
+      "target": "trap_spot",
       "effects": [
         {
           "op": "place_trap",
-          "back": 6,
+          "back": 3,
+          "onPass": true,
+          "behind": 3,
+          "maxActive": 2,
           "lifetimeRounds": 4
         }
       ],
@@ -989,7 +992,7 @@
       "effects": [
         {
           "op": "energy_steal",
-          "amount": 20
+          "amount": 35
         }
       ],
       "ai": {

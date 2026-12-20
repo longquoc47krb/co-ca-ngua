@@ -33,6 +33,9 @@ export class AssetManager {
   private cache = new Map<string, Promise<unknown>>();
   private reported = new Set<string>();
   readonly problems: Problem[] = [];
+  /** đã đọc được manifest (mạng lỗi thì false, gọi loadManifest lại được) */
+  manifestLoaded = false;
+  private downloads = new Map<string, Promise<ArrayBuffer>>();
 
   constructor(private opts: AssetManagerOptions) {}
 
@@ -51,6 +54,7 @@ export class AssetManager {
       const res = await this.fetcher(this.opts.baseUrl + 'manifest.json');
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       this.setManifest(JSON.parse(new TextDecoder().decode(await res.arrayBuffer())));
+      this.manifestLoaded = true;
     } catch (e) {
       this.report({ id: 'manifest', reason: 'load-failed', detail: String(e) });
     }
@@ -103,8 +107,49 @@ export class AssetManager {
     return `${this.opts.baseUrl}${f.path}?v=${f.sha256.slice(0, 12)}`;
   }
 
-  /** Tải một file và kiểm tra kích thước, sha256. */
+  ids(): string[] {
+    return [...this.entries.keys()];
+  }
+
+  /**
+   * Tải trọn các asset (đúng kích thước và sha256) và giữ lại, để lần giải mã sau không tải nữa.
+   * Trả về ID tải hỏng; ID không có trong manifest thì bỏ qua (đã có placeholder).
+   */
+  async prefetch(ids: string[], opts: { pick?: (f: AssetFile, id: string) => boolean; onProgress?: (loaded: number, total: number) => void; parallel?: number } = {}): Promise<string[]> {
+    const queue = [...new Set(ids)].flatMap((id) => (this.entries.get(id)?.files ?? []).filter((f) => opts.pick?.(f, id) ?? true).map((f) => ({ id, f })));
+    const total = queue.reduce((n, x) => n + x.f.bytes, 0);
+    const failed = new Set<string>();
+    let loaded = 0, next = 0;
+    opts.onProgress?.(0, total);
+    await Promise.all(Array.from({ length: Math.min(opts.parallel ?? 6, queue.length) }, async () => {
+      while (next < queue.length) {
+        const { id, f } = queue[next++];
+        try {
+          await this.fetchVerified(f);
+          loaded += f.bytes;
+          opts.onProgress?.(loaded, total);
+        } catch (e) {
+          failed.add(id);
+          this.report({ id, reason: 'load-failed', detail: String(e) });
+        }
+      }
+    }));
+    return [...failed];
+  }
+
+  /** Mỗi file chỉ tải một lần; trả bản sao vì bộ giải mã âm thanh lấy mất buffer. */
   private async fetchVerified(f: AssetFile): Promise<ArrayBuffer> {
+    const url = this.fileUrl(f);
+    let p = this.downloads.get(url);
+    if (!p) {
+      this.downloads.set(url, (p = this.download(f)));
+      p.catch(() => this.downloads.delete(url));
+    }
+    return (await p).slice(0);
+  }
+
+  /** Tải một file và kiểm tra kích thước, sha256. */
+  private async download(f: AssetFile): Promise<ArrayBuffer> {
     const digest = this.opts.digest ?? defaultDigest;
     const res = await this.fetcher(this.fileUrl(f));
     if (!res.ok) throw new Error(`HTTP ${res.status} ${f.path}`);

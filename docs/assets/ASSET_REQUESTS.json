@@ -3466,6 +3466,524 @@
         "Đủ 12 frame, alpha và padding ≥ 2px"
       ],
       "status": "REQUESTED"
+    },
+    {
+      "id": "prop.tile_safe",
+      "category": "prop",
+      "description": "Ô an toàn dùng chung ở 4 góc bàn: nhận ra ngay là chỗ trú (vd mái che, vòng lá, khiên), màu trung tính không trùng màu ghế.",
+      "visualReference": "Đồng quê tre nứa (Owner chọn 2026-12-17): tre đan, chiếu cói, gỗ mộc, đất nung, rơm, lá chuối; nắng sớm ấm. Quân ngựa men sứ hiện có phải nổi bật trên nền này. Màu ghế #e0453a #3b7de0 #f2b632 #3fae5a. Owner ưu tiên đẹp.",
+      "format": "glb",
+      "resolution": "0.94 x 0.14 x 0.94, texture ≤ 512x512",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên xuống, camera xoay được 360° (góc cực 15°–73°)",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 81920,
+        "maxTriangles": 300
+      },
+      "priority": "P2",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Đáy tại y=0, mặt trên phẳng đúng y=0.14, không chi tiết nào nhô cao hơn",
+        "Ghép liền hàng không chồng nhau",
+        "Nhìn rõ trên điện thoại"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.team_badge_atlas",
+      "category": "ui",
+      "description": "Huy hiệu đội 2v2: team_a (tím #7b3fb5), team_b (xanh ngọc #0f7c8c), mỗi đội một biểu tượng riêng.",
+      "visualReference": "Đồng quê tre nứa, cùng nét với bộ icon và ngựa men sứ hiện có. Xem docs/assets/CODEX_PROMPT_TEAMS.md.",
+      "format": "webp + atlas JSON",
+      "resolution": "256x128 (2 frame 128x128)",
+      "aspectRatio": "2:1",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không: vẽ sẵn màu",
+      "budget": {
+        "maxBytes": 40960
+      },
+      "priority": "P2",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Frame: team_a, team_b",
+        "Phân biệt được bằng hình, không chỉ bằng màu",
+        "Đọc được ở 18px"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.mode_icon_atlas",
+      "category": "ui",
+      "description": "Icon chế độ chơi: co_dien, toc_chien, sieu_cap, ca_nhan, dong_doi.",
+      "visualReference": "Đồng quê tre nứa, cùng nét với bộ icon và ngựa men sứ hiện có. Xem docs/assets/CODEX_PROMPT_TEAMS.md.",
+      "format": "webp + atlas JSON",
+      "resolution": "640x128 (5 frame 128x128)",
+      "aspectRatio": "5:1",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không: vẽ sẵn màu",
+      "budget": {
+        "maxBytes": 81920
+      },
+      "priority": "P2",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Đủ 5 frame đúng tên",
+        "Không chữ",
+        "Đọc được ở 32px"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.team_victory",
+      "category": "ui",
+      "description": "Tranh đội thắng 2v2: hai kỵ sĩ cùng nâng cờ, chừa nền trống cho tên đội.",
+      "visualReference": "Đồng quê tre nứa, cùng nét với bộ icon và ngựa men sứ hiện có. Xem docs/assets/CODEX_PROMPT_TEAMS.md.",
+      "format": "webp có alpha",
+      "resolution": "1024x512",
+      "aspectRatio": "2:1",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không: vẽ sẵn màu",
+      "budget": {
+        "maxBytes": 204800
+      },
+      "priority": "P3",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Không chữ, không logo",
+        "Trung tính: dùng được cho cả hai đội"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "vfx.fx_energy_drain",
+      "category": "vfx",
+      "description": "Hút năng lượng (Băng, Mộc) và tiêu hao (Lôi): các giọt sáng xanh bị rút khỏi quân rồi tan.",
+      "visualReference": "Đồng quê tre nứa, cùng nét với bộ icon và ngựa men sứ hiện có. Xem docs/assets/CODEX_PROMPT_TEAMS.md.",
+      "format": "webp spritesheet có alpha",
+      "resolution": "1024x1024 (lưới 4x4, mỗi khung 256x256)",
+      "aspectRatio": "1:1",
+      "cameraAngle": "billboard, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.75]",
+      "animation": "16 khung, khoảng 0.8 giây, không lặp",
+      "colorCustomization": "không: vẽ sẵn màu",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P2",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "meta có frameWidth, frameHeight, frames, fps, loop=false",
+        "Khung đầu và cuối gần như trống",
+        "Không che kín quân"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "piece.wardrobe.body",
+      "category": "piece",
+      "description": "Tủ đồ mới: thân, chân, đế (đế cùng màu lông).",
+      "visualReference": "Men sứ chibi như piece.horse.base. Xem docs/assets/CODEX_PROMPT_WARDROBE.md.",
+      "format": "png (main + tint_mask)",
+      "resolution": "512x512",
+      "aspectRatio": "1:1",
+      "cameraAngle": "một hướng 3/4 quay phải, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.875] (tâm đế)",
+      "animation": "không",
+      "colorCustomization": "tint_mask: vùng tô theo người chơi",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Khớp pixel khi chồng lớp",
+        "Mắt và miệng giữ vị trí cũ",
+        "Nền trong suốt, không bake bóng",
+        "tint_mask cùng kích thước"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "piece.wardrobe.head_flow",
+      "category": "piece",
+      "description": "Tủ đồ mới: lớp đầu, bờm dài bay.",
+      "visualReference": "Men sứ chibi như piece.horse.base. Xem docs/assets/CODEX_PROMPT_WARDROBE.md.",
+      "format": "png (main + tint_mask)",
+      "resolution": "512x512",
+      "aspectRatio": "1:1",
+      "cameraAngle": "một hướng 3/4 quay phải, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.875] (tâm đế)",
+      "animation": "không",
+      "colorCustomization": "tint_mask: vùng tô theo người chơi",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Khớp pixel khi chồng lớp",
+        "Mắt và miệng giữ vị trí cũ",
+        "Nền trong suốt, không bake bóng",
+        "tint_mask cùng kích thước"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "piece.wardrobe.head_braid",
+      "category": "piece",
+      "description": "Tủ đồ mới: lớp đầu, bờm tết hai bím.",
+      "visualReference": "Men sứ chibi như piece.horse.base. Xem docs/assets/CODEX_PROMPT_WARDROBE.md.",
+      "format": "png (main + tint_mask)",
+      "resolution": "512x512",
+      "aspectRatio": "1:1",
+      "cameraAngle": "một hướng 3/4 quay phải, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.875] (tâm đế)",
+      "animation": "không",
+      "colorCustomization": "tint_mask: vùng tô theo người chơi",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Khớp pixel khi chồng lớp",
+        "Mắt và miệng giữ vị trí cũ",
+        "Nền trong suốt, không bake bóng",
+        "tint_mask cùng kích thước"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "piece.wardrobe.head_spiky",
+      "category": "piece",
+      "description": "Tủ đồ mới: lớp đầu, bờm dựng ngắn, vệt trán trắng.",
+      "visualReference": "Men sứ chibi như piece.horse.base. Xem docs/assets/CODEX_PROMPT_WARDROBE.md.",
+      "format": "png (main + tint_mask)",
+      "resolution": "512x512",
+      "aspectRatio": "1:1",
+      "cameraAngle": "một hướng 3/4 quay phải, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.875] (tâm đế)",
+      "animation": "không",
+      "colorCustomization": "tint_mask: vùng tô theo người chơi",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Khớp pixel khi chồng lớp",
+        "Mắt và miệng giữ vị trí cũ",
+        "Nền trong suốt, không bake bóng",
+        "tint_mask cùng kích thước"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "piece.wardrobe.outfit_scarf",
+      "category": "piece",
+      "description": "Tủ đồ mới: khăn lụa.",
+      "visualReference": "Men sứ chibi như piece.horse.base. Xem docs/assets/CODEX_PROMPT_WARDROBE.md.",
+      "format": "png (main + tint_mask)",
+      "resolution": "512x512",
+      "aspectRatio": "1:1",
+      "cameraAngle": "một hướng 3/4 quay phải, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.875] (tâm đế)",
+      "animation": "không",
+      "colorCustomization": "tint_mask: vùng tô theo người chơi",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Khớp pixel khi chồng lớp",
+        "Mắt và miệng giữ vị trí cũ",
+        "Nền trong suốt, không bake bóng",
+        "tint_mask cùng kích thước"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "piece.wardrobe.outfit_racer",
+      "category": "piece",
+      "description": "Tủ đồ mới: áo khoác đua.",
+      "visualReference": "Men sứ chibi như piece.horse.base. Xem docs/assets/CODEX_PROMPT_WARDROBE.md.",
+      "format": "png (main + tint_mask)",
+      "resolution": "512x512",
+      "aspectRatio": "1:1",
+      "cameraAngle": "một hướng 3/4 quay phải, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.875] (tâm đế)",
+      "animation": "không",
+      "colorCustomization": "tint_mask: vùng tô theo người chơi",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Khớp pixel khi chồng lớp",
+        "Mắt và miệng giữ vị trí cũ",
+        "Nền trong suốt, không bake bóng",
+        "tint_mask cùng kích thước"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "piece.wardrobe.outfit_baba",
+      "category": "piece",
+      "description": "Tủ đồ mới: áo bà ba.",
+      "visualReference": "Men sứ chibi như piece.horse.base. Xem docs/assets/CODEX_PROMPT_WARDROBE.md.",
+      "format": "png (main + tint_mask)",
+      "resolution": "512x512",
+      "aspectRatio": "1:1",
+      "cameraAngle": "một hướng 3/4 quay phải, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.875] (tâm đế)",
+      "animation": "không",
+      "colorCustomization": "tint_mask: vùng tô theo người chơi",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Khớp pixel khi chồng lớp",
+        "Mắt và miệng giữ vị trí cũ",
+        "Nền trong suốt, không bake bóng",
+        "tint_mask cùng kích thước"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "piece.wardrobe.outfit_baba_front",
+      "category": "piece",
+      "description": "Tủ đồ mới: nón lá, lớp trên đầu.",
+      "visualReference": "Men sứ chibi như piece.horse.base. Xem docs/assets/CODEX_PROMPT_WARDROBE.md.",
+      "format": "png (main + tint_mask)",
+      "resolution": "512x512",
+      "aspectRatio": "1:1",
+      "cameraAngle": "một hướng 3/4 quay phải, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.875] (tâm đế)",
+      "animation": "không",
+      "colorCustomization": "tint_mask: vùng tô theo người chơi",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Khớp pixel khi chồng lớp",
+        "Mắt và miệng giữ vị trí cũ",
+        "Nền trong suốt, không bake bóng",
+        "tint_mask cùng kích thước"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "piece.wardrobe.outfit_armor",
+      "category": "piece",
+      "description": "Tủ đồ mới: giáp tre.",
+      "visualReference": "Men sứ chibi như piece.horse.base. Xem docs/assets/CODEX_PROMPT_WARDROBE.md.",
+      "format": "png (main + tint_mask)",
+      "resolution": "512x512",
+      "aspectRatio": "1:1",
+      "cameraAngle": "một hướng 3/4 quay phải, nhìn từ trên nhẹ",
+      "anchor": "[0.5, 0.875] (tâm đế)",
+      "animation": "không",
+      "colorCustomization": "tint_mask: vùng tô theo người chơi",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Khớp pixel khi chồng lớp",
+        "Mắt và miệng giữ vị trí cũ",
+        "Nền trong suốt, không bake bóng",
+        "tint_mask cùng kích thước"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.wardrobe_tab_atlas",
+      "category": "ui",
+      "description": "Icon 4 tab tủ đồ: horse_type, fur_color, outfit_color, outfit_style.",
+      "visualReference": "Men sứ chibi như piece.horse.base. Xem docs/assets/CODEX_PROMPT_WARDROBE.md.",
+      "format": "webp + atlas JSON",
+      "resolution": "512x128 (4 frame 128x128)",
+      "aspectRatio": "4:1",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không: vẽ sẵn màu",
+      "budget": {
+        "maxBytes": 81920
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Đủ 4 frame đúng tên",
+        "Không chữ",
+        "Đọc được ở 32px"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "piece.wardrobe.emote",
+      "category": "piece",
+      "description": "Bộ biểu cảm chỉ gồm phần mặt cho ngựa ghép: laugh, joy, cool, angry, cry, thumbs_up, fire, horse (thêm fire_back, horse_back).",
+      "visualReference": "Nét mặt như piece.horse.emote_overlay v1. Xem docs/assets/CODEX_FIX_WARDROBE.md.",
+      "format": "png + atlas JSON + tint_mask",
+      "resolution": "2048x1536 (ô 512x512, 4 cột 3 hàng)",
+      "aspectRatio": "4:3",
+      "cameraAngle": "một hướng 3/4 quay phải, khớp piece.wardrobe.body",
+      "anchor": "[0.5, 0.875] trong mỗi ô",
+      "animation": "không",
+      "colorCustomization": "tint_mask: mảng lông quanh mắt tô theo màu lông",
+      "budget": {
+        "maxBytes": 819200
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Không vẽ đầu, bờm, tai, cổ, mõm ngoài vùng miệng",
+        "Không đè pixel bờm của cả 3 kiểu đầu",
+        "Không thấy đường ghép ở cả 6 màu lông",
+        "Mỗi ô khớp 1:1 với canvas quân"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "piece.wardrobe.outfit_courier_stripe",
+      "category": "piece",
+      "description": "Áo tài xế công nghệ: cổ đứng màu áo, sọc dọc hai tay, khóa kéo có ngôi sao.",
+      "visualReference": "Dáng áo của assets/runtime/piece/horse_courier_green. Xem docs/assets/CODEX_FIX_WARDROBE.md.",
+      "format": "png (main + tint_mask)",
+      "resolution": "512x512",
+      "aspectRatio": "1:1",
+      "cameraAngle": "một hướng 3/4 quay phải, khớp piece.wardrobe.body",
+      "anchor": "[0.5, 0.875]",
+      "animation": "không",
+      "colorCustomization": "tint_mask: phần vải theo màu áo",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Khớp pixel với body và cả 3 kiểu đầu",
+        "Không logo, tên hay chữ của hãng",
+        "Không mảng nhòe, mép sạch ở cỡ thật",
+        "tint_mask cùng kích thước"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "piece.wardrobe.outfit_courier_hood",
+      "category": "piece",
+      "description": "Áo tài xế công nghệ: có mũ trùm sau gáy, vai phối mảng, vạch phản quang ngang, hai túi xéo.",
+      "visualReference": "Dáng áo của assets/runtime/piece/horse_courier_yellow. Xem docs/assets/CODEX_FIX_WARDROBE.md.",
+      "format": "png (main + tint_mask)",
+      "resolution": "512x512",
+      "aspectRatio": "1:1",
+      "cameraAngle": "một hướng 3/4 quay phải, khớp piece.wardrobe.body",
+      "anchor": "[0.5, 0.875]",
+      "animation": "không",
+      "colorCustomization": "tint_mask: phần vải theo màu áo",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Khớp pixel với body và cả 3 kiểu đầu",
+        "Không logo, tên hay chữ của hãng",
+        "Không mảng nhòe, mép sạch ở cỡ thật",
+        "tint_mask cùng kích thước"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "piece.wardrobe.outfit_courier_chevron",
+      "category": "piece",
+      "description": "Áo tài xế công nghệ: mảng chéo chữ V hai bên thân, cổ đứng.",
+      "visualReference": "Dáng áo của assets/runtime/piece/horse_courier_teal. Xem docs/assets/CODEX_FIX_WARDROBE.md.",
+      "format": "png (main + tint_mask)",
+      "resolution": "512x512",
+      "aspectRatio": "1:1",
+      "cameraAngle": "một hướng 3/4 quay phải, khớp piece.wardrobe.body",
+      "anchor": "[0.5, 0.875]",
+      "animation": "không",
+      "colorCustomization": "tint_mask: phần vải theo màu áo",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Khớp pixel với body và cả 3 kiểu đầu",
+        "Không logo, tên hay chữ của hãng",
+        "Không mảng nhòe, mép sạch ở cỡ thật",
+        "tint_mask cùng kích thước"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "piece.wardrobe.outfit_courier_pocket",
+      "category": "piece",
+      "description": "Áo tài xế công nghệ: dải ngang trước ngực, túi ngực có nắp và khuy.",
+      "visualReference": "Dáng áo của assets/runtime/piece/horse_courier_orange. Xem docs/assets/CODEX_FIX_WARDROBE.md.",
+      "format": "png (main + tint_mask)",
+      "resolution": "512x512",
+      "aspectRatio": "1:1",
+      "cameraAngle": "một hướng 3/4 quay phải, khớp piece.wardrobe.body",
+      "anchor": "[0.5, 0.875]",
+      "animation": "không",
+      "colorCustomization": "tint_mask: phần vải theo màu áo",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Khớp pixel với body và cả 3 kiểu đầu",
+        "Không logo, tên hay chữ của hãng",
+        "Không mảng nhòe, mép sạch ở cỡ thật",
+        "tint_mask cùng kích thước"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "piece.wardrobe.outfit_baba_back",
+      "category": "piece",
+      "description": "Nón lá của bộ bà ba, mảnh sau (nằm dưới thân và đầu).",
+      "visualReference": "Xem docs/assets/CODEX_FIX_HAT.md.",
+      "format": "png (main + tint_mask)",
+      "resolution": "512x512",
+      "aspectRatio": "1:1",
+      "cameraAngle": "một hướng 3/4 quay phải, khớp piece.wardrobe.body",
+      "anchor": "[0.5, 0.875]",
+      "animation": "không",
+      "colorCustomization": "tint_mask: theo màu áo",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Khớp pixel với outfit_baba_front",
+        "Chỉ phần nằm sau đầu",
+        "tint_mask cùng kích thước"
+      ],
+      "status": "REQUESTED"
     }
   ]
 }

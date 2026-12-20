@@ -6,6 +6,7 @@ const point = z.tuple([z.number(), z.number()]);
 
 export const ruleSchema = z.strictObject({
   preset: z.enum(['chuan-viet', 'nhanh']),
+  teams: z.boolean().optional(),
   dice: z.union([z.literal(1), z.literal(2)]),
   mapId: z.string(),
   extraRolls: z.array(z.number().int().min(1).max(6)).min(1),
@@ -20,6 +21,8 @@ export const ruleSchema = z.strictObject({
   winMinStep: z.number().int().min(1),
   turnSeconds: z.number().int().positive(),
   maxMatchSeconds: z.number().int().positive().nullable(),
+  endOnTopHome: z.boolean().optional(),
+  startPieces: z.number().int().min(0).max(4).optional(),
   stopOnFirstWinner: z.boolean(),
 });
 
@@ -37,7 +40,7 @@ export const mapSchema = z
     id: z.string(),
     name: z.string(),
     size: z.number().int().positive(),
-    tiles: z.array(z.strictObject({ id: z.string(), type: z.enum(['normal', 'spawn', 'gate']), next: z.array(z.string()), pos: point, owner: seat.optional() })),
+    tiles: z.array(z.strictObject({ id: z.string(), type: z.enum(['normal', 'spawn', 'gate', 'safe']), next: z.array(z.string()), pos: point, owner: seat.optional() })),
     players: z.strictObject({ 0: player, 1: player, 2: player, 3: player }),
     loopLength: z.number().int().positive(),
   })
@@ -54,12 +57,20 @@ export const mapSchema = z
 const hex = z.string().regex(/^#[0-9a-f]{6}$/i);
 const assetId = z.string().regex(/^(board|piece|character|prop|ui|vfx|background|audio)(\.[a-z0-9_]+)+$/);
 
+const partId = z.string().regex(/^[a-z0-9_]+$/).max(16);
 const faceFit = z.strictObject({ x: z.number(), y: z.number(), scale: z.number().positive() });
 
 export const themeSchema = z.strictObject({
   id: z.string(),
   seats: z.array(z.strictObject({ color: hex, name: z.string(), pattern: z.string(), emblem: z.string(), patternInk: hex, coat: z.string() })).length(4),
-  outfits: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9_]+$/).max(32), name: z.string(), color: hex, asset: assetId, face: faceFit.optional() })),
+  outfits: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9_]+$/).max(32), name: z.string(), color: hex })),
+  wardrobe: z.strictObject({
+    body: assetId,
+    emote: assetId,
+    manes: z.array(z.strictObject({ id: partId, name: z.string(), asset: assetId })).min(1),
+    coats: z.array(z.strictObject({ id: partId, name: z.string(), color: hex })).min(1),
+    styles: z.array(z.strictObject({ id: partId, name: z.string(), asset: assetId.optional(), front: assetId.optional(), back: assetId.optional(), suggest: partId.optional() })).min(1),
+  }),
   baseFace: faceFit,
   fx: z.record(z.string(), assetId),
   assets: z.strictObject({
@@ -69,6 +80,7 @@ export const themeSchema = z.strictObject({
     logo: assetId, icons: assetId, emblems: assetId, appIcon: assetId,
     lobbyBackground: assetId, welcomeBackground: assetId, welcomeArt: assetId, navIcons: assetId, lobbyArt: assetId, victoryArt: assetId, cutinFrame: assetId, itemTile: assetId, rarityAtlas: assetId, draftCardFrame: assetId, itemPickupVfx: assetId, itemRespawnVfx: assetId, itemShadow: assetId, hudAtlas: assetId, hudGlowAtlas: assetId, hudIconAtlas: assetId,
     cutinBgAtlas: assetId, cutinTitleAtlas: assetId, cutinImpactAtlas: assetId,
+    tileSafe: assetId, teamBadges: assetId, modeIcons: assetId, teamVictory: assetId, wardrobeTabs: assetId,
   }),
 });
 
@@ -84,7 +96,7 @@ export const skillSchema = z.strictObject({
     z.strictObject({ op: z.literal('reroll_die'), keepBest: z.boolean().optional() }),
     z.strictObject({ op: z.literal('shield'), turns: z.number().int().min(1), counter: z.number().int().min(1).max(6).optional() }),
     z.strictObject({ op: z.literal('move_by'), steps: z.number().int().max(-1), range: z.number().int().min(1).optional() }),
-    z.strictObject({ op: z.literal('place_trap'), back: z.number().int().min(1), lifetimeRounds: z.number().int().min(1).optional(), behind: z.number().int().min(0).max(6).optional(), maxActive: z.number().int().min(1).optional() }),
+    z.strictObject({ op: z.literal('place_trap'), back: z.number().int().min(1), onPass: z.boolean().optional(), lifetimeRounds: z.number().int().min(1).optional(), behind: z.number().int().min(0).max(6).optional(), maxActive: z.number().int().min(1).optional() }),
     z.strictObject({ op: z.literal('swap'), range: z.number().int().min(1) }),
     z.strictObject({ op: z.literal('reverse') }),
     z.strictObject({ op: z.literal('sleep'), turns: z.number().int().min(1), repeatLock: z.boolean().optional() }),
@@ -94,10 +106,10 @@ export const skillSchema = z.strictObject({
     z.strictObject({ op: z.literal('dispel') }),
     z.strictObject({ op: z.literal('stride'), extra: z.array(z.number().int().min(1).max(6)).min(1), capture: z.boolean().optional() }),
     z.strictObject({ op: z.literal('dual_roll') }),
-    z.strictObject({ op: z.literal('chain_lightning'), range: z.number().int().min(1), chainRange: z.number().int().min(1), knockback: z.array(z.number().int().min(1).max(6)).min(1).max(4), silenceTurns: z.number().int().min(1).max(3).optional() }),
-    z.strictObject({ op: z.literal('root_zone'), size: z.number().int().min(1).max(5), range: z.number().int().min(1), turns: z.number().int().min(1), cost: z.number().int().min(2).max(3), maxActive: z.number().int().min(1) }),
+    z.strictObject({ op: z.literal('chain_lightning'), range: z.number().int().min(1), chainRange: z.number().int().min(1), knockback: z.array(z.number().int().min(1).max(6)).min(1).max(4), silenceTurns: z.number().int().min(1).max(3).optional(), drain: z.number().int().min(1).max(50).optional() }),
+    z.strictObject({ op: z.literal('root_zone'), size: z.number().int().min(1).max(5), range: z.number().int().min(1), turns: z.number().int().min(1), cost: z.number().int().min(2).max(3), maxActive: z.number().int().min(1), drain: z.number().int().min(1).max(50).optional() }),
     z.strictObject({ op: z.literal('quake'), range: z.number().int().min(1), knockback: z.number().int().min(1), shieldTurns: z.number().int().min(1) }),
-    z.strictObject({ op: z.literal('frost_field'), bands: z.array(z.strictObject({ within: z.number().int().min(1), percent: z.number().int().min(1).max(99) })).min(1), turns: z.number().int().min(1) }),
+    z.strictObject({ op: z.literal('frost_field'), bands: z.array(z.strictObject({ within: z.number().int().min(1), percent: z.number().int().min(1).max(99), drain: z.number().int().min(1).max(50).optional() })).min(1), turns: z.number().int().min(1) }),
     z.strictObject({ op: z.literal('tide'), range: z.number().int().min(1), knockback: z.number().int().min(1), turns: z.number().int().min(1), reach: z.number().int().min(1) }),
     z.strictObject({ op: z.literal('tune_die'), max: z.number().int().min(1).max(3) }),
     z.strictObject({ op: z.literal('dragon_dash') }),

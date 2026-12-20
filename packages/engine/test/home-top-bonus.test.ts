@@ -3,7 +3,8 @@ import { apply, createMatch, getMap, highestFreeStep, movesFor, RULE_PRESETS, ty
 
 /** Ghế 0 có các quân ở bậc chuồng `steps` (số dương = bậc, -1 = trong chuồng xuất quân); đi `die` bằng quân 0. */
 function setup(steps: Record<number, number>, die: number, preset: 'nhanh' | 'chuan-viet' = 'nhanh'): { s: MatchState; gate: number } {
-  const s = createMatch({ seats: [0, 1], config: RULE_PRESETS[preset], seed: 1, characters: { 0: 'c02', 1: 'c01' }, items: false });
+  // thưởng lượt khi lên bậc cao nhất: bỏ điều kiện kết thúc sớm của Tốc chiến để còn lượt mà thưởng
+  const s = createMatch({ seats: [0, 1], config: { ...RULE_PRESETS[preset], endOnTopHome: false }, seed: 1, characters: { 0: 'c02', 1: 'c01' }, items: false });
   const gate = getMap(s.mapId).loopLength - 1;
   s.cooldowns = { 0: 9, 1: 9, 2: 9, 3: 9 };
   for (const [id, step] of Object.entries(steps)) s.pieces[Number(id)].prog = gate + step;

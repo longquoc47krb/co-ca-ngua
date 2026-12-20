@@ -17,6 +17,7 @@ function setRoll(s: MatchState, seat: Seat, d: number) {
 function setup(progs: Record<number, number>, dice?: number): MatchState {
   const s = createMatch({ seats: [0, 1], config: RULE_PRESETS['chuan-viet'], seed: 1, items: true });
   s.itemTiles = [];
+  s.energy = { 0: 100, 1: 100, 2: 100, 3: 100 }; // đủ năng lượng để thử vật phẩm, không phụ thuộc số khởi đầu trong dữ liệu cân bằng
   for (const [id, prog] of Object.entries(progs)) s.pieces[Number(id)].prog = prog;
   s.turn.seat = 0;
   if (dice !== undefined) setRoll(s, 0, dice);
@@ -222,7 +223,7 @@ describe('bẫy', () => {
     // ghế 0 đặt bẫy tại quân 0 (prog 20), còn quân 1 để có lượt đi
     let s = setup({ 0: 20, 4: behind(20, 3) });
     s.inventory[0] = ['item.phu_re_cuon'];
-    s = apply(s, { type: 'use_item', slot: 0, target: 0 }).state;
+    s = apply(s, { type: 'use_item', slot: 0, target: 0, target2: 0 }).state;
     s.pieces[0].prog = 30; // quân chủ bẫy đã đi khỏi
     setRoll(s, 1, 3);
     return s;
@@ -232,8 +233,8 @@ describe('bẫy', () => {
     const s = trapped();
     const from = s.pieces[4].prog + 3;
     const r = apply(s, { type: 'move', pieceId: 4 });
-    expect(r.events).toContainEqual(expect.objectContaining({ type: 'trap_triggered', owner: 0, pieceId: 4, from, to: from - 6 }));
-    expect(r.state.pieces[4].prog).toBe(from - 6);
+    expect(r.events).toContainEqual(expect.objectContaining({ type: 'trap_triggered', owner: 0, pieceId: 4, from, to: from - 3 }));
+    expect(r.state.pieces[4].prog).toBe(from - 3);
     expect(r.state.traps).toEqual([]);
   });
 
@@ -247,7 +248,7 @@ describe('bẫy', () => {
   it('người khác không thấy bẫy, không thấy túi đồ, sự kiện cũng bị che', () => {
     let s = setup({ 0: 20 });
     s.inventory[0] = ['item.phu_re_cuon', 'item.phu_thuc_ngua'];
-    const r = apply(s, { type: 'use_item', slot: 0, target: 0 });
+    const r = apply(s, { type: 'use_item', slot: 0, target: 0, target2: 0 });
     s = r.state;
     expect(viewFor(s, 0).traps).toHaveLength(1);
     expect(viewFor(s, 0).inventory[0]).toEqual(['item.phu_thuc_ngua']);

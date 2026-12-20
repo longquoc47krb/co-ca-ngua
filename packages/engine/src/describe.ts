@@ -33,7 +33,7 @@ export function describeEffect(def: AbilityDef | undefined, followUps: readonly 
       case 'zone_placed': parts.push(`dựng vùng cấm ${e.tiles.length} ô, đối thủ đi qua tốn gấp đôi số bước`); break;
       case 'fate_rolled': parts.push(`tung hai kết quả ${e.options.map((o) => o.join('+')).join(' và ')}, chọn một`); break;
       case 'trap_expired': parts.push('bẫy hết hạn'); break;
-      case 'trap_placed': parts.push(`giấu bẫy${trap?.op === 'place_trap' ? `, ai dừng ở đó bị lùi ${trap.back} ô` : ''}`); break;
+      case 'trap_placed': parts.push(`giấu bẫy${trap?.op === 'place_trap' ? `, ${trap.onPass ? 'ai đi qua hoặc dừng ở đó' : 'ai dừng ở đó'} bị lùi ${trap.back} ô` : ''}`); break;
       case 'status_applied': parts.push(`${label(e.pieceId)} bị ${STATUSES[e.status]?.name.toLowerCase() ?? e.status}${e.amount && e.amount > 1 ? ` (mức ${e.amount})` : ''} trong ${e.turns} lượt`); pieceIds.push(e.pieceId); break;
       case 'status_blocked': parts.push(`${label(e.pieceId)} không chịu ${STATUSES[e.status]?.name.toLowerCase() ?? e.status}: ${({ immune: 'đang được bảo vệ', dr: 'vừa bị khống chế liên tiếp', cap: 'đã có quá nhiều quân bị khống chế' } as const)[e.reason]}`); pieceIds.push(e.pieceId); break;
       case 'status_ended': parts.push(`${label(e.pieceId)} hết ${STATUSES[e.status]?.name.toLowerCase() ?? e.status}`); pieceIds.push(e.pieceId); break;

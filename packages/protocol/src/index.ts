@@ -11,6 +11,7 @@ const settings = {
   isPrivate: z.boolean().optional(),
   maxPlayers: z.number().int().min(2).max(4).optional(),
   stopOnFirstWinner: z.boolean().optional(),
+  teams: z.boolean().optional(),
   characters: z.boolean().optional(),
   items: z.boolean().optional(),
 };
@@ -19,12 +20,13 @@ const action = z.union([
   z.object({ type: z.literal('move'), pieceId: z.number().int().min(0).max(15), die: z.number().int().min(0).max(1).optional() }),
   z.object({ type: z.literal('use_skill'), target: z.number().int().min(-6).max(15).optional(), target2: z.number().int().min(0).max(15).optional() }),
   z.object({
-    type: z.literal('use_item'), slot: z.number().int().min(0).max(3),
+    type: z.literal('use_item'), slot: z.number().int().min(0).max(5),
     target: z.number().int().min(0).max(15).optional(), target2: z.number().int().min(0).max(15).optional(),
   }),
   z.object({ type: z.literal('pass') }),
+  z.object({ type: z.literal('discard_item'), slot: z.number().int().min(0).max(5) }),
   z.object({ type: z.literal('pick_fate'), index: z.number().int().min(0).max(1) }),
-  z.object({ type: z.literal('draft_pick'), draftId: z.string().max(32), itemId: z.string().max(48).nullable(), replaceSlot: z.number().int().min(0).max(3).optional() }),
+  z.object({ type: z.literal('draft_pick'), draftId: z.string().max(32), itemId: z.string().max(48).nullable(), replaceSlot: z.number().int().min(0).max(5).optional() }),
 ]);
 
 export const clientMessages = {
@@ -36,9 +38,10 @@ export const clientMessages = {
   'room:addBot': z.object({ difficulty: z.enum(['easy', 'medium']).optional(), seat: seat.optional() }),
   'room:kick': z.object({ seat }),
   'room:character': z.object({ characterId: z.string().max(16) }),
-  'room:outfit': z.object({ outfitId: z.string().max(32), seat: seat.optional() }),
+  'room:outfit': z.object({ outfitId: z.string().max(64), seat: seat.optional() }),
   'room:ready': z.object({ ready: z.boolean() }),
   'room:start': z.object({}),
+  'room:seat': z.object({ seat }),
   'room:rematch': z.object({}),
   'game:action': z.object({ matchId: z.string(), seq: z.number().int().min(1), expectedVersion: z.number().int().optional(), action }),
   'match:resync': z.object({ matchId: z.string(), lastEventSeq: z.number().int().optional() }),
@@ -57,6 +60,8 @@ export interface RoomSettings {
   isPrivate: boolean;
   maxPlayers: number;
   stopOnFirstWinner: boolean;
+  /** đồng đội 2v2: ghế đối diện là một đội */
+  teams: boolean;
   /** bật nhân vật và kỹ năng */
   characters: boolean;
   items: boolean;
@@ -100,16 +105,20 @@ export interface TurnInfo {
   moves: { pieceId: number; die?: number }[];
   legal: number[];
   deadline: number | null;
+  /** thời gian còn lại (ms) lúc máy chủ gửi: client tự tính hạn theo đồng hồ của mình */
+  msLeft?: number | null;
   round: number;
   /** kỹ năng ghế đang đi dùng được lúc này */
   skill: { targets: number[] | null; targets2?: Record<number, number[]> } | null;
+  /** ghế đang đi có kỹ năng nhưng chưa dùng được: lý do để hiện cạnh nút */
+  skillWhy?: string | null;
   cooldowns: Record<number, number>;
   /** năng lượng từng ghế (công khai) */
   energy: Record<number, number>;
   /** cấp độ từng ghế (theo số quân đã đá); trần năng lượng = 100 + 25 mỗi cấp */
   levels: Record<number, number>;
   /** thống kê trận từng ghế (công khai) */
-  stats: Record<number, { captures: number; captured: number; sixes: number; distance: number }>;
+  stats: Record<number, { captures: number; captured: number; sixes: number; distance: number; score?: number }>;
   shields: { pieceId: number; turns: number }[];
   /** các trạng thái khác (chậm, câm lặng, miễn khống chế…) đang có trên bàn */
   statuses: { pieceId: number; status: string; turns: number; amount?: number }[];
@@ -127,6 +136,8 @@ export interface TurnInfo {
   zones: { tiles: number[]; owner: Seat; turns: number }[];
   /** Tường chắn công khai (vật phẩm Tường Đá, Hàng Rào Gai) */
   barriers: { tile: number; owner: Seat; expires: number }[];
+  /** giai đoạn cuối: đã bỏ luật lên chuồng đúng số */
+  finalPhase: boolean;
   /** Song Mệnh đang chờ chọn một trong hai kết quả */
   fate: number[][] | null;
   /** bẫy của chính người xem */
@@ -143,5 +154,5 @@ export interface MatchEnded {
   seed: string;
   reason: string;
   closesAt: number;
-  scores: { seat: Seat; rank: number; captures: number; captured: number; sixes: number; distance: number }[];
+  scores: { seat: Seat; rank: number; captures: number; captured: number; sixes: number; distance: number; score?: number }[];
 }

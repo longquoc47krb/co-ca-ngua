@@ -34,15 +34,30 @@ export const ENERGY = BALANCE.energy;
 export const ITEMS = itemPack.items as unknown as Record<string, ItemDef>;
 export const ITEM_CONFIG = itemBalance.itemSystem as unknown as ItemBalanceConfig;
 
-/** Mã thiếu hoặc lạ → undefined (mặc định). */
-/** Hậu tố của kiểu "không mặc áo khoác": cùng màu, nhưng dùng ngựa trần tô màu đó. */
-export const BARE_SUFFIX = ':bare';
-export const outfitColorId = (id?: string): string | undefined => (id?.endsWith(BARE_SUFFIX) ? id.slice(0, -BARE_SUFFIX.length) : id);
-export const isBareOutfit = (id?: string): boolean => !!id?.endsWith(BARE_SUFFIX);
+/**
+ * Con ngựa đã chọn được ghi thành một chuỗi `màuÁo.bờm.màuLông.kiểuÁo`.
+ * Phần thiếu hoặc lạ lấy mục đầu danh sách; mã cũ `teal` / `teal:bare` vẫn đọc được.
+ */
+export interface OutfitParts { color: string; mane: string; coat: string; style: string }
+
+export const outfitColorId = (id?: string): string | undefined => id?.split(/[.:]/)[0];
+
+export function parseOutfit(theme: ThemeDef, id?: string): OutfitParts | undefined {
+  const [color, mane, coat, style] = (id ?? '').replace(/:bare$/, '...none').split('.');
+  if (!theme.outfits.some((o) => o.id === color)) return undefined;
+  const pick = (list: { id: string }[], value?: string) => (list.some((x) => x.id === value) ? value! : list[0].id);
+  const w = theme.wardrobe;
+  return { color, mane: pick(w.manes, mane), coat: pick(w.coats, coat), style: pick(w.styles, style) };
+}
+
+export const formatOutfit = (p: OutfitParts): string => `${p.color}.${p.mane}.${p.coat}.${p.style}`;
+
+/** Mã chuẩn và màu nhận diện của con ngựa đã chọn. Mã thiếu hoặc lạ → undefined (mặc định). */
 export function findOutfit(theme: ThemeDef, id?: string): OutfitDef | undefined {
-  const base = theme.outfits.find((o) => o.id === outfitColorId(id));
-  if (!base || !isBareOutfit(id)) return base;
-  return { id: base.id + BARE_SUFFIX, name: `${base.name} (không áo khoác)`, color: base.color, asset: theme.assets.piece, face: theme.baseFace };
+  const parts = parseOutfit(theme, id);
+  if (!parts) return undefined;
+  const base = theme.outfits.find((o) => o.id === parts.color)!;
+  return { id: formatOutfit(parts), name: base.name, color: base.color };
 }
 
 export interface SeatLook { color: string; name: string; ink: string; outfit?: string }
@@ -77,13 +92,30 @@ export function seatLooks(theme: ThemeDef, picks: readonly { seat: number; outfi
   return looks;
 }
 
+/** `emote`: bộ nét mặt riêng (tô theo màu lông); không có thì dùng lớp nét mặt chung của ngựa mặc định. */
+export interface PieceSource { layers: { asset: string; color: string }[]; color: string; face: FaceFit; emote?: { asset: string; color: string } }
+
 /**
- * Hình quân của một ghế, theo thứ tự ưu tiên: áo khoác đã chọn, ngựa mặc định mang màu ghế.
+ * Hình quân của một ghế, theo thứ tự ưu tiên: ngựa đã ghép trong tủ đồ, ngựa mặc định mang màu ghế.
  * Nơi vẽ dùng cái đầu tiên tải được. Nhân vật chỉ có chân dung, không đổi hình quân.
  */
-export function pieceSources(theme: ThemeDef, look: SeatLook): { asset: string; color: string; face: FaceFit }[] {
-  const outfit = findOutfit(theme, look.outfit);
-  return [...(outfit ? [{ asset: outfit.asset, color: look.color, face: outfit.face ?? { x: 0, y: 0, scale: 1 } }] : []), { asset: theme.assets.piece, color: look.color, face: theme.baseFace }];
+export function pieceSources(theme: ThemeDef, look: SeatLook): PieceSource[] {
+  const face = theme.baseFace;
+  const fallback = { layers: [{ asset: theme.assets.piece, color: look.color }], color: look.color, face };
+  const parts = parseOutfit(theme, look.outfit);
+  if (!parts) return [fallback];
+  const w = theme.wardrobe;
+  const shirt = theme.outfits.find((o) => o.id === parts.color)!.color;
+  const coat = w.coats.find((c) => c.id === parts.coat)!.color;
+  const style = w.styles.find((x) => x.id === parts.style)!;
+  const layers = [
+    ...(style.back ? [{ asset: style.back, color: shirt }] : []),
+    { asset: w.body, color: coat },
+    ...(style.asset ? [{ asset: style.asset, color: shirt }] : []),
+    { asset: w.manes.find((m) => m.id === parts.mane)!.asset, color: coat },
+    ...(style.front ? [{ asset: style.front, color: shirt }] : []),
+  ];
+  return [{ layers, color: look.color, face, emote: { asset: w.emote, color: coat } }, fallback];
 }
 
 /** Dấu vân tay của dữ liệu ảnh hưởng tới luật (bản đồ; luật của trận đã nằm trong bản ghi). */

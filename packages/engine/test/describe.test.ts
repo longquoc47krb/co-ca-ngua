@@ -20,7 +20,7 @@ describe('describeEffect', () => {
     expect(describeEffect(SKILLS['skill.dong_bang'], [{ type: 'slept', seat: 1, pieceId: 7 }], label).text).toBe('Quân #7 không đi được trong lượt kế');
     const sw = describeEffect(SKILLS['skill.ao_lua'], [{ type: 'swapped', seat: 0, pieceId: 1, from: 5, to: 9, otherId: 8, otherFrom: 9, otherTo: 5 }], label);
     expect(sw).toEqual({ text: 'Quân #1 đổi chỗ với quân #8', pieceIds: [1, 8] });
-    expect(describeEffect(SKILLS['skill.re_cuon'], [{ type: 'trap_placed', seat: 0, tile: 12 }], label).text).toMatch(/^Giấu bẫy, ai dừng ở đó bị lùi 4 ô/);
+    expect(describeEffect(SKILLS['skill.re_cuon'], [{ type: 'trap_placed', seat: 0, tile: 12 }], label).text).toMatch(/^Giấu bẫy, ai đi qua hoặc dừng ở đó bị lùi 4 ô/);
   });
   it('không có sự kiện riêng thì dùng mô tả chung, bỏ tiền tố pha', () => {
     const r = describeEffect(ITEMS['item.phu_song_nguoc'], [], label);

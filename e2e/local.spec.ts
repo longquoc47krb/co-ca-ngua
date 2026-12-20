@@ -15,13 +15,13 @@ function collectErrors(page: Page) {
 
 async function setup(page: Page, choices: string[], url = '/?speed=40') {
   await page.goto(url);
-  await page.getByRole('button', { name: /Chơi offline/ }).click();
+  await page.getByRole('button', { name: /Chơi với máy/ }).click();
   for (let i = 0; i < 4; i++) {
     await page.getByRole('button', { name: `Ghế ${SEATS[i]}`, exact: true }).click();
     await page.getByRole('radio', { name: CHOICE[choices[i]], exact: true }).click();
     await page.getByRole('button', { name: 'Xong' }).click();
   }
-  await page.getByLabel('Luật chơi').selectOption('nhanh');
+  await page.getByRole('radio', { name: 'Tốc chiến' }).click();
 }
 
 /** Một thao tác của người chơi nếu đang tới lượt: tung, hoặc chọn quân đầu tiên đi được (phím 1 hai lần). */
@@ -83,7 +83,6 @@ test('PvE: chơi trọn một trận với máy, không có server', async ({ pa
   page.on('worker', (w) => workers.push(w.url()));
 
   await setup(page, ['human', 'hard', 'medium', 'easy']);
-  await page.getByLabel('Kết thúc khi có người thắng đầu tiên').check();
   await page.getByRole('button', { name: 'Bắt đầu' }).click();
   await expect(page.locator('.board-canvas')).toBeVisible();
   await playUntil(page, () => result(page).isVisible());
@@ -111,18 +110,18 @@ test('hot-seat: hai người chuyền lượt, tạm dừng và thoát', async (
 
   // mở menu thì trận đứng yên
   await page.getByTitle('Menu').click();
-  const log = page.locator('.log');
+  const log = page.locator('.feed');
   const before = await log.innerText();
   await page.waitForTimeout(1500);
   expect(await log.innerText()).toBe(before);
-  await page.getByRole('button', { name: 'Rời trận' }).click();
-  await expect(page.getByRole('button', { name: /Chơi offline/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Thoát, chơi tiếp sau' }).click();
+  await expect(page.getByRole('button', { name: /Chơi với máy/ })).toBeVisible();
 
   // trận mới sau khi rời giữa chừng vẫn chạy hoạt ảnh bình thường
   await setup(page, ['human', 'none', 'medium', 'none'], '/?speed=40');
   await page.getByRole('button', { name: 'Bắt đầu' }).click();
   let actions = 0;
-  await playUntil(page, async () => (await page.locator('.log div').count()) >= 4 && ++actions > 0);
+  await playUntil(page, async () => (await page.locator('.feed-log').count()) >= 4 && ++actions > 0);
   expect(errors).toEqual([]);
 });
 
@@ -142,7 +141,7 @@ test('cảnh tuyệt chiêu: chọn chế độ ở menu, được nhớ sau khi
   // chơi tiếp với chế độ rút gọn: không có lớp phủ nào kẹt lại
   await setup(page, ['human', 'none', 'medium', 'none']);
   await page.getByRole('button', { name: 'Bắt đầu' }).click();
-  await playUntil(page, async () => (await page.locator('.log div').count()) >= 4);
+  await playUntil(page, async () => (await page.locator('.feed-log').count()) >= 4);
   await expect(page.locator('.cin')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
@@ -167,7 +166,7 @@ test('PWA: mở một lần, tắt web server, tải lại vẫn chơi được'
     await expect(page.locator('.board-canvas')).toBeVisible();
     // asset của Codex lấy từ cache: icon atlas được dùng thay emoji
     await expect(page.locator('.tools .atlas-mask').first()).toBeVisible();
-    await playUntil(page, async () => (await page.locator('.log div').count()) >= 4);
+    await playUntil(page, async () => (await page.locator('.feed-log').count()) >= 4);
     expect(errors).toEqual([]);
   } finally {
     server.kill();

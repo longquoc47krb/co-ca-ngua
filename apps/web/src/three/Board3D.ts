@@ -1,7 +1,7 @@
 import { startLow } from '../quality';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { getMap, progPosition, tileIndex, type FaceFit, type MapDef, type Seat, type SeatLook } from '@ccn/engine';
+import { getMap, progPosition, tileIndex, type PieceSource, type MapDef, type Seat, type SeatLook } from '@ccn/engine';
 import { THEME } from '../theme';
 import { createAura, createFx, loadStatusIcons, shapeTexture, statusTexture } from './fx';
 import { loadBadgeTexture, loadEmoteTextures, loadFrameTexture, loadModel, loadPieceTextures, loadSharedEmoteTextures, loadSheet, loadTexture, type Sheet } from './loaders';
@@ -49,10 +49,12 @@ function arrowTexture(color: number): THREE.Texture {
 }
 export type Mood = 'laugh' | 'joy' | 'cool' | 'angry' | 'cry' | 'thumbs_up' | 'fire' | 'horse';
 /** Phần bàn cờ có model riêng; chưa có model thì giữ hình dựng sẵn. */
-type Part = 'path' | 'spawn' | 'gate' | 'home' | 'yard' | 'center' | 'corner';
+type Part = 'path' | 'safe' | 'spawn' | 'gate' | 'home' | 'yard' | 'center' | 'corner';
 interface Slot { pos: THREE.Vector3; owner?: Seat; turn?: number }
+/** nền xanh tre của giao diện, hiện khi chưa có ảnh trời */
+const BACKDROP = 0x0b3f33;
 const PART_ASSET: Record<Part, keyof typeof THEME.assets> = {
-  path: 'tilePath', spawn: 'tileSpawn', gate: 'tileGate', home: 'tileHome', yard: 'yard', center: 'centerEmblem', corner: 'cornerDecor',
+  path: 'tilePath', safe: 'tileSafe', spawn: 'tileSpawn', gate: 'tileGate', home: 'tileHome', yard: 'yard', center: 'centerEmblem', corner: 'cornerDecor',
 };
 
 /** Bản sao của model, material `tint_primary` mang màu ghế. */
@@ -76,7 +78,7 @@ export interface BoardOptions {
   /** màu 4 ghế, theo áo người chơi chọn */
   looks: SeatLook[];
   /** hình quân của mỗi ghế theo thứ tự ưu tiên; dùng cái đầu tiên tải được */
-  pieceSources: Partial<Record<Seat, { asset: string; color: string; face: FaceFit }[]>>;
+  pieceSources: Partial<Record<Seat, PieceSource[]>>;
   /** trận có vật phẩm: nạp model hộp và bẫy */
   items?: boolean;
   onPick: (pieceId: number) => void;
@@ -218,6 +220,8 @@ export class Board3D {
   private raf = 0;
   private last = performance.now();
   private resizeObs: ResizeObserver;
+  private autoFit = true;
+  private fitted: { dist: number; az: number; polar: number; size: string } | null = null;
   private legal = new Set<number>();
   private tileChoices: { value: number; tiles: number[]; center: number }[] | null = null;
   private choicePreview: number | null = null;
@@ -286,8 +290,8 @@ export class Board3D {
     if (low) { this.lowQ = true; this.opts.onQuality?.(true); }
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.scene.background = new THREE.Color(0x15202b);
-    this.scene.fog = new THREE.Fog(0x15202b, 28 * this.grow, 60 * this.grow);
+    this.scene.background = new THREE.Color(BACKDROP);
+    this.scene.fog = new THREE.Fog(BACKDROP, 28 * this.grow, 60 * this.grow);
     this.camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enablePan = false;
@@ -372,11 +376,12 @@ export class Board3D {
       ...this.opts.looks.map((_, seat) =>
         apply((async () => {
           for (const source of this.opts.pieceSources[seat as Seat] ?? []) {
-            const textures = await loadPieceTextures(source.asset, source.color);
+            const textures = await loadPieceTextures(source.layers);
             if (!textures) continue;
-            // lớp nét mặt dùng chung cho mọi ngựa; chưa có ảnh thì chỉ ngựa mặc định còn đổi nét theo atlas cũ
-            this.emotes[seat] = await loadSharedEmoteTextures(ids.emoteOverlay, source.asset, source.color, source.face)
-              ?? (source.asset === ids.piece ? await loadEmoteTextures(ids.emotes, source.color) : null);
+            // ngựa ghép có bộ nét mặt riêng; lớp nét mặt chung vẽ lại cả đầu nên chỉ hợp ngựa mặc định
+            this.emotes[seat] = source.emote
+              ? await loadSharedEmoteTextures(source.emote.asset, source.layers, { x: 0, y: 0, scale: 1 }, source.emote.color)
+              : await loadSharedEmoteTextures(ids.emoteOverlay, source.layers, source.face) ?? await loadEmoteTextures(ids.emotes, source.color);
             return textures;
           }
           return null;
@@ -480,12 +485,24 @@ export class Board3D {
       let color: THREE.ColorRepresentation = 0xf4ead0;
       if (t.type === 'spawn') color = SEAT_HEX[t.owner!];
       else if (t.type === 'gate') color = shade(SEAT_HEX[t.owner!], 0.55);
+      else if (t.type === 'safe') color = 0x8fd6a8;
       const m = new THREE.Mesh(tileGeo, new THREE.MeshStandardMaterial({ color, roughness: 0.6, flatShading: true }));
       const p = this.worldOf(t.pos, TILE_Y / 2 + 0.05);
-      const part: Part = t.type === 'spawn' ? 'spawn' : t.type === 'gate' ? 'gate' : 'path';
+      const part: Part = t.type === 'spawn' || t.type === 'gate' || t.type === 'safe' ? t.type : 'path';
       m.position.copy(p); m.receiveShadow = true; this.put(part, m);
       // mũi tên của model hướng +x, xoay vào tâm bàn
       this.slot(part, { pos: this.worldOf(t.pos, 0.06), owner: t.owner as Seat | undefined, turn: part === 'gate' ? Math.atan2(p.z, -p.x) : 0 });
+      if (t.type === 'safe') {
+        // dấu ô an toàn tạm (vòng tròn và ngôi sao): prop.tile_safe tải xong thì dress('safe') bỏ cả ô lẫn dấu
+        const mat = new THREE.MeshStandardMaterial({ color: 0x1f8a5b, roughness: 0.5, flatShading: true });
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.05, 6, 24), mat);
+        const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.16), mat);
+        ring.rotation.x = Math.PI / 2;
+        star.scale.y = 0.25;
+        ring.position.copy(p).setY(TILE_Y + 0.09);
+        star.position.copy(ring.position);
+        this.put('safe', ring); this.put('safe', star);
+      }
       if (t.type === 'gate') {
         const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.34, 3), new THREE.MeshStandardMaterial({ color: SEAT_HEX[t.owner!], flatShading: true }));
         arrow.position.copy(p).setY(TILE_Y + 0.18);
@@ -586,14 +603,55 @@ export class Board3D {
   resetCamera(seat: Seat) {
     const theta = [Math.PI, Math.PI / 2, 0, (3 * Math.PI) / 2][seat];
     const aspect = this.canvas.clientWidth / Math.max(1, this.canvas.clientHeight);
-    // đủ xa để mép gần của bàn (nửa bề ngang ~6,8) vẫn lọt trong khung hẹp hoặc vuông
     // khung dọc thì nhìn gần từ trên xuống để bàn chiếm được nhiều chiều cao hơn
     const polar = aspect < 0.85 ? 0.55 : 0.82;
-    const dist = Math.max(21, 7.3 / (Math.tan(THREE.MathUtils.degToRad(19)) * Math.max(0.45, aspect)) + 7.3 * Math.sin(polar)) * this.grow;
-    this.controls.maxDistance = Math.max(26 * this.grow, dist);
+    const dist = 24 * this.grow;
     this.camera.position.set(Math.sin(polar) * Math.sin(theta) * dist, Math.cos(polar) * dist, Math.sin(polar) * Math.cos(theta) * dist);
     this.controls.target.set(0, 0, 0);
     this.controls.update();
+    this.autoFit = true;
+    this.fitted = null;
+    this.fit();
+  }
+
+  /**
+   * Lùi camera vừa đủ để bốn góc mặt bàn (và quân đứng trên đó) nằm trong khung ở góc nhìn hiện tại,
+   * rồi dịch khung hình cho hình chiếu nằm giữa. Người chơi tự phóng to/thu nhỏ thì thôi tự căn.
+   */
+  private fit() {
+    const dist = this.camera.position.distanceTo(this.controls.target);
+    const az = this.controls.getAzimuthalAngle(), polar = this.controls.getPolarAngle();
+    const size = `${this.camera.aspect.toFixed(3)}`;
+    const last = this.fitted;
+    if (last && Math.abs(dist - last.dist) > 0.01) this.autoFit = false;
+    if (!this.autoFit) return;
+    if (last && last.size === size && Math.abs(az - last.az) < 0.002 && Math.abs(polar - last.polar) < 0.002) return;
+    const half = (this.map.size * K) / 2 + 0.5;
+    const corners = [-half, half].flatMap((x) => [-half, half].flatMap((z) => [0, 0.9].map((y) => new THREE.Vector3(x, y, z))));
+    const dir = this.camera.position.clone().sub(this.controls.target).normalize();
+    const probe = this.camera.clone();
+    probe.clearViewOffset();
+    const bounds = (d: number) => {
+      probe.position.copy(this.controls.target).addScaledVector(dir, d);
+      probe.lookAt(this.controls.target);
+      probe.updateMatrixWorld(true);
+      const pts = corners.map((c) => c.clone().project(probe));
+      const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
+      return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+    };
+    let near = 8, far = 80 * this.grow;
+    for (let i = 0; i < 20; i++) {
+      const mid = (near + far) / 2, b = bounds(mid);
+      // 2 là cả bề rộng khung (NDC); chừa lề cho hiệu ứng và nút đè lên mép trên
+      if (b.x1 - b.x0 <= 1.94 && b.y1 - b.y0 <= 1.84) far = mid; else near = mid;
+    }
+    const b = bounds(far);
+    this.controls.maxDistance = Math.max(26 * this.grow, far);
+    this.camera.position.copy(this.controls.target).addScaledVector(dir, far);
+    const p = this.canvas.parentElement ?? this.canvas;
+    const w = Math.max(1, p.clientWidth), h = Math.max(1, p.clientHeight);
+    this.camera.setViewOffset(w, h, ((b.x0 + b.x1) / 4) * w, (-(b.y0 + b.y1) / 4) * h, w, h);
+    this.fitted = { dist: this.camera.position.distanceTo(this.controls.target), az, polar, size };
   }
 
   private resize() {
@@ -602,6 +660,10 @@ export class Board3D {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
+    // khung bàn đổi kích thước thì căn lại, kể cả khi trước đó người chơi đã phóng to/thu nhỏ
+    this.autoFit = true;
+    this.fitted = null;
+    this.fit();
   }
 
   setActiveSeat(seat: Seat | null) { this.activeSeat = seat; }
@@ -991,6 +1053,13 @@ export class Board3D {
     await this.runFx(name, at, speed, undefined, pv ? 2.6 : 4);
   }
 
+  /** Băng/Mộc/Lôi rút năng lượng: một lần tại chân quân. */
+  async playDrain(pieceId: number, speed = 1): Promise<void> {
+    const pv = this.pieces.get(pieceId);
+    const sheet = pv && await this.fxSheet('energy_drain');
+    if (pv && sheet && !this.disposed) await this.playSheet(sheet, pv.group.position, speed, 1.9);
+  }
+
   /** Hiệu ứng nối hai quân (đổi chỗ); không chờ để quân bay cùng lúc. */
   playLink(name: string, fromId: number, toId: number, speed = 1) {
     const a = this.pieces.get(fromId), b = this.pieces.get(toId);
@@ -1370,6 +1439,7 @@ export class Board3D {
       this.world.position.set((Math.random() - 0.5) * 0.14, 0, (Math.random() - 0.5) * 0.14);
     } else this.world.position.set(0, 0, 0);
     this.controls.update();
+    this.fit();
     this.renderer.render(this.scene, this.camera);
 
     // chất lượng thích ứng: tụt dưới ~40 fps kéo dài thì tắt bóng + giảm độ phân giải

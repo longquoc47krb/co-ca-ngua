@@ -1,4 +1,5 @@
 // Cột phải trong trận (màn ngang): người đang đi là ai và họ làm được gì.
+import type { CSSProperties } from 'react';
 import { CHARACTERS, getMap, SKILLS, STATUSES, type Seat } from '@ccn/engine';
 import { useGame } from '../store';
 import { Glyph, Portrait, SeatBadge, SkillIcon } from '../ui';
@@ -26,14 +27,9 @@ export function TurnCard({ mySeat, statsOpen = false, onStats }: { mySeat: Seat;
   ] : [];
   const effects = [...new Set(names)].map((n) => { const k = names.filter((x) => x === n).length; return k > 1 ? `${n} ×${k}` : n; });
 
-  const cooldown = seat === undefined ? 0 : turn?.cooldowns[seat] ?? 0;
-  const energy = seat === undefined ? 0 : turn?.energy[seat] ?? 0;
-  const silenced = turn?.statuses.some((x) => x.status === 'silence' && ids.has(x.pieceId));
-  const blocked = !skill ? null
-    : silenced ? 'Đang bị câm lặng'
-    : cooldown > 0 ? `Hồi chiêu: còn ${cooldown} lượt`
-    : energy < skill.activation.energyCost ? `Thiếu năng lượng (${energy}/${skill.activation.energyCost})`
-    : null;
+  // lý do do engine đưa ra, để bảng không ghi 'Sẵn sàng' khi nút kỹ năng đang khóa
+  const why = skill && !turn?.skill ? turn?.skillWhy : null;
+  const blocked = why ? why[0].toUpperCase() + why.slice(1) : null;
 
   return (
     <div className="turnpanel">
@@ -50,7 +46,10 @@ export function TurnCard({ mySeat, statsOpen = false, onStats }: { mySeat: Seat;
             <section className="turn-skill" aria-label="Kỹ năng của người đang đi">
               <h3><SkillIcon skill={skill} /> {skill.name}</h3>
               <p>{skill.description}</p>
-              <small className={blocked ? 'turn-wait' : 'turn-ok'}>{blocked ?? 'Sẵn sàng'}</small>
+              {blocked && (seat === mySeat || hotSeat) ? (
+                // nút thu nhỏ của kỹ năng đang khóa: thay nút to ở khung hành động khi cột này hiện
+                <button type="button" className="skill-lock" disabled aria-label={`${skill.name}, ${why}`} style={{ ['--cd' as any]: Math.min(1, (turn?.cooldowns[seat!] ?? 0) / Math.max(1, skill.activation.cooldownTurns)) } as CSSProperties}>{blocked}</button>
+              ) : <small className={blocked ? 'turn-wait' : 'turn-ok'}>{blocked ?? 'Sẵn sàng'}</small>}
             </section>
           )}
           <p className="turn-stats">

@@ -2,6 +2,26 @@
 
 ## Unreleased — cấp độ, 20 vật phẩm mới, luật ô, cut-in 3 giây
 
+- **Giao diện theo Nông trại tuổi thơ** (`assets/source/teams/CLAUDE_UI.md`): sảnh dùng cùng đồng cỏ, chiếu và bảng gỗ với màn chào; chế độ và hình thức là nút có ảnh; huy hiệu đội; màn đội thắng; ô an toàn `prop.tile_safe`; hiệu ứng `vfx.fx_energy_drain` khi bị rút năng lượng; camera tự căn bàn theo khung; hộp thoại trên điện thoại trượt từ đáy.
+- **Trò chuyện trong trận:** bỏ nút trên thanh công cụ; nhật ký và tin nhắn neo sát đáy (máy tính tối đa 40% màn, điện thoại dọc 3 dòng, chạm để mở), nút biểu cảm cạnh ô nhắn.
+- **Sửa lỗi:** kỹ năng chưa dùng được nay hiện nút mờ kèm lý do (trước đó nút biến mất, bảng vẫn ghi "Sẵn sàng"); khung nhật ký không còn đè lên thẻ người chơi.
+- **Bảng chọn vật phẩm:** khi là quà hỗ trợ (nhiều lượt chưa nhặt được) thì nói rõ lý do; khi người khác đang chọn thì ghi tên người đó.
+- **Tủ đồ ngựa mới:** ghép 3 kiểu bờm, 6 màu lông, 10 màu áo (không trùng trong một trận), 4 kiểu áo hoặc không áo; thay ngựa áo khoác cũ, gồm 4 áo tài xế công nghệ (chọn sẵn màu gợi ý), khăn lụa, bà ba, giáp tre. Ngựa ghép có bộ biểu cảm riêng tô theo màu lông.
+- **Cân bằng (Owner chỉnh):** đổi năng lượng mỗi lượt, giá và hồi chiêu một số kỹ năng. Hướng dẫn có mục Năng lượng và giá kỹ năng, đọc trực tiếp từ dữ liệu; mô tả kỹ năng không còn ghi cứng số lượt hồi chiêu.
+- **Người chơi mới:** tour khoanh sáng ở màn chào, trang chủ và trận đầu (bỏ qua được, xem lại từ Hướng dẫn); màn chào có nút Hướng dẫn.
+- **Sửa lỗi bố cục:** nút kỹ năng đang khóa thu nhỏ vào khung kỹ năng ở cột phải; bảng chi tiết vật phẩm luôn thấy nút Dùng / Bỏ.
+- **Hỏa Long (2 xúc xắc):** đá mọi quân đối thủ trên đường tới đích, không chỉ quân được chọn.
+- **Cài đặt ở màn chính:** chuyển động, đồ họa, cảnh tuyệt chiêu chỉnh được từ màn chào và trang chủ, có hiệu lực ngay (đổi đồ họa giữa trận dựng lại bàn cờ).
+- **Chơi tiếp trận đang dở (chơi với máy):** trận được lưu sau mỗi hành động; thoát, tải lại hay đóng tab đều chơi tiếp được từ màn chào, trang chủ hoặc màn thiết lập. Trận đã chỉnh bằng chế độ thử nghiệm không lưu.
+- **Tốc chiến (chốt lại):** luật đi giống Cổ điển (1 và 6 thêm lượt, hai quân mình đứng chung ô), chỉ khác: mở màn mỗi người có 1 quân ở ô xuất phát, lên chuồng theo số bất kỳ (dư thì không đi), không giới hạn thời gian, quân đầu tiên lên bậc chuồng 6 là thắng ngay (đấu đội: đội đó thắng), những người còn lại xếp theo số quân đã đá. Áp dụng cho cả 1 và 2 xúc xắc.
+- **Kỹ năng Bẫy Rễ** (hiện chưa nhân vật nào dùng; Mộc đang dùng Cấm Địa): đi ngang qua cũng dính (bị chặn tại ô bẫy rồi lùi 4 ô; khiên đỡ được). Vật phẩm Bùa Bẫy Rễ vẫn chỉ nổ khi dừng đúng ô. Áp dụng cho nước đi bằng xúc xắc, kể cả đoạn đi thêm của Phong.
+- **Khiên:** không còn chặn đường. Đối thủ tung đúng số vẫn đi vào được ô có quân mang khiên: không đá được, khiên vỡ, hai quân đứng chung ô. Khiên phản chấn vẫn đẩy lùi như cũ. Áp dụng mọi chế độ.
+- **Bẫy ở ô an toàn:** kỹ năng Bẫy Rễ đặt được lên ô góc an toàn khi ô đó đang trống (ô ra quân vẫn không được).
+- **Bùa Bẫy Rễ (vật phẩm):** đi ngang qua cũng dính, lùi 3 ô (trước là 6), mỗi người tối đa 2 bẫy, đặt được tại ô quân mình hoặc 1–3 ô phía sau, gồm ô an toàn đang trống.
+- **Chơi online:** mỗi quyết định có 12 giây, kèm đồng hồ đếm ngược trên bàn cờ.
+- **Màn tải hai chặng:** mở game tải phần giao diện rồi mới vào sảnh, phần còn lại tải ngầm và phải đủ trước khi vào trận; file lỗi thì hiện nút "Thử lại".
+- Yêu cầu Codex tủ đồ mới (3 kiểu bờm, màu lông, màu áo không trùng, 4 kiểu áo): `docs/assets/CODEX_PROMPT_WARDROBE.md`.
+- **Giai đoạn cuối (Cổ điển, Siêu cấp):** khi quân đầu tiên của bất kỳ ai lên tới ô chuồng số 6, từ đó đến hết trận bỏ luật đúng số: đổ dư vẫn vào chuồng, leo tự do trong chuồng, dừng ở ô trống cao nhất. Áp dụng cho mọi người.
 - 18 effect op mới, mỗi op 2 vật phẩm khác phạm vi (hút năng lượng, trộm/khóa/nâng cấp/nhân bản vật phẩm, miễn đẩy, tường chắn, tua lại vị trí, tăng hồi chiêu, ngưng đọng, đánh dấu săn, thưởng khi đá, triệu quân, chia bước, xem túi/bẫy, xuyên chướng ngại, ngẫu nhiên); túi còn 64 vật phẩm, đã lọc trùng chức năng (bỏ `day_troi_chan`). Bot bỏ qua các op mới.
 - Chế độ thử nghiệm (offline): mở khóa bằng console `ccn.sandbox()`, trong trận nhấn F2 để chỉnh năng lượng, hồi chiêu, cấp độ, túi, đối thủ.
 - Màn chơi điện thoại: bàn cờ cố định (hàng người chơi/túi/actionbar cao cố định), túi 6 ô một hàng, thẻ đối thủ dạng lưới không chồng; xoay ngang dùng bố cục 3 cột. Dùng "Ống Nhòm/Mắt Tiên Tri" hiện bảng túi đối thủ, "Máy Dò Bẫy/Cần Dò Mạch" nhấp nháy ô bẫy; test rà soát mọi vật phẩm dùng được.
@@ -253,3 +273,9 @@
 - Chế độ thử nghiệm: ép xúc xắc (lần tới / cố định, `MatchState.forcedDice` chỉ đặt qua `sandboxEdit`), chọn vật phẩm bằng dropdown chia nhóm có hình. Bảng Hướng dẫn chia vật phẩm theo nhóm chức năng. Màn hình chơi có nút Hướng dẫn (nhân vật, vật phẩm theo nhóm, luật chơi).
 - Bẫy Rễ tồn tại lâu hơn 1 vòng: kỹ năng 4 → 5 vòng, Bùa Bẫy Rễ 3 → 4 vòng.
 - Vật phẩm dùng lặp lại được (kể cả trùng nhau) miễn đủ năng lượng: bỏ khoá nhóm hiệu ứng cho vật phẩm (vẫn chặn lần dùng vô ích như khiên lên quân đã có khiên); kỹ năng nhân vật giữ nguyên.
+- Thêm 4 ô an toàn dùng chung ở 4 góc bàn (cả bàn 48 và 56 ô): không ai bị đá, không đặt bẫy/tường chắn. ENGINE_VERSION 23.
+- Băng hút năng lượng từ quân bị làm chậm (6/4/2 theo khoảng cách); Mộc hút 5 khi quân đối thủ dừng trong vùng rễ; Lôi làm chủ quân trúng sét mất 10 năng lượng.
+- Phong: đoạn đi thêm được đá, nhặt vật phẩm, về đích; đá ở đoạn thêm không được tung thêm.
+- Kho vật phẩm: bấm ô để xem mô tả kèm nút "Dùng" và "Bỏ" (máy tính: ngay trên lưới; điện thoại, tablet: hộp thoại). Thêm hành động `discard_item`. Sửa: online giới hạn ô vật phẩm 0–3 làm 2 ô cuối không dùng được.
+- Đổi tên chế độ: Cổ điển (không vật phẩm, nhân vật), Tốc chiến (bật tắt tùy ý), Siêu cấp (luật Cổ điển + vật phẩm, nhân vật).
+- Đồng đội 2v2 (offline và online): ghế đối diện một đội, không đá/chặn/trúng kỹ năng nhau, người về hết điều khiển quân đồng đội, điểm đội, đổi ghế trong phòng, bình năng lượng chọn người nhận. "Chơi offline" đổi thành "Chơi với máy".

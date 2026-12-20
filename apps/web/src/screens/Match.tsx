@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { CHARACTERS, ENERGY, ITEM_CONFIG, ITEMS, SKILLS, STATUSES, getMap, itemEnergyCost, pieceSources, seatLooks, tileIndex, type Seat } from '@ccn/engine';
 import { emit } from '../net';
 import { setBoard } from '../playback';
 import { pauseLocal, rematchLocal } from '../local';
-import { castSkill, chooseTarget, leaveLocal, move, pass, pickDraft, pickFate, playItem, roll, targetOf } from '../session';
+import { clearSaved } from '../localSave';
+import { castSkill, chooseTarget, discardItem, leaveLocal, move, pass, pickDraft, pickFate, playItem, roll, targetOf } from '../session';
 import { duckMusic, preloadSkillSounds, sfx } from '../sound';
 import { activeDie, canAct, dieOf, movableNow, mySeatOf, useGame, type DieChoice } from '../store';
 import { assets, assetsReady, preloadTheme, useAtlas, useImage } from '../assets';
@@ -12,14 +13,13 @@ import { Looks, useLooks } from '../looks';
 import { installHudSkin } from '../hud';
 import { THEME, SEAT_CSS } from '../theme';
 import { Board3D } from '../three/Board3D';
-import { applyGfx } from '../quality';
-import { AudioPanel, GfxPanel, MotionPanel, ComboRibbon, EMOTES, Emote, Glyph, Icon, ItemIcon, Modal, Portrait, SeatBadge, SkillIcon, SoundButton, useNow } from '../ui';
+import { applyGfx, getGfx, onGfxChange } from '../quality';
+import { AudioPanel, GfxPanel, MotionPanel, ComboRibbon, EMOTES, Emote, Glyph, Icon, ItemIcon, Modal, Portrait, SeatBadge, SkillIcon, SoundButton, TeamBadge, useNow, CinematicSettings } from '../ui';
 import { Result } from './Result';
 import { TurnCard } from './TurnCard';
 import { SandboxPanel } from './Sandbox';
 import { Guide } from '../Guide';
 import { CinematicOverlay } from '../cinematic/CinematicOverlay';
-import { useCinematicSettings, type CinematicMode } from '../cinematic/settings';
 
 const PHRASES = ['Ngựa nhà ai mà chậm thế?', 'Đá nhẹ thôi mà!', 'Cho tôi xin số 6!', 'Hên xui thôi!', 'Tới công chuyện rồi!', 'Chơi hay lắm!', 'Đợi tôi với!', 'Hẹn trận sau nhé!'];
 
@@ -48,6 +48,10 @@ function choiceButtons(turn: NonNullable<ReturnType<typeof useGame.getState>['tu
   if (targeting === null) return [];
   const def = targeting === 'skill' ? skillOfTurn(turn) : ITEMS[turn.items[targeting]];
   if (!def) return [];
+  if (def.effects[0].op === 'energy_restore') {
+    const st = useGame.getState();
+    return targetsOf(turn, targeting, first).map((seat) => ({ value: seat, label: seat === turn.seat ? 'Cho mình' : `Cho ${st.match?.seats.find((x) => x.seat === seat)?.name ?? 'đồng đội'}` }));
+  }
   if (def.target === 'face') return targetsOf(turn, targeting, first).map((f) => ({ value: f, label: String(f) }));
   if (def.target === 'delta') {
     return targetsOf(turn, targeting, first).map((v) => ({ value: v, label: first === null ? (v > 0 ? `+${v}` : `−${-v}`) : twoDice ? `Viên ${v + 1}` : String(v) }));
@@ -236,6 +240,7 @@ function PlayerCard({ seat, mySeat, onOpen }: { seat: Seat; mySeat: Seat; onOpen
         <span className="sub">
           {away ? <small className="away">{away}</small> : (
             <>
+              {match.ruleConfig.teams && <TeamBadge seat={seat} size={18} />}
               {character && <span className={`lvchip ${level > 0 ? 'up' : ''}`} aria-label={`Cấp ${level}`}>Lv{level}</span>}
               <span className="dots" aria-hidden>{[0, 1, 2, 3].map((i) => <i key={i} className={i < home ? 'on' : ''} />)}</span>
               {(bag > 0 || cooldown > 0) && <small>{[bag > 0 && `Túi ${bag}`, cooldown > 0 && `Chờ ${cooldown}`].filter(Boolean).join(' · ')}</small>}
@@ -251,6 +256,29 @@ function PlayerCard({ seat, mySeat, onOpen }: { seat: Seat; mySeat: Seat; onOpen
       {secs !== null && <span className={`secs ${secs <= 5 ? 'low' : ''}`}>{secs}</span>}
       {emotes.map((e) => <span className="bubble" key={e.id}>{e.emoteId < 8 ? <Emote id={e.emoteId} /> : PHRASES[e.emoteId - 8]}</span>)}
     </button>
+  );
+}
+
+/** Đồng hồ đếm giờ quyết định (chỉ khi lượt có hạn giờ, tức chơi online). */
+function TurnClock({ mySeat }: { mySeat: Seat }) {
+  const looks = useLooks();
+  const match = useGame((s) => s.match)!;
+  const turn = useGame((s) => s.turn);
+  const busy = useGame((s) => s.busy);
+  const hotSeat = useGame((s) => (s.localSeats?.length ?? 0) > 1);
+  const now = useNow(200);
+  if (!turn?.deadline || busy) return null;
+  const seat = turn.draft?.seat ?? turn.seat;
+  const total = turn.draft?.deadline ? turn.draft.seconds : match.ruleConfig.turnSeconds;
+  // hạn giờ có cộng thêm khoảng nghỉ hoạt ảnh nên chặn ở tổng số giây
+  const left = Math.max(0, Math.min(total, (turn.deadline - now) / 1000));
+  const secs = Math.ceil(left);
+  const who = seat === mySeat && !hotSeat ? 'Lượt của bạn' : match.seats.find((s) => s.seat === seat)?.name ?? '';
+  return (
+    <div className={`turnclock ${secs <= 5 ? 'low' : ''}`} style={{ ['--c' as any]: looks[seat].color }} role="timer" aria-label={`${who}: còn ${secs} giây`}>
+      <span className="tc-dial" style={{ background: `conic-gradient(var(--tc) ${(left / total) * 360}deg, rgba(0, 0, 0, .18) 0)` }}><b>{secs}</b></span>
+      <small>{who}</small>
+    </div>
   );
 }
 
@@ -291,8 +319,22 @@ function PlayerDetails({ seat, onClose }: { seat: Seat; onClose: () => void }) {
   );
 }
 
+function useMedia(query: string) {
+  const [match, setMatch] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const m = window.matchMedia(query);
+    const on = () => setMatch(m.matches);
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, [query]);
+  return match;
+}
+
 function ActionBar() {
-  const [tip, setTip] = useState<{ slot: number; x: number; y: number } | null>(null);
+  // ô vật phẩm đang xem mô tả; `confirmDrop`: đã bấm "Bỏ" một lần, chờ xác nhận
+  const [picked, setPicked] = useState<number | null>(null);
+  const [confirmDrop, setConfirmDrop] = useState(false);
+  const compact = useMedia('(max-width: 1100px), (max-height: 520px)');
   const turn = useGame((s) => s.turn);
   const busy = useGame((s) => s.busy);
   const dice = useGame((s) => s.diceValue);
@@ -305,13 +347,14 @@ function ActionBar() {
   const name = info?.name ?? '';
   const targeting = useGame((s) => s.targeting);
   const skill = mine && !busy && turn?.skill && info?.character ? SKILLS[CHARACTERS[info.character].skill] : null;
-  // đang hồi chiêu: kỹ năng chưa dùng được nên `turn.skill` rỗng, vẫn hiện nút mờ kèm số lượt còn lại
+  // chưa dùng được thì vẫn hiện nút mờ kèm lý do (hồi chiêu, sai thời điểm, chưa có mục tiêu...)
   const mySkill = info?.character ? SKILLS[CHARACTERS[info.character].skill] : null;
   const energy = turn?.energy?.[turn.seat] ?? 0;
   const myLevel = turn?.levels?.[turn.seat] ?? 0;
   const cap = ENERGY.max + myLevel * ENERGY.levels.capPerLevel;
-  const lacking = !!mySkill && energy < mySkill.activation.energyCost && (turn?.cooldowns[turn!.seat] ?? 0) === 0;
-  const cooling = mine && !busy && !turn?.skill && mySkill && ((turn?.cooldowns[turn.seat] ?? 0) > 0 || lacking) ? mySkill : null;
+  const why = turn?.skillWhy;
+  const cooling = mine && !busy && !turn?.skill && why ? mySkill : null;
+  const cooldown = turn?.cooldowns?.[turn.seat] ?? 0;
   const stuck = mine && !busy && turn?.phase === 'MOVE' && turn.moves.length === 0;
   // 2 xúc xắc: chọn đi bằng viên nào hoặc bằng tổng
   const values = turn?.dice ?? [];
@@ -323,15 +366,21 @@ function ActionBar() {
     ]
     : [];
   const firstTarget = useGame((s) => s.firstTarget);
+  const boardPieces = useGame((s) => s.pieces);
+  // 2v2: mình đã về đủ mà đồng đội chưa
+  const allHome = (seat: number) => boardPieces.filter((p) => p.seat === seat).every((p) => p.prog >= getMap(match.mapId).loopLength - 1 + match.ruleConfig.winMinStep);
+  const helping = !!match.ruleConfig.teams && !!turn && mine && boardPieces.length > 0 && allHome(turn.seat) && !allHome((turn.seat + 2) % 4);
   const happening = useGame((s) => s.log[s.log.length - 1]?.text);
   const facing = !!turn && picksFace(turn, targeting);
+  // đặt bẫy: kỹ năng và vật phẩm cùng cách chọn ô
+  const trapAim = (targeting === 'skill' ? skill?.target : typeof targeting === 'number' && turn ? ITEMS[turn.items[targeting]]?.target : undefined) === 'trap_spot';
   const choiceList = turn && mine && !busy ? choiceButtons(turn, targeting, firstTarget, match.ruleConfig.dice === 2) : [];
   const prompt = facing
     ? values.length === 0 && match.ruleConfig.dice === 2 ? `Chọn số cho viên thứ ${firstTarget === null ? 'nhất' : 'hai'}` : 'Chọn số muốn tung'
-    : choiceList.length > 0 ? (skill && targeting === 'skill' && skill.target === 'trap_spot' ? 'Chọn ô đặt bẫy' : skill && targeting === 'skill' && skill.target === 'stride' ? 'Chọn số ô tiến thêm' : skill && targeting === 'skill' && skill.target === 'zone' ? 'Chạm ô trên bàn để xem vùng cấm, chạm lại để đặt' : 'Chọn cách chỉnh')
+    : choiceList.length > 0 ? (trapAim ? 'Chọn ô đặt bẫy' : skill && targeting === 'skill' && skill.target === 'stride' ? 'Chọn số ô tiến thêm' : skill && targeting === 'skill' && skill.target === 'zone' ? 'Chạm ô trên bàn để xem vùng cấm, chạm lại để đặt' : 'Chọn cách chỉnh')
     : (targeting === 'skill' ? skill?.target : ITEMS[turn && typeof targeting === 'number' ? turn.items[targeting] : '']?.target) === 'swap'
       ? firstTarget === null ? 'Chạm quân của bạn muốn đổi chỗ' : 'Chạm quân đối thủ muốn đổi chỗ'
-      : skill && targeting === 'skill' && skill.target === 'trap_spot' ? 'Chạm quân của bạn để đặt bẫy tại hoặc sau nó'
+      : trapAim ? 'Chạm quân của bạn để đặt bẫy tại hoặc sau nó'
       : skill && targeting === 'skill' && skill.target === 'delta' ? 'Chọn mức chỉnh xúc xắc'
       : skill && targeting === 'skill' && skill.target === 'any_piece' ? 'Chạm quân địch để đẩy lùi, hoặc quân mình để bảo vệ'
       : skill && targeting === 'skill' && (skill.target === 'own_piece' || skill.target === 'stride' || skill.target === 'zone') ? 'Chạm quân của bạn'
@@ -351,6 +400,26 @@ function ActionBar() {
     if (option.targets) useGame.setState({ targeting: targeting === slot ? null : slot, firstTarget: null });
     else void playItem(slot);
   };
+  const pickedItem = picked !== null ? ITEMS[bag[picked]] : undefined;
+  const closePicked = () => { setPicked(null); setConfirmDrop(false); };
+  // đổi lượt hoặc túi thay đổi thì đóng mô tả (ô có thể đã là vật phẩm khác)
+  useEffect(closePicked, [turn?.seat, bag.join()]);
+  const pickedCost = pickedItem ? itemEnergyCost(pickedItem) : 0;
+  const itemCard = pickedItem && picked !== null && (
+    <div className="item-card">
+      <span className="item-card-art"><ItemIcon item={pickedItem} size="256" /></span>
+      <div className="item-card-text">
+        <b>{pickedItem.name}</b>
+        <small className={`rar r-${pickedItem.rarity}`}>{RARITY_LABEL[pickedItem.rarity] ?? pickedItem.rarity} · {pickedCost ? `${pickedCost} năng lượng` : 'miễn phí'} · phím {ITEM_KEYS[picked].slice(3)}</small>
+        <p>{pickedItem.description}</p>
+        {!itemOption(picked) && <p className="item-card-why">{!mine || busy ? 'Chưa tới lúc dùng.' : pickedCost > energy ? `Thiếu năng lượng (đang có ${energy}).` : 'Lúc này chưa dùng được.'}</p>}
+      </div>
+      <div className="item-card-actions">
+        <button type="button" className="btn primary" disabled={!itemOption(picked)} onClick={() => { const slot = picked; closePicked(); toggleItem(slot); }}>Dùng</button>
+        <button type="button" className="btn" disabled={!mine || busy} onClick={() => { if (!confirmDrop) { setConfirmDrop(true); return; } const slot = picked; closePicked(); void discardItem(slot); }}>{confirmDrop ? 'Bỏ thật?' : 'Bỏ'}</button>
+      </div>
+    </div>
+  );
   useEffect(() => {
     const k = (e: KeyboardEvent) => { const slot = ITEM_KEYS.indexOf(e.code); if (slot >= 0 && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e)) toggleItem(slot); };
     window.addEventListener('keydown', k);
@@ -383,10 +452,19 @@ function ActionBar() {
         </div>
       )}
       {cooling && (
-        <button className="btn skill cooling" style={lacking ? undefined : ({ ['--cd' as any]: Math.min(1, turn!.cooldowns[turn!.seat] / Math.max(1, cooling.activation.cooldownTurns)) } as React.CSSProperties)} aria-label={`${cooling.name}, hồi chiêu còn ${turn!.cooldowns[turn!.seat]} lượt`} disabled title={`${cooling.description} ${lacking ? `Cần ${cooling.activation.energyCost} năng lượng (đang có ${energy}).` : `Dùng lại sau ${turn!.cooldowns[turn!.seat]} lượt.`}`}>
-          <SkillIcon skill={cooling} /> {cooling.name} · {lacking ? `thiếu năng lượng (${energy}/${cooling.activation.energyCost})` : `chờ ${turn!.cooldowns[turn!.seat]} lượt`}
+        <button className="btn skill cooling" style={cooldown > 0 ? ({ ['--cd' as any]: Math.min(1, cooldown / Math.max(1, cooling.activation.cooldownTurns)) } as React.CSSProperties) : undefined} aria-label={`${cooling.name}, ${why}`} disabled title={cooling.description}>
+          <SkillIcon skill={cooling} /> {cooling.name} · {why}
         </button>
       )}
+      {pickedItem && targeting === null && (compact ? (
+        <Modal title={pickedItem.name} onClose={closePicked}>{itemCard}</Modal>
+      ) : (
+        <div className="item-detail" role="group" aria-label={`Vật phẩm ${pickedItem.name}`}>
+          <button type="button" className="x icon-btn" aria-label="Đóng mô tả" onClick={closePicked}><Glyph name="close" /></button>
+          {itemCard}
+        </div>
+      ))}
+      {helping && <p className="helping" role="status">Bạn đã về đủ: đang điều khiển quân đồng đội.</p>}
       <div className="bag-grid" role="group" aria-label="Túi vật phẩm">
         {Array.from({ length: ITEM_CONFIG.inventory.maxSlots }, (_, slot) => {
           const item = ITEMS[bag[slot]];
@@ -394,24 +472,16 @@ function ActionBar() {
           const cost = itemEnergyCost(item);
           const lacking = cost > energy;
           return (
-            <div key={slot} className="bag-cell" onMouseEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); setTip({ slot, x: r.left + r.width / 2, y: r.top }); }} onMouseLeave={() => setTip(null)}>
-            <button className={`bag-slot ${targeting === slot ? 'on' : ''}`} disabled={!itemOption(slot)} onClick={() => toggleItem(slot)}
-              aria-label={`${item.name}${cost ? `, tốn ${cost} năng lượng` : ''}`}>
-              <kbd>{ITEM_KEYS[slot].slice(3)}</kbd>
-              <ItemIcon item={item} />
-              <span className="bag-name">{targeting === slot ? 'Hủy' : item.name}</span>
-              {cost > 0 && <em className={lacking ? 'low' : ''}>{cost}</em>}
-            </button>
-            {tip?.slot === slot && (
-              <span className="bag-tip" role="tooltip" style={{ left: Math.min(Math.max(tip.x, 128), window.innerWidth - 128), top: tip.y }}>
-                <span className="bag-tip-art"><ItemIcon item={item} size="256" /></span>
-                <b>{item.name}</b>
-                <small className={`rar r-${item.rarity}`}>{RARITY_LABEL[item.rarity] ?? item.rarity}</small>
-                <span className="bag-tip-desc">{item.description}</span>
-                <span className="bag-tip-meta">{cost ? `Tốn ${cost} năng lượng${lacking ? ` — đang có ${energy}` : ''}` : 'Miễn phí năng lượng'} · phím {ITEM_KEYS[slot].slice(3)}</span>
-              </span>
-            )}
-          </div>
+            <div key={slot} className="bag-cell">
+              <button type="button" className={`bag-slot ${targeting === slot || picked === slot ? 'on' : ''} ${itemOption(slot) ? '' : 'unusable'}`} aria-pressed={picked === slot}
+                onClick={() => { if (targeting === slot) { useGame.setState({ targeting: null, firstTarget: null }); return; } setConfirmDrop(false); setPicked(picked === slot ? null : slot); }}
+                aria-label={`${item.name}${cost ? `, tốn ${cost} năng lượng` : ''}`}>
+                <kbd>{ITEM_KEYS[slot].slice(3)}</kbd>
+                <ItemIcon item={item} />
+                <span className="bag-name">{targeting === slot ? 'Hủy' : item.name}</span>
+                {cost > 0 && <em className={lacking ? 'low' : ''}>{cost}</em>}
+              </button>
+            </div>
           );
         })}
       </div>
@@ -456,18 +526,20 @@ const RARITY_LABEL: Record<string, string> = { common: 'Thường', uncommon: 'K
 /** Nhặt ô vật phẩm: chọn 1 trong 3. Túi đầy thì chọn xong phải nêu ô để thay, hoặc bỏ qua. */
 function DraftPicker() {
   const draft = useGame((s) => s.turn?.draft);
+  const picker = useGame((s) => s.match?.seats.find((x) => x.seat === s.turn?.draft?.seat)?.name);
   const bag = useGame((s) => s.turn?.items) ?? NO_ITEMS; // không tạo mảng mới trong selector (vòng lặp vô hạn)
   const [chosen, setChosen] = useState<string | null>(null);
   const now = useNow(250);
   const frameUrl = useImage(THEME.assets.draftCardFrame);
   useEffect(() => setChosen(null), [draft?.id]);
   if (!draft) return null;
-  if (!draft.choices.length) return <div className="hint-pill draft-wait">Đang chọn vật phẩm…</div>;
+  if (!draft.choices.length) return <div className="hint-pill draft-wait">{picker ?? 'Đối thủ'} đang chọn {draft.source === 'pity' ? 'quà hỗ trợ' : 'vật phẩm'}…</div>;
   const full = bag.length >= ITEM_CONFIG.inventory.maxSlots;
   const left = draft.deadline ? Math.max(0, Math.ceil((draft.deadline - now) / 1000)) : null;
   const pick = (id: string) => (full ? setChosen(id) : void pickDraft(draft.id, id));
   return (
-    <Modal title={`Chọn 1 vật phẩm${left !== null ? ` · ${left}s` : ''}`} className="draft-modal" wide>
+    <Modal title={`${draft.source === 'pity' ? 'Quà hỗ trợ: chọn 1' : 'Chọn 1 vật phẩm'}${left !== null ? ` · ${left}s` : ''}`} className="draft-modal" wide>
+      {draft.source === 'pity' && <p className="draft-why">Đã {ITEM_CONFIG.pity.guaranteedDraftAfterTurns} lượt bạn chưa nhặt được vật phẩm nào nên được tặng một món, không cần dừng ở ô vật phẩm.</p>}
       <div className="draft-cards">
         {draft.choices.map((id) => {
           const it = ITEMS[id];
@@ -583,9 +655,23 @@ function MatchFeed({ looks, text, setText, send, canChat }: { looks: ReturnType<
   ].sort((a, b) => a.t - b.t).slice(-FEED_LINES), [log, chat]);
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [lines.length, open]);
+  const [picking, setPicking] = useState(false);
+  const panel = useRef<HTMLElement>(null);
+  const setOpen = (on: boolean) => useGame.getState().setUi({ chatOpen: on });
+  // màn nhỏ: khung đang mở rộng thì chạm ra ngoài là thu lại
+  useEffect(() => {
+    const away = (e: PointerEvent) => {
+      if (panel.current?.contains(e.target as Node)) return;
+      setPicking(false);
+      if (useGame.getState().ui.chatOpen) setOpen(false);
+    };
+    window.addEventListener('pointerdown', away);
+    return () => window.removeEventListener('pointerdown', away);
+  }, []);
   return (
-    <aside className={`feedpanel ${open ? 'open' : ''}`} aria-label="Diễn biến và trò chuyện">
-      {open && canChat && (
+    <aside ref={panel} className={`feedpanel ${open ? 'open' : ''}`} aria-label="Diễn biến và trò chuyện" tabIndex={0}
+      onClick={() => !open && setOpen(true)} onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) setOpen(!open); }}>
+      {picking && canChat && (
         <div className="chat-pick">
           <div className="emotes">{EMOTES.map(([frame, label], i) => <button key={frame} title={label} onClick={() => emit('emote:send', { emoteId: i })}><Emote id={i} /></button>)}</div>
           <div className="phrases">{PHRASES.map((p, i) => <button key={i} onClick={() => emit('emote:send', { emoteId: 8 + i })}>{p}</button>)}</div>
@@ -595,9 +681,10 @@ function MatchFeed({ looks, text, setText, send, canChat }: { looks: ReturnType<
         {lines.map(({ k, l, m }) => m
           ? <div key={k} className="feed-chat"><b style={{ color: m.seat !== null ? looks[m.seat].color : undefined }}>{m.name}:</b> {m.text}</div>
           : <div key={k} className={`feed-log log-${l!.kind}`} style={l!.seat !== undefined ? { '--c': SEAT_CSS[l!.seat] } as React.CSSProperties : undefined}>{l!.kind === 'skill' ? '✦ ' : l!.kind === 'item' ? '◆ ' : ''}{l!.text}</div>)}
+        {canChat && lines.length === 0 && <div className="feed-empty">Chạm để nhắn tin</div>}
         <div ref={end} />
       </div>
-      {canChat && <div className="row feed-input"><input value={text} maxLength={120} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="Nhắn gì đó…" aria-label="Tin nhắn" /><button className="btn" onClick={send}>Gửi</button></div>}
+      {canChat && <div className="row feed-input"><button type="button" className={`feed-emote ${picking ? 'on' : ''}`} aria-label="Biểu cảm và câu nhắn nhanh" aria-pressed={picking} title="Biểu cảm" onClick={() => setPicking((v) => !v)}><Glyph name="smile" /></button><input value={text} maxLength={120} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="Nhắn gì đó…" aria-label="Tin nhắn" /><button className="btn" onClick={send}>Gửi</button></div>}
     </aside>
   );
 }
@@ -623,13 +710,14 @@ function StatsPanel({ onClose }: { onClose: () => void }) {
     <Modal title="Thống kê trận" onClose={onClose} wide>
       <div className="stats-table-wrap">
         <table className="stats-table">
-          <thead><tr><th scope="col">Người chơi</th>{cols.map((c) => <th key={c.key} scope="col">{c.label}</th>)}<th scope="col">Về đích</th><th scope="col">Cấp</th></tr></thead>
+          <thead><tr><th scope="col">Người chơi</th>{cols.map((c) => <th key={c.key} scope="col">{c.label}</th>)}<th scope="col">Về đích</th><th scope="col">Cấp</th>{match.ruleConfig.teams && <th scope="col">Đội · Điểm</th>}</tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.info.seat} className={r.info.seat === mySeat ? 'me' : ''}>
                 <th scope="row"><SeatBadge seat={r.info.seat} size={18} /> {r.info.name}{r.info.character ? <small> · {CHARACTERS[r.info.character].name}</small> : null}</th>
                 {cols.map((c) => <td key={c.key} className={r[c.key] > 0 && r[c.key] === best(c.key) ? 'top' : ''}>{r[c.key]}</td>)}
                 <td>{r.home}/4</td><td>{r.level}</td>
+                {match.ruleConfig.teams && <td><TeamBadge seat={r.info.seat} size={18} /> {r.score ?? 0}</td>}
               </tr>
             ))}
           </tbody>
@@ -679,6 +767,9 @@ export function Match() {
   const [text, setText] = useState('');
   const [detail, setDetail] = useState<Seat | null>(null);
   const turnSeat = useGame((s) => s.turn?.seat);
+  // đổi mức đồ họa giữa trận: dựng lại bàn cờ để có hiệu lực ngay
+  const gfx = useSyncExternalStore(onGfxChange, getGfx);
+  useEffect(() => { useGame.setState({ lowQuality: false }); }, [gfx]);
   const mySeat = mySeatOf({ profile, match, room, localSeats });
   const looks = useMemo(() => seatLooks(THEME, match?.seats ?? []), [match]);
   const [hud, setHud] = useState(false);
@@ -721,7 +812,8 @@ export function Match() {
       <PieceInfo looks={looks} />
       <MatchFeed looks={looks} text={text} setText={setText} send={send} canChat={!local} />
       <div className="board-area">
-        <BoardCanvas key={match.matchId} mySeat={mySeat} />
+        <BoardCanvas key={`${match.matchId}:${gfx}`} mySeat={mySeat} />
+        {!result && <TurnClock mySeat={mySeat} />}
         {levelUp && <div key={levelUp.id} className="levelup" role="status" aria-label={`${levelName(levelUp.seat)} lên cấp ${levelUp.level}`}><i className="lu-rays" /><i className="lu-ring" />{badge && <span className="lu-badge" style={{ backgroundImage: `url(${badge.url})`, backgroundPosition: `${-(levelUp.level - 1) * 100 / 3}% 0`, backgroundSize: '400% 100%' }} />}<b>LÊN CẤP {levelUp.level}</b><small>Trần năng lượng {levelUp.cap}</small></div>}
         {banner && <div key={banner.id} className={`banner ${banner.kind}${banner.tier ? ` t${banner.tier}` : ''}`}>{banner.tier && <ComboRibbon tier={banner.tier} />}<span>{banner.text}</span></div>}
         {low && <div className="lowq">Đã giảm chất lượng đồ họa để mượt hơn</div>}
@@ -733,7 +825,6 @@ export function Match() {
         {sandbox && <button className={`icon-btn ${sandboxOpen ? 'on' : ''}`} aria-label="Chế độ thử nghiệm (F2)" aria-pressed={sandboxOpen} title="Chế độ thử nghiệm (F2)" aria-keyshortcuts="F2" onClick={() => setSandboxOpen((v) => !v)}><Glyph name="bolt" /></button>}
         <button className={`icon-btn ${guideOpen ? 'on' : ''}`} aria-label="Hướng dẫn (nhân vật, vật phẩm, luật chơi)" aria-pressed={guideOpen} title="Hướng dẫn" onClick={() => setGuideOpen((v) => !v)}><Glyph name="info" /></button>
         <SoundButton />
-        {!local && <button className={`icon-btn ${ui.chatOpen ? 'on' : ''}`} aria-label="Trò chuyện & biểu cảm" aria-pressed={ui.chatOpen} title="Trò chuyện & biểu cảm" onClick={() => useGame.getState().setUi({ chatOpen: !ui.chatOpen })}><Icon name="chat" fallback="Chat" /></button>}
         <button className="icon-btn" aria-label="Menu" title="Menu" onClick={() => useGame.getState().setUi({ menuOpen: true })}><Icon name="menu" fallback="Menu" /></button>
       </div>
 
@@ -755,10 +846,11 @@ export function Match() {
           <MotionPanel />
           <GfxPanel />
           <CinematicSettings />
-          <p>{local ? 'Trận đang tạm dừng. Thoát sẽ mất trận này (trận offline không được lưu).' : 'Rời trận giữa chừng sẽ bị tính thua, quân của bạn bị loại khỏi bàn.'}</p>
+          <p>{local ? 'Trận đang tạm dừng và được lưu trên máy này. Thoát rồi vẫn chơi tiếp được.' : 'Rời trận giữa chừng sẽ bị tính thua, quân của bạn bị loại khỏi bàn.'}</p>
           <div className="row">
             <button className="btn" onClick={() => useGame.getState().setUi({ menuOpen: false })}>Tiếp tục chơi</button>
-            <button className="btn danger" onClick={() => { if (local) { leaveLocal(); return; } useGame.getState().setUi({ menuOpen: false }); void emit('room:leave'); }}>Rời trận</button>
+            <button className="btn danger" onClick={() => { if (local) { leaveLocal(); return; } useGame.getState().setUi({ menuOpen: false }); void emit('room:leave'); }}>{local ? 'Thoát, chơi tiếp sau' : 'Rời trận'}</button>
+            {local && <button className="btn ghost" onClick={() => { leaveLocal(); clearSaved(); }}>Bỏ trận</button>}
           </div>
         </Modal>
       )}
@@ -770,20 +862,3 @@ export function Match() {
   );
 }
 
-const MODES: [CinematicMode, string, string][] = [['full', 'Đầy đủ', 'Cảnh tuyệt chiêu khoảng 2 giây'], ['quick', 'Rút gọn', 'Khoảng 1,2 giây']];
-/** Cài đặt cut-in kỹ năng: chỉ ảnh hưởng máy của bạn, không đổi tốc độ hay kết quả của người khác. */
-function CinematicSettings() {
-  const { mode, skillSfx, skillVolume, set } = useCinematicSettings();
-  return (
-    <fieldset className="cin-settings">
-      <legend>Cảnh tuyệt chiêu</legend>
-      <div className="row" role="radiogroup" aria-label="Chế độ cảnh tuyệt chiêu">
-        {MODES.map(([id, name, hint]) => (
-          <button key={id} type="button" role="radio" aria-checked={mode === id} title={hint} className={`btn ${mode === id ? 'primary' : 'ghost'}`} onClick={() => set({ mode: id })}>{name}</button>
-        ))}
-      </div>
-      <label className="row"><input type="checkbox" checked={skillSfx} onChange={(e) => set({ skillSfx: e.target.checked })} /> Âm thanh tuyệt chiêu</label>
-      <label className="row">Âm lượng <input type="range" min={0} max={1} step={0.1} value={skillVolume} disabled={!skillSfx} onChange={(e) => set({ skillVolume: Number(e.target.value) })} aria-label="Âm lượng tuyệt chiêu" /></label>
-    </fieldset>
-  );
-}

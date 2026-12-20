@@ -5,8 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=.env src/main.ts",
+    "dev:json": "tsx watch --env-file-if-exists=.env src/main.ts --store=json",
+    "dev:db": "tsx watch --env-file-if-exists=.env src/main.ts --store=db",
     "start": "tsx --env-file-if-exists=.env src/main.ts",
     "typecheck": "tsc -p tsconfig.json",
+    "db:wipe": "tsx --env-file-if-exists=.env scripts/wipe-db.ts",
     "smoke": "tsx test/smoke.ts",
     "test": "vitest run"
   },

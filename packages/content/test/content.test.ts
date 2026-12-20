@@ -53,24 +53,28 @@ describe('content pack', () => {
     // hiệu ứng khai trong kỹ năng / vật phẩm phải có chỗ cho spritesheet
     for (const def of [...Object.values(SKILLS), ...Object.values(ITEMS)]) expect(Object.keys(THEMES['san-dinh'].fx)).toContain(def.presentation.fx);
     for (const c of Object.values(CHARACTERS)) for (const id of Object.values(c.assets)) expect(known).toContain(id);
-    for (const t of Object.values(THEMES)) for (const o of t.outfits) expect(known).toContain(o.asset);
+    for (const t of Object.values(THEMES)) {
+      const w = t.wardrobe;
+      for (const x of w.styles) if (x.suggest) expect(t.outfits.map((o) => o.id)).toContain(x.suggest);
+      for (const id of [w.body, w.emote, ...w.manes.map((m) => m.asset), ...w.styles.flatMap((x) => [x.asset, x.front, x.back])]) if (id) expect(known).toContain(id);
+    }
   });
 
-  it('áo khoác: mã không trùng, mã thiếu hoặc lạ dùng ngựa mặc định màu ghế', () => {
+  it('màu áo: mã không trùng, mã thiếu hoặc lạ dùng ngựa mặc định màu ghế', () => {
     const theme = THEMES['san-dinh'];
     expect(new Set(theme.outfits.map((o) => o.id)).size).toBe(10);
     for (const s of theme.seats) expect(findOutfit(theme, s.coat)).toBeDefined();
     for (const outfit of [undefined, '', 'khong_co']) {
       const look = seatLooks(theme, [{ seat: 2, outfit }])[2];
       expect(look).toEqual({ color: theme.seats[2].color, name: theme.seats[2].name, ink: theme.seats[2].patternInk });
-      expect(pieceSources(theme, look)).toEqual([{ asset: theme.assets.piece, color: theme.seats[2].color, face: theme.baseFace }]);
+      expect(pieceSources(theme, look)).toEqual([{ layers: [{ asset: theme.assets.piece, color: theme.seats[2].color }], color: theme.seats[2].color, face: theme.baseFace }]);
     }
   });
 
   it('màu người chơi theo áo đã chọn', () => {
     const theme = THEMES['san-dinh'];
     const look = seatLooks(theme, [{ seat: 0, outfit: 'pink' }])[0];
-    expect(look).toMatchObject({ color: '#FF72B0', name: 'Hồng', outfit: 'pink' });
+    expect(look).toMatchObject({ color: '#FF72B0', name: 'Hồng', outfit: 'pink.flow.kem.scarf' });
     expect(pieceSources(theme, look).map((s) => s.color)).toEqual(['#FF72B0', '#FF72B0']);
   });
 
@@ -83,13 +87,34 @@ describe('content pack', () => {
     expect(new Set(looks.map((l) => l.color)).size).toBe(4);
   });
 
-  it('kiểu không áo khoác: cùng màu, dùng ngựa trần, và chiếm màu đó', () => {
-    const theme = Object.values(THEMES)[0];
-    const bare = findOutfit(theme, 'teal:bare')!;
-    expect(bare.color).toBe(findOutfit(theme, 'teal')!.color);
-    expect(bare.asset).toBe(theme.assets.piece);
-    const looks = seatLooks(theme, [{ seat: 0, outfit: 'teal:bare' }, { seat: 1, outfit: 'teal' }]);
-    expect(looks[0].outfit).toBe('teal:bare');
-    expect(looks[1].outfit).toBeUndefined(); // màu teal đã có người dùng
+  it('ngựa ghép: thân và bờm theo màu lông, áo theo màu áo, đúng thứ tự lớp', () => {
+    const theme = THEMES['san-dinh'];
+    const look = seatLooks(theme, [{ seat: 0, outfit: 'teal.braid.den.baba' }])[0];
+    const [horse, fallback] = pieceSources(theme, look);
+    expect(horse.layers).toEqual([
+      { asset: 'piece.wardrobe.outfit_baba_back', color: '#12CDBA' },
+      { asset: 'piece.wardrobe.body', color: '#3a3634' },
+      { asset: 'piece.wardrobe.outfit_baba', color: '#12CDBA' },
+      { asset: 'piece.wardrobe.head_braid', color: '#3a3634' },
+      { asset: 'piece.wardrobe.outfit_baba_front', color: '#12CDBA' },
+    ]);
+    expect(fallback.layers[0].asset).toBe(theme.assets.piece);
+    expect(horse.emote).toEqual({ asset: 'piece.wardrobe.emote', color: '#3a3634' });
+    expect(fallback.emote).toBeUndefined();
+  });
+
+  it('không áo: vẫn giữ màu người chơi và không cho người khác trùng', () => {
+    const theme = THEMES['san-dinh'];
+    const looks = seatLooks(theme, [{ seat: 0, outfit: 'teal.spiky.xam.none' }, { seat: 1, outfit: 'teal' }]);
+    expect(looks[0].color).toBe('#12CDBA');
+    expect(looks[1].outfit).toBeUndefined();
+    expect(pieceSources(theme, looks[0])[0].layers.map((l) => l.asset)).toEqual(['piece.wardrobe.body', 'piece.wardrobe.head_spiky']);
+  });
+
+  it('đọc mã cũ, bỏ qua phần lạ', () => {
+    const theme = THEMES['san-dinh'];
+    expect(findOutfit(theme, 'teal:bare')!.id).toBe('teal.flow.kem.none');
+    expect(findOutfit(theme, 'teal.xx.yy.zz')!.id).toBe('teal.flow.kem.scarf');
+    expect(findOutfit(theme, 'xx.flow.kem.scarf')).toBeUndefined();
   });
 });

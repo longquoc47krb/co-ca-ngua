@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getMap, type Seat } from '@ccn/engine';
 import { HorseArt } from '../HorseArt';
+import { useImage } from '../assets';
 import { useLooks } from '../looks';
 import { rematchLocal } from '../local';
 import { emit } from '../net';
@@ -8,9 +9,9 @@ import { leaveLocal } from '../session';
 import { setMusic, sfx } from '../sound';
 import { useGame } from '../store';
 import { THEME } from '../theme';
-import { Art, Glyph, SeatBadge, useNow } from '../ui';
+import { Art, Glyph, SeatBadge, TeamBadge, TEAM_NAME, useNow } from '../ui';
 
-const REASONS: Record<string, string> = { 'all-done': 'Mọi người đã về đích', 'first-winner': 'Có người thắng', time: 'Hết giờ', 'last-standing': 'Những người khác đã rời trận' };
+const REASONS: Record<string, string> = { 'all-done': 'Mọi người đã về đích', 'first-winner': 'Có người thắng', time: 'Hết giờ', 'top-home': 'Đã có quân lên bậc chuồng 6', 'last-standing': 'Những người khác đã rời trận' };
 // thứ tự bục trên màn hình: nhì, nhất, ba
 const PODIUM = [1, 0, 2];
 
@@ -25,21 +26,36 @@ export function Result({ mySeat }: { mySeat: Seat }) {
   const hotSeat = useGame((s) => (s.localSeats?.length ?? 0) > 1);
   const nameOf = (seat: number) => match.seats.find((s) => s.seat === seat)?.name ?? looks[seat].name;
   const myRank = result.ranking.indexOf(mySeat) + 1;
-  const won = hotSeat || myRank === 1;
+  const teams = !!match.ruleConfig.teams;
+  // 2v2: ghế đứng đầu bảng thuộc đội thắng
+  const winTeam = result.ranking[0] % 2;
+  const won = hotSeat || (teams ? mySeat % 2 === winTeam : myRank === 1);
+  const teamArt = useImage(THEME.assets.teamVictory);
+  const winners = match.seats.filter((s) => s.seat % 2 === winTeam).map((s) => nameOf(s.seat));
+  const teamPoints = (t: number) => result.scores.reduce((n, x) => (x.seat % 2 === t ? n + (x.score ?? 0) : n), 0);
   // thắng: nhạc chiến thắng phát một lần; không thắng: tiếng thua, nhạc trận tiếp tục
   useEffect(() => { if (won) setMusic('victory'); else sfx.lose(); }, [won]);
   const secs = Math.max(0, Math.ceil((result.closesAt - now) / 1000));
-  const title = hotSeat ? `${nameOf(result.ranking[0])} thắng!` : myRank === 1 ? 'Chiến thắng!' : myRank ? `Bạn về hạng ${myRank}` : 'Kết thúc trận';
+  const title = teams ? `${TEAM_NAME[winTeam]} thắng!` : hotSeat ? `${nameOf(result.ranking[0])} thắng!` : myRank === 1 ? 'Chiến thắng!' : myRank ? `Bạn về hạng ${myRank}` : 'Kết thúc trận';
   // chơi chung máy thì nói về người thắng, còn lại nói về mình
   const focus = (hotSeat || !myRank ? result.ranking[0] : mySeat) as Seat;
   const captures = result.scores.find((x) => x.seat === focus)?.captures ?? 0;
   const home = pieces.filter((p) => p.seat === focus && p.prog >= getMap(match.mapId).loopLength).length;
 
   return (
-    <div className={`result ${won ? 'won' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
+    <div className={`result ${won ? 'won' : ''} ${teams && teamArt ? 'team-result' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
       <div className="result-inner">
         <header className="result-head">
-          {!hotSeat && myRank === 1 ? (
+          {teams && teamArt ? (
+            <div className="team-win">
+              <div className="team-win-art" style={{ backgroundImage: `url(${teamArt})` }} aria-hidden />
+              <div className="team-win-text">
+                <TeamBadge seat={winTeam} size={52} />
+                <h2>{title}</h2>
+                <b>{winners.join(' & ')}</b>
+              </div>
+            </div>
+          ) : !teams && !hotSeat && myRank === 1 ? (
             <Art from={THEME.assets.victoryArt} frame="victory" className="victory-art"><h2>{title}</h2></Art>
           ) : (
             <>
@@ -47,10 +63,10 @@ export function Result({ mySeat }: { mySeat: Seat }) {
               <h2>{title}</h2>
             </>
           )}
-          <p>{REASONS[result.reason] ?? ''}</p>
+          <p>{teams ? `${TEAM_NAME[0]} ${teamPoints(0)} điểm · ${TEAM_NAME[1]} ${teamPoints(1)} điểm` : REASONS[result.reason] ?? ''}</p>
         </header>
 
-        <div className="podium" aria-hidden>
+        {!(teams && teamArt) && <div className="podium" aria-hidden>
           <div className="podium-box">
             <Art from={THEME.assets.victoryArt} frame="podium" className="podium-art">
               {PODIUM.map((rank) => <span key={rank} className={`step step-${rank + 1}`}>{rank + 1}</span>)}
@@ -60,7 +76,7 @@ export function Result({ mySeat }: { mySeat: Seat }) {
               return seat !== undefined && <span key={rank} className={`rider rider-${rank + 1}`}><HorseArt seat={seat} value={looks[seat].outfit ?? ''} size={256} /></span>;
             })}
           </div>
-        </div>
+        </div>}
 
         <div className="result-body">
           <dl className="card stats-rows">
@@ -72,7 +88,7 @@ export function Result({ mySeat }: { mySeat: Seat }) {
               const sc = result.scores.find((x) => x.seat === seat);
               return (
                 <li key={seat} className={seat === mySeat && !hotSeat ? 'me' : ''}>
-                  <span className="rk">{i + 1}</span><SeatBadge seat={seat} /> <b>{nameOf(seat)}</b>
+                  <span className="rk">{teams ? (seat % 2 === winTeam ? 1 : 2) : i + 1}</span><SeatBadge seat={seat} /> <b>{nameOf(seat)}</b>{teams && <span className="team-score"><TeamBadge seat={seat} size={18} /> {sc?.score ?? 0}đ</span>}
                   <span className="muted">đá {sc?.captures ?? 0} · bị đá {sc?.captured ?? 0} · {sc?.sixes ?? 0} lần 6</span>
                 </li>
               );

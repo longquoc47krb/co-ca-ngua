@@ -5,7 +5,7 @@
  "tiles": [
   {
    "id": "t0",
-   "type": "normal",
+   "type": "safe",
    "next": [
     "t1"
    ],
@@ -139,7 +139,7 @@
   },
   {
    "id": "t12",
-   "type": "normal",
+   "type": "safe",
    "next": [
     "t13"
    ],
@@ -273,7 +273,7 @@
   },
   {
    "id": "t24",
-   "type": "normal",
+   "type": "safe",
    "next": [
     "t25"
    ],
@@ -407,7 +407,7 @@
   },
   {
    "id": "t36",
-   "type": "normal",
+   "type": "safe",
    "next": [
     "t37"
    ],

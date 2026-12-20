@@ -18,6 +18,20 @@ function make(assets: AssetEntry[], data: ArrayBuffer = body) {
 const size = (f: { bytes(r: 'main'): ArrayBuffer }) => f.bytes('main').byteLength;
 
 describe('AssetManager', () => {
+  it('tải trước: báo tiến độ, gọi lại chỉ tải file còn thiếu, giải mã không tải lần nữa', async () => {
+    let down = true;
+    const fetch = vi.fn(async () => ({ ok: !down, status: down ? 503 : 200, arrayBuffer: async () => body }));
+    const m = new AssetManager({ baseUrl: '/a/', fetch, digest: async (b) => sha(b) });
+    m.setManifest({ contractVersion: '1.1', assets: [entry()] });
+    const id = m.ids()[0];
+    expect(await m.prefetch([id, 'khong.co'])).toEqual([id]);
+    down = false;
+    const seen: number[] = [];
+    expect(await m.prefetch([id], { onProgress: (loaded) => seen.push(loaded) })).toEqual([]);
+    expect(seen).toEqual([0, body.byteLength]);
+    expect(await m.load(id, size)).toBe(body.byteLength);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
   it('chỉ dùng asset READY hoặc APPROVED', () => {
     const { m } = make([entry(), entry({ id: 'ui.wip', status: 'WIP' }), entry({ id: 'ui.ok', status: 'APPROVED' })]);
     expect([m.get('ui.x'), m.get('ui.wip'), m.get('ui.ok')].map(Boolean)).toEqual([true, false, true]);

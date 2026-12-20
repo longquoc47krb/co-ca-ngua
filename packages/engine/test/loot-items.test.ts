@@ -8,7 +8,7 @@ function setup(item: string): MatchState {
   s.itemTiles = [];
   s.pieces[0].prog = 5; s.pieces[4].prog = 12; s.pieces[5].prog = 20;
   s.inventory[0] = [item];
-  s.energy[0] = 100;
+  s.energy = { 0: 100, 1: 100, 2: 100, 3: 100 }; // đủ năng lượng để thử vật phẩm, không phụ thuộc số khởi đầu trong dữ liệu cân bằng
   return s;
 }
 const use = (s: MatchState, target?: number) => apply(s, { type: 'use_item', slot: 0, target });

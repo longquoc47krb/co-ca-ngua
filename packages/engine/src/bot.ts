@@ -4,6 +4,7 @@ import { abilityChoices, apply, itemOptions, movesFor, skillOption, targetFor, t
 import { forcedBack, frostVictims, isShielded, phantomSpot } from './skills';
 import type { Action, MatchState, MoveOption, Seat } from './types';
 import type { Rng } from './rng';
+import { allied, bodyOf } from './teams';
 
 export type BotLevel = 'easy' | 'medium' | 'hard';
 
@@ -33,7 +34,7 @@ function opponentThreats(state: MatchState, seat: Seat, prog: number): number {
   const idx = tileIndex(map, seat, prog);
   let n = 0;
   for (const p of state.pieces) {
-    if (p.seat === seat || p.prog < 0 || p.prog >= L) continue;
+    if (allied(state, p.seat, seat) || p.prog < 0 || p.prog >= L) continue;
     const dist = (idx - tileIndex(map, p.seat, p.prog) + L) % L;
     if (dist >= 1 && dist <= 6 * state.config.dice) n += 1;
   }
@@ -92,7 +93,7 @@ function rolls(count: 1 | 2): { dice: number[]; p: number }[] {
 function captureChance(state: MatchState, seat: Seat): Map<number, number> {
   const chance = new Map<number, number>(); // pieceId → xác suất bị đá
   for (const s of state.seats) {
-    if (!s.active || s.seat === seat || state.left.includes(s.seat) || state.ranking.includes(s.seat)) continue;
+    if (!s.active || allied(state, s.seat, seat) || state.left.includes(s.seat) || state.ranking.includes(s.seat)) continue;
     const hits = new Map<number, number>();
     for (const { dice, p } of rolls(state.config.dice)) {
       const roll = { dice, natural: dice };
@@ -100,7 +101,7 @@ function captureChance(state: MatchState, seat: Seat): Map<number, number> {
       for (const m of movesFor(state, s.seat, roll)) {
         const to = targetFor(state, state.pieces[m.pieceId], roll, m.die) as number;
         // quân có khiên không bị đá (khiên phản chấn vẫn cho tới ô nhưng kẻ đá bị bật lùi)
-        for (const victim of victimsAt(state, s.seat, to)) if (victim.seat === seat && !isShielded(state, victim.id)) threatened.add(victim.id);
+        for (const victim of victimsAt(state, s.seat, to)) if (victim.seat === bodyOf(state, seat) && !isShielded(state, victim.id)) threatened.add(victim.id);
       }
       for (const id of threatened) hits.set(id, (hits.get(id) ?? 0) + p);
     }
@@ -118,7 +119,7 @@ function expectedLoss(state: MatchState, seat: Seat): number {
 function roughLoss(state: MatchState, seat: Seat): number {
   let loss = 0;
   for (const p of state.pieces) {
-    if (p.seat === seat && !isShielded(state, p.id)) loss += Math.min(1, opponentThreats(state, seat, p.prog) / 6) * (p.prog + W.keep);
+    if (p.seat === bodyOf(state, seat) && !isShielded(state, p.id)) loss += Math.min(1, opponentThreats(state, seat, p.prog) / 6) * (p.prog + W.keep);
   }
   return loss;
 }
@@ -204,7 +205,7 @@ function zoneValue(state: MatchState, seat: Seat, _choice: Choice): number {
   const map = getMap(state.mapId);
   let value = 0;
   for (const s of state.seats) {
-    if (!s.active || s.seat === seat || state.left.includes(s.seat) || state.ranking.includes(s.seat)) continue;
+    if (!s.active || allied(state, s.seat, seat) || state.left.includes(s.seat) || state.ranking.includes(s.seat)) continue;
     let hit = 0;
     for (const { dice, p } of rolls(state.config.dice)) {
       const roll = { dice, natural: dice };
@@ -281,7 +282,11 @@ function judge(state: MatchState, level: BotLevel, def: AbilityDef, choices: Cho
   if (NEW_OPS.has(effect.op)) return null;
   if (effect.op === 'cooldown_reduce') return (state.cooldowns[seat] ?? 0) > 0 ? make({}) : null;
   if (effect.op === 'extra_turn') return make({});
-  if (effect.op === 'energy_restore') return (state.energy[seat] ?? 0) <= 60 ? make({}) : null;
+  if (effect.op === 'energy_restore') {
+    // 2v2: mục tiêu là ghế nhận — chọn người đang ít năng lượng nhất
+    const best = [...choices].sort((a, b) => (state.energy[a.target ?? seat] ?? 0) - (state.energy[b.target ?? seat] ?? 0))[0];
+    return (state.energy[best?.target ?? seat] ?? 0) <= 60 ? make(best ?? {}) : null;
+  }
 
   // có lựa chọn: lấy cái lợi nhất
   let best: Choice | null = null, bestValue = min;
@@ -304,14 +309,14 @@ function judge(state: MatchState, level: BotLevel, def: AbilityDef, choices: Cho
         if (effect.op === 'chain_lightning') {
           // tổng tiến độ thực sự làm mất của đối thủ, quân càng gần đích càng đáng
           const L = getMap(state.mapId).loopLength;
-          value = state.pieces.reduce((t, p) => t + (p.seat !== seat ? Math.max(0, p.prog - after.pieces[p.id].prog) * (1 + 2 * Math.max(0, p.prog) / L) : 0), 0);
+          value = state.pieces.reduce((t, p) => t + (!allied(state, p.seat, seat) ? Math.max(0, p.prog - after.pieces[p.id].prog) * (1 + 2 * Math.max(0, p.prog) / L) : 0), 0);
         } else {
           value = zoneValue(after, seat, choice) * W.zone;
         }
-      } else if (effect.op === 'quake' || (effect.op === 'tide' && state.pieces[target].seat !== seat)) {
+      } else if (effect.op === 'quake' || (effect.op === 'tide' && !allied(state, state.pieces[target].seat, seat))) {
         // tiến độ đối thủ mất đi, quân càng gần đích càng đáng
         const L = getMap(state.mapId).loopLength;
-        value = state.pieces.reduce((t, p) => t + (p.seat !== seat ? Math.max(0, p.prog - after.pieces[p.id].prog) * (1 + 2 * Math.max(0, p.prog) / L) : 0), 0);
+        value = state.pieces.reduce((t, p) => t + (!allied(state, p.seat, seat) ? Math.max(0, p.prog - after.pieces[p.id].prog) * (1 + 2 * Math.max(0, p.prog) / L) : 0), 0);
       } else if (effect.op === 'frost_field') {
         value = frostVictims(state, state.pieces[target], effect.bands).reduce((t, v) => t + (v.percent / 100) * (3 + state.pieces[v.id].prog / 4), 0);
       } else if (effect.op === 'tide') {

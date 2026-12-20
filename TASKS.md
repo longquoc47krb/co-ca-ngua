@@ -143,3 +143,5 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 | T603 | P2 | Hướng dẫn người mới | — | TODO |
 | T604 | P2 | Accessibility | — | TODO |
 | T605 | P3 | Cập nhật `README.md` (còn mô tả V1) | — | TODO |
+| T606 | P1 | Đấu đội 2v2, giai đoạn cuối, ô an toàn, giao diện Nông trại, màn tải hai chặng | — | DONE |
+| T607 | P1 | Tủ đồ ngựa ghép lớp và biểu cảm theo màu lông | — | DONE |

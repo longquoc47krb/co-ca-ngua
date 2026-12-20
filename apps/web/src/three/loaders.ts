@@ -1,10 +1,10 @@
 // Giải mã asset thành đối tượng three.js. Trả null khi chưa có asset → Board3D giữ placeholder.
 import type { LoadedFiles } from '@ccn/assets';
-import type { FaceFit } from '@ccn/engine';
+import type { FaceFit, PieceSource } from '@ccn/engine';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { assets, assetsReady, atlas, imageUrl } from '../assets';
-import { tintedCanvas } from '../pieceArt';
+import { composePiece, layersKey, memo } from '../pieceArt';
 
 export async function loadModel(id: string): Promise<THREE.Object3D | null> {
   await assetsReady();
@@ -23,14 +23,15 @@ export async function loadTexture(id: string): Promise<THREE.Texture | null> {
   return t;
 }
 
-/** Sprite quân cờ đã tô màu (ghế hoặc áo khoác): [quay phải, quay trái]. */
-export async function loadPieceTextures(id: string, color: string): Promise<[THREE.Texture, THREE.Texture] | null> {
-  await assetsReady();
-  return assets.load(id, (f: LoadedFiles) => pieceTextures(f.bytes('main'), f.bytes('tint_mask'), color), `piece:${color}`);
-}
+type Pair = [THREE.Texture, THREE.Texture];
+const pieceCache = new Map<string, Promise<Pair | null>>();
 
-async function pieceTextures(mainBytes: ArrayBuffer, maskBytes: ArrayBuffer, color: string): Promise<[THREE.Texture, THREE.Texture]> {
-  return mirrored(await tintedCanvas(mainBytes, maskBytes, color));
+/** Sprite quân cờ đã ghép và tô màu: [quay phải, quay trái]. */
+export function loadPieceTextures(layers: PieceSource['layers']): Promise<Pair | null> {
+  return memo(pieceCache, layersKey(layers), async () => {
+    const canvas = await composePiece(layers);
+    return canvas && mirrored(canvas);
+  });
 }
 
 /** Texture [quay phải, quay trái] từ một canvas. */
@@ -75,18 +76,21 @@ export async function loadEmoteTextures(id: string, color: string): Promise<Part
   }, `emote:${color}`);
 }
 
+const emoteCache = new Map<string, Promise<Partial<Record<string, Pair>> | null>>();
+
 /**
- * Lớp nét mặt dùng chung ghép lên sprite của bất kỳ con ngựa nào đã tô màu.
+ * Lớp nét mặt dùng chung ghép lên sprite của bất kỳ con ngựa nào đã ghép.
  * Mỗi nét: khung `<tên>_back` (tùy chọn) nằm sau sprite, khung `<tên>` nằm trước.
  */
-export async function loadSharedEmoteTextures(overlayId: string, pieceId: string, color: string, face: FaceFit): Promise<Partial<Record<string, [THREE.Texture, THREE.Texture]>> | null> {
+export async function loadSharedEmoteTextures(overlayId: string, layers: PieceSource['layers'], face: FaceFit, tint?: string): Promise<Partial<Record<string, Pair>> | null> {
   const sheet = await atlas(overlayId);
   if (!sheet) return null;
-  const overlay = await assets.load(overlayId, (f: LoadedFiles) => createImageBitmap(new Blob([f.bytes('main')])), 'bitmap');
+  const overlay = tint ? await composePiece([{ asset: overlayId, color: tint }]) : await assets.load(overlayId, (f: LoadedFiles) => createImageBitmap(new Blob([f.bytes('main')])), 'bitmap');
   if (!overlay) return null;
-  return assets.load(pieceId, async (f: LoadedFiles) => {
-    const piece = await tintedCanvas(f.bytes('main'), f.bytes('tint_mask'), color);
-    const out: Partial<Record<string, [THREE.Texture, THREE.Texture]>> = {};
+  return memo(emoteCache, `${overlayId}:${tint ?? ''}:${layersKey(layers)}`, async () => {
+    const piece = await composePiece(layers);
+    if (!piece) return null;
+    const out: Partial<Record<string, Pair>> = {};
     for (const name of EMOTE_FRAMES) {
       if (!sheet.frames[name]) continue;
       const canvas = document.createElement('canvas'); canvas.width = piece.width; canvas.height = piece.height;
@@ -100,7 +104,7 @@ export async function loadSharedEmoteTextures(overlayId: string, pieceId: string
       out[name] = mirrored(canvas);
     }
     return out;
-  }, `shared-emote:${color}`);
+  });
 }
 
 /** Một khung của atlas đơn sắc (trắng) làm texture. */

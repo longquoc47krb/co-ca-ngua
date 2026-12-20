@@ -2,7 +2,7 @@
 
 Monorepo TypeScript theo GDD "Cờ Cá Ngựa Online thế hệ mới".
 
-- `packages/engine`: luật chơi thuần TS (Chuẩn Việt, Nhanh), bot Easy/Medium, RNG có seed
+- `packages/engine`: luật chơi thuần TS (Cổ điển, Tốc chiến), bot Easy/Medium, RNG có seed
 - `apps/server`: Fastify + Socket.IO (phòng, mã mời, reconnect, timeout, bot thay thế, tài khoản khách + mã khôi phục)
 - `apps/web`: React + three.js (bàn cờ 3D), PWA
 
@@ -18,5 +18,5 @@ Mô phỏng bot: `pnpm --filter @ccn/engine exec tsx test/simulate.ts 2000 chuan
 Smoke test server: `pnpm --filter @ccn/server exec tsx test/smoke.ts`
 
 ## Khác biệt so với GDD
-- Lưu trữ: Postgres/Supabase nếu có `DATABASE_URL`, nếu không thì file JSON (`apps/server/data/db.json`); chưa có Redis. Xem `docs/ARCHITECTURE.md` mục 8.
+- Lưu trữ: Postgres/Supabase nếu có `DATABASE_URL`, nếu không thì file JSON (`apps/server/data/db.json`). Chọn bằng `CCN_STORE=json|db` trong `apps/server/.env`, hoặc `pnpm dev:json` / `pnpm dev:db`; chưa có Redis. Xem `docs/ARCHITECTURE.md` mục 8.
 - Chưa có các tính năng V2 trở đi.

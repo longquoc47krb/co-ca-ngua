@@ -142,6 +142,7 @@ export class Lobby {
         isPrivate: opts.isPrivate ?? false,
         maxPlayers: Math.min(4, Math.max(2, opts.maxPlayers ?? 4)),
         stopOnFirstWinner: opts.stopOnFirstWinner ?? false,
+        teams: opts.teams ?? false,
         characters: opts.characters ?? false,
         items: opts.items ?? false,
       },
@@ -237,6 +238,8 @@ export class Lobby {
     if (patch.stopOnFirstWinner !== undefined) room.settings.stopOnFirstWinner = patch.stopOnFirstWinner;
     if (patch.characters !== undefined) room.settings.characters = patch.characters;
     if (patch.items !== undefined) room.settings.items = patch.items;
+    if (patch.teams !== undefined) room.settings.teams = patch.teams;
+    if (room.settings.teams) room.settings.maxPlayers = 4; // 2v2 luôn đủ 4 ghế
     for (const s of room.slots) if (s) s.ready = false;
     this.push(room);
   }
@@ -305,12 +308,26 @@ export class Lobby {
   }
 
   // ---------- bắt đầu trận ----------
+  /** Đổi sang ghế trống (để chọn đội). */
+  moveSeat(userId: string, seat: Seat) {
+    const room = this.roomOf(userId);
+    if (!room || room.status !== 'LOBBY') throw new LobbyError('ROOM_BUSY', 'Chỉ đổi ghế khi phòng ở sảnh chờ');
+    const from = room.slots.findIndex((s) => s?.userId === userId) as Seat;
+    if (from === seat) return;
+    if (room.slots[seat] || !this.allowedSeats(room).includes(seat)) throw new LobbyError('SEATS_TAKEN', 'Ghế không còn trống');
+    const slot = room.slots[from]!;
+    room.slots[from] = null;
+    room.slots[seat] = { ...slot, seat, ready: false };
+    this.push(room);
+  }
+
   requestStart(userId: string) {
     const room = this.roomOf(userId);
     if (!room) throw new LobbyError('ROOM_NOT_FOUND', 'Bạn chưa ở trong phòng');
     this.requireHost(room, userId);
     const filled = room.slots.filter(Boolean);
     if (filled.length < 2) throw new LobbyError('NOT_ENOUGH_PLAYERS', 'Cần ít nhất 2 người chơi (thêm máy nếu muốn)');
+    if (room.settings.teams && filled.length < 4) throw new LobbyError('NOT_ENOUGH_PLAYERS', 'Đồng đội 2v2 cần đủ 4 người (thêm máy nếu muốn)');
     for (const s of filled) if (s!.kind === 'bot' || s!.userId === userId) s!.ready = true;
     const humans = filled.filter((s) => s!.kind === 'human');
     if (humans.every((s) => s!.ready)) return this.startMatch(room);
@@ -368,7 +385,7 @@ export class Lobby {
       id, room.id, seats, room.settings.rulePreset, room.settings.stopOnFirstWinner,
       { toRoom: this.hooks.toRoom, toUser: (userId, event, payload) => this.hooks.toUser(userId, event, payload) },
       (r) => this.onMatchEnd(room, r), room.settings.mapId, room.settings.items, room.settings.dice,
-      () => this.store.markLive(id), restore,
+      () => this.store.markLive(id), restore, room.settings.teams,
     );
     room.match = match;
     this.store.trackLive(id, room.id, () => this.liveData(room));
@@ -441,7 +458,8 @@ export class Lobby {
       const u = s.userId ? this.store.getUser(s.userId) : undefined;
       if (!u) continue;
       u.stats.games += 1;
-      if (r.ranking[0] === s.seat) u.stats.wins += 1;
+      // 2v2: cả hai người đội thắng đều được tính thắng
+      if (r.state.config.teams ? s.seat % 2 === r.state.winnerTeam : r.ranking[0] === s.seat) u.stats.wins += 1;
       u.stats.captures += r.state.stats[s.seat]?.captures ?? 0;
       this.store.touchUser(u);
     }

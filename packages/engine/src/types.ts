@@ -41,10 +41,10 @@ export interface PityState {
 /** Bẫy ẩn trên đường vòng: chỉ chủ bẫy được biết. */
 /** Chướng ngại công khai: quân đối thủ không đi qua hay dừng ở ô này được. */
 export interface Barrier { tile: number; owner: Seat; expires: number }
-export interface Trap { tile: number; owner: Seat; back: number; /** vòng cuối cùng bẫy còn hiệu lực */ expires: number }
+export interface Trap { tile: number; owner: Seat; back: number; /** quân đi ngang qua cũng dính, không chỉ dừng đúng ô */ onPass?: boolean; /** vòng cuối cùng bẫy còn hiệu lực */ expires: number }
 
 /** Vùng cấm công khai trên đường đua chung (Mộc): quân đối thủ dừng trong vùng bị kéo lùi, rồi vùng biến mất. */
-export interface Zone { tiles: number[]; owner: Seat; cost: number; /** số lần tới lượt chủ vùng trước khi hết */ turns: number }
+export interface Zone { drain?: number; tiles: number[]; owner: Seat; cost: number; /** số lần tới lượt chủ vùng trước khi hết */ turns: number }
 
 export const SEATS: Seat[] = [0, 1, 2, 3];
 export type Color = 'red' | 'blue' | 'yellow' | 'green';
@@ -68,6 +68,12 @@ export interface SeatInfo {
 export interface MatchState {
   /** CHỈ chế độ thử nghiệm: ép kết quả xúc xắc của một ghế (đặt qua MatchController.sandboxEdit) */
   forcedDice?: { seat: number; values: number[]; sticky: boolean } | null;
+  /** đã có quân lên bậc chuồng cao nhất: bỏ luật lên chuồng đúng số */
+  finalPhase?: boolean;
+  /** 2v2: đội thắng khi trận kết thúc */
+  winnerTeam?: 0 | 1;
+  /** 2v2: số quân cả trận đã về đích (tính điểm về sớm) */
+  homeCount?: number;
   version: number;
   eventSeq: number;
   mapId: string;
@@ -147,10 +153,10 @@ export interface MatchState {
   moveCount: number;
   ranking: Seat[];
   status: 'playing' | 'finished';
-  endReason?: 'all-done' | 'first-winner' | 'time' | 'last-standing';
+  endReason?: 'all-done' | 'first-winner' | 'time' | 'last-standing' | 'top-home';
   left: Seat[]; // ghế đã rời trận / bị loại
   rng: RngState;
-  stats: Record<number, { captures: number; captured: number; sixes: number; distance: number }>;
+  stats: Record<number, { captures: number; captured: number; sixes: number; distance: number; /** điểm đội (2v2) */ score?: number }>;
 }
 
 /** `die`: dùng một viên theo chỉ số; bỏ trống = dùng hết số còn lại (tổng). */
@@ -161,6 +167,7 @@ export type Action =
   | { type: 'move'; pieceId: number; die?: number }
   | { type: 'use_skill'; target?: number; target2?: number }
   | { type: 'use_item'; slot: number; target?: number; target2?: number }
+  | { type: 'discard_item'; slot: number }
   | { type: 'draft_pick'; draftId: string; itemId: string | null; replaceSlot?: number } // itemId null = bỏ qua (chỉ khi túi đầy)
   | { type: 'draft_timeout'; draftId: string }
   | { type: 'pick_fate'; index: number } // chọn một trong hai kết quả của Song Mệnh
@@ -197,14 +204,15 @@ export type GameEvent =
   | { type: 'pity_reward'; seat: Seat; kind: 'draft' | 'bonus' | 'defense' | 'mobility' }
   | { type: 'trap_placed'; seat: Seat; tile: number }
   | { type: 'trap_expired'; seat: Seat; tile: number }
+  | { type: 'final_phase'; seat: Seat }
   | { type: 'barrier_placed'; seat: Seat; tiles: number[] }
   | { type: 'barrier_expired'; tile: number }
   /** vật phẩm đổi chủ hoặc đổi dạng; ngoài người liên quan thì không thấy `itemId` */
-  | { type: 'item_changed'; seat: Seat; kind: 'steal' | 'upgrade' | 'duplicate'; itemId: string | null; fromItemId?: string | null; victim?: Seat }
+  | { type: 'item_changed'; seat: Seat; kind: 'steal' | 'upgrade' | 'duplicate' | 'discard'; itemId: string | null; fromItemId?: string | null; victim?: Seat }
   | { type: 'inventory_revealed'; seat: Seat; target: Seat; items: string[] }
   | { type: 'traps_revealed'; seat: Seat; tiles: number[] }
   | { type: 'trap_triggered'; seat: Seat; owner: Seat; pieceId: number; from: number; to: number; path: number[] }
-  | { type: 'energy'; seat: Seat; amount: number; total: number; reason: 'turn' | 'spawn' | 'capture' | 'captured' | 'goal' | 'skill' | 'item' | 'item_cost' | 'level' | 'steal' | 'stolen' | 'bounty' }
+  | { type: 'energy'; seat: Seat; amount: number; total: number; reason: 'turn' | 'spawn' | 'capture' | 'captured' | 'goal' | 'skill' | 'item' | 'item_cost' | 'level' | 'steal' | 'stolen' | 'bounty'; /** Băng/Mộc/Lôi rút năng lượng: quân bị rút, để phát hiệu ứng */ drainPiece?: number }
   | { type: 'level_up'; seat: Seat; level: number; cap: number }
   | { type: 'status_applied'; seat: Seat; pieceId: number; status: string; turns: number; amount?: number }
   | { type: 'status_ended'; pieceId: number; status: string }

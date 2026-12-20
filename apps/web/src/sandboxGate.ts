@@ -13,7 +13,7 @@ export function installSandboxGate() {
     sandbox(on = true) {
       try { if (on) sessionStorage.setItem(KEY, '1'); else sessionStorage.removeItem(KEY); } catch { /* chế độ riêng tư */ }
       return on
-        ? 'Đã mở khóa chế độ thử nghiệm. Vào "Chơi offline" và bắt đầu trận mới; trong trận nhấn F2 để mở bảng.'
+        ? 'Đã mở khóa chế độ thử nghiệm. Vào "Chơi với máy" và bắt đầu trận mới; trong trận nhấn F2 để mở bảng.'
         : 'Đã khóa chế độ thử nghiệm.';
     },
   };

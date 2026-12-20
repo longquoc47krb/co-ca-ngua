@@ -1,7 +1,7 @@
 // Điều phối một trận: lượt, bot, timeout, reconnect. Thuần TypeScript (không Node, không DOM):
 // server dùng cho PvP online, trình duyệt dùng cho PvE/hot-seat offline.
 import {
-  ruleConfig, apply, levelOf, chooseAction, chooseMove, createMatch, filterEvents, itemOptions, makeRng, redactFor, skillOption, validateAction, viewFor,
+  ruleConfig, apply, levelOf, chooseAction, chooseMove, createMatch, filterEvents, itemOptions, makeRng, redactFor, skillOption, skillWhy, validateAction, viewFor,
   IllegalActionError, type Action, type BotLevel, type GameEvent, type MatchState, type Rng, type Seat,
   type StampedEvent, type RulePreset, type RuleConfig,
 } from '@ccn/engine';
@@ -52,6 +52,8 @@ export interface MatchOptions {
   seats: MatchSeat[];
   preset: RulePreset;
   stopOnFirstWinner: boolean;
+  /** đồng đội 2v2 */
+  teams?: boolean;
   items?: boolean;
   /** số viên xúc xắc, mặc định 1 */
   dice?: 1 | 2;
@@ -121,7 +123,7 @@ export class MatchController {
     this.delay = opts.delay ?? ((ms) => ms);
     this.graceMs = opts.graceMs ?? 60_000;
     this.turnTimer = opts.turnTimer ?? true;
-    const cfg = { ...ruleConfig(opts.preset, opts.dice), stopOnFirstWinner: opts.stopOnFirstWinner };
+    const cfg = { ...ruleConfig(opts.preset, opts.dice), stopOnFirstWinner: opts.stopOnFirstWinner, teams: !!opts.teams };
     this.state = createMatch({ seats: this.seats.map((s) => s.seat), config: cfg, seed: this.seed, mapId: opts.mapId,
       characters: Object.fromEntries(this.seats.map((s) => [s.seat, s.character])),
       items: opts.items,
@@ -195,7 +197,8 @@ export class MatchController {
     const option = this.ended ? null : skillOption(this.state);
     return {
       matchId: this.id, seat: t.seat, phase: t.phase, dice: t.dice, natural: t.natural, moves: t.moves, legal: t.legal, round: this.state.round, deadline: this.deadline,
-      skill: option && { targets: option.targets, targets2: option.targets2 }, cooldowns: { ...this.state.cooldowns }, energy: { ...this.state.energy }, levels: Object.fromEntries(this.state.seats.map((s) => [s.seat, levelOf(this.state, s.seat)])),
+      msLeft: this.deadline === null ? null : Math.max(0, this.deadline - Date.now()),
+      skill: option && { targets: option.targets, targets2: option.targets2 }, skillWhy: this.ended ? null : skillWhy(this.state), cooldowns: { ...this.state.cooldowns }, energy: { ...this.state.energy }, levels: Object.fromEntries(this.state.seats.map((s) => [s.seat, levelOf(this.state, s.seat)])),
       stats: Object.fromEntries(this.state.seats.map((s) => [s.seat, { ...this.state.stats[s.seat] }])),
       shields: this.state.effects.filter((e) => e.kind === 'shield').map(({ pieceId, turns }) => ({ pieceId, turns })),
       statuses: this.state.effects.filter((e) => e.kind !== 'shield' && e.kind !== 'sleep').map(({ kind, pieceId, turns, amount }) => ({ pieceId, status: kind, turns, ...(amount !== undefined ? { amount } : {}) })),
@@ -206,6 +209,7 @@ export class MatchController {
       traps: view.traps.map(({ tile, owner }) => ({ tile, owner })),
       barriers: this.state.barriers.map(({ tile, owner, expires }) => ({ tile, owner, expires })),
       zones: this.state.zones.map(({ tiles, owner, turns }) => ({ tiles: [...tiles], owner, turns })),
+      finalPhase: !!this.state.finalPhase,
       fate: t.fate ? t.fate.map((f) => [...f]) : null,
       items: viewer === 'spectator' ? [] : [...view.inventory[viewer]],
       itemCounts: Object.fromEntries(Object.entries(this.state.inventory).map(([seat, bag]) => [seat, bag.length])),

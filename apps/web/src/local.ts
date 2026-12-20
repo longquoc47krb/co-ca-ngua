@@ -2,6 +2,7 @@
 import { chooseAction, makeRng, type Action, type BotLevel, type MatchState, type RulePreset, type Seat } from '@ccn/engine';
 import { MatchController, type MatchResult, type MatchSeat, type Viewer } from '@ccn/match';
 import { onConnection, onEnded, onEvents, onMatchStarted, onTurn } from './feed';
+import { clearSaved, readSaved, stateSig, writeSaved, type SavedMatch } from './localSave';
 import { resetPlayback } from './playback';
 import { SPEED } from './speed';
 import { useGame } from './store';
@@ -10,6 +11,7 @@ export type LocalPlayer = 'human' | BotLevel;
 export interface LocalConfig {
   players: { seat: Seat; player: LocalPlayer; name: string; character?: string; outfit?: string }[];
   preset: RulePreset;
+  teams?: boolean;
   dice?: 1 | 2;
   stopOnFirstWinner: boolean;
   items?: boolean;
@@ -82,7 +84,11 @@ function receive(event: string, shared: unknown, perViewer?: (viewer: Viewer) =>
   else if (event === 'player:connection') onConnection(payload);
 }
 
-export function startLocal(cfg: LocalConfig) {
+/** Lưu trận đang chơi. Trận đã chỉnh bằng chế độ thử nghiệm thì không phát lại được nên không lưu. */
+let save: (() => void) | null = null;
+if (typeof window !== 'undefined') window.addEventListener('pagehide', () => save?.());
+
+function launch(cfg: LocalConfig, saved?: SavedMatch): boolean {
   controller?.destroy();
   resetPlayback();
   lastConfig = cfg;
@@ -95,12 +101,41 @@ export function startLocal(cfg: LocalConfig) {
     localSetup: false, sandbox: !!cfg.sandbox, match: null, result: null, pieces: [], turn: null, chat: [], emotes: [],
     ui: { ...useGame.getState().ui, chatOpen: false, menuOpen: false },
   });
-  controller = new MatchController({
-    id: `local-${++matchNo}`, seats, preset: cfg.preset, stopOnFirstWinner: cfg.stopOnFirstWinner, items: cfg.items, dice: cfg.dice, sandbox: cfg.sandbox,
-    seed: randomHex(32), seedHash: '', botSeed: (Math.random() * 2 ** 31) | 0,
-    emit: receive, onEnd: (r) => onEnded(toResult(r)), delay: (ms) => ms / SPEED, turnTimer: false, chooseBotAction,
+  const seed = saved?.seed ?? randomHex(32);
+  const botSeed = saved?.botSeed ?? (Math.random() * 2 ** 31) | 0;
+  const make = () => new MatchController({
+    restore: saved && { actions: saved.actions, limitLeftMs: saved.limitLeftMs ?? undefined },
+    onProgress: () => save?.(),
+    id: `local-${++matchNo}`, seats, preset: cfg.preset, stopOnFirstWinner: cfg.stopOnFirstWinner, teams: cfg.teams, items: cfg.items, dice: cfg.dice, sandbox: cfg.sandbox,
+    seed, seedHash: '', botSeed,
+    emit: receive, onEnd: (r) => { save = null; clearSaved(); onEnded(toResult(r)); }, delay: (ms) => ms / SPEED, turnTimer: false, chooseBotAction,
   });
-  controller.start();
+  try { controller = make(); } catch { controller = null; }
+  if (!controller || (saved && (controller.ended || stateSig(controller.state) !== saved.sig))) {
+    clearSaved();
+    stopLocal();
+    return false;
+  }
+  const match = controller;
+  save = () => {
+    if (controller !== match || match.state.status === 'finished') return;
+    writeSaved({ cfg, seed, botSeed, actions: match.actions, limitLeftMs: match.limitLeftMs(), round: match.state.round, sig: stateSig(match.state) });
+  };
+  if (!saved) {
+    match.start();
+    save();
+  } else {
+    onMatchStarted({ ...match.meta(), view: match.snapshot(localViewer()).view } as Parameters<typeof onMatchStarted>[0]);
+    match.restart(1200);
+  }
+  return true;
+}
+
+export function startLocal(cfg: LocalConfig) { launch(cfg); }
+
+export function resumeLocal(): boolean {
+  const saved = readSaved();
+  return !!saved && launch(saved.cfg, saved);
 }
 
 export function localAction(seat: Seat, expectedVersion: number, action: Action) {
@@ -108,12 +143,18 @@ export function localAction(seat: Seat, expectedVersion: number, action: Action)
 }
 
 /** Chế độ thử nghiệm: sửa trạng thái trận đang chạy. */
-export const sandboxEdit = (edit: (state: MatchState) => void) => controller?.sandboxEdit(edit);
+export const sandboxEdit = (edit: (state: MatchState) => void) => {
+  save = null;
+  clearSaved();
+  controller?.sandboxEdit(edit);
+};
 
 export const rematchLocal = () => { if (lastConfig) startLocal(lastConfig); };
 export const pauseLocal = (paused: boolean) => (paused ? controller?.pause() : controller?.resume());
 
 export function stopLocal() {
+  save?.();
+  save = null;
   controller?.destroy();
   controller = null;
   resetPlayback();

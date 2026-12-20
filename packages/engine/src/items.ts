@@ -40,7 +40,7 @@ export function itemTileLayout(mapId: string, tileCount = CFG.spawn.tileCount): 
     const seg = ((starts[(i + 1) % starts.length] - start) + L) % L || L;
     for (let k = 1; k <= per; k++) {
       let tile = (start + Math.round((k * seg) / (per + 1))) % L;
-      for (let guard = 0; guard < L && (map.tiles[tile].type !== 'normal' || out.includes(tile)); guard++) tile = (tile + 1) % L;
+      for (let guard = 0; guard < L && (!canHoldBox(map.tiles[tile].type) || out.includes(tile)); guard++) tile = (tile + 1) % L;
       out.push(tile);
     }
   });
@@ -48,6 +48,8 @@ export function itemTileLayout(mapId: string, tileCount = CFG.spawn.tileCount): 
 }
 
 /** Bố cục có đối xứng không: xoay quanh bàn theo từng ghế (khi các ghế cách đều) thì tập ô vẫn y nguyên. */
+const canHoldBox = (type: string) => type === 'normal' || type === 'safe';
+
 export function isSymmetric(mapId: string, tiles: number[]): boolean {
   const map = getMap(mapId);
   const L = map.loopLength;
@@ -285,7 +287,7 @@ function relocateTile(s: MatchState, t: ItemTile, events: GameEvent[]) {
   const options: number[] = [];
   for (let k = 1; k < seg; k++) {
     const tile = (start + k) % L;
-    if (tile !== t.tile && map.tiles[tile].type === 'normal' && !taken.has(tile)) options.push(tile);
+    if (tile !== t.tile && canHoldBox(map.tiles[tile].type) && !taken.has(tile)) options.push(tile);
   }
   if (!options.length) return;
   const r = randomInt(s.loot, options.length);

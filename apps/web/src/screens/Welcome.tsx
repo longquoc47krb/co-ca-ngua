@@ -2,10 +2,12 @@ import { useState, type ReactNode } from 'react';
 import { createGuest, recoverWithCode, recoverWithPassword } from '../session';
 import { useAtlas, useImage } from '../assets';
 import { HorseArt } from '../HorseArt';
+import { Guide } from '../Guide';
 import { savedOutfit } from '../outfit';
+import { ResumeButton } from '../ResumeButton';
 import { THEME } from '../theme';
 import { useGame } from '../store';
-import { Art, AudioPanel, GfxPanel, Modal, MotionPanel, SoundButton } from '../ui';
+import { Art, Modal, SettingsModal, SoundButton, Glyph } from '../ui';
 
 export function Stage({ outfit, children }: { outfit: string; children?: ReactNode }) {
   return (
@@ -26,10 +28,34 @@ export function Wordmark() {
 
 /** Đủ asset "Nông trại tuổi thơ" thì dùng bố cục mới; thiếu hoặc lỗi thì giữ giao diện cũ. */
 export function Welcome() {
+  const meadow = useFarm();
+  return meadow ? <FarmWelcome meadow={meadow} /> : <ClassicWelcome />;
+}
+
+const FARM_FRAMES = ['sign', 'horse', 'mat', 'chick', 'sparrow', 'dice', 'butterfly', 'online', 'offline', 'recover', 'sound', 'settings'];
+/** Ảnh đồng cỏ khi đủ bộ asset "Nông trại tuổi thơ", ngược lại null. */
+export function useFarm(): string | null {
   const meadow = useImage(THEME.assets.welcomeBackground);
   const farm = useAtlas(THEME.assets.welcomeArt);
-  const ready = !!meadow && !!farm && ['sign', 'horse', 'mat', 'chick', 'sparrow', 'dice', 'butterfly', 'online', 'offline', 'recover', 'sound', 'settings'].every((f) => farm.frames[f]);
-  return ready ? <FarmWelcome meadow={meadow!} /> : <ClassicWelcome />;
+  return meadow && farm && FARM_FRAMES.every((f) => farm.frames[f]) ? meadow : null;
+}
+
+/** Chiếu cói và ngựa đang chọn; `full` thêm xúc xắc và bướm của màn chào. */
+export function FarmStage({ outfit, full, children }: { outfit: string; full?: boolean; children?: ReactNode }) {
+  return (
+    <div className="wf-stage">
+      <span className="wf-scene" aria-hidden>
+        <Art from={THEME.assets.welcomeArt} frame="mat" className="wf-mat" />
+        <span className="wf-horse">
+          {outfit ? <HorseArt value={outfit} size={384} /> : <Art from={THEME.assets.welcomeArt} frame="horse" className="wf-horse-art" />}
+        </span>
+        {full && <Art from={THEME.assets.welcomeArt} frame="dice" className="wf-dice" />}
+        <Art from={THEME.assets.welcomeArt} frame="chick" className="wf-chick" />
+        {full && <Art from={THEME.assets.welcomeArt} frame="butterfly" className="wf-butterfly" />}
+      </span>
+      {children}
+    </div>
+  );
 }
 
 function useWelcomeActions() {
@@ -78,12 +104,22 @@ function RecoverModal({ w }: { w: ReturnType<typeof useWelcomeActions> }) {
   );
 }
 
+function HelpButton() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" className="btn pill help-open" onClick={() => setOpen(true)}><Glyph name="rules" /> Hướng dẫn</button>
+      {open && <Guide onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
 function ClassicWelcome() {
   const w = useWelcomeActions();
   const { busy, err, setErr, recover, setRecover, guest } = w;
   return (
     <div className="lobby welcome">
-      <header className="lobby-head"><span className="grow" /><SoundButton /></header>
+      <header className="lobby-head"><span className="grow" /><HelpButton /><SoundButton /></header>
       <div className="lobby-show">
         <Wordmark />
         {/* chưa chọn áo thì dùng tranh chào; đã chọn thì hiện đúng ngựa của mình */}
@@ -93,7 +129,8 @@ function ClassicWelcome() {
       </div>
       <div className="lobby-actions">
         <button className="btn primary huge" onClick={guest} disabled={busy}>{busy ? 'Đang tạo hồ sơ…' : 'Chơi online'}</button>
-        <button className="btn xl" onClick={() => useGame.getState().set({ localSetup: true })}>Chơi offline</button>
+        <ResumeButton />
+        <button className="btn xl" onClick={() => useGame.getState().set({ localSetup: true })}>Chơi với máy</button>
         <button className="btn" onClick={() => { setRecover(true); setErr(''); }}>Khôi phục hồ sơ</button>
         {err && !recover && <p className="err" role="alert">{err}</p>}
         <p className="caption">Không cần đăng ký. Chơi offline không cần mạng.</p>
@@ -113,6 +150,7 @@ function FarmWelcome({ meadow }: { meadow: string }) {
     <div className="wf" style={{ ['--wf-meadow' as any]: `url(${meadow})` }}>
       <span className="wf-spark a" aria-hidden /><span className="wf-spark b" aria-hidden /><span className="wf-spark c" aria-hidden />
       <nav className="wf-tools" aria-label="Âm thanh và cài đặt">
+        <HelpButton />
         <button type="button" className={`wf-tool ${sound ? '' : 'muted'}`} aria-pressed={!sound} aria-label={sound ? 'Tắt âm thanh' : 'Bật âm thanh'} title={sound ? 'Tắt âm thanh' : 'Bật âm thanh'}
           onClick={() => useGame.getState().setUi({ sound: !sound })} onContextMenu={(e) => { e.preventDefault(); setSettings(true); }}>
           <Art from={THEME.assets.welcomeArt} frame="sound" className="wf-tool-art"><span aria-hidden>{sound ? '♪' : '✕'}</span></Art>
@@ -125,15 +163,7 @@ function FarmWelcome({ meadow }: { meadow: string }) {
       <div className="wf-grid">
         <section className="wf-left">
           <div className="wf-logo"><Wordmark /></div>
-          <div className="wf-stage" aria-hidden>
-            <Art from={THEME.assets.welcomeArt} frame="mat" className="wf-mat" />
-            <span className="wf-horse">
-              {outfit ? <HorseArt value={outfit} size={384} /> : <Art from={THEME.assets.welcomeArt} frame="horse" className="wf-horse-art" />}
-            </span>
-            <Art from={THEME.assets.welcomeArt} frame="dice" className="wf-dice" />
-            <Art from={THEME.assets.welcomeArt} frame="chick" className="wf-chick" />
-            <Art from={THEME.assets.welcomeArt} frame="butterfly" className="wf-butterfly" />
-          </div>
+          <FarmStage outfit={outfit} full />
         </section>
         <section className="wf-right">
           <div className="wf-menu">
@@ -143,8 +173,9 @@ function FarmWelcome({ meadow }: { meadow: string }) {
               <button type="button" className="wf-btn primary" onClick={guest} disabled={busy}>
                 <Art from={THEME.assets.welcomeArt} frame="online" className="wf-ico" />{busy ? 'Đang tạo hồ sơ…' : 'Chơi online'}
               </button>
+              <ResumeButton className="wf-btn cream" />
               <button type="button" className="wf-btn cream" onClick={() => useGame.getState().set({ localSetup: true })}>
-                <Art from={THEME.assets.welcomeArt} frame="offline" className="wf-ico" />Chơi offline
+                <Art from={THEME.assets.welcomeArt} frame="offline" className="wf-ico" />Chơi với máy
               </button>
               <button type="button" className="wf-btn wood" onClick={() => { setRecover(true); setErr(''); }}>
                 <Art from={THEME.assets.welcomeArt} frame="recover" className="wf-ico" />Khôi phục hồ sơ
@@ -156,7 +187,7 @@ function FarmWelcome({ meadow }: { meadow: string }) {
         </section>
       </div>
       <RecoverModal w={w} />
-      {settings && <Modal title="Âm thanh & chuyển động" onClose={() => setSettings(false)}><AudioPanel /><MotionPanel /><GfxPanel /></Modal>}
+      {settings && <SettingsModal onClose={() => setSettings(false)} />}
     </div>
   );
 }

@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { findOutfit, seatLooks, type Seat } from '@ccn/engine';
+import { findOutfit, seatLooks, type Seat, formatOutfit, outfitColorId, parseOutfit } from '@ccn/engine';
 import { CharacterPicker } from '../CharacterPicker';
 import { Guide } from '../Guide';
 import { HorseArt } from '../HorseArt';
 import { Looks } from '../looks';
 import { emit } from '../net';
+import { gateMatch } from '../preload';
 import { saveBotOutfit, savedBotOutfit, setMyOutfit, useMyOutfit } from '../outfit';
+import { ResumeButton } from '../ResumeButton';
 import { THEME } from '../theme';
 import { useGame } from '../store';
-import { Art, DICE_LABEL, Glyph, Modal, PRESET_HELP, PRESET_LABEL, RuleSettings, Setting, SoundButton, Toggle } from '../ui';
+import { Art, DICE_LABEL, Glyph, Modal, MODE_LABEL, modeHelp, modeSettings, PRESET_LABEL, RuleSettings, type GameMode, Setting, SoundButton, Toggle } from '../ui';
 import { Wardrobe } from '../Wardrobe';
-import { Stage, Wordmark } from './Welcome';
+import { FarmStage, Stage, useFarm, Wordmark } from './Welcome';
 
 type Preset = 'chuan-viet' | 'nhanh';
 // chơi nhanh: người ở ghế 0, ba máy ở các ghế còn lại
@@ -22,13 +24,17 @@ export function Home() {
   const profile = useGame((s) => s.profile)!;
   const connected = useGame((s) => s.connected);
   const say = useGame((s) => s.say);
-  const [preset, setPreset] = useState<Preset>('chuan-viet');
+  const [mode, setMode] = useState<GameMode>('co-dien');
+  const [teams, setTeams] = useState(false);
+  const [extras, setExtras] = useState({ items: true, characters: true }); // công tắc riêng của Tốc chiến
+  const config = { ...modeSettings(mode, extras.items, extras.characters), teams };
   const [dice, setDice] = useState<1 | 2>(1);
   const [isPrivate, setIsPrivate] = useState(false);
   const [maxPlayers, setMaxPlayers] = useState(4);
   const [busy, setBusy] = useState(false);
   const [sheet, setSheet] = useState<Sheet>(null);
   const outfit = useMyOutfit((s) => s.outfit);
+  const farm = useFarm();
   const [botOutfits, setBotOutfits] = useState(() => [0, 1, 2, 3].map(savedBotOutfit));
   const looks = seatLooks(THEME, [{ seat: 0, outfit }, ...BOTS.map(({ seat }) => ({ seat, outfit: botOutfits[seat] }))]);
   // chặn bấm đúp: state chưa kịp cập nhật giữa hai lần chạm
@@ -45,8 +51,16 @@ export function Home() {
     return r.ok;
   };
 
+  const extraToggles = mode === 'toc-chien' && (
+    <>
+      <Toggle label="Nhân vật & kỹ năng" icon="bolt" checked={extras.characters} onChange={(characters) => setExtras((e) => ({ ...e, characters }))} />
+      <Toggle label="Vật phẩm" icon="gift" checked={extras.items} onChange={(items) => setExtras((e) => ({ ...e, items }))} />
+    </>
+  );
+
   const quickPlay = () => guard(async () => {
-    const c = await emit('room:create', { rulePreset: preset, dice, isPrivate: true, maxPlayers: 4 });
+    await gateMatch();
+    const c = await emit('room:create', { ...config, dice, isPrivate: true, maxPlayers: 4 });
     if (!c.ok) return c;
     // áo gửi trước khi bắt đầu; không gửi được thì dùng màu mặc định, không chặn trận
     if (outfit) await emit('room:outfit', { outfitId: outfit });
@@ -58,14 +72,20 @@ export function Home() {
     return emit('room:start', {});
   });
 
-  const coats = ['', ...THEME.outfits.map((o) => o.id)];
-  const cycle = (step: number) => setMyOutfit(coats[(coats.indexOf(outfit) + step + coats.length) % coats.length]);
+  // mũi tên đổi nhanh màu áo, giữ nguyên bờm, lông và kiểu áo đã chọn
+  const colors = ['', ...THEME.outfits.map((o) => o.id)];
+  const cycle = (step: number) => {
+    const color = colors[(colors.indexOf(outfitColorId(outfit) ?? '') + step + colors.length) % colors.length];
+    const parts = parseOutfit(THEME, outfit) ?? parseOutfit(THEME, color);
+    setMyOutfit(color ? formatOutfit({ ...parts!, color }) : '');
+  };
   const openProfile = () => useGame.getState().setUi({ profileOpen: true });
   const wardrobeSeat = typeof sheet === 'object' && sheet ? (sheet.wardrobe as Seat) : null;
+  const StageView = farm ? FarmStage : Stage;
 
   return (
     <Looks.Provider value={looks}>
-    <div className="lobby home">
+    <div className={`lobby home ${farm ? 'farm' : ''}`}>
       <header className="lobby-head">
         <button className="player-chip" onClick={openProfile} aria-label="Hồ sơ" title={`Hồ sơ ${profile.publicId}`}>
           <span className="avatar" style={{ ['--c' as any]: looks[0].color }}><HorseArt value={outfit} /></span>
@@ -73,15 +93,15 @@ export function Home() {
         </button>
         <span className="grow" />
         <SoundButton />
-        <button className="icon-btn" aria-label="Cài đặt tài khoản" title="Cài đặt tài khoản" onClick={openProfile}><Glyph name="settings" /></button>
+        <button className="icon-btn" aria-label="Cài đặt tài khoản" title="Cài đặt tài khoản" onClick={openProfile}><Glyph name="profile" /></button>
       </header>
 
       <div className="lobby-show">
         <Wordmark />
-        <Stage outfit={outfit}>
+        <StageView outfit={outfit}>
           <button className="stage-arrow prev icon-btn" aria-label="Áo trước" onClick={() => cycle(-1)}><Glyph name="back" /></button>
           <button className="stage-arrow next icon-btn" aria-label="Áo sau" onClick={() => cycle(1)}><Glyph name="next" /></button>
-        </Stage>
+        </StageView>
         <button className="btn pill" onClick={() => setSheet({ wardrobe: 0 })}><Glyph name="shirt" /> Đổi áo</button>
       </div>
 
@@ -90,10 +110,18 @@ export function Home() {
           <button className="notice" onClick={openProfile}>Bạn chưa xác nhận đã lưu mã khôi phục. <u>Tạo mã mới và lưu ngay</u></button>
         )}
         {!connected && <p className="notice" role="status">Chưa kết nối được máy chủ. Chơi chung máy vẫn dùng được.</p>}
-        <button className="btn primary huge" disabled={busy} onClick={quickPlay}>
+        <ResumeButton />
+        <div className="home-sign">
+        {farm && <Art from={THEME.assets.welcomeArt} frame="sign" className="home-sign-art" />}
+        <div className="home-sign-slots">
+        <button className="btn primary huge quick" disabled={busy} onClick={quickPlay}>
           <Art from={THEME.assets.lobbyArt} frame="dice" className="btn-art"><Glyph name="dice" /></Art>
           {busy ? 'Đang vào trận…' : 'Chơi nhanh'}
         </button>
+        <button className="btn xl local" onClick={() => useGame.getState().set({ localSetup: true })}><Glyph name="users" /> Chơi chung máy</button>
+        <button className="btn link tune" onClick={() => setSheet('quick')}>Tùy chỉnh chơi nhanh: {MODE_LABEL[mode]} · {DICE_LABEL[dice]}{teams ? ' · 2v2' : ''}</button>
+        </div>
+        </div>
         <div className="tiles">
           <button className="tile" onClick={() => setSheet('create')}>
             <Art from={THEME.assets.lobbyArt} frame="create_room" className="tile-art"><span className="tile-art glyph-art"><Glyph name="plus" /></span></Art>
@@ -104,20 +132,18 @@ export function Home() {
             Vào phòng
           </button>
         </div>
-        <button className="btn xl" onClick={() => useGame.getState().set({ localSetup: true })}><Glyph name="users" /> Chơi chung máy</button>
         <div className="pair">
           <button className="btn" onClick={() => setSheet('characters')}><Glyph name="profile" /> Nhân vật</button>
           <button className="btn" onClick={() => setSheet('guide')}><Glyph name="rules" /> Hướng dẫn</button>
         </div>
-        <button className="btn link" onClick={() => setSheet('quick')}>Tùy chỉnh chơi nhanh: {PRESET_LABEL[preset]} · {DICE_LABEL[dice]}</button>
       </div>
 
       {sheet === 'guide' && <Guide onClose={() => setSheet(null)} />}
       {sheet === 'characters' && <CharacterPicker value="" onClose={() => setSheet(null)} />}
       {sheet === 'quick' && (
         <Modal title="Chơi nhanh" onClose={() => setSheet(null)}>
-          <div className="settings"><RuleSettings preset={preset} dice={dice} onPreset={setPreset} onDice={setDice} /></div>
-          <p className="hint">{PRESET_HELP[preset][dice]}</p>
+          <div className="settings"><RuleSettings mode={mode} dice={dice} teams={teams} onMode={setMode} onDice={setDice} onTeams={setTeams} />{extraToggles}</div>
+          <p className="hint">{modeHelp(mode, dice)}</p>
           <h3>Áo của máy</h3>
           {BOTS.map(({ seat }, i) => (
             <button key={seat} className="seat-row" aria-label={`Màu áo · Máy ${i + 1}`} onClick={() => setSheet({ wardrobe: seat })}>
@@ -142,17 +168,18 @@ export function Home() {
       {sheet === 'create' && (
         <Modal title="Tạo phòng" onClose={() => setSheet(null)}>
           <div className="settings">
-            <RuleSettings preset={preset} dice={dice} onPreset={setPreset} onDice={setDice} />
-            <Setting label="Số người" icon="users" value={maxPlayers} onChange={(v) => setMaxPlayers(Number(v))}>
+            <RuleSettings mode={mode} dice={dice} teams={teams} onMode={setMode} onDice={setDice} onTeams={setTeams} />
+            {extraToggles}
+            <Setting label="Số người" icon="users" value={teams ? 4 : maxPlayers} disabled={teams} onChange={(v) => setMaxPlayers(Number(v))}>
               <option value={2}>2</option><option value={3}>3</option><option value={4}>4</option>
             </Setting>
             <Toggle label="Phòng riêng" icon="lock" checked={isPrivate} onChange={setIsPrivate} />
           </div>
-          <p className="hint">{PRESET_HELP[preset][dice]}</p>
-          <button className="btn primary big" disabled={busy} onClick={() => guard(() => emit('room:create', { rulePreset: preset, dice, isPrivate, maxPlayers }))}>{busy ? 'Đang tạo…' : 'Tạo phòng với bạn bè'}</button>
+          <p className="hint">{modeHelp(mode, dice)}</p>
+          <button className="btn primary big" disabled={busy} onClick={() => guard(async () => { await gateMatch(); return emit('room:create', { ...config, dice, isPrivate, maxPlayers: teams ? 4 : maxPlayers }); })}>{busy ? 'Đang tạo…' : 'Tạo phòng với bạn bè'}</button>
         </Modal>
       )}
-      {sheet === 'join' && <Join busy={busy} onJoin={(payload) => void guard(() => emit('room:join', payload))} onClose={() => setSheet(null)} />}
+      {sheet === 'join' && <Join busy={busy} onJoin={(payload) => void guard(async () => { await gateMatch(); return emit('room:join', payload); })} onClose={() => setSheet(null)} />}
     </div>
     </Looks.Provider>
   );

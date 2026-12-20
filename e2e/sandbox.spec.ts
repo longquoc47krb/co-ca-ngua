@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('chế độ thử nghiệm: mở khóa bằng lệnh console, mở bảng bằng F2, thêm vật phẩm và nạp năng lượng', async ({ page }) => {
   await page.goto('/?speed=40');
-  await page.getByRole('button', { name: /Chơi offline/ }).click();
+  await page.getByRole('button', { name: /Chơi với máy/ }).click();
   await expect(page.getByText('Chế độ thử nghiệm')).toHaveCount(0); // không có nút trên giao diện
   await page.evaluate(() => (window as unknown as { ccn: { sandbox: () => string } }).ccn.sandbox());
   await page.getByRole('button', { name: 'Bắt đầu trận' }).click();
@@ -20,7 +20,7 @@ test('chế độ thử nghiệm: mở khóa bằng lệnh console, mở bảng 
 
 test('chưa mở khóa bằng console thì không có nút F2', async ({ page }) => {
   await page.goto('/?speed=40');
-  await page.getByRole('button', { name: /Chơi offline/ }).click();
+  await page.getByRole('button', { name: /Chơi với máy/ }).click();
   await page.getByRole('button', { name: 'Bắt đầu trận' }).click();
   await expect(page.getByRole('button', { name: /Tung xúc xắc|Menu/ }).first()).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole('button', { name: /Chế độ thử nghiệm \(F2\)/ })).toHaveCount(0);

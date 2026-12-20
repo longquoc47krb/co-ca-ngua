@@ -6,6 +6,7 @@ import { savedOutfit } from './outfit';
 import { resetPlayback } from './playback';
 import { sfx } from './sound';
 import { activeDie, useGame, type RoomView } from './store';
+import type { TurnInfo } from '@ccn/protocol';
 
 const set = useGame.setState;
 const get = useGame.getState;
@@ -107,7 +108,12 @@ export function startSession() {
 
   s.on('match:started', online(onMatchStarted));
   s.on('match:snapshot', online((m: any) => applySnapshot(m.view, undefined, m.seats)));
-  s.on('game:turn', online(onTurn));
+  // hạn giờ tính theo đồng hồ máy này: đồng hồ điện thoại có thể lệch máy chủ
+  s.on('game:turn', online((t: TurnInfo) => {
+    if (t.msLeft == null) return onTurn(t);
+    const deadline = Date.now() + t.msLeft;
+    onTurn({ ...t, deadline, draft: t.draft && t.draft.deadline ? { ...t.draft, deadline } : t.draft });
+  }));
   s.on('game:events', online((m: { version: number; events: StampedEvent[] }) => onEvents(m, () => void resync())));
   s.on('player:connection', online(onConnection));
   s.on('match:ended', online(onEnded));
@@ -162,6 +168,7 @@ export const pass = () => act({ type: 'pass' });
 export const pickFate = (index: number) => act({ type: 'pick_fate', index });
 export const castSkill = (target?: number, target2?: number) => { set({ targeting: null, firstTarget: null }); return act({ type: 'use_skill', target, target2 }); };
 export const playItem = (slot: number, target?: number, target2?: number) => { set({ targeting: null, firstTarget: null }); return act({ type: 'use_item', slot, target, target2 }); };
+export const discardItem = (slot: number) => { set({ targeting: null, firstTarget: null }); return act({ type: 'discard_item', slot }); };
 /** Chọn một quân hoặc một mặt xúc xắc cho kỹ năng / vật phẩm đang ngắm. */
 export function chooseTarget(value: number) {
   const { targeting, firstTarget, turn } = get();
@@ -179,7 +186,7 @@ export function targetOf(pieceId: number): number | null {
   if (!st.match || !st.turn?.dice || !st.turn.natural) return null;
   const piece = st.pieces.find((p) => p.id === pieceId);
   if (!piece) return null;
-  const state = { config: st.match.ruleConfig, mapId: st.match.mapId, pieces: st.pieces, effects: st.turn.shields.map((x) => ({ kind: 'shield', ...x })) };
+  const state = { config: st.match.ruleConfig, finalPhase: st.turn.finalPhase, mapId: st.match.mapId, pieces: st.pieces, effects: st.turn.shields.map((x) => ({ kind: 'shield', ...x })) };
   return targetFor(state as any, piece as any, { dice: st.turn.dice, natural: st.turn.natural, reverse: st.turn.reverse }, chosenDie());
 }
 

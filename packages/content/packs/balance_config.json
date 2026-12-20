@@ -2,7 +2,7 @@
   "energy": {
     "max": 100,
     "start": 20,
-    "perTurn": 5,
+    "perTurn": 4,
     "gain": {
       "spawn": 5,
       "capture": [

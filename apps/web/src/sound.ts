@@ -76,7 +76,7 @@ const loading = new Map<string, Promise<AudioBuffer | null>>();
 const failed = new Set<string>();
 
 let ogg: boolean | undefined;
-const canOgg = () => (ogg ??= (() => { try { return !!document.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"'); } catch { return false; } })());
+export const canOgg = () => (ogg ??= (() => { try { return !!document.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"'); } catch { return false; } })());
 
 function decode(c: AudioContext, data: ArrayBuffer): Promise<AudioBuffer | null> {
   // Safari cũ chỉ có bản callback

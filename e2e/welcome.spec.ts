@@ -49,7 +49,7 @@ for (const [name, width, height] of SIZES) {
     await expect(page.locator('.wf')).toBeVisible({ timeout: 30_000 });
     await page.waitForTimeout(600);
     await page.screenshot({ path: join(OUT, `farm-${name}.png`) });
-    for (const label of [/Chơi online/, /Chơi offline/, /Khôi phục hồ sơ/]) {
+    for (const label of [/Chơi online/, /Chơi với máy/, /Khôi phục hồ sơ/]) {
       const b = page.getByRole('button', { name: label });
       await b.scrollIntoViewIfNeeded();
       const box = (await b.boundingBox())!;
@@ -74,15 +74,22 @@ test('có áo đã chọn: dùng HorseArt thay frame horse', async ({ page }) =>
   await page.screenshot({ path: join(OUT, 'farm-outfit.png') });
 });
 
-test('thiếu asset hoặc lỗi tải: giữ giao diện cũ, không trắng màn hình', async ({ page }) => {
-  for (const mode of ['missing', 'broken'] as const) {
-    await withFarm(page, mode);
-    await page.goto('/');
-    await expect(page.locator('.lobby.welcome')).toBeVisible();
-    await expect(page.locator('.wf')).toHaveCount(0);
-    await expect(online(page)).toBeVisible();
-    await page.unrouteAll({ behavior: 'ignoreErrors' });
-  }
+test('asset không có trong manifest: giữ giao diện cũ, không trắng màn hình', async ({ page }) => {
+  await withFarm(page, 'missing');
+  await page.goto('/');
+  await expect(page.locator('.lobby.welcome')).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('.wf')).toHaveCount(0);
+  await expect(online(page)).toBeVisible();
+});
+
+test('file tải lỗi: đứng ở màn tải, bấm Thử lại thì vào được', async ({ page }) => {
+  await withFarm(page, 'broken');
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Thử lại' })).toBeVisible({ timeout: 30_000 });
+  await expect(online(page)).toHaveCount(0);
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
+  await page.getByRole('button', { name: 'Thử lại' }).click();
+  await expect(online(page)).toBeVisible({ timeout: 30_000 });
 });
 
 test('offline, khôi phục, cài đặt, tắt tiếng và giảm chuyển động', async ({ page }) => {
@@ -106,7 +113,7 @@ test('offline, khôi phục, cài đặt, tắt tiếng và giảm chuyển đ�
   await page.screenshot({ path: join(OUT, 'farm-recover.png') });
   await page.keyboard.press('Escape');
   // bàn phím: Tab tới nút rồi Enter
-  await page.getByRole('button', { name: /Chơi offline/ }).focus();
+  await page.getByRole('button', { name: /Chơi với máy/ }).focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('button', { name: /Ghế Đỏ/ })).toBeVisible();
 });
@@ -126,6 +133,7 @@ test('lỗi online hiện ở vùng riêng', async ({ page }) => {
   const msg = 'Không kết nối được máy chủ. '.repeat(12);
   await page.route('**/api/guest', (r) => r.fulfill({ json: { ok: false, message: msg } }));
   await page.goto('/');
+  await expect(page.locator('.wf')).toBeVisible({ timeout: 30_000 });
   await online(page).click();
   await expect(page.getByRole('alert')).toBeVisible({ timeout: 20_000 });
   await page.screenshot({ path: join(OUT, 'farm-error.png') });

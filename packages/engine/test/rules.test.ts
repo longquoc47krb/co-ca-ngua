@@ -144,12 +144,12 @@ describe('luật Chuẩn Việt', () => {
 });
 
 describe('luật Nhanh', () => {
-  it('ra quân bằng 1 hoặc 6; không có luật chặn; vẫn không ghép cặp', () => {
+  it('ra quân bằng 1 hoặc 6; không có luật chặn; được đứng cặp', () => {
     const s = fresh('nhanh');
     expect(movablePieces(s, 0, 1)).toHaveLength(4);
     put(s, 0, 0, 5); put(s, 0, 1, 8);
     expect(to(s, 0, 4)).toBe(9); // nhảy qua quân ở 8
-    expect(to(s, 0, 3)).toBeNull();
+    expect(to(s, 0, 3)).toBe(8); // đứng chung với quân mình
   });
   it('vào cột đích theo số xúc xắc, không vượt bậc 6', () => {
     const s = fresh('nhanh');

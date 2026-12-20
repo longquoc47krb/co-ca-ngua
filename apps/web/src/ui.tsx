@@ -4,7 +4,7 @@ import { atlasCss } from '@ccn/assets';
 import { CHARACTERS } from '@ccn/engine';
 import { useAtlas, useImage, useItemArt, useSkillArt, type Atlas } from './assets';
 import { useAudioSettings } from './audioSettings';
-import { useCinematicSettings, type Motion } from './cinematic/settings';
+import { useCinematicSettings, type CinematicMode, type Motion } from './cinematic/settings';
 import { useLooks } from './looks';
 import { useGame } from './store';
 import { SEAT_PATTERN, THEME } from './theme';
@@ -46,7 +46,7 @@ const GLYPHS: Record<string, string> = {
   chat: 'M4 5h16v11H10l-5 4v-4H4zM8 10.5h.01M12 10.5h.01M16 10.5h.01', info: 'M12 11v6M12 7h.01M12 3a9 9 0 100 18 9 9 0 000-18z', exit: 'M14 4h5v16h-5M4 12h11M11 8l4 4-4 4',
   refresh: 'M20 11a8 8 0 10-2 6M20 5v6h-6', dice: 'M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01', crown: 'M4 18h16M4 18L3 7l5 4 4-6 4 6 5-4-1 11',
   bolt: 'M13 3L5 14h6l-1 7 8-11h-6z', gift: 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7C7 7 7 2 12 7c5-5 5 0 0 0', flag: 'M5 21V4M5 5h13l-3 4 3 4H5',
-  stats: 'M4 20h16M7 20v-7M12 20V6M17 20v-10',
+  stats: 'M4 20h16M7 20v-7M12 20V6M17 20v-10', smile: 'M12 3a9 9 0 100 18 9 9 0 000-18zM8 14c2 3 6 3 8 0M9 9h.01M15 9h.01',
 };
 export function Glyph({ name }: { name: string }) {
   const sheet = useAtlas(THEME.assets.navIcons);
@@ -82,6 +82,29 @@ export function Screen({ title, onBack, backLabel = 'Quay lại', action, footer
   );
 }
 
+const MODES: [CinematicMode, string, string][] = [['full', 'Đầy đủ', 'Cảnh tuyệt chiêu khoảng 2 giây'], ['quick', 'Rút gọn', 'Khoảng 1,2 giây']];
+/** Cài đặt cut-in kỹ năng: chỉ ảnh hưởng máy của bạn, không đổi tốc độ hay kết quả của người khác. */
+export function CinematicSettings() {
+  const { mode, skillSfx, skillVolume, set } = useCinematicSettings();
+  return (
+    <fieldset className="cin-settings">
+      <legend>Cảnh tuyệt chiêu</legend>
+      <div className="row" role="radiogroup" aria-label="Chế độ cảnh tuyệt chiêu">
+        {MODES.map(([id, name, hint]) => (
+          <button key={id} type="button" role="radio" aria-checked={mode === id} title={hint} className={`btn ${mode === id ? 'primary' : 'ghost'}`} onClick={() => set({ mode: id })}>{name}</button>
+        ))}
+      </div>
+      <label className="row"><input type="checkbox" checked={skillSfx} onChange={(e) => set({ skillSfx: e.target.checked })} /> Âm thanh tuyệt chiêu</label>
+      <label className="row">Âm lượng <input type="range" min={0} max={1} step={0.1} value={skillVolume} disabled={!skillSfx} onChange={(e) => set({ skillVolume: Number(e.target.value) })} aria-label="Âm lượng tuyệt chiêu" /></label>
+    </fieldset>
+  );
+}
+
+/** Mọi cài đặt của người chơi; mở được từ màn chào, trang chủ và thanh công cụ. */
+export function SettingsModal({ onClose }: { onClose: () => void }) {
+  return <Modal title="Cài đặt" onClose={onClose}><AudioPanel /><MotionPanel /><GfxPanel /><CinematicSettings /></Modal>;
+}
+
 export function SoundButton() {
   const on = useGame((s) => s.ui.sound);
   const [open, setOpen] = useState(false);
@@ -91,8 +114,8 @@ export function SoundButton() {
       <button className="icon-btn" aria-label={label} title={label} onClick={() => useGame.getState().setUi({ sound: !on })} onContextMenu={(e) => { e.preventDefault(); setOpen(true); }} onDoubleClick={() => setOpen(true)}>
         <Icon key={String(on)} name={on ? 'sound_on' : 'sound_off'} fallback={on ? 'Âm' : 'Tắt'} />
       </button>
-      <button className="icon-btn" aria-label="Chỉnh âm lượng" title="Chỉnh âm lượng" onClick={() => setOpen(true)}>⚙</button>
-      {open && <Modal title="Âm thanh & chuyển động" onClose={() => setOpen(false)}><AudioPanel /><MotionPanel /><GfxPanel /></Modal>}
+      <button className="icon-btn" aria-label="Chỉnh âm lượng" title="Chỉnh âm lượng" onClick={() => setOpen(true)}><Glyph name="settings" /></button>
+      {open && <SettingsModal onClose={() => setOpen(false)} />}
     </>
   );
 }
@@ -121,7 +144,7 @@ export function GfxPanel() {
       <div className="row wrap" role="radiogroup" aria-label="Chất lượng đồ họa">
         {opts.map(([id, name]) => <button key={id} type="button" role="radio" aria-checked={g === id} className={`btn ${g === id ? 'primary' : 'ghost'}`} onClick={() => { setGfx(id); setG(id); }}>{name}</button>)}
       </div>
-      <small>Có hiệu lực từ trận sau. Tự động sẽ hạ chất lượng khi máy giật.</small>
+      <small>Có hiệu lực ngay. Tự động sẽ hạ chất lượng khi máy giật.</small>
     </fieldset>
   );
 }
@@ -165,18 +188,65 @@ export function Setting({ label, icon, value, onChange, disabled, children }: { 
   );
 }
 
-export function RuleSettings({ preset, dice, onPreset, onDice, disabled }: { preset: keyof typeof PRESET_LABEL; dice: 1 | 2; onPreset: (p: keyof typeof PRESET_LABEL) => void; onDice: (d: 1 | 2) => void; disabled?: boolean }) {
+export function RuleSettings({ mode, dice, teams, onMode, onDice, onTeams, disabled }: { mode: GameMode; dice: 1 | 2; teams: boolean; onMode: (m: GameMode) => void; onDice: (d: 1 | 2) => void; onTeams: (t: boolean) => void; disabled?: boolean }) {
   return (
     <>
-      <Setting label="Luật chơi" icon="rules" value={preset} disabled={disabled} onChange={(v) => onPreset(v as keyof typeof PRESET_LABEL)}>
-        {Object.entries(PRESET_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-      </Setting>
+      <Choice label="Chế độ chơi" icon="rules" value={mode} disabled={disabled} onChange={(v) => onMode(v as GameMode)}
+        options={(Object.keys(MODE_LABEL) as GameMode[]).map((k) => ({ value: k, label: MODE_LABEL[k], frame: k.replace('-', '_') }))} />
       <Setting label="Xúc xắc" icon="dice" value={dice} disabled={disabled} onChange={(v) => onDice(Number(v) as 1 | 2)}>
         <option value={1}>{DICE_LABEL[1]}</option>
         <option value={2}>{DICE_LABEL[2]}</option>
       </Setting>
+      <Choice label="Hình thức" icon="users" value={teams ? 'team' : 'solo'} disabled={disabled} onChange={(v) => onTeams(v === 'team')}
+        options={[{ value: 'solo', label: 'Cá nhân', frame: 'ca_nhan' }, { value: 'team', label: 'Đồng đội 2v2', frame: 'dong_doi' }]} />
+      {teams && <p className="hint">{TEAM_HELP}</p>}
     </>
   );
+}
+
+/** Chọn một trong vài giá trị bằng nút radio có ảnh; chưa có atlas thì dùng ô chọn thường. */
+function Choice({ label, icon, value, options, onChange, disabled }: { label: string; icon: string; value: string; options: { value: string; label: string; frame: string }[]; onChange: (v: string) => void; disabled?: boolean }) {
+  const sheet = useAtlas(THEME.assets.modeIcons);
+  if (!sheet || !options.every((o) => sheet.frames[o.frame])) {
+    return (
+      <Setting label={label} icon={icon} value={value} disabled={disabled} onChange={onChange}>
+        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+      </Setting>
+    );
+  }
+  // một nhóm radio chỉ có một điểm dừng Tab, mũi tên đổi lựa chọn
+  const onKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    if (!step || disabled) return;
+    e.preventDefault();
+    const next = (options.findIndex((o) => o.value === value) + step + options.length) % options.length;
+    onChange(options[next].value);
+    (e.currentTarget.children[next] as HTMLElement).focus();
+  };
+  return (
+    <div className="choice">
+      <span className="choice-label"><Glyph name={icon} /> {label}</span>
+      <div className="choice-row" role="radiogroup" aria-label={label} onKeyDown={onKey}>
+        {options.map((o) => (
+          <button key={o.value} type="button" role="radio" aria-checked={o.value === value} tabIndex={o.value === value ? 0 : -1} disabled={disabled} onClick={() => onChange(o.value)}>
+            <Art from={THEME.assets.modeIcons} frame={o.frame} className="choice-art" />
+            <span>{o.label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Huy hiệu đội (ghế đối diện cùng đội); thiếu asset thì là nhãn chữ. */
+export function TeamBadge({ seat, size = 20 }: { seat: number; size?: number }) {
+  const team = seat % 2;
+  const sheet = useAtlas(THEME.assets.teamBadges);
+  const f = sheet?.frames[team ? 'team_b' : 'team_a'];
+  if (!sheet || !f) return <span className={`team-chip t${team}`}>{TEAM_NAME[team]}</span>;
+  const css = atlasCss(f, sheet);
+  return <span className={`team-chip art t${team}`} role="img" aria-label={TEAM_NAME[team]} title={TEAM_NAME[team]}
+    style={{ width: size, height: size, backgroundImage: `url(${sheet.url})`, backgroundSize: css.size, backgroundPosition: css.position }} />;
 }
 
 /** Một khung atlas đơn sắc, tô bằng màu chữ hiện tại (hoặc color). */
@@ -287,15 +357,33 @@ export function useCopy() {
   }] as const;
 }
 
-export const PRESET_LABEL = { 'chuan-viet': 'Chuẩn Việt', nhanh: 'Nhanh' } as const;
+export const PRESET_LABEL = { 'chuan-viet': 'Cổ điển', nhanh: 'Tốc chiến' } as const;
+
+/** Chế độ chơi trên giao diện = luật di chuyển + vật phẩm/nhân vật. Tốc chiến để người chơi tự bật tắt. */
+export type GameMode = 'co-dien' | 'toc-chien' | 'sieu-cap';
+export const MODE_LABEL: Record<GameMode, string> = { 'co-dien': 'Cổ điển', 'toc-chien': 'Tốc chiến', 'sieu-cap': 'Siêu cấp' };
+export const modeOf = (preset: keyof typeof PRESET_LABEL, items: boolean, characters: boolean): GameMode =>
+  preset === 'nhanh' ? 'toc-chien' : items || characters ? 'sieu-cap' : 'co-dien';
+/** Thiết lập đi kèm khi chọn chế độ; Tốc chiến giữ nguyên hai công tắc đang có. */
+export const modeSettings = (mode: GameMode, items: boolean, characters: boolean) => ({
+  rulePreset: (mode === 'toc-chien' ? 'nhanh' : 'chuan-viet') as keyof typeof PRESET_LABEL,
+  items: mode === 'toc-chien' ? items : mode === 'sieu-cap',
+  characters: mode === 'toc-chien' ? characters : mode === 'sieu-cap',
+});
+export const modeHelp = (mode: GameMode, dice: 1 | 2) => {
+  const base = PRESET_HELP[mode === 'toc-chien' ? 'nhanh' : 'chuan-viet'][dice];
+  return mode === 'sieu-cap' ? `${base}; có vật phẩm và nhân vật với kỹ năng riêng` : mode === 'co-dien' ? `${base}; không vật phẩm, không nhân vật` : base;
+};
+export const TEAM_NAME = ['Đội A', 'Đội B'] as const;
+export const TEAM_HELP = 'Hai người ngồi đối diện là một đội, không đá và không chặn nhau. Ai về hết thì đi giúp quân đồng đội; đội đưa đủ quân về trước thì thắng. Đá quân +10 điểm, quân về càng sớm càng nhiều điểm; Tốc chiến: đội có quân lên bậc chuồng 6 trước là thắng ngay.';
 export const DICE_LABEL = { 1: '1 xúc xắc', 2: '2 xúc xắc' } as const;
 export const PRESET_HELP = {
   'chuan-viet': {
-    1: 'Ra quân bằng 1 hoặc 6 (được thêm lượt), không cản, hai quân mình đứng chung thì không bị đá, lên chuồng đúng bậc, ra mặt ra quân/thêm lượt mà không đi được thì tung lại (3 lần liền mới mất lượt), lên bậc chuồng cao nhất còn trống được thêm lượt, đá quân được tung tiếp, 20 giây/lượt',
-    2: 'Đi từng viên hoặc cộng tổng, ra quân bằng đôi hoặc 1-6, ra đôi được thêm lượt, lên chuồng bằng tổng hoặc từng viên, bàn 56 ô, ra mặt ra quân/thêm lượt mà không đi được thì tung lại (3 lần liền mới mất lượt), lên bậc chuồng cao nhất còn trống được thêm lượt, đá quân được tung tiếp, 20 giây/lượt',
+    1: 'Ra quân bằng 1 hoặc 6 (được thêm lượt), không cản, hai quân mình đứng chung thì không bị đá, lên chuồng đúng bậc, ra mặt ra quân/thêm lượt mà không đi được thì tung lại (3 lần liền mới mất lượt), lên bậc chuồng cao nhất còn trống được thêm lượt, đá quân được tung tiếp, chơi online 12 giây mỗi quyết định',
+    2: 'Đi từng viên hoặc cộng tổng, ra quân bằng đôi hoặc 1-6, ra đôi được thêm lượt, lên chuồng bằng tổng hoặc từng viên, bàn 56 ô, ra mặt ra quân/thêm lượt mà không đi được thì tung lại (3 lần liền mới mất lượt), lên bậc chuồng cao nhất còn trống được thêm lượt, đá quân được tung tiếp, chơi online 12 giây mỗi quyết định',
   },
   nhanh: {
-    1: 'Ra quân bằng 1 hoặc 6, tung 6 được thêm lượt, mỗi ô một quân, ra mặt ra quân/thêm lượt mà không đi được thì tung lại (3 lần liền mới mất lượt), lên bậc chuồng cao nhất còn trống được thêm lượt, đá quân được tung tiếp, 15 giây/lượt, tối đa 15 phút',
-    2: 'Đi từng viên hoặc cộng tổng, ra quân bằng đôi hoặc 1-6, ra đôi được thêm lượt, bàn 56 ô, ra mặt ra quân/thêm lượt mà không đi được thì tung lại (3 lần liền mới mất lượt), lên bậc chuồng cao nhất còn trống được thêm lượt, đá quân được tung tiếp, 15 giây/lượt, tối đa 15 phút',
+    1: 'Mở màn mỗi người có sẵn 1 quân ở ô xuất phát, ra quân bằng 1 hoặc 6 (được thêm lượt), không cản, hai quân mình đứng chung thì không bị đá, lên chuồng theo số bất kỳ (dư thì không đi), ra mặt ra quân/thêm lượt mà không đi được thì tung lại (3 lần liền mới mất lượt), lên bậc chuồng cao nhất còn trống được thêm lượt, đá quân được tung tiếp, quân đầu tiên lên bậc chuồng 6 là thắng ngay, còn lại xếp theo số quân đã đá, chơi online 12 giây mỗi quyết định',
+    2: 'Mở màn mỗi người có sẵn 1 quân ở ô xuất phát, đi từng viên hoặc cộng tổng, ra quân bằng đôi hoặc 1-6, ra đôi được thêm lượt, hai quân mình đứng chung thì không bị đá, lên chuồng theo số bất kỳ (dư thì không đi), bàn 56 ô, ra mặt ra quân/thêm lượt mà không đi được thì tung lại (3 lần liền mới mất lượt), lên bậc chuồng cao nhất còn trống được thêm lượt, đá quân được tung tiếp, quân đầu tiên lên bậc chuồng 6 là thắng ngay, còn lại xếp theo số quân đã đá, chơi online 12 giây mỗi quyết định',
   },
 } as const;

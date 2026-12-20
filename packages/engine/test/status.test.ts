@@ -9,6 +9,7 @@ function setup(): MatchState {
   s.cooldowns = { 0: 0, 1: 0, 2: 0, 3: 0 }; // bỏ hồi chiêu ban đầu để thử riêng từng kỹ năng
   s.turn.seat = 0;
   s.itemTiles = [];
+  s.energy = { 0: 100, 1: 100, 2: 100, 3: 100 }; // đủ năng lượng để thử vật phẩm, không phụ thuộc số khởi đầu trong dữ liệu cân bằng
   s.pieces[4].prog = 10; // quân 4,5 thuộc ghế 1
   s.pieces[5].prog = 20;
   s.pieces[0].prog = 3;

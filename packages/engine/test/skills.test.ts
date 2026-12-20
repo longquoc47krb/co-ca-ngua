@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { legacyOverrides } from './legacy';
 import {
   apply, chooseAction, createMatch, legalActions, makeRng, movesFor, replay, contentHash, ENGINE_VERSION, RULE_PRESETS,
-  skillOption, SKILLS, type Action, type MatchState, type Seat,
+  skillOption, skillWhy, SKILLS, type Action, type MatchState, type Seat,
 } from '../src';
 
 function setRoll(s: MatchState, seat: Seat, d: number) {
@@ -23,15 +23,15 @@ function setup(characters: Partial<Record<Seat, string>>, progs: Record<number, 
 const types = (events: { type: string }[]) => events.map((e) => e.type);
 
 describe('khiên', () => {
-  it('quân có khiên không bị đá và khiên hết khi tới lượt chủ', () => {
+  it('khiên hết khi tới lượt chủ', () => {
     // quân 4 của ghế 1 ở ô xuất quân của nó = prog 12 của ghế 0
     let s = setup({ 0: 'c02' }, { 0: 10, 4: 0 });
     expect(skillOption(s)!.targets).toEqual([0]);
     s = apply(s, { type: 'use_skill', target: 0 }).state;
-    // tới lượt ghế 1: quân đứng ở prog 9 của ghế 0 không đáp được lên quân có khiên
+    // tới lượt ghế 1: đáp được lên quân có khiên (xem khối 'khiên không chặn đường')
     s.pieces[5].prog = 45; // prog 45 của ghế 1 = ô 9 vòng, tức prog 9 của ghế 0
     setRoll(s, 1, 1);
-    expect(s.turn.legal).not.toContain(5);
+    expect(s.turn.legal).toContain(5);
     // khiên kéo dài đúng số lượt khai trong content, tính theo lượt của chủ quân
     const turns = (SKILLS['skill.khien_men'].effects[0] as { turns: number }).turns;
     let r = apply(s, { type: 'move', pieceId: 4 });
@@ -168,5 +168,37 @@ describe('trận có nhân vật', () => {
     });
     expect(again.ranking).toEqual(s.ranking);
     expect(again.pieces).toEqual(s.pieces);
+  });
+});
+
+describe('lý do chưa dùng được kỹ năng', () => {
+  it('nói rõ vì sao thay vì im lặng', () => {
+    const s = createMatch({ seats: [0, 1], config: RULE_PRESETS['chuan-viet'], seed: 1, characters: { 0: 'c02', 1: 'c01' } });
+    s.cooldowns = { 0: 0, 1: 0, 2: 0, 3: 0 };
+    s.energy = { 0: 100, 1: 100, 2: 100, 3: 100 };
+    s.turn = { ...s.turn, seat: 0 };
+    expect(skillWhy(s)).toBe('cần quân trên đường đua');
+    s.pieces[0].prog = 5;
+    expect(skillWhy(s)).toBeNull(); // dùng được thì không có lý do
+    s.cooldowns[0] = 2;
+    expect(skillWhy(s)).toBe('hồi chiêu còn 2 lượt');
+    s.cooldowns[0] = 0; s.energy[0] = 0;
+    expect(skillWhy(s)).toMatch(/^thiếu năng lượng/);
+    s.energy[0] = 100; s.turn = { ...s.turn, phase: 'MOVE' };
+    expect(skillWhy(s)).toBe('dùng trước khi tung');
+  });
+});
+
+describe('khiên không chặn đường', () => {
+  it('đi vào đúng ô: không đá được, khiên vỡ, hai quân đứng chung', () => {
+    const s = setup({}, { 0: 10, 4: 1 }); // quân 4 của ghế 1 ở ô 13 vòng
+    s.effects.push({ kind: 'shield', pieceId: 4, turns: 2 });
+    setRoll(s, 0, 3);
+    expect(s.turn.legal).toContain(0);
+    const r = apply(s, { type: 'move', pieceId: 0 });
+    expect(r.state.pieces[0].prog).toBe(13);
+    expect(r.state.pieces[4].prog).toBe(1);
+    expect(types(r.events)).toContain('shield_ended');
+    expect(types(r.events)).not.toContain('captured');
   });
 });

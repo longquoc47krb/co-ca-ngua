@@ -108,7 +108,7 @@ describe('V2: Mộc — Bẫy Rễ', () => {
     const s = setup('c05', { 0: 10 });
     expect(skillOption(s)!.targets2).toEqual({ 0: [0, 1, 2, 3] });
     const r = apply(s, { type: 'use_skill', target: 0, target2: 2 });
-    expect(r.state.traps).toEqual([{ tile: (7 + 8) % 48, owner: 0, back: 4, expires: 5 }]);
+    expect(r.state.traps).toEqual([{ tile: (7 + 8) % 48, owner: 0, back: 4, onPass: true, expires: 5 }]);
     // đã có một bẫy thì không đặt tiếp
     const again = { ...r.state, cooldowns: { ...r.state.cooldowns, 0: 0 }, turn: { ...r.state.turn, skillUsed: false } };
     expect(skillOption(again)).toBeNull();

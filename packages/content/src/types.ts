@@ -20,10 +20,16 @@ export interface RuleConfig {
   winMinStep: number; // bậc nhỏ nhất được tính khi thắng
   turnSeconds: number;
   maxMatchSeconds: number | null;
+  /** trận kết thúc ngay khi có quân lên bậc chuồng cao nhất; chủ quân (hoặc đội của họ) thắng */
+  endOnTopHome?: boolean;
+  /** số quân mỗi ghế đứng sẵn ở ô ra quân lúc mở màn */
+  startPieces?: number;
   stopOnFirstWinner: boolean;
+  teams?: boolean; // 2v2: ghế đối diện là đồng đội
 }
 
-export type TileType = 'normal' | 'spawn' | 'gate';
+/** `safe`: ô an toàn dùng chung — không ai bị đá, không đặt bẫy hay tường chắn (vẫn có thể có hộp vật phẩm) */
+export type TileType = 'normal' | 'spawn' | 'gate' | 'safe';
 
 export interface TileDef {
   id: string;
@@ -55,25 +61,35 @@ export interface MapDef {
 /** Đặt lớp nét mặt dùng chung lên sprite 512: điểm (px, py) rơi vào (x + px·scale, y + py·scale). */
 export interface FaceFit { x: number; y: number; scale: number }
 
+/** Màu áo: cũng là màu nhận diện người chơi nên không trùng trong một trận. */
 export interface OutfitDef {
   id: string;
-  /** đầu ngựa lệch so với đầu chuẩn; bỏ trống = đúng chuẩn */
-  face?: FaceFit;
   name: string;
   color: string;
-  asset: string;
+}
+
+/** Các phần ghép nên con ngựa. Lớp chồng từ dưới lên: phụ kiện sau, thân, áo, đầu, phụ kiện trước. */
+export interface WardrobeDef {
+  body: string;
+  /** nét mặt chỉ có phần mặt, mảng che mắt tô theo màu lông */
+  emote: string;
+  manes: { id: string; name: string; asset: string }[];
+  coats: { id: string; name: string; color: string }[];
+  /** `suggest`: màu áo được chọn sẵn khi bấm vào kiểu này, nếu chưa ai lấy */
+  styles: { id: string; name: string; asset?: string; front?: string; back?: string; suggest?: string }[];
 }
 
 export interface ThemeDef {
   id: string;
   seats: { color: string; name: string; pattern: string; emblem: string; patternInk: string; coat: string }[];
   outfits: OutfitDef[];
-  /** vị trí đầu của ngựa mặc định */
+  wardrobe: WardrobeDef;
+  /** vị trí đầu ngựa, chung cho ngựa mặc định và ngựa ghép */
   baseFace: FaceFit;
   /** tên hiệu ứng (`presentation.fx`) → spritesheet; chưa có asset thì vẽ bằng code */
   fx: Record<string, string>;
   /** vai trò hiển thị → Asset ID */
-  assets: Record<'board' | 'background' | 'dice' | 'piece' | 'captureVfx' | 'skillVfx' | 'shieldVfx' | 'skillIcons' | 'itemIcons' | 'itemIconsB' | 'statusIcons' | 'emotes' | 'emoteOverlay' | 'itemBox' | 'trap' | 'tilePath' | 'tileSpawn' | 'tileGate' | 'tileHome' | 'yard' | 'centerEmblem' | 'cornerDecor' | 'logo' | 'icons' | 'emblems' | 'appIcon' | 'lobbyBackground' | 'welcomeBackground' | 'welcomeArt' | 'navIcons' | 'lobbyArt' | 'victoryArt' | 'cutinFrame' | 'itemTile' | 'rarityAtlas' | 'draftCardFrame' | 'itemPickupVfx' | 'itemRespawnVfx' | 'itemShadow' | 'hudAtlas' | 'hudGlowAtlas' | 'hudIconAtlas' | 'cutinBgAtlas' | 'cutinTitleAtlas' | 'cutinImpactAtlas', string>;
+  assets: Record<'board' | 'background' | 'dice' | 'piece' | 'captureVfx' | 'skillVfx' | 'shieldVfx' | 'skillIcons' | 'itemIcons' | 'itemIconsB' | 'statusIcons' | 'emotes' | 'emoteOverlay' | 'itemBox' | 'trap' | 'tilePath' | 'tileSpawn' | 'tileGate' | 'tileHome' | 'yard' | 'centerEmblem' | 'cornerDecor' | 'logo' | 'icons' | 'emblems' | 'appIcon' | 'lobbyBackground' | 'welcomeBackground' | 'welcomeArt' | 'navIcons' | 'lobbyArt' | 'victoryArt' | 'cutinFrame' | 'itemTile' | 'rarityAtlas' | 'draftCardFrame' | 'itemPickupVfx' | 'itemRespawnVfx' | 'itemShadow' | 'hudAtlas' | 'hudGlowAtlas' | 'hudIconAtlas' | 'cutinBgAtlas' | 'cutinTitleAtlas' | 'cutinImpactAtlas' | 'tileSafe' | 'teamBadges' | 'modeIcons' | 'teamVictory' | 'wardrobeTabs', string>;
 }
 
 export type SkillOp =
@@ -82,7 +98,7 @@ export type SkillOp =
   | { op: 'reroll_die'; /** giữ kết quả cao hơn giữa lần cũ và lần mới */ keepBest?: boolean }
   | { op: 'shield'; turns: number; /** khiên phản chấn: kẻ đá quân được bảo vệ bị đẩy lùi chừng này ô, khiên chỉ chặn một lần */ counter?: number }
   | { op: 'move_by'; steps: number; range?: number } // `range`: chỉ nhắm quân cách một quân của mình tối đa chừng này ô
-  | { op: 'place_trap'; back: number; lifetimeRounds?: number; behind?: number; maxActive?: number } // `behind`: được đặt tại ô quân hoặc tối đa chừng này ô phía sau
+  | { op: 'place_trap'; back: number; onPass?: boolean; lifetimeRounds?: number; behind?: number; maxActive?: number } // `behind`: được đặt tại ô quân hoặc tối đa chừng này ô phía sau
   | { op: 'swap'; range: number } // chỉ đổi với quân đối thủ phía trước, cách tối đa `range` ô
   | { op: 'reverse' }
   | { op: 'sleep'; turns: number; repeatLock?: boolean } // `repeatLock`: không chọn lại đúng quân vừa bị chọn lần dùng trước
@@ -92,10 +108,10 @@ export type SkillOp =
   | { op: 'dispel' }
   | { op: 'stride'; extra: number[]; capture?: boolean } // sau nước đi thường, quân được chọn tiến thêm; `capture`: ô đích đá được một quân nếu nước thường chưa đá
   | { op: 'dual_roll' } // tung hai kết quả độc lập, chọn một
-  | { op: 'chain_lightning'; range: number; chainRange: number; knockback: number[]; /** chủ các quân trúng sét bị Câm lặng chừng này lượt */ silenceTurns?: number } // sét lan: mục tiêu đầu trong `range`, các mục tiêu sau trong `chainRange`
-  | { op: 'root_zone'; size: number; range: number; turns: number; cost: number; maxActive: number } // vùng rễ: đối thủ tốn `cost` điểm di chuyển cho mỗi ô
+  | { op: 'chain_lightning'; range: number; chainRange: number; knockback: number[]; /** chủ các quân trúng sét bị Câm lặng chừng này lượt */ silenceTurns?: number; /** năng lượng chủ quân trúng sét mất */ drain?: number } // sét lan: mục tiêu đầu trong `range`, các mục tiêu sau trong `chainRange`
+  | { op: 'root_zone'; size: number; range: number; turns: number; cost: number; maxActive: number; /** hút từ quân đối thủ dừng trong vùng */ drain?: number } // vùng rễ: đối thủ tốn `cost` điểm di chuyển cho mỗi ô
   | { op: 'quake'; range: number; knockback: number; shieldTurns: number } // đẩy lùi mọi đối thủ quanh quân mình, quân mình nhận khiên
-  | { op: 'frost_field'; bands: { within: number; percent: number }[]; turns: number } // chậm theo phần trăm, tùy khoảng cách phía trước
+  | { op: 'frost_field'; bands: { within: number; percent: number; drain?: number }[]; turns: number } // chậm theo phần trăm, tùy khoảng cách phía trước
   | { op: 'tide'; range: number; knockback: number; turns: number; reach: number } // chọn đối thủ: đẩy lùi; chọn quân mình: Thủy Ảnh
   | { op: 'tune_die'; max: number } // chỉnh một viên ±1..max, dùng như số tung
   | { op: 'dragon_dash' } // lao tới đá một quân đối thủ trong phạm vi điểm xúc xắc gốc

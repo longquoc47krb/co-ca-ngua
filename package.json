@@ -5,6 +5,8 @@
   "description": "Cờ Cá Ngựa Online — V1 (Truyền thống + online)",
   "scripts": {
     "dev": "pnpm -r --parallel --filter @ccn/server --filter @ccn/web dev",
+    "dev:json": "pnpm -r --parallel --filter @ccn/server --filter @ccn/web run dev:json",
+    "dev:db": "pnpm -r --parallel --filter @ccn/server --filter @ccn/web run dev:db",
     "dev:server": "pnpm --filter @ccn/server dev",
     "dev:web": "pnpm --filter @ccn/web dev",
     "test": "pnpm -r --if-present test",
@@ -16,6 +18,7 @@
   },
   "packageManager": "pnpm@10.28.0",
   "devDependencies": {
-    "@playwright/test": "^1.66.0"
+    "@playwright/test": "^1.66.0",
+    "supabase": "^3.7.0"
   }
 }

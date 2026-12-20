@@ -34,8 +34,8 @@ const use = (s: MatchState, target?: number, target2?: number) => apply(s, { typ
 
 describe('V3: bảng thông số', () => {
   it('hồi chiêu, giờ dùng và chi phí đúng cấu hình', () => {
-    const cd: Record<string, number> = { c01: 5, c02: 5, c03: 6, c04: 5, c05: 5, c06: 4, c07: 4, c08: 7 };
-    const cost: Record<string, number> = { c01: 30, c02: 40, c03: 40, c04: 30, c05: 40, c06: 30, c07: 40, c08: 70 };
+    const cd: Record<string, number> = { c01: 5, c02: 5, c03: 6, c04: 5, c05: 5, c06: 4, c07: 4, c08: 6 };
+    const cost: Record<string, number> = { c01: 40, c02: 40, c03: 40, c04: 35, c05: 40, c06: 30, c07: 40, c08: 60 };
     for (const [id, n] of Object.entries(cd)) {
       const skill = SKILLS[CHARACTERS[id].skill];
       expect(skill.activation.cooldownTurns, id).toBe(n);
@@ -56,6 +56,11 @@ describe('V4: Phong — Phong Hành', () => {
     return apply(used, { type: 'move', pieceId: 0 });
   };
   const captured = (events: GameEvent[]) => events.filter((e) => e.type === 'captured').map((e) => (e as { pieceId: number }).pieceId);
+  it('đoạn thêm lên được chuồng', () => {
+    const r = run({ 0: L - 4 }, 2); // đi thường tới ô cuối đường rồi thêm 2 bậc
+    expect(r.state.pieces[0].prog).toBeGreaterThan(L - 1);
+    expect(types(r.events)).toContain('entered_home');
+  });
   it('đi thường rồi tiến thêm 1–2 ô', () => {
     const r = run({ 0: 10 }, 2);
     expect(r.state.pieces[0].prog).toBe(15);
@@ -278,8 +283,8 @@ describe('V3: Hỏa — Hỏa Long Xung Kích', () => {
     expect(types(r.events)).toContain('captured');
     expect(r.state.pieces[0].prog).toBe(14);
     expect(r.state.pieces[4].prog).toBe(-1);
-    expect(r.state.cooldowns[0]).toBe(7);
-    expect(r.state.turn.seat === 1 || r.state.turn.phase === 'ROLL').toBe(true); // lượt kết thúc hoặc tung thưởng theo luật
+    expect(r.state.cooldowns[0]).toBe(6);
+    expect(r.state.turn).toMatchObject({ seat: 0, phase: 'ROLL' }); // đá được thì tung tiếp
   });
   it('đá liên tiếp mọi quân đối thủ trên đường tới mục tiêu, bỏ qua quân có khiên', () => {
     const s = setup('c08', { 0: 10, 4: sameTile(1, 13), 5: sameTile(1, 14), 8: sameTile(2, 13) });
@@ -291,24 +296,24 @@ describe('V3: Hỏa — Hỏa Long Xung Kích', () => {
   });
   it('năng lượng thưởng tăng theo số quân đá liên tiếp trong lượt, từ quân thứ 3 giữ nguyên', () => {
     const s = give(setup('c08', { 0: 10, 4: sameTile(1, 11), 5: sameTile(1, 13), 6: sameTile(1, 14), 7: sameTile(1, 15) }), 0, 6);
-    s.energy[0] = 70; // vừa đủ trả chi phí kỹ năng (Hỏa 70)
+    s.energy[0] = 70; // đủ trả chi phí kỹ năng, còn chỗ dưới trần cho năng lượng thưởng
     const r = use(s, 0, 7);
     const gains = r.events.flatMap((e) => (e.type === 'energy' && e.reason === 'capture' ? [e.amount] : []));
     expect(gains).toEqual([15, 25, 35, 35]); // lên cấp 1 ở quân thứ 2 và cấp 2 ở quân thứ 4 nên trần nâng lên, quân thứ 4 nhận đủ 35
     expect(r.events.flatMap((e) => (e.type === 'captured' ? [e.streak] : []))).toEqual([1, 2, 3, 4]);
   });
-  it('2 xúc xắc: tầm là viên lớn; chỉ ô cách đúng tổng hai viên mới đá liên tiếp', () => {
+  it('2 xúc xắc: tầm là viên lớn (hoặc đúng tổng hai viên), đá mọi quân trên đường tới đích', () => {
     const two = (target: number) => {
-      const s = setup('c08', { 0: 10, 4: sameTile(1, 13), 5: sameTile(1, 14), 6: sameTile(1, 17) });
+      const s = setup('c08', { 0: 11, 4: sameTile(1, 14), 5: sameTile(1, 15), 6: sameTile(1, 18) });
       s.config = { ...s.config, dice: 2 };
       const roll = { dice: [3, 4], natural: [3, 4] };
       s.turn = { ...give(s, 0, 3).turn, ...roll, moves: movesFor(s, 0, roll) };
       return use(s, 0, target).events.filter((e) => e.type === 'captured').map((e) => (e as { pieceId: number }).pieceId);
     };
     expect(two(6)).toEqual([4, 5, 6]); // đúng 3 + 4 ô
-    expect(two(5)).toEqual([5]); // trong viên lớn (4 ô): chỉ đá quân được chọn
+    expect(two(5)).toEqual([4, 5]); // trong viên lớn (4 ô): vẫn đá cả đường
     // xa hơn viên lớn mà không đúng tổng (5 ô) thì không nhắm được
-    const s = setup('c08', { 0: 10, 4: sameTile(1, 15) });
+    const s = setup('c08', { 0: 11, 4: sameTile(1, 16) });
     s.config = { ...s.config, dice: 2 };
     const roll = { dice: [3, 4], natural: [3, 4] };
     s.turn = { ...give(s, 0, 3).turn, ...roll, moves: movesFor(s, 0, roll) };

@@ -22,7 +22,7 @@
     "exactHome": true,
     "homeBySum": false,
     "winMinStep": 3,
-    "turnSeconds": 20,
+    "turnSeconds": 12,
     "maxMatchSeconds": null,
     "stopOnFirstWinner": false,
     "extraOnCapture": true,
@@ -37,6 +37,7 @@
       6
     ],
     "extraRolls": [
+      1,
       6
     ],
     "spawnPairs": [
@@ -45,13 +46,15 @@
         6
       ]
     ],
-    "pairs": false,
+    "pairs": true,
     "blocking": false,
     "exactHome": false,
     "homeBySum": false,
-    "winMinStep": 1,
-    "turnSeconds": 15,
-    "maxMatchSeconds": 900,
+    "winMinStep": 3,
+    "turnSeconds": 12,
+    "maxMatchSeconds": null,
+    "endOnTopHome": true,
+    "startPieces": 1,
     "stopOnFirstWinner": false,
     "extraOnCapture": true,
     "openingBoostPct": 65

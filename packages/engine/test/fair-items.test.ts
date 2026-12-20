@@ -11,6 +11,7 @@ const set = (s: MatchState, seat: number, progs: number[]) => progs.forEach((p, 
 describe('tiến độ người chơi', () => {
   it('0 khi chưa xuất quân; quân ra chuồng được tính một lần; về đích ≥ đang đi', () => {
     const s = game();
+    set(s, 0, [-1, -1, -1, -1]);
     expect(playerProgress(s, 0)).toBe(0);
     set(s, 0, [0, -1, -1, -1]);
     const spawned = playerProgress(s, 0);

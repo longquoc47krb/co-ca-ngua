@@ -1,5 +1,5 @@
 // Mô phỏng bot-vs-bot (mục 16): tối thiểu kiểm tra mọi trận kết thúc, không bao giờ kẹt và không có nước đi "ma".
-import { apply, chooseMove, createMatch, makeRng, ruleConfig, type BotLevel, type MatchState, type Seat } from '../src';
+import { apply, chooseMove, createMatch, getMap, makeRng, ruleConfig, type BotLevel, type MatchState, type Seat } from '../src';
 
 const games = Number(process.argv[2] ?? 2000);
 const presetName = (process.argv[3] ?? 'chuan-viet') as 'chuan-viet' | 'nhanh';
@@ -13,7 +13,7 @@ let challengerWins = 0;
 function invariant(s: MatchState) {
   for (const p of s.pieces) {
     if (p.prog < 0) continue;
-    if (s.pieces.filter((o) => o.seat === p.seat && o.prog === p.prog).length > (s.config.pairs ? 2 : 1)) throw new Error(`quá nhiều quân cùng ô: ${p.id}`);
+    if (s.pieces.filter((o) => o.seat === p.seat && o.prog === p.prog).length > (s.config.pairs && p.prog < getMap(s.mapId).loopLength ? 3 : 1)) throw new Error(`quá nhiều quân cùng ô: ${p.id}`);
   }
 }
 

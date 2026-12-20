@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { replay, ENGINE_VERSION, type Seat } from '@ccn/engine';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
+import { replay, ENGINE_VERSION, RULE_PRESETS, type Seat } from '@ccn/engine';
 import { MatchController, type MatchOptions, type MatchResult, type MatchSeat } from '../src';
 
 const seat = (s: Seat, kind: 'human' | 'bot'): MatchSeat => ({
@@ -15,6 +15,13 @@ function make(seats: MatchSeat[], extra: Partial<MatchOptions> = {}) {
     emit: (e, p) => events.push([e, p]), onEnd: (r) => { result = r; }, turnTimer: false, timeLimit: false, ...extra,
   });
   return { m, events, result: () => result };
+}
+
+/** Không chế độ nào còn giới hạn thời gian; bật tạm để vẫn thử đồng hồ trận của controller. */
+function withTimeLimit() {
+  const before = RULE_PRESETS.nhanh.maxMatchSeconds;
+  RULE_PRESETS.nhanh.maxMatchSeconds = 900;
+  onTestFinished(() => { RULE_PRESETS.nhanh.maxMatchSeconds = before; });
 }
 
 describe('MatchController', () => {
@@ -56,6 +63,7 @@ describe('MatchController', () => {
   });
 
   it('pause dừng bot và giữ nguyên thời gian trận còn lại', async () => {
+    withTimeLimit();
     const { m, result } = make([seat(0, 'human'), seat(2, 'human')], { timeLimit: true });
     m.start();
     await vi.advanceTimersByTimeAsync(600_000);
@@ -98,7 +106,7 @@ describe('thông tin ẩn', () => {
 
   it('mỗi người chỉ nhận dữ liệu của mình; bản phát chung không lộ gì', async () => {
     const sent: { event: string; shared: unknown; per?: (v: Seat | 'spectator') => unknown }[] = [];
-    const { m, result } = make([seat(0, 'bot'), seat(2, 'bot')], { items: true, seed: TRAP_SEED, emit: (event, shared, per) => sent.push({ event, shared, per }) });
+    const { m, result } = make([seat(0, 'bot'), seat(2, 'bot')], { preset: 'chuan-viet', items: true, seed: TRAP_SEED, emit: (event, shared, per) => sent.push({ event, shared, per }) });
     m.start();
     await vi.runAllTimersAsync();
     expect(result()!.state.status).toBe('finished');
@@ -156,6 +164,7 @@ describe('MatchController: khôi phục (T505)', () => {
   });
 
   it('nhớ phần thời gian trận còn lại', async () => {
+    withTimeLimit();
     const a = make([seat(0, 'human'), seat(2, 'human')], { timeLimit: true });
     a.m.start();
     await vi.advanceTimersByTimeAsync(100_000);

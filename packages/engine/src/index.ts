@@ -1,9 +1,10 @@
 export * from './types';
-export { BARE_SUFFIX, CINEMATICS, contentHash, DEFAULT_MAP_ID, findOutfit, isBareOutfit, outfitColorId, MAPS, pieceSources, ruleConfig, seatLooks, THEMES, type CinematicDef, type FaceFit, type SeatLook, type OutfitDef, type ThemeDef } from '@ccn/content';
+export { CINEMATICS, contentHash, DEFAULT_MAP_ID, findOutfit, formatOutfit, outfitColorId, parseOutfit, MAPS, pieceSources, ruleConfig, seatLooks, THEMES, type CinematicDef, type FaceFit, type OutfitParts, type PieceSource, type SeatLook, type OutfitDef, type ThemeDef } from '@ccn/content';
 export { energyCap, isAsleep, isShielded, levelForCaptures, levelOf, itemEnergyCost, pushTarget, skillOf, type ItemOption, type SkillOption } from './skills';
 export * from './rng';
 export * from './map';
 export * from './rules';
+export * from './teams';
 export * from './view';
 export * from './bot';
 export * from './replay';

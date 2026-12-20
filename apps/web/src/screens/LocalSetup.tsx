@@ -4,12 +4,14 @@ import { CharacterPicker } from '../CharacterPicker';
 import { Guide } from '../Guide';
 import { HorseArt } from '../HorseArt';
 import { startLocal, type LocalPlayer } from '../local';
+import { ResumeButton } from '../ResumeButton';
+import { gateMatch } from '../preload';
 import { saveBotOutfit, saveOutfit, savedBotOutfit, savedOutfit } from '../outfit';
 import { sandboxUnlocked } from '../sandboxGate';
 import { useGame } from '../store';
 import { Looks } from '../looks';
 import { THEME } from '../theme';
-import { Glyph, Modal, Portrait, RuleSettings, Screen, SeatBadge, Toggle } from '../ui';
+import { Glyph, modeOf, modeSettings, Modal, Portrait, RuleSettings, Screen, SeatBadge, TeamBadge, Toggle } from '../ui';
 import { Wardrobe } from '../Wardrobe';
 
 type Choice = LocalPlayer | 'none';
@@ -22,6 +24,7 @@ export function LocalSetup() {
   const [preset, setPreset] = useState<RulePreset>('chuan-viet');
   const [dice, setDice] = useState<1 | 2>(1);
   const [stopOnFirstWinner, setStop] = useState(false);
+  const [teams, setTeams] = useState(false);
   const [skills, setSkills] = useState(true);
   const [items, setItems] = useState(true);
   const [characters, setCharacters] = useState(() => SEATS.map((seat) => Object.keys(CHARACTERS)[seat]));
@@ -56,10 +59,11 @@ export function LocalSetup() {
     }
   };
 
-  const start = () => {
+  const start = async () => {
+    await gateMatch();
     let n = 0, bots = 0;
     startLocal({
-      preset, dice, stopOnFirstWinner, items: items || sandboxUnlocked(), sandbox: sandboxUnlocked(),
+      preset, dice, teams, stopOnFirstWinner: !teams && stopOnFirstWinner, items: items || sandboxUnlocked(), sandbox: sandboxUnlocked(),
       players: SEATS.flatMap((seat) => {
         const player = choices[seat];
         if (player === 'none') return [];
@@ -73,12 +77,14 @@ export function LocalSetup() {
 
   return (
     <Looks.Provider value={looks}>
-    <Screen title="Chơi offline" className="setup" onBack={() => useGame.getState().set({ localSetup: false })}
+    <Screen title="Chơi với máy" className="setup" onBack={() => useGame.getState().set({ localSetup: false })}
       action={<button className="icon-btn" aria-label="Hướng dẫn" title="Hướng dẫn" onClick={() => setGuide(true)}><Glyph name="info" /></button>}
       footer={<>
         {problem && <p className="err" role="alert">{problem}</p>}
         <button className="btn primary huge" disabled={!!problem} onClick={start}>Bắt đầu trận</button>
       </>}>
+      <ResumeButton />
+      <div className="setup-cols">
       <section className="card seat-list" aria-label="Ghế">
         {SEATS.map((seat) => (
           <button key={seat} className={`seat-row ${choices[seat] === 'none' ? 'empty' : ''}`} aria-label={`Ghế ${looks[seat].name}`} onClick={() => setOpen({ seat, view: 'seat' })}>
@@ -86,6 +92,7 @@ export function LocalSetup() {
               {choices[seat] === 'none' ? <Glyph name="plus" /> : skills ? <Portrait id={characters[seat]} size={44} /> : <HorseArt seat={seat} value={outfitOf(seat)} />}
             </span>
             <SeatBadge seat={seat} />
+            {teams && <TeamBadge seat={seat} />}
             <b className="name">{nameOf(seat)}</b>
             <span className="value">{choices[seat] !== 'none' && (skills ? CHARACTERS[characters[seat]].name : looks[seat].name)}</span>
             <Glyph name="next" />
@@ -93,18 +100,21 @@ export function LocalSetup() {
         ))}
       </section>
       <section className="card settings">
-        <RuleSettings preset={preset} dice={dice} onPreset={setPreset} onDice={setDice} />
-        <Toggle label="Nhân vật & kỹ năng" icon="bolt" checked={skills} onChange={setSkills} />
-        <Toggle label="Vật phẩm" icon="gift" checked={items} onChange={setItems} />
-        <Toggle label="Kết thúc khi có người thắng đầu tiên" icon="flag" checked={stopOnFirstWinner} onChange={setStop} />
+        <RuleSettings mode={modeOf(preset, items, skills)} dice={dice} onDice={setDice} teams={teams}
+          onTeams={(on) => { setTeams(on); if (on) setChoices((list) => list.map((c) => (c === 'none' ? 'medium' : c))); }}
+          onMode={(mode) => { const m = modeSettings(mode, items, skills); setPreset(m.rulePreset); setItems(m.items); setSkills(m.characters); }} />
+        {preset === 'nhanh' && <Toggle label="Nhân vật & kỹ năng" icon="bolt" checked={skills} onChange={setSkills} />}
+        {preset === 'nhanh' && <Toggle label="Vật phẩm" icon="gift" checked={items} onChange={setItems} />}
+        {!teams && preset !== 'nhanh' && <Toggle label="Kết thúc khi có người thắng đầu tiên" icon="flag" checked={stopOnFirstWinner} onChange={setStop} />}
       </section>
+      </div>
       <p className="caption">Không cần mạng. Chọn nhiều ghế “Người chơi” để chuyền tay nhau trên cùng một máy.</p>
 
       {guide && <Guide onClose={() => setGuide(false)} />}
       {open?.view === 'seat' && (
         <Modal title={`Ghế ${looks[open.seat].name}`} onClose={() => setOpen(null)}>
           <div className="choice-grid" role="radiogroup" aria-label="Ai ngồi ghế này">
-            {(Object.keys(LABEL) as Choice[]).map((k) => (
+            {(Object.keys(LABEL) as Choice[]).filter((k) => !teams || k !== 'none').map((k) => (
               <button key={k} role="radio" aria-checked={choices[open.seat] === k} className={`btn ${choices[open.seat] === k ? 'on' : ''}`}
                 onClick={() => setChoices(choices.map((c, i) => (i === open.seat ? k : c)))}>{LABEL[k]}</button>
             ))}

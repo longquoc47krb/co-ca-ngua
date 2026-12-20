@@ -8,7 +8,8 @@ export const assets = new AssetManager({
 });
 
 let ready: Promise<void> | null = null;
-export const assetsReady = () => (ready ??= assets.loadManifest());
+// đọc manifest hỏng thì lần gọi sau đọc lại
+export const assetsReady = () => (ready ??= assets.loadManifest().then(() => { if (!assets.manifestLoaded) ready = null; }));
 
 const MIME: Record<string, string> = { png: 'image/png', webp: 'image/webp' };
 /** Ảnh đã kiểm tra hash, dưới dạng blob URL (sống suốt phiên). */
@@ -86,4 +87,4 @@ export const useImage = (id: string) => useAsync(() => imageUrl(id), id);
 export const useAtlas = (id: string) => useAsync(() => atlas(id), id);
 
 // ảnh mừng thắng chỉ tải khi có kết quả trận
-export const preloadTheme = () => assetsReady().then(() => assets.preload(Object.values(THEME.assets).filter((id) => id !== THEME.assets.victoryArt)));
+export const preloadTheme = () => assetsReady().then(() => assets.preload(Object.values(THEME.assets).filter((id) => id !== THEME.assets.victoryArt && id !== THEME.assets.teamVictory)));

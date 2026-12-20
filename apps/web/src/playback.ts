@@ -231,6 +231,10 @@ async function handle(ev: StampedEvent, speed: number) {
       await sleep(1000 / speed);
       break;
     }
+    case 'energy': {
+      if (ev.drainPiece !== undefined) await board?.playDrain(ev.drainPiece, speed);
+      break;
+    }
     case 'item_gained': {
       const name = ev.itemId ? ITEMS[ev.itemId].name : 'một vật phẩm';
       if (ev.itemId) banner(`${nameOf(ev.seat)} nhặt được ${name}`, 'good');
@@ -309,6 +313,7 @@ async function handle(ev: StampedEvent, speed: number) {
       const nm = (id?: string | null) => (id ? ITEMS[id]?.name ?? id : 'vật phẩm');
       if (ev.kind === 'steal') pushLog(`${nameOf(ev.seat)} cướp ${nm(ev.itemId)} của ${ev.victim !== undefined ? nameOf(ev.victim) : 'đối thủ'}`);
       else if (ev.kind === 'upgrade') pushLog(`${nameOf(ev.seat)} nâng cấp ${nm(ev.fromItemId)} thành ${nm(ev.itemId)}`);
+      else if (ev.kind === 'discard') pushLog(`${nameOf(ev.seat)} bỏ ${nm(ev.itemId)}`);
       else pushLog(`${nameOf(ev.seat)} nhân bản ${nm(ev.itemId)}`);
       break;
     }
@@ -327,6 +332,7 @@ async function handle(ev: StampedEvent, speed: number) {
     }
     case 'zone_placed': pushLog(`${nameOf(ev.seat)} dựng vùng cấm ${ev.tiles.length} ô, kéo dài ${ev.turns} vòng`); break;
     case 'zone_expired': pushLog(`Vùng cấm của ${nameOf(ev.seat)} biến mất`); break;
+    case 'final_phase': banner('Giai đoạn cuối: lên chuồng không cần đúng số!', 'good'); pushLog(`${nameOf(ev.seat)} lên bậc cao nhất: từ giờ mọi người lên chuồng không cần đúng số`); break;
     case 'fate_rolled': banner(`Song Mệnh: ${ev.options.map((o) => o.join('+')).join(' hoặc ')}`, 'info'); pushLog(`${nameOf(ev.seat)} tung hai kết quả: ${ev.options.map((o) => o.join('+')).join(' / ')}`); await sleep(600 / speed); break;
     case 'fate_picked': pushLog(`${nameOf(ev.seat)} chọn ${ev.values.join('+')}`); break;
     case 'lightning_chain': {
@@ -350,7 +356,7 @@ async function handle(ev: StampedEvent, speed: number) {
     case 'item_tile_claimed': board?.playItemFx('pickup', ev.tile, 0xffd45a, speed); sfx.itemPickup(); break;
     case 'item_tile_spawned': board?.playItemFx('respawn', ev.tile, 0xbfffd0, speed); sfx.itemRespawn(); break;
     case 'item_tile_moved': case 'item_tile_respawning': case 'item_draft_timeout': case 'pity_reward': case 'hidden': break; // ô vẽ theo trạng thái lượt
-    case 'item_draft_created': pushLog(`${nameOf(ev.seat)} đang chọn 1 trong ${ev.choices.length || 3} vật phẩm`); await sleep(300 / speed); break;
+    case 'item_draft_created': pushLog(ev.source === 'pity' ? `${nameOf(ev.seat)} nhận quà hỗ trợ (lâu chưa nhặt được vật phẩm)` : `${nameOf(ev.seat)} đang chọn 1 trong ${ev.choices.length || 3} vật phẩm`); await sleep(300 / speed); break;
     case 'item_draft_selected': if (ev.itemId) pushLog(`${nameOf(ev.seat)} chọn ${ITEMS[ev.itemId].name}`); break;
     case 'item_replaced': pushLog(`${nameOf(ev.seat)} thay vật phẩm trong túi`); break;
     case 'item_discarded': pushLog(`${nameOf(ev.seat)} bỏ qua vật phẩm`); break;

@@ -13,6 +13,8 @@ export default defineConfig({
     channel: process.env.CI ? undefined : 'msedge',
     launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] },
     screenshot: 'only-on-failure',
+    // tour người mới đã xem, để nó không che nút trong các bài test khác (tour.spec tự bỏ cờ này)
+    storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'ccn.tour', value: '["match","home","welcome"]' }] }] },
   },
   webServer: {
     command: 'pnpm --filter @ccn/web preview --port 4173 --strictPort',

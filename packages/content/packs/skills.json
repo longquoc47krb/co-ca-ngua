@@ -27,7 +27,7 @@
   "skill.khien_men": {
     "id": "skill.khien_men",
     "name": "Khiên Đá",
-    "description": "Trước khi tung: một quân của bạn không bị đá, đẩy lùi, đóng băng, đổi chỗ hay dính bẫy trong 1 vòng. Khiên mất khi chặn được bẫy.",
+    "description": "Trước khi tung: một quân của bạn không bị đá, đẩy lùi, đóng băng, đổi chỗ hay dính bẫy trong 1 vòng. Đối thủ dừng đúng ô đó vẫn vào được: không đá được quân, hai quân đứng chung ô. Khiên mất khi chặn được cú đá hoặc bẫy.",
     "activation": {
       "phase": "pre_roll",
       "cooldownTurns": 4,
@@ -103,7 +103,7 @@
   "skill.re_cuon": {
     "id": "skill.re_cuon",
     "name": "Bẫy Rễ",
-    "description": "Trước khi tung: giấu bẫy tại ô một quân của bạn hoặc 1–3 ô phía sau nó. Đối thủ dừng đúng ô đó bị lùi 4 ô. Bẫy tồn tại 5 vòng, mỗi người chỉ có 1 bẫy.",
+    "description": "Trước khi tung: giấu bẫy tại ô một quân của bạn hoặc 1–3 ô phía sau nó. Đối thủ đi qua hoặc dừng ở ô đó bị chặn lại tại đó rồi lùi 4 ô. Bẫy tồn tại 5 vòng, mỗi người chỉ có 1 bẫy.",
     "activation": {
       "phase": "pre_roll",
       "cooldownTurns": 3,
@@ -114,6 +114,7 @@
       {
         "op": "place_trap",
         "back": 4,
+        "onPass": true,
         "lifetimeRounds": 5,
         "behind": 3,
         "maxActive": 1
@@ -233,11 +234,11 @@
   "skill.wind_stride": {
     "id": "skill.wind_stride",
     "name": "Phong Hành",
-    "description": "Sau nước đi thông thường, hóa thành luồng gió tiến thêm 1 hoặc 2 ô. Ô đích có quân đối thủ đá được (không khiên, không cặp, không ở ô an toàn) thì đá về chuồng; mỗi lần dùng đá tối đa một quân tính cả nước đi thường. Đoạn thêm không nhặt vật phẩm, không về đích, không thêm lượt. Hồi chiêu: 6 lượt.",
+    "description": "Sau nước đi thông thường, hóa thành luồng gió tiến thêm 1 hoặc 2 ô. Ô đích có quân đối thủ đá được (không khiên, không cặp, không ở ô an toàn) thì đá về chuồng; mỗi lần dùng đá tối đa một quân tính cả nước đi thường. Đoạn thêm được nhặt vật phẩm và về đích; đá quân ở đoạn thêm không được tung thêm.",
     "activation": {
       "phase": "post_roll",
       "cooldownTurns": 5,
-      "energyCost": 30,
+      "energyCost": 40,
       "mainTurnOnly": true
     },
     "target": "stride",
@@ -263,7 +264,7 @@
   "skill.stone_retribution": {
     "id": "skill.stone_retribution",
     "name": "Phản Chấn",
-    "description": "Tạo khiên chặn một hiệu ứng bất lợi, kéo dài 2 vòng. Nếu đối thủ cố đá quân được bảo vệ, phản chấn khiến quân tấn công lùi tối đa 2 ô. Hồi chiêu: 4 lượt.",
+    "description": "Tạo khiên chặn một hiệu ứng bất lợi, kéo dài 2 vòng. Nếu đối thủ cố đá quân được bảo vệ, phản chấn khiến quân tấn công lùi tối đa 2 ô.",
     "activation": {
       "phase": "pre_roll",
       "cooldownTurns": 4,
@@ -290,7 +291,7 @@
   "skill.dual_fate": {
     "id": "skill.dual_fate",
     "name": "Song Mệnh",
-    "description": "Tung hai xúc xắc và lựa chọn một kết quả để sử dụng. Hồi chiêu: 6 lượt.",
+    "description": "Tung hai xúc xắc và lựa chọn một kết quả để sử dụng.",
     "activation": {
       "phase": "pre_roll",
       "cooldownTurns": 6,
@@ -315,11 +316,11 @@
   "skill.chain_lightning": {
     "id": "skill.chain_lightning",
     "name": "Lôi Chấn",
-    "description": "Đánh sét vào một quân đối thủ trong phạm vi 6 ô, đẩy lùi 4 ô. Sét lan sang tối đa 2 quân gần đó (trong 3 ô), mỗi quân lùi 3 ô. Chủ của các quân trúng sét bị Câm lặng 1 vòng, không dùng được kỹ năng. Khiên có thể ngắt chuỗi. Hồi chiêu: 6 lượt.",
+    "description": "Đánh sét vào một quân đối thủ trong phạm vi 6 ô, đẩy lùi 4 ô. Sét lan sang tối đa 2 quân gần đó (trong 3 ô), mỗi quân lùi 3 ô. Chủ của các quân trúng sét bị Câm lặng 1 vòng, không dùng được kỹ năng. Chủ của các quân trúng sét mất 10 năng lượng. Khiên có thể ngắt chuỗi.",
     "activation": {
       "phase": "pre_roll",
       "cooldownTurns": 5,
-      "energyCost": 30,
+      "energyCost": 35,
       "mainTurnOnly": true
     },
     "target": "chain",
@@ -333,7 +334,8 @@
           3,
           3
         ],
-        "silenceTurns": 1
+        "silenceTurns": 1,
+        "drain": 10
       }
     ],
     "ai": {
@@ -348,7 +350,7 @@
   "skill.root_zone": {
     "id": "skill.root_zone",
     "name": "Cấm Địa",
-    "description": "Vạn Mộc Cấm Địa: triệu hồi rễ cổ thụ phủ 4 ô liên tiếp trong 2 vòng. Đối thủ tốn 2 điểm di chuyển cho mỗi ô rễ và phải dừng ở ô hợp lệ cuối cùng nếu hết điểm. Quân của Mộc đi qua bình thường. Hồi chiêu: 6 lượt.",
+    "description": "Vạn Mộc Cấm Địa: triệu hồi rễ cổ thụ phủ 4 ô liên tiếp trong 2 vòng. Đối thủ tốn 2 điểm di chuyển cho mỗi ô rễ và phải dừng ở ô hợp lệ cuối cùng nếu hết điểm. Mỗi lần quân đối thủ mắc kẹt (dừng trong vùng rễ), Mộc hút 5 năng lượng. Quân của Mộc đi qua bình thường.",
     "activation": {
       "phase": "pre_roll",
       "cooldownTurns": 5,
@@ -363,7 +365,7 @@
         "range": 4,
         "turns": 2,
         "cost": 2,
-        "maxActive": 1
+        "maxActive": 1, "drain": 5
       }
     ],
     "ai": {
@@ -378,11 +380,11 @@
   "skill.flame_dragon_rush": {
     "id": "skill.flame_dragon_rush",
     "name": "Hỏa Long",
-    "description": "Hóa thân thành rồng lửa, lao tới một quân đối thủ trong phạm vi điểm xúc xắc và đá mọi quân đối thủ trên đường tới đó (trừ quân có khiên, đứng cặp hoặc ở ô an toàn). Chơi 2 xúc xắc: tầm lao bằng viên lớn hơn và chỉ đá quân được chọn; riêng quân cách đúng tổng hai viên thì lao tới được và đá cả đường. Hồi chiêu: 8 lượt.",
+    "description": "Hóa thân thành rồng lửa, lao tới một quân đối thủ trong phạm vi điểm xúc xắc và đá mọi quân đối thủ trên đường tới đó (trừ quân có khiên, đứng cặp hoặc ở ô an toàn). Chơi 2 xúc xắc: tầm lao bằng viên lớn hơn; riêng quân cách đúng tổng hai viên cũng lao tới được. Đá được quân thì được tung tiếp.",
     "activation": {
       "phase": "post_roll",
-      "cooldownTurns": 7,
-      "energyCost": 70,
+      "cooldownTurns": 6,
+      "energyCost": 60,
       "mainTurnOnly": true
     },
     "target": "dash",
@@ -403,7 +405,7 @@
   "skill.earthquake": {
     "id": "skill.earthquake",
     "name": "Địa Chấn",
-    "description": "Tạo động đất quanh một quân của bạn: mọi quân đối thủ cách nó tối đa 3 ô (trước và sau) bị đẩy lùi 6 ô; quân đó nhận một lớp khiên trong 1 vòng. Không đẩy được quân có khiên, đứng cặp hoặc ở ô an toàn. Hồi chiêu: 6 lượt.",
+    "description": "Tạo động đất quanh một quân của bạn: mọi quân đối thủ cách nó tối đa 3 ô (trước và sau) bị đẩy lùi 6 ô; quân đó nhận một lớp khiên trong 1 vòng. Không đẩy được quân có khiên, đứng cặp hoặc ở ô an toàn.",
     "activation": {
       "phase": "pre_roll",
       "cooldownTurns": 5,
@@ -432,7 +434,7 @@
   "skill.frost_domain": {
     "id": "skill.frost_domain",
     "name": "Băng Vực",
-    "description": "Luồng băng lan 18 ô trước một quân của bạn. Đối thủ trong vùng bị giảm mọi nước đi của quân đó trong 2 lượt của họ: cách 1–6 ô giảm 90%, 7–12 ô giảm 60%, 13–18 ô giảm 30% (làm tròn xuống, tối thiểu đi 1 ô). Không ảnh hưởng quân có khiên, đứng cặp hoặc ở ô an toàn. Hồi chiêu: 5 lượt.",
+    "description": "Luồng băng lan 18 ô trước một quân của bạn. Đối thủ trong vùng bị giảm mọi nước đi của quân đó trong 2 lượt của họ: cách 1–6 ô giảm 90%, 7–12 ô giảm 60%, 13–18 ô giảm 30% (làm tròn xuống, tối thiểu đi 1 ô). Hút năng lượng của chủ mỗi quân bị làm chậm: 6 / 4 / 2 theo khoảng cách. Không ảnh hưởng quân có khiên, đứng cặp hoặc ở ô an toàn.",
     "activation": {
       "phase": "pre_roll",
       "cooldownTurns": 4,
@@ -446,15 +448,15 @@
         "bands": [
           {
             "within": 6,
-            "percent": 90
+            "percent": 90, "drain": 6
           },
           {
             "within": 12,
-            "percent": 60
+            "percent": 60, "drain": 4
           },
           {
             "within": 18,
-            "percent": 30
+            "percent": 30, "drain": 2
           }
         ],
         "turns": 2
@@ -473,7 +475,7 @@
   "skill.tide": {
     "id": "skill.tide",
     "name": "Thủy Thế",
-    "description": "Chọn một trong hai. Nộ Hải: chạm quân đối thủ cách tối đa 8 ô phía trước quân bạn để rồng nước đẩy lùi tối đa 5 ô. Thủy Ảnh: chạm quân mình để bảo vệ trong 2 vòng; khi bị đá, quân dịch chuyển tới ô trống trong 3 ô phía trước, không có thì phía sau. Hồi chiêu chung: 5 lượt.",
+    "description": "Chọn một trong hai. Nộ Hải: chạm quân đối thủ cách tối đa 8 ô phía trước quân bạn để rồng nước đẩy lùi tối đa 5 ô. Thủy Ảnh: chạm quân mình để bảo vệ trong 2 vòng; khi bị đá, quân dịch chuyển tới ô trống trong 3 ô phía trước, không có thì phía sau.",
     "activation": {
       "phase": "pre_roll",
       "cooldownTurns": 4,
@@ -503,7 +505,7 @@
   "skill.fate_tune": {
     "id": "skill.fate_tune",
     "name": "Thiên Mệnh",
-    "description": "Sau khi tung, tăng hoặc giảm một viên xúc xắc tối đa 1 điểm (kết quả trong 1–6). Số mới dùng như số tung: được xuất chuồng, đá quân, nhặt vật phẩm, về đích; không tạo thêm lượt. Hồi chiêu: 7 lượt.",
+    "description": "Sau khi tung, tăng hoặc giảm một viên xúc xắc tối đa 1 điểm (kết quả trong 1–6). Số mới dùng như số tung: được xuất chuồng, đá quân, nhặt vật phẩm, về đích; không tạo thêm lượt.",
     "activation": {
       "phase": "post_roll",
       "cooldownTurns": 6,

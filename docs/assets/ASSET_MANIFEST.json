@@ -5449,6 +5449,630 @@
       },
       "updatedAt": "2026-12-20",
       "notes": "Original OpenAI ImageGen farm artwork and custom Canvas icons. Source assets/source/welcome_farm/."
+    },
+    {
+      "id": "prop.tile_safe",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/tile_safe/v1/tile_safe.glb",
+          "bytes": 29388,
+          "sha256": "adc86746dc4fdc18b89a80737fc85fd9ee03acd7eddee9b344aba013ae7c5865"
+        }
+      ],
+      "meta": {
+        "triangles": 108,
+        "origin": "tâm đáy",
+        "materials": [
+          "natural"
+        ]
+      },
+      "updatedAt": "2026-12-20",
+      "notes": "Original procedural artwork, assets/source/teams. tile_path v1 geometry, 256px shelter inlay."
+    },
+    {
+      "id": "ui.team_badge_atlas",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/team_badge_atlas/v1/team_badge_atlas.webp",
+          "bytes": 7638,
+          "sha256": "82812e852ebb63e1484051bfaf17466d49a04ffe3dae7b36e6b520c91b3e68fa"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/team_badge_atlas/v1/team_badge_atlas.json",
+          "bytes": 187,
+          "sha256": "39871fb926c564b30a881472d9c69c8882331efdd02cdc6b6f72984493c352db"
+        }
+      ],
+      "meta": {
+        "width": 256,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-20",
+      "notes": "Original procedural artwork, assets/source/teams."
+    },
+    {
+      "id": "ui.mode_icon_atlas",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/mode_icon_atlas/v1/mode_icon_atlas.webp",
+          "bytes": 47036,
+          "sha256": "131151ec7cbf59aee60bc8f995be197e95c8c43cca26677aacab4fbf23b47edf"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/mode_icon_atlas/v1/mode_icon_atlas.json",
+          "bytes": 448,
+          "sha256": "6e0f4e7cdd47edac3348eee9df18538d04d461ea275cae82185fa775a65702ec"
+        }
+      ],
+      "meta": {
+        "width": 640,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-20",
+      "notes": "OpenAI ImageGen, assets/source/teams/modes.png."
+    },
+    {
+      "id": "vfx.fx_energy_drain",
+      "version": 1,
+      "status": "READY",
+      "type": "spritesheet",
+      "files": [
+        {
+          "role": "main",
+          "path": "vfx/fx_energy_drain/v1/fx_energy_drain.webp",
+          "bytes": 115246,
+          "sha256": "b6658b983a40af5aa322608deb09021927316ceefdafd0aa81a5f452950c76a9"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.75
+        ],
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "frames": 16,
+        "fps": 20,
+        "loop": false,
+        "durationMs": 800,
+        "order": "row-major"
+      },
+      "updatedAt": "2026-12-20",
+      "notes": "Original procedural artwork, assets/source/teams."
+    },
+    {
+      "id": "ui.team_victory",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/team_victory/v1/team_victory.webp",
+          "bytes": 137482,
+          "sha256": "ae043f8c654fb62f73dbef8f6313a607aaec551b0af76b08eb9ce69076c99f1d"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-20",
+      "notes": "OpenAI ImageGen, assets/source/teams/victory.png. Right half reserved for team name."
+    },
+    {
+      "id": "piece.wardrobe.body",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "piece/wardrobe_body/v1/body.png",
+          "bytes": 91956,
+          "sha256": "5606a18446ccb2d902ad188de34600a95cb1927e9a3355f4e4b4798d854b7f61"
+        },
+        {
+          "role": "tint_mask",
+          "path": "piece/wardrobe_body/v1/body_mask.png",
+          "bytes": 9857,
+          "sha256": "ba1fb737a5fa300254f237bee2d1774af13ee262409f5d7eeb73d1d2a4a2f002"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ]
+      },
+      "updatedAt": "2026-12-20",
+      "notes": "OpenAI ImageGen and project horse_base v1. Sources and assembly in assets/source/wardrobe/."
+    },
+    {
+      "id": "piece.wardrobe.head_flow",
+      "version": 2,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "piece/wardrobe_head_flow/v2/head_flow.png",
+          "bytes": 99498,
+          "sha256": "e9a906f5507183e9654ae086ceb2d2137b65b73cd6ae61af04e9904a54d9f1ca"
+        },
+        {
+          "role": "tint_mask",
+          "path": "piece/wardrobe_head_flow/v2/head_flow_mask.png",
+          "bytes": 11106,
+          "sha256": "e3082b9738041a227b86c445d64a63ed37070b051be6692728ed4d700d65dda2"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ]
+      },
+      "updatedAt": "2026-12-20",
+      "notes": "assets/source/wardrobe/v2/build.cjs. OpenAI ImageGen and project wardrobe artwork."
+    },
+    {
+      "id": "piece.wardrobe.head_braid",
+      "version": 2,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "piece/wardrobe_head_braid/v2/head_braid.png",
+          "bytes": 124321,
+          "sha256": "7faa135cbeed701fcdbe2eabc93ea58d3bfbd33762043a6a21f983c5df654911"
+        },
+        {
+          "role": "tint_mask",
+          "path": "piece/wardrobe_head_braid/v2/head_braid_mask.png",
+          "bytes": 14601,
+          "sha256": "c586f1fec1afaba71ec134f1991b65cd8cfcb7eb22a5fa59a2de4e9873bc31f2"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ]
+      },
+      "updatedAt": "2026-12-20",
+      "notes": "assets/source/wardrobe/v2/build.cjs. OpenAI ImageGen and project wardrobe artwork."
+    },
+    {
+      "id": "piece.wardrobe.head_spiky",
+      "version": 2,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "piece/wardrobe_head_spiky/v2/head_spiky.png",
+          "bytes": 79639,
+          "sha256": "4cdb661a845323e95f596a7972e0de538f512af466b38ef175f6b007eb61d354"
+        },
+        {
+          "role": "tint_mask",
+          "path": "piece/wardrobe_head_spiky/v2/head_spiky_mask.png",
+          "bytes": 11232,
+          "sha256": "54d61884a119e21666dc3b6e32ee9f0fdd6bfcc38dfb366b08a2d72b27ebc58b"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ]
+      },
+      "updatedAt": "2026-12-20",
+      "notes": "assets/source/wardrobe/v2/build.cjs. OpenAI ImageGen and project wardrobe artwork."
+    },
+    {
+      "id": "piece.wardrobe.outfit_scarf",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "piece/wardrobe_outfit_scarf/v1/outfit_scarf.png",
+          "bytes": 42036,
+          "sha256": "87a25d8525fa78ade98c4453b67319370eaf13f732dd6c9d12933af8a12b0cad"
+        },
+        {
+          "role": "tint_mask",
+          "path": "piece/wardrobe_outfit_scarf/v1/outfit_scarf_mask.png",
+          "bytes": 9518,
+          "sha256": "3d1a1b3226d43f78f15f39a19bb9317fcc2139c3425cd07493f08f45aaf983a8"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ]
+      },
+      "updatedAt": "2026-12-20",
+      "notes": "OpenAI ImageGen and project horse_base v1. Sources and assembly in assets/source/wardrobe/."
+    },
+    {
+      "id": "piece.wardrobe.outfit_racer",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "piece/wardrobe_outfit_racer/v1/outfit_racer.png",
+          "bytes": 48978,
+          "sha256": "9324b887278b803d312565007779149f481993031a499dbfdada03caea5f18e4"
+        },
+        {
+          "role": "tint_mask",
+          "path": "piece/wardrobe_outfit_racer/v1/outfit_racer_mask.png",
+          "bytes": 10022,
+          "sha256": "399d7dae4e7b0c05320b7d32669d119194bcb497e72eec67c4f8ce5e5918236c"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ]
+      },
+      "updatedAt": "2026-12-20",
+      "notes": "OpenAI ImageGen and project horse_base v1. Sources and assembly in assets/source/wardrobe/."
+    },
+    {
+      "id": "piece.wardrobe.outfit_baba",
+      "version": 2,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "piece/wardrobe_outfit_baba/v2/outfit_baba.png",
+          "bytes": 54012,
+          "sha256": "20594432e1a1d689b6d7b45af825b6833b1e1aa04655fe8cde2d2d4f41fa7f60"
+        },
+        {
+          "role": "tint_mask",
+          "path": "piece/wardrobe_outfit_baba/v2/outfit_baba_mask.png",
+          "bytes": 8550,
+          "sha256": "e17496c67edf10bce97861d15fac3f75e24a2ccf78abb4d19f9d0db24b059624"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ]
+      },
+      "updatedAt": "2026-12-20",
+      "notes": "assets/source/wardrobe/v2/build.cjs. OpenAI ImageGen and project wardrobe artwork."
+    },
+    {
+      "id": "piece.wardrobe.outfit_baba_front",
+      "version": 4,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "piece/wardrobe_outfit_baba_front/v4/outfit_baba_front.png",
+          "bytes": 42169,
+          "sha256": "591f8bf966d2bea01c6effd98d6751daa887cfb3bf48f5fc87237d0e224dc58f"
+        },
+        {
+          "role": "tint_mask",
+          "path": "piece/wardrobe_outfit_baba_front/v4/outfit_baba_front_mask.png",
+          "bytes": 10338,
+          "sha256": "b79a0a088be8acc70def3417ff557d2d48f446a607d5f5e364f2b9b9a744ff74"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ]
+      },
+      "updatedAt": "2026-12-20",
+      "notes": "Natural beige straw. Only the front chin strap takes the outfit color. OpenAI ImageGen and Canvas, assets/source/wardrobe/hat/beige.cjs."
+    },
+    {
+      "id": "piece.wardrobe.outfit_armor",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "piece/wardrobe_outfit_armor/v1/outfit_armor.png",
+          "bytes": 88348,
+          "sha256": "f70eef29b03ae3ac73f6de721aa41ea44c7d4dfea9dcbfc4c09d5900f18694bb"
+        },
+        {
+          "role": "tint_mask",
+          "path": "piece/wardrobe_outfit_armor/v1/outfit_armor_mask.png",
+          "bytes": 10391,
+          "sha256": "9be7243a16b4c0b4195479d6fedbdfbe75d3023612ad9231085faa1ce53e28d0"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ]
+      },
+      "updatedAt": "2026-12-20",
+      "notes": "OpenAI ImageGen and project horse_base v1. Sources and assembly in assets/source/wardrobe/."
+    },
+    {
+      "id": "ui.wardrobe_tab_atlas",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/wardrobe_tab_atlas/v1/wardrobe_tab_atlas.webp",
+          "bytes": 24632,
+          "sha256": "ebfa841148cd5ae13b9be9608e711f81919208fb6299ba7e9106d9d560bc1924"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/wardrobe_tab_atlas/v1/wardrobe_tab_atlas.json",
+          "bytes": 374,
+          "sha256": "82ae4553e6e2ba767ca8ed617b3cd551a2672e2f13c368b5327546d3b6ea67b1"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-20",
+      "notes": "OpenAI ImageGen and project horse_base v1. Sources and assembly in assets/source/wardrobe/."
+    },
+    {
+      "id": "piece.wardrobe.emote",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "piece/wardrobe_emote/v1/emote.png",
+          "bytes": 274560,
+          "sha256": "d75e1cd11f29eda852c6497395ff0f96faf06b1ffe776213ca0231773a5bd8d1"
+        },
+        {
+          "role": "tint_mask",
+          "path": "piece/wardrobe_emote/v1/emote_mask.png",
+          "bytes": 76091,
+          "sha256": "7ba5b53910c21f93237023fbaecfe970c18e04806996e17a938dc15cdddaaafb"
+        },
+        {
+          "role": "atlas_data",
+          "path": "piece/wardrobe_emote/v1/emote.json",
+          "bytes": 869,
+          "sha256": "0be420411f59b817d151bf5c622a5dd69dd7094798901a39fac5da6a2c8e1183"
+        }
+      ],
+      "meta": {
+        "width": 2048,
+        "height": 1536,
+        "anchor": [
+          0.5,
+          0.875
+        ]
+      },
+      "updatedAt": "2026-12-20",
+      "notes": "assets/source/wardrobe/v2/build.cjs. Original face overlays. Composite *_back before body."
+    },
+    {
+      "id": "piece.wardrobe.outfit_courier_stripe",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "piece/wardrobe_outfit_courier_stripe/v1/outfit_courier_stripe.png",
+          "bytes": 58762,
+          "sha256": "3b4d85f35d3cae6b04d316d283f2d2137a8f9915c1abd023976c26240f07e148"
+        },
+        {
+          "role": "tint_mask",
+          "path": "piece/wardrobe_outfit_courier_stripe/v1/outfit_courier_stripe_mask.png",
+          "bytes": 9032,
+          "sha256": "5b1609ddcf3b4c5a08f95da149b0f13344d675358c11b4fc53fb0b836b7af5b6"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ]
+      },
+      "updatedAt": "2026-12-20",
+      "notes": "assets/source/wardrobe/v2/build.cjs. Project courier sprite adaptation."
+    },
+    {
+      "id": "piece.wardrobe.outfit_courier_hood",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "piece/wardrobe_outfit_courier_hood/v1/outfit_courier_hood.png",
+          "bytes": 68964,
+          "sha256": "78f0331a40b4266385661212b740adf56f361fc0a81f1a2d46fd45fce7daae13"
+        },
+        {
+          "role": "tint_mask",
+          "path": "piece/wardrobe_outfit_courier_hood/v1/outfit_courier_hood_mask.png",
+          "bytes": 9448,
+          "sha256": "ed27d9ee5c1fedb19cb0f7c39c7c880f7ebac5c5bc34fcbb90e39b24a4d7a06f"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ]
+      },
+      "updatedAt": "2026-12-20",
+      "notes": "assets/source/wardrobe/v2/build.cjs. Project courier sprite adaptation."
+    },
+    {
+      "id": "piece.wardrobe.outfit_courier_chevron",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "piece/wardrobe_outfit_courier_chevron/v1/outfit_courier_chevron.png",
+          "bytes": 57659,
+          "sha256": "f1041f02ce7ca299558eb07de16af73b440edfa1bdfc5ac4314bc30a1df296ae"
+        },
+        {
+          "role": "tint_mask",
+          "path": "piece/wardrobe_outfit_courier_chevron/v1/outfit_courier_chevron_mask.png",
+          "bytes": 10155,
+          "sha256": "6b0aaed943650efb4dfd740fc6291fecc170430b90a4872ce699cd5635679933"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ]
+      },
+      "updatedAt": "2026-12-20",
+      "notes": "assets/source/wardrobe/v2/build.cjs. Project courier sprite adaptation."
+    },
+    {
+      "id": "piece.wardrobe.outfit_courier_pocket",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "piece/wardrobe_outfit_courier_pocket/v1/outfit_courier_pocket.png",
+          "bytes": 65445,
+          "sha256": "6eb7d46e7069f4c380e2a33811305d50b05fdcfbdd0171bf244dd24cfbcd0359"
+        },
+        {
+          "role": "tint_mask",
+          "path": "piece/wardrobe_outfit_courier_pocket/v1/outfit_courier_pocket_mask.png",
+          "bytes": 9167,
+          "sha256": "19003d41e27ed02dfb835bbe0922011b90799bda6d899e72aeb4af09d33fe634"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ]
+      },
+      "updatedAt": "2026-12-20",
+      "notes": "assets/source/wardrobe/v2/build.cjs. Project courier sprite adaptation."
+    },
+    {
+      "id": "piece.wardrobe.outfit_baba_back",
+      "version": 2,
+      "status": "READY",
+      "files": [
+        {
+          "role": "main",
+          "path": "piece/wardrobe_outfit_baba_back/v2/outfit_baba_back.png",
+          "bytes": 46940,
+          "sha256": "d25279d63c34324b9b3347456c0a064eca7bc24b64c6c85e1e53919f2baa9af8"
+        },
+        {
+          "role": "tint_mask",
+          "path": "piece/wardrobe_outfit_baba_back/v2/outfit_baba_back_mask.png",
+          "bytes": 7123,
+          "sha256": "9df7f9e9f29c47591d050a8ab4aff403dc1dfd94e5bb1ae18de02ec78238b2ea"
+        }
+      ],
+      "type": "image",
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.875
+        ]
+      },
+      "updatedAt": "2026-12-20",
+      "notes": "Natural beige straw. Only the front chin strap takes the outfit color. OpenAI ImageGen and Canvas, assets/source/wardrobe/hat/beige.cjs."
     }
   ]
 }

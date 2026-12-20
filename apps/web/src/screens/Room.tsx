@@ -9,7 +9,7 @@ import { setMyOutfit } from '../outfit';
 import { sfx } from '../sound';
 import { useGame } from '../store';
 import { THEME } from '../theme';
-import { Glyph, Modal, Portrait, PRESET_HELP, RuleSettings, Screen, SeatBadge, Setting, SoundButton, Toggle, useCopy, useNow } from '../ui';
+import { Glyph, Modal, Portrait, modeHelp, modeOf, modeSettings, RuleSettings, TeamBadge, Screen, SeatBadge, Setting, SoundButton, Toggle, useCopy, useNow } from '../ui';
 import { Wardrobe } from '../Wardrobe';
 
 type Sheet = 'character' | 'chat' | { wardrobe: number } | null;
@@ -58,8 +58,9 @@ export function Room() {
       return (
         <>
           <span className="avatar big"><Glyph name="plus" /></span>
-          <span className="who"><SeatBadge seat={s.seat} /> <b>Ghế trống</b></span>
+          <span className="who"><SeatBadge seat={s.seat} /> <b>Ghế trống</b>{settings.teams && <TeamBadge seat={s.seat} />}</span>
           <span className="card-actions">
+            {mine && !checking && <button className="btn small" onClick={() => call('room:seat', { seat: s.seat })}>Ngồi đây</button>}
             <button className="btn small" onClick={() => { void copy(room.inviteCode); say(`Đã chép mã mời ${room.inviteCode}`); }}>Mời bạn</button>
             {isHost && !checking && (
               <>
@@ -78,7 +79,7 @@ export function Room() {
           {s.character ? <Portrait id={s.character} size={56} /> : <SeatBadge seat={s.seat} size={38} />}
           {host && <span className="crown" title="Chủ phòng"><Glyph name="crown" /></span>}
         </span>
-        <span className="who"><SeatBadge seat={s.seat} /> <b>{s.name}</b></span>
+        <span className="who"><SeatBadge seat={s.seat} /> <b>{s.name}</b>{settings.teams && <TeamBadge seat={s.seat} />}</span>
         <HorseArt seat={s.seat} value={s.outfit ?? ''} />
         <span className="card-tags">
           {host && <span className="tag">Chủ phòng</span>}
@@ -107,7 +108,7 @@ export function Room() {
           {checking || !isHost ? (
             <button className={`btn huge ${myReady ? '' : 'primary'}`} data-sfx="none" onClick={() => { if (myReady) sfx.click(); else sfx.ready(); call('room:ready', { ready: !myReady }); }}>{myReady ? 'Hủy sẵn sàng' : 'Sẵn sàng'}</button>
           ) : (
-            <button className="btn primary huge" disabled={filled < 2} onClick={() => call('room:start')}>{filled < 2 ? 'Cần ít nhất 2 người chơi' : humans > 1 ? 'Bắt đầu (kiểm tra sẵn sàng)' : 'Bắt đầu trận'}</button>
+            <button className="btn primary huge" disabled={filled < (settings.teams ? 4 : 2)} onClick={() => call('room:start')}>{filled < (settings.teams ? 4 : 2) ? (settings.teams ? 'Đồng đội cần đủ 4 người' : 'Cần ít nhất 2 người chơi') : humans > 1 ? 'Bắt đầu (kiểm tra sẵn sàng)' : 'Bắt đầu trận'}</button>
           )}
         </div>
       </>}>
@@ -123,16 +124,16 @@ export function Room() {
         </ul>
         <details className="card settings rules" open={rulesOpen}>
           <summary><Glyph name="rules" /> Luật chơi</summary>
-          <RuleSettings preset={settings.rulePreset} dice={settings.dice} disabled={locked}
-            onPreset={(rulePreset) => call('room:settings', { rulePreset })} onDice={(dice) => call('room:settings', { dice })} />
-          <Setting label="Số người tối đa" icon="users" value={settings.maxPlayers} disabled={locked} onChange={(v) => call('room:settings', { maxPlayers: Number(v) })}>
+          <RuleSettings mode={modeOf(settings.rulePreset, settings.items, settings.characters)} dice={settings.dice} disabled={locked} teams={settings.teams} onTeams={(teams) => call('room:settings', { teams })}
+            onMode={(mode) => call('room:settings', modeSettings(mode, settings.items, settings.characters))} onDice={(dice) => call('room:settings', { dice })} />
+          <Setting label="Số người tối đa" icon="users" value={settings.maxPlayers} disabled={locked || settings.teams} onChange={(v) => call('room:settings', { maxPlayers: Number(v) })}>
             <option value={2}>2</option><option value={3}>3</option><option value={4}>4</option>
           </Setting>
-          <Toggle label="Nhân vật & kỹ năng" icon="bolt" disabled={locked} checked={settings.characters} onChange={(characters) => call('room:settings', { characters })} />
-          <Toggle label="Vật phẩm" icon="gift" disabled={locked} checked={settings.items} onChange={(items) => call('room:settings', { items })} />
-          <Toggle label="Dừng khi có người thắng" icon="flag" disabled={locked} checked={settings.stopOnFirstWinner} onChange={(stopOnFirstWinner) => call('room:settings', { stopOnFirstWinner })} />
+          {settings.rulePreset === 'nhanh' && <Toggle label="Nhân vật & kỹ năng" icon="bolt" disabled={locked} checked={settings.characters} onChange={(characters) => call('room:settings', { characters })} />}
+          {settings.rulePreset === 'nhanh' && <Toggle label="Vật phẩm" icon="gift" disabled={locked} checked={settings.items} onChange={(items) => call('room:settings', { items })} />}
+          {!settings.teams && settings.rulePreset !== 'nhanh' && <Toggle label="Dừng khi có người thắng" icon="flag" disabled={locked} checked={settings.stopOnFirstWinner} onChange={(stopOnFirstWinner) => call('room:settings', { stopOnFirstWinner })} />}
           <Toggle label="Phòng riêng" icon="lock" disabled={locked} checked={settings.isPrivate} onChange={(isPrivate) => call('room:settings', { isPrivate })} />
-          <p className="hint">{PRESET_HELP[settings.rulePreset][settings.dice]}</p>
+          <p className="hint">{modeHelp(modeOf(settings.rulePreset, settings.items, settings.characters), settings.dice)}</p>
           {!isHost && <p className="hint">Chỉ chủ phòng đổi được thiết lập.</p>}
         </details>
       </div>

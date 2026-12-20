@@ -26,7 +26,7 @@ Nguồn thông số tập trung (không hard-code trong logic):
 - **Bẫy ẩn**: không gửi sang người khác; sự kiện đặt/hết hạn cũng bị che.
 
 ## Diễn giải và xung đột với luật hiện tại
-1. **Ô an toàn**: bản đồ hiện có không có ô an toàn (chỉ ô thường, xuất quân, cửa chuồng). Đã cài cơ chế `safeTileTypes` nhưng để rỗng; chỉ có "cặp quân" là miễn đá/đẩy/đóng băng như trước.
+1. **Ô an toàn**: 4 ô góc bàn (loại ô `safe`, khai trong bản đồ). Nhiều màu cùng đứng, không ai bị đá; kỹ năng và vật phẩm vẫn tác động; không đặt bẫy hay tường chắn; hộp vật phẩm vẫn xuất hiện được. `safeTileTypes` (miễn nhiễm kỹ năng) vẫn để rỗng. Engine v23.
 2. **Hồi chiêu N**: giữ cách tính cũ (dùng lại được ở lượt chính thứ N tiếp theo của mình).
 3. **Khiên**: khiên cũ chặn đá bằng cách làm nước đi đó không hợp lệ, nên "mất khi chặn" chỉ áp dụng cho bẫy (chặn đá không có khoảnh khắc "chặn" để tiêu khiên). Cần Owner quyết nếu muốn đổi.
 4. **Thủy "tiến hoặc lùi"**: chỉ làm nhánh đi lùi; đi tiến đã là nước đi thường.
@@ -37,3 +37,9 @@ Nguồn thông số tập trung (không hard-code trong logic):
 - UI: chưa có trạng thái nút kỹ năng đầy đủ (Ready phát sáng, vòng tiến trình hồi chiêu), chưa xem trước vị trí di chuyển, chưa có biểu tượng trạng thái trên đầu quân cho đóng băng/miễn nhiễm. Đã làm: nút ±1 của Phong, chọn ô đặt bẫy của Mộc, hiện số lượt chờ, tooltip/mô tả theo dữ liệu mới.
 - Bot dùng cùng cơ chế đánh giá mô phỏng cũ (ngưỡng `ai.min`), chưa phải "Skill Utility Score" đầy đủ. Đã sửa: Phong thử từng cách chỉnh, Mộc chọn ô bẫy theo số quân bám sau, Hỏa hạ ngưỡng từ 20 xuống 5 vì V2 giảm tầm đổi nên ngưỡng cũ khiến bot **không bao giờ** dùng (đo thật: 0 lần/trận).
 - Mô phỏng chưa có: Skill Success Rate, Crowd Control Duration, Average Progress Advantage; Shield Block Rate chỉ có số khiên dựng/hết.
+
+## Giai đoạn cuối
+
+**Giai đoạn cuối (Cổ điển, Siêu cấp):** khi quân đầu tiên của bất kỳ ai lên tới ô chuồng số 6, từ đó đến hết trận bỏ luật đúng số: đổ dư vẫn vào chuồng, leo tự do trong chuồng, dừng ở ô trống cao nhất. Áp dụng cho mọi người.
+
+Lưu ý khi theo dõi cân bằng: vì đổ dư được dừng ở ô cao nhất còn trống, thưởng thêm lượt khi lên ô chuồng cao nhất xảy ra thường hơn. Chưa chạy mô phỏng lại sau luật này.

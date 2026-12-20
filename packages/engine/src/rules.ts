@@ -1,9 +1,10 @@
 import { BALANCE, CHARACTERS, DEFAULT_MAP_ID, ENERGY, ITEMS, ITEM_CONFIG, SKILLS, type AbilityDef } from '@ccn/content';
 import { RARITIES, lootInt, rarityRank, claimTile, draftChoices, draftPickAllowed, emptyPity, endPersonalTurn, initialItemTiles, maybePityDraft, noteCaptured, resolveDraft, respawnTiles } from './items';
 import { getMap, tileIndex } from './map';
+import { TEAM_POINTS, allied, bodyOf, hasWon, homePoints, teamOf, teamScore } from './teams';
 import { deriveState, randomInt, rollDie, seedState } from './rng';
 import { applyStatus, dropPieceStatuses, removeStatuses, tickStatuses, statusAmount, hasStatus } from './status';
-import { rewindTarget, rivalSeats, ringDistance, ringTile, energyCap, levelForCaptures, levelOf, effectClass, dashVictimsOnTile, victimsOnTile, onSafeTile, frostVictims, phantomSpot, quakeVictims, rootCost, forcedBack, isAsleep, isPaired, lightningChain, onTrack, piecesOnTile, strideValid, swapProgs, isShielded, itemEnergyCost, itemOptionsFor, pushTarget, skillOf, skillOptionFor, zoneTiles, type ItemOption, type SkillOption } from './skills';
+import { rewindTarget, rivalSeats, ringDistance, ringTile, energyCap, levelForCaptures, levelOf, effectClass, dashVictimsOnTile, victimsOnTile, noKickTile, onSafeTile, frostVictims, phantomSpot, quakeVictims, rootCost, forcedBack, isAsleep, isPaired, lightningChain, onTrack, piecesOnTile, strideValid, swapProgs, isShielded, itemEnergyCost, itemOptionsFor, pushTarget, skillBlockReason, skillOf, skillOptionFor, zoneTiles, type ItemOption, type SkillOption } from './skills';
 import {
   type Action, type ApplyResult, type GameEvent, type MapDef, type MatchState, type Piece, type RuleConfig,
   type Seat, type MoveOption, SEATS, COLORS, IllegalActionError,
@@ -27,8 +28,10 @@ export function createMatch(opts: CreateMatchOptions): MatchState {
   const startSeat = active[first.value];
   const pieces: Piece[] = [];
   for (const seat of SEATS) for (let k = 0; k < 4; k++) pieces.push({ id: seat * 4 + k, seat, prog: -1 });
+  for (const p of pieces) if (active.includes(p.seat) && p.id % 4 < (opts.config.startPieces ?? 0)) p.prog = 0;
   const stats: MatchState['stats'] = {};
   for (const s of SEATS) stats[s] = { captures: 0, captured: 0, sixes: 0, distance: 0 };
+  if (opts.config.teams && active.length !== 4) throw new Error('Đồng đội 2v2 cần đủ 4 ghế');
   const state: MatchState = {
     version: 0,
     eventSeq: 0,
@@ -124,6 +127,9 @@ export function targetFor(state: MatchState, piece: Piece, roll: Roll, die?: num
     const back = p - d;
     return p >= 0 && p < L && back >= 0 && canStop(state, piece, back) ? back : null;
   }
+  // Giai đoạn cuối (đã có quân lên bậc cao nhất): bỏ luật đúng số, số dư thì dừng ở bậc trống cao nhất
+  const relaxed = cfg.exactHome && !!state.finalPhase;
+  const exact = cfg.exactHome && !relaxed;
   let t: number;
 
   if (p === -1) {
@@ -131,19 +137,26 @@ export function targetFor(state: MatchState, piece: Piece, roll: Roll, die?: num
     t = 0;
   } else if (p < GATE) {
     t = p + d;
-    if (cfg.exactHome ? t > GATE : t > last) return null;
+    if (exact ? t > GATE : !relaxed && t > last) return null;
   } else if (p === GATE) {
     t = p + d;
-    if (t > last) return null;
+    if (!relaxed && t > last) return null;
   } else {
     const step = p - GATE; // 1..6
-    if (cfg.exactHome) {
+    if (exact) {
       if (d !== step + 1 || step >= homeSteps) return null;
       t = p + 1;
     } else {
       t = p + d;
-      if (t > last) return null;
+      if (!relaxed && t > last) return null;
     }
+  }
+  if (relaxed && t >= L) {
+    const taken = new Set(state.pieces.filter((x) => x.id !== piece.id && x.seat === piece.seat).map((x) => x.prog));
+    let top = last;
+    while (top >= L && taken.has(top)) top--;
+    t = Math.min(t, top);
+    if (t <= p || t < L) return null;
   }
   // xúc xắc đã chỉnh chỉ dùng cho quân trên đường chạy: không lên chuồng, không đi trong chuồng
   if (roll.adjusted && p >= 0 && t >= L) return null;
@@ -153,14 +166,15 @@ export function targetFor(state: MatchState, piece: Piece, roll: Roll, die?: num
   // Luật chặn: không vượt qua bất kỳ quân nào (kể cả quân mình)
   if (cfg.blocking && p >= 0 && !ghost) {
     for (let q = p + 1; q < t; q++) {
-      if (piecesAt(state, piece.seat, q, piece.id).length) return null;
+      // đồng đội không chặn nhau
+      if (piecesAt(state, piece.seat, q, piece.id).some((x) => x.seat === piece.seat || !allied(state, x.seat, piece.seat))) return null;
     }
   }
   // chướng ngại của đối thủ: không đi qua, không dừng ở đó
   if (!ghost && state.barriers?.length && p >= 0) {
     for (let q = p + 1; q <= t && q < L; q++) {
       const tile = tileIndex(map, piece.seat, q);
-      if (state.barriers.some((b) => b.tile === tile && b.owner !== piece.seat)) return null;
+      if (state.barriers.some((b) => b.tile === tile && !allied(state, b.owner, piece.seat))) return null;
     }
   }
   if (canStop(state, piece, t)) return t;
@@ -189,13 +203,11 @@ const counterOf = (state: Pick<MatchState, 'effects'>, pieceId: number): number 
 /** Số quân cùng màu tối đa trên một ô đường vòng (hai quân trở lên thì an toàn). */
 const MAX_STACK = 3;
 
-/** Dừng được ở `t`: tối đa MAX_STACK quân mình mỗi ô đường vòng (ở chuồng và đường về đích: một), không đè quân có khiên. */
+/** Dừng được ở `t`: tối đa MAX_STACK quân mình mỗi ô đường vòng (ở chuồng và đường về đích: một). Khiên không chặn đường. */
 function canStop(state: MatchState, piece: Piece, t: number): boolean {
   const L = getMap(state.mapId).loopLength;
   const own = piecesAt(state, piece.seat, t, piece.id).filter((x) => x.seat === piece.seat).length;
-  if (own >= (state.config.pairs && t < L ? MAX_STACK : 1)) return false;
-  // khiên phản chấn cho phép tới ô (bị bật lùi); khiên thường thì chặn
-  return !victimsAt(state, piece.seat, t).some((x) => isShielded(state, x.id) && !counterOf(state, x.id));
+  return own < (state.config.pairs && t < L ? MAX_STACK : 1);
 }
 
 /** prog đích theo lần tung hiện tại của lượt. */
@@ -218,7 +230,8 @@ function piecesAt(state: MatchState, seat: Seat, prog: number, except?: number):
 /** Quân đối thủ bị đá nếu ghế `seat` dừng ở `prog`: mọi quân đứng lẻ; cặp hoặc quân ở ô ra quân của chính mình thì an toàn. */
 export function victimsAt(state: MatchState, seat: Seat, prog: number): Piece[] {
   if (prog >= getMap(state.mapId).loopLength) return [];
-  const enemies = piecesAt(state, seat, prog).filter((p) => p.seat !== seat);
+  if (noKickTile(state, tileIndex(getMap(state.mapId), seat, prog))) return [];
+  const enemies = piecesAt(state, seat, prog).filter((p) => !allied(state, p.seat, seat));
   // quân đứng ở ô ra quân của chính nó (prog 0) được bảo vệ
   return enemies.filter((p) => p.prog !== 0 && !hasStatus(state, p.id, 'stasis') && enemies.filter((o) => o.seat === p.seat).length === 1);
 }
@@ -228,7 +241,7 @@ export function movesFor(state: MatchState, seat: Seat, roll: Roll): MoveOption[
   const out: MoveOption[] = [];
   const dies = roll.dice.length === 2 ? [0, ...(roll.dice[0] === roll.dice[1] ? [] : [1]), undefined] : [undefined];
   for (const pc of state.pieces) {
-    if (pc.seat !== seat) continue;
+    if (pc.seat !== bodyOf(state, seat)) continue;
     for (const die of dies) if (targetFor(state, pc, roll, die) !== null) out.push(die === undefined ? { pieceId: pc.id } : { pieceId: pc.id, die });
   }
   return out;
@@ -256,6 +269,7 @@ const probe = (state: MatchState) => {
 
 /** Kỹ năng ghế đang đi dùng được lúc này (kèm mục tiêu), hoặc null. */
 export const skillOption = (state: MatchState): SkillOption | null => skillOptionFor(state, probe(state));
+export const skillWhy = (state: MatchState): string | null => skillBlockReason(state, probe(state));
 
 /** Vật phẩm ghế đang đi dùng được lúc này. */
 export const itemOptions = (state: MatchState): ItemOption[] => itemOptionsFor(state, probe(state));
@@ -291,6 +305,15 @@ function levelCheck(s: MatchState, seat: Seat, events: GameEvent[]) {
 }
 
 /** Cộng năng lượng (không vượt mức tối đa); không phát sự kiện nếu không đổi. */
+/** Kỹ năng rút năng lượng của `victim`; có `to` thì chuyển cho ghế đó (hút), không thì mất luôn (tiêu hao). */
+function drainEnergy(s: MatchState, victim: Seat, amount: number, pieceId: number, events: GameEvent[], to?: Seat) {
+  const take = Math.min(amount, s.energy?.[victim] ?? 0);
+  if (take <= 0) return;
+  s.energy[victim] -= take;
+  events.push({ type: 'energy', seat: victim, amount: -take, total: s.energy[victim], reason: 'stolen', drainPiece: pieceId });
+  if (to !== undefined) gainEnergy(s, to, take, 'steal', events);
+}
+
 function gainEnergy(s: MatchState, seat: Seat, amount: number, reason: 'turn' | 'spawn' | 'capture' | 'captured' | 'goal' | 'item' | 'level' | 'steal' | 'bounty', events: GameEvent[]) {
   const total = Math.min(energyCap(s, seat), (s.energy[seat] ?? 0) + amount);
   const gained = total - (s.energy[seat] ?? 0);
@@ -329,11 +352,6 @@ const isDone = (state: MatchState, seat: Seat) =>
 const isPlaying = (state: MatchState, seat: Seat) =>
   state.seats[seat].active && !isDone(state, seat);
 
-function hasWon(state: MatchState, seat: Seat): boolean {
-  const L = getMap(state.mapId).loopLength;
-  const min = L - 1 + state.config.winMinStep;
-  return state.pieces.filter((p) => p.seat === seat).every((p) => p.prog >= min);
-}
 
 function nextSeat(state: MatchState, from: Seat): Seat {
   for (let i = 1; i <= 4; i++) {
@@ -402,11 +420,25 @@ export function progressScore(state: MatchState, seat: Seat): number {
   return home * 1000 + dist;
 }
 
-function finishMatch(state: MatchState, reason: NonNullable<MatchState['endReason']>, events: GameEvent[]) {
+function finishMatch(state: MatchState, reason: NonNullable<MatchState['endReason']>, events: GameEvent[], winner?: 0 | 1) {
+  if (state.config.teams) {
+    // hết giờ: đội nhiều điểm hơn thắng; bằng điểm thì xét tiến độ
+    const progress = (t: 0 | 1) => state.seats.reduce((n, s) => (teamOf(s.seat) === t ? n + progressScore(state, s.seat) : n), 0);
+    const win: 0 | 1 = winner ?? ((teamScore(state, 1) - teamScore(state, 0) || progress(1) - progress(0)) > 0 ? 1 : 0);
+    const bySeat = (t: 0 | 1) => state.seats.filter((s) => s.active && teamOf(s.seat) === t && !state.left.includes(s.seat)).map((s) => s.seat)
+      .sort((a, b) => (state.stats[b].score ?? 0) - (state.stats[a].score ?? 0) || a - b);
+    state.ranking = [...bySeat(win), ...bySeat(win === 0 ? 1 : 0), ...[...state.left].reverse()];
+    state.winnerTeam = win;
+    state.status = 'finished';
+    state.endReason = reason;
+    events.push({ type: 'match_ended', reason, ranking: [...state.ranking] });
+    return;
+  }
   const rest = state.seats
     .filter((s) => s.active && !state.ranking.includes(s.seat) && !state.left.includes(s.seat))
     .map((s) => s.seat)
-    .sort((a, b) => progressScore(state, b) - progressScore(state, a));
+    // Tốc chiến kết thúc sớm: người chưa về xếp theo số quân đã đá, rồi mới tới tiến độ
+    .sort((a, b) => (reason === 'top-home' ? state.stats[b].captures - state.stats[a].captures : 0) || progressScore(state, b) - progressScore(state, a));
   state.ranking = [...state.ranking, ...rest, ...[...state.left].reverse()];
   state.status = 'finished';
   state.endReason = reason;
@@ -414,6 +446,26 @@ function finishMatch(state: MatchState, reason: NonNullable<MatchState['endReaso
 }
 
 function checkEnd(state: MatchState, events: GameEvent[]): boolean {
+  if (state.config.endOnTopHome) {
+    const map = getMap(state.mapId);
+    const winner = state.pieces.find((p) => !state.left.includes(p.seat) && p.prog === map.loopLength - 1 + map.players[p.seat].home.length);
+    if (winner) {
+      if (!state.config.teams) {
+        if (!state.ranking.includes(winner.seat)) { state.ranking.push(winner.seat); events.push({ type: 'finished', seat: winner.seat, rank: state.ranking.length }); }
+        finishMatch(state, 'top-home', events);
+      } else finishMatch(state, 'top-home', events, teamOf(winner.seat));
+      return true;
+    }
+  }
+  if (state.config.teams) {
+    // đội thắng khi mọi người còn trong trận đã về hết; đội bỏ cuộc cả hai thì đội kia thắng
+    for (const t of [0, 1] as const) {
+      const alive = state.seats.filter((s) => teamOf(s.seat) === t && !state.left.includes(s.seat)).map((s) => s.seat);
+      if (!alive.length) { finishMatch(state, 'last-standing', events, t === 0 ? 1 : 0); return true; }
+      if (alive.every((s) => hasWon(state, s))) { finishMatch(state, 'all-done', events, t); return true; }
+    }
+    return false;
+  }
   const playing = state.seats.filter((s) => isPlaying(state, s.seat));
   const activeCount = state.seats.filter((s) => s.active).length;
   if (state.config.stopOnFirstWinner && state.ranking.length > 0) {
@@ -592,7 +644,7 @@ function applyItem(s: MatchState, slot: number, target: number | undefined, targ
   }
   markUsed(s, option.item);
   // mặt xúc xắc tự chọn hiện ra ở sự kiện `rolled`
-  events.push({ type: 'item_used', seat, itemId: option.item.id, target: option.item.target === 'face' ? undefined : target });
+  events.push({ type: 'item_used', seat, itemId: option.item.id, target: option.item.target === 'face' || option.item.effects[0].op === 'energy_restore' ? undefined : target });
   applyEffects(s, option.item, target, events, target2);
 }
 
@@ -602,8 +654,8 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
     if (effect.op === 'shield') {
       applyStatus(s, target!, 'shield', effect.turns, effect.counter, events);
     } else if (effect.op === 'place_trap') {
-      const tile = tileIndex(getMap(s.mapId), seat, s.pieces[target!].prog - (target2 ?? 0));
-      s.traps.push({ tile, owner: seat, back: effect.back, expires: s.round + (effect.lifetimeRounds ?? PERMANENT_ROUNDS) - 1 });
+      const tile = tileIndex(getMap(s.mapId), s.pieces[target!].seat, s.pieces[target!].prog - (target2 ?? 0));
+      s.traps.push({ tile, owner: seat, back: effect.back, ...(effect.onPass ? { onPass: true } : {}), expires: s.round + (effect.lifetimeRounds ?? PERMANENT_ROUNDS) - 1 });
       events.push({ type: 'trap_placed', seat, tile });
     } else if (effect.op === 'move_by') {
       const piece = s.pieces[target!];
@@ -652,6 +704,8 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
         events.push({ type: 'pushed', seat: piece.seat, pieceId: id, from, to, path: backPath(from, to) });
       });
       if (blockedBy !== undefined) breakShield(s, blockedBy, events);
+      // tiêu hao năng lượng của chủ các quân trúng sét, mỗi người một lần
+      if (effect.drain) for (const owner of new Set(targets.map((id) => s.pieces[id].seat))) if (owner !== seat) drainEnergy(s, owner, effect.drain, targets.find((id) => s.pieces[id].seat === owner)!, events);
       // Câm lặng chủ của mọi quân trúng sét (mỗi người một lần); trúng khiên hoặc miễn khống chế thì không dính
       if (effect.silenceTurns) {
         const silenced = new Set<number>();
@@ -664,7 +718,7 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
       }
     } else if (effect.op === 'root_zone') {
       const tiles = zoneTiles(s, s.pieces[target!], target2! - effect.range, effect.size);
-      s.zones.push({ tiles, owner: seat, cost: effect.cost, turns: effect.turns });
+      s.zones.push({ tiles, owner: seat, cost: effect.cost, turns: effect.turns, drain: effect.drain });
       events.push({ type: 'zone_placed', seat, tiles, turns: effect.turns });
     } else if (effect.op === 'quake') {
       const own = s.pieces[target!];
@@ -672,10 +726,14 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
       for (const piece of quakeVictims(s, own, effect.range).sort((a, b) => a.prog - b.prog || a.id - b.id)) pushBack(s, piece, effect.knockback, events);
       if (!isShielded(s, own.id)) applyStatus(s, own.id, 'shield', effect.shieldTurns, undefined, events);
     } else if (effect.op === 'frost_field') {
-      for (const v of frostVictims(s, s.pieces[target!], effect.bands)) applyStatus(s, v.id, 'frost_mark', effect.turns, v.percent, events);
+      for (const v of frostVictims(s, s.pieces[target!], effect.bands)) {
+        applyStatus(s, v.id, 'frost_mark', effect.turns, v.percent, events);
+        // hút năng lượng từ quân thật sự bị làm chậm (khiên chặn thì không), càng xa càng ít
+        if (v.drain && hasStatus(s, v.id, 'frost_mark')) drainEnergy(s, s.pieces[v.id].seat, v.drain, v.id, events, seat);
+      }
     } else if (effect.op === 'tide') {
       const piece = s.pieces[target!];
-      if (piece.seat === seat) applyStatus(s, piece.id, 'water_phantom', effect.turns, effect.reach, events);
+      if (allied(s, piece.seat, seat)) applyStatus(s, piece.id, 'water_phantom', effect.turns, effect.reach, events);
       else pushBack(s, piece, effect.knockback, events);
     } else if (effect.op === 'tune_die') {
       // số mới thay số tung (ra quân, về đích theo số mới); thêm lượt đã chốt lúc tung nên không đổi
@@ -687,7 +745,7 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
     } else if (effect.op === 'dragon_dash') {
       dragonDash(s, seat, target!, target2!, events);
     } else if (effect.op === 'energy_restore') {
-      gainEnergy(s, seat, effect.amount, 'item', events);
+      gainEnergy(s, s.config.teams && target !== undefined ? (target as Seat) : seat, effect.amount, 'item', events);
     } else if (effect.op === 'cooldown_reduce') {
       s.cooldowns[seat] = Math.max(0, (s.cooldowns[seat] ?? 0) - effect.amount);
     } else if (effect.op === 'extra_turn') {
@@ -701,7 +759,7 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
         return Math.min(d, L - d) <= effect.radius;
       };
       for (const p of s.pieces) {
-        if (p.id !== target && (p.seat === seat || s.left.includes(p.seat) || !near(p) || hasStatus(s, p.id, effect.status))) continue;
+        if (p.id !== target && (allied(s, p.seat, seat) || s.left.includes(p.seat) || !near(p) || hasStatus(s, p.id, effect.status))) continue;
         applyStatus(s, p.id, effect.status, effect.turns, effect.amount, events);
       }
     } else if (effect.op === 'cleanse' || effect.op === 'dispel') {
@@ -766,20 +824,20 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
         events.push({ type: 'item_changed', seat, kind: 'duplicate', itemId: id });
       }
     } else if (effect.op === 'displacement_immunity') {
-      const ids = effect.all ? s.pieces.filter((p) => p.seat === seat && onTrack(s, p)).map((p) => p.id) : [target!];
+      const ids = effect.all ? s.pieces.filter((p) => p.seat === bodyOf(s, seat) && onTrack(s, p)).map((p) => p.id) : [target!];
       for (const id of ids) applyStatus(s, id, 'anchor', effect.turns, undefined, events);
     } else if (effect.op === 'place_barrier') {
       const map = getMap(s.mapId), piece = s.pieces[target!];
       const tiles: number[] = [];
       for (let k = 0; k < effect.width && piece.prog - k >= 0; k++) {
-        const tile = tileIndex(map, seat, piece.prog - k);
-        if (map.tiles[tile].type === 'spawn' || s.barriers.some((b) => b.tile === tile)) continue;
+        const tile = tileIndex(map, piece.seat, piece.prog - k);
+        if (map.tiles[tile].type === 'spawn' || map.tiles[tile].type === 'safe' || s.barriers.some((b) => b.tile === tile)) continue;
         s.barriers.push({ tile, owner: seat, expires: s.round + effect.lifetimeRounds - 1 });
         tiles.push(tile);
       }
       events.push({ type: 'barrier_placed', seat, tiles });
     } else if (effect.op === 'rewind_position') {
-      const ids = effect.all ? s.pieces.filter((p) => p.seat === seat).map((p) => p.id) : [target!];
+      const ids = effect.all ? s.pieces.filter((p) => p.seat === bodyOf(s, seat)).map((p) => p.id) : [target!];
       for (const id of ids) {
         const piece = s.pieces[id];
         const to = rewindTarget(s, piece, effect.turnsBack);
@@ -792,7 +850,7 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
       for (const v of effect.all ? rivalSeats(s, seat) : [s.pieces[target!].seat]) if (skillOf(s, v)) s.cooldowns[v] = Math.min(9, (s.cooldowns[v] ?? 0) + effect.amount);
     } else if (effect.op === 'stasis') {
       const map = getMap(s.mapId), centre = ringTile(s, s.pieces[target!]);
-      const ids = s.pieces.filter((p) => p.id === target || (effect.radius > 0 && p.seat === seat && onTrack(s, p) && ringDistance(s, ringTile(s, p), centre) <= effect.radius)).map((p) => p.id);
+      const ids = s.pieces.filter((p) => p.id === target || (effect.radius > 0 && p.seat === bodyOf(s, seat) && onTrack(s, p) && ringDistance(s, ringTile(s, p), centre) <= effect.radius)).map((p) => p.id);
       void map;
       for (const id of ids) applyStatus(s, id, 'stasis', effect.turns, undefined, events);
     } else if (effect.op === 'mark_target') {
@@ -800,11 +858,11 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
       const ids = effect.all ? s.pieces.filter((p) => p.seat === victim && onTrack(s, p)).map((p) => p.id) : [target!];
       for (const id of ids) applyStatus(s, id, 'marked', effect.turns, effect.bounty, events);
     } else if (effect.op === 'on_capture_reward') {
-      const ids = effect.all ? s.pieces.filter((p) => p.seat === seat && onTrack(s, p)).map((p) => p.id) : [target!];
+      const ids = effect.all ? s.pieces.filter((p) => p.seat === bodyOf(s, seat) && onTrack(s, p)).map((p) => p.id) : [target!];
       for (const id of ids) applyStatus(s, id, 'bounty', effect.turns, effect.energy, events);
     } else if (effect.op === 'force_deploy') {
       for (let i = 0; i < effect.count; i++) {
-        const piece = s.pieces.find((p) => p.seat === seat && p.prog === -1);
+        const piece = s.pieces.find((p) => p.seat === bodyOf(s, seat) && p.prog === -1);
         if (!piece) break;
         piece.prog = 0;
         s.moveCount += 1;
@@ -822,9 +880,9 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
     } else if (effect.op === 'reveal_inventory') {
       for (const v of effect.all ? rivalSeats(s, seat) : [s.pieces[target!].seat]) events.push({ type: 'inventory_revealed', seat, target: v, items: [...s.inventory[v]] });
     } else if (effect.op === 'reveal_traps') {
-      const mine = s.pieces.filter((p) => p.seat === seat && onTrack(s, p)).map((p) => ringTile(s, p));
+      const mine = s.pieces.filter((p) => p.seat === bodyOf(s, seat) && onTrack(s, p)).map((p) => ringTile(s, p));
       const reach = effect.radius;
-      const found = s.traps.filter((t) => t.owner !== seat && (reach === undefined || mine.some((m) => ringDistance(s, m, t.tile) <= reach)));
+      const found = s.traps.filter((t) => !allied(s, t.owner, seat) && (reach === undefined || mine.some((m) => ringDistance(s, m, t.tile) <= reach)));
       events.push({ type: 'traps_revealed', seat, tiles: found.map((t) => t.tile) });
       if (effect.disarm) {
         s.traps = s.traps.filter((t) => !found.includes(t));
@@ -876,20 +934,61 @@ function breakShield(s: MatchState, pieceId: number, events: GameEvent[]) {
   events.push({ type: 'shield_ended', pieceId });
 }
 
+/** Quân vừa đi từ `from` tới bậc chuồng hiện tại. */
+function enterHome(s: MatchState, seat: Seat, piece: Piece, from: number, events: GameEvent[]) {
+  const L = getMap(s.mapId).loopLength;
+  const to = piece.prog;
+  if (s.config.teams && from < L) {
+    s.homeCount = (s.homeCount ?? 0) + 1;
+    s.stats[seat].score = (s.stats[seat].score ?? 0) + homePoints(s.homeCount);
+  }
+  dropPieceStatuses(s, piece.id);
+  if (s.config.exactHome && !s.finalPhase && to === L - 1 + getMap(s.mapId).players[piece.seat].home.length) {
+    s.finalPhase = true; // áp dụng từ nước sau, cho mọi người tới hết trận
+    events.push({ type: 'final_phase', seat });
+  }
+  events.push({ type: 'entered_home', seat, pieceId: piece.id, step: to - (L - 1) });
+  // lên tới bậc chuồng cao nhất còn trống (các bậc cao hơn đã có quân nhà) thì được thêm lượt
+  // (thắng trận được xét trước: người thắng không cần thêm lượt)
+  if (to > from && to - (L - 1) === highestFreeStep(s, piece) && !hasWon(s, piece.seat)) {
+    s.turn.bonus = true;
+    events.push({ type: 'home_bonus', seat, pieceId: piece.id, step: to - (L - 1) });
+  }
+  gainEnergy(s, seat, ENERGY.gain.goal, 'goal', events);
+}
+
 /** Quân vừa dừng trên đường vòng: nhặt hộp, rồi tới bẫy (thứ tự cố định). */
 function landOn(s: MatchState, piece: Piece, resume: { die?: number }, events: GameEvent[]) {
   const map = getMap(s.mapId);
   const tile = tileIndex(map, piece.seat, piece.prog);
-  claimTile(s, piece.seat, tile, resume, events);
-  const trap = s.traps.findIndex((t) => t.tile === tile && t.owner !== piece.seat);
-  if (trap < 0) return;
+  // người đang điều khiển quân (kể cả quân đồng đội) là người nhặt
+  claimTile(s, piece.seat === bodyOf(s, s.turn.seat) ? s.turn.seat : piece.seat, tile, resume, events);
+  const trap = s.traps.findIndex((t) => t.tile === tile && !allied(s, t.owner, piece.seat));
+  if (trap >= 0) springTrap(s, piece, trap, isPaired(s, piece), events);
+}
+
+/** Ô đầu tiên trong đoạn đi có bẫy "đi qua cũng dính" của đối thủ (`prog` và vị trí bẫy trong danh sách). */
+function passingTrap(s: MatchState, piece: Piece, path: number[]) {
+  const map = getMap(s.mapId);
+  for (const prog of path) {
+    if (prog < 0 || prog >= map.loopLength) continue;
+    const tile = tileIndex(map, piece.seat, prog);
+    const trap = s.traps.findIndex((t) => t.onPass && t.tile === tile && !allied(s, t.owner, piece.seat));
+    if (trap >= 0) return { prog, trap };
+  }
+  return null;
+}
+
+/** Bẫy nổ lên quân đang đứng tại đó; `immune`: quân đứng cặp không bị đẩy. */
+function springTrap(s: MatchState, piece: Piece, trap: number, immune: boolean, events: GameEvent[]) {
+  const map = getMap(s.mapId);
   const { owner, back } = s.traps.splice(trap, 1)[0];
   const from = piece.prog;
   let to = from;
   if (isShielded(s, piece.id)) {
     // khiên đỡ bẫy rồi mất
     breakShield(s, piece.id, events);
-  } else if (!isPaired(s, piece)) {
+  } else if (!immune) {
     const occupied = (prog: number) => s.pieces.some((p) => p.id !== piece.id && p.prog >= 0 && p.prog < map.loopLength && tileIndex(map, p.seat, p.prog) === tileIndex(map, piece.seat, prog));
     let t = Math.max(0, from - back);
     while (t > 0 && occupied(t)) t--;
@@ -920,6 +1019,8 @@ function resolveVictims(s: MatchState, seat: Seat, attacker: Piece, from: number
       events.push({ type: 'counter_strike', seat: victim.seat, attackerId: attacker.id, shieldedId: victim.id, from: to, to: dest, path: backPath(to, dest) });
       return true;
     }
+    // khiên thường: vỡ thay cho cú đá, hai quân đứng chung ô
+    if (isShielded(s, victim.id)) { breakShield(s, victim.id, events); continue; }
     if (hasStatus(s, victim.id, 'revive') && s.pieces.filter((p) => p.seat === victim.seat && p.id !== victim.id && p.prog === 0).length < 3) {
       // Lông Phượng: về ô xuất phát thay vì về chuồng
       const old = victim.prog;
@@ -954,6 +1055,7 @@ function resolveVictims(s: MatchState, seat: Seat, attacker: Piece, from: number
     victim.prog = -1;
     dropPieceStatuses(s, victim.id);
     s.stats[seat].captures += 1;
+    if (s.config.teams) s.stats[seat].score = (s.stats[seat].score ?? 0) + TEAM_POINTS.capture;
     gainEnergy(s, seat, ENERGY.gain.capture[Math.min(s.turn.captures, ENERGY.gain.capture.length - 1)], 'capture', events);
     levelCheck(s, seat, events);
     s.turn.captures += 1;
@@ -967,7 +1069,7 @@ function resolveVictims(s: MatchState, seat: Seat, attacker: Piece, from: number
 
 /**
  * Hỏa Long: quân mình lao tới ô quân được chọn và đá, bỏ phần di chuyển còn lại.
- * Chơi 2 xúc xắc: chỉ khi ô đích cách đúng tổng hai viên mới đá luôn mọi quân đối thủ đá được trên đường.
+ * Đá luôn mọi quân đối thủ đá được trên đường tới đích (cả 1 và 2 xúc xắc); đá được thì được tung thêm theo `extraOnCapture`.
  */
 function dragonDash(s: MatchState, seat: Seat, ownId: number, enemyId: number, events: GameEvent[]) {
   const map = getMap(s.mapId);
@@ -977,10 +1079,9 @@ function dragonDash(s: MatchState, seat: Seat, ownId: number, enemyId: number, e
   const to = (tile - map.players[piece.seat].spawnIndex + map.loopLength) % map.loopLength;
   const from = piece.prog;
   const path = Array.from({ length: to - from }, (_, i) => from + 1 + i);
-  const sweep = s.config.dice !== 2 || to - from === (s.turn.natural ?? []).reduce((a, b) => a + b, 0);
   // chốt danh sách trước khi đá: quân Thủy Ảnh lùi lại không bị đá lần thứ hai
-  const passed = (sweep ? path.slice(0, -1) : []).map((prog) => ({ prog, ids: new Set(dashVictimsOnTile(s, piece, tileIndex(map, piece.seat, prog)).map((p) => p.id)) })).filter((x) => x.ids.size);
-  const swept = (sweep ? path.slice(0, -1) : []).flatMap((prog) => victimsOnTile(s, seat, tileIndex(map, piece.seat, prog)).filter((v) => isShielded(s, v.id) && !onSafeTile(s, v)));
+  const passed = path.slice(0, -1).map((prog) => ({ prog, ids: new Set(dashVictimsOnTile(s, piece, tileIndex(map, piece.seat, prog)).map((p) => p.id)) })).filter((x) => x.ids.size);
+  const swept = path.slice(0, -1).flatMap((prog) => victimsOnTile(s, seat, tileIndex(map, piece.seat, prog)).filter((v) => isShielded(s, v.id) && !onSafeTile(s, v)));
   s.stats[seat].distance += to - from;
   s.moveCount += 1;
   events.push({ type: 'moved', seat, pieceId: piece.id, from, to, path, kind: 'dash' });
@@ -1006,7 +1107,7 @@ export function highestFreeStep(s: MatchState, piece: Piece): number {
 /** Phần còn lại của một nước đi: kiểm tra thắng, hết trận, viên xúc xắc còn lại hoặc kết thúc lần tung. */
 function afterMove(s: MatchState, seat: Seat, die: number | undefined, events: GameEvent[]) {
   let finished = false;
-  if (hasWon(s, seat)) {
+  if (!s.config.teams && hasWon(s, seat)) {
     s.ranking.push(seat);
     events.push({ type: 'finished', seat, rank: s.ranking.length });
     finished = true;
@@ -1079,6 +1180,12 @@ export function apply(state: MatchState, action: Action): ApplyResult {
     applySkill(s, action.target, action.target2, events);
   } else if (action.type === 'use_item') {
     applyItem(s, action.slot, action.target, action.target2, events);
+  } else if (action.type === 'discard_item') {
+    const seat = s.turn.seat;
+    const id = s.inventory[seat]?.[action.slot];
+    if (!id) throw new IllegalActionError('ILLEGAL_ACTION');
+    s.inventory[seat] = s.inventory[seat].filter((_, i) => i !== action.slot);
+    events.push({ type: 'item_changed', seat, kind: 'discard', itemId: id });
   } else if (action.type === 'pass') {
     if (s.turn.phase !== 'MOVE' || s.turn.moves.length > 0) throw new IllegalActionError('ILLEGAL_ACTION', 'Vẫn còn nước đi');
     events.push({ type: 'no_moves', seat: s.turn.seat, values: s.turn.natural as number[] });
@@ -1090,48 +1197,79 @@ export function apply(state: MatchState, action: Action): ApplyResult {
     const map = getMap(s.mapId);
     const L = map.loopLength;
     const piece = s.pieces[action.pieceId];
-    const to = targetProg(state, state.pieces[action.pieceId], action.die) as number;
+    let to = targetProg(state, state.pieces[action.pieceId], action.die) as number;
     const from = piece.prog;
     const path: number[] = [];
     if (from === -1) path.push(0);
     else if (to < from) path.push(...backPath(from, to));
     else for (let q = from + 1; q <= to; q++) path.push(q);
+    // đi ngang bẫy thì bị chặn ngay tại ô bẫy; khiên đỡ được thì đi tiếp (ô dừng cuối do `landOn` lo)
+    const ahead = s.turn.stride;
+    const goesOn = ahead?.pieceId === piece.id && strideValid(s, piece, to, ahead.extra, ahead.capture);
+    const passed = from === -1 ? null : passingTrap(s, piece, goesOn ? path : path.slice(0, -1));
+    let caught: number | null = null;
+    if (passed) {
+      if (isShielded(s, piece.id)) {
+        s.traps.splice(passed.trap, 1);
+        breakShield(s, piece.id, events);
+      } else {
+        caught = passed.trap;
+        to = passed.prog;
+        path.length = path.indexOf(to) + 1;
+      }
+    }
     piece.prog = to;
     s.stats[seat].distance += from === -1 ? 0 : Math.max(0, to - from);
     s.moveCount += 1;
     s.turn.reverse = false; // đi lùi chỉ tính cho một nước
     events.push({ type: 'moved', seat, pieceId: piece.id, from, to, spawn: from === -1 || undefined, path });
     if (from === -1) gainEnergy(s, seat, ENERGY.gain.spawn, 'spawn', events);
+    // Mộc: quân đối thủ dừng trong vùng rễ (mắc kẹt) bị chủ vùng hút năng lượng
+    const rootMap = getMap(s.mapId);
+    if (to >= 0 && to < rootMap.loopLength) {
+      const tile = tileIndex(rootMap, piece.seat, to);
+      const zone = (s.zones ?? []).find((z) => !allied(s, z.owner, piece.seat) && z.tiles.includes(tile));
+      if (zone?.drain) drainEnergy(s, seat, zone.drain, piece.id, events, zone.owner);
+    }
     // Hàn Ấn làm chậm mọi nước đi của quân bị đánh dấu cho tới khi hết thời gian
     const stride = s.turn.stride;
     s.turn.stride = undefined;
-    if (to < L) {
+    if (caught !== null) {
+      // bị giữ giữa đường: không đá quân, không nhặt hộp, không đi thêm
+      springTrap(s, piece, caught, false, events);
+    } else if (to < L) {
       if (!resolveVictims(s, seat, piece, from, to, events)) landOn(s, piece, { die: action.die }, events);
       // Phong Hành: đi thêm sau nước thường; bị bẫy hay phản chấn đẩy đi thì thôi
       if (stride && stride.pieceId === piece.id && piece.prog === to && strideValid(s, { ...piece, prog: from }, to, stride.extra, stride.capture)) {
-        const end = to + stride.extra;
-        const captured = events.some((e) => (e.type === 'captured' && e.seat === seat) || (e.type === 'phantom_relocated' && e.attacker === seat));
-        const map2 = getMap(s.mapId);
-        const ids = new Set(dashVictimsOnTile(s, piece, tileIndex(map2, seat, end)).map((v) => v.id));
-        piece.prog = end;
-        s.stats[seat].distance += stride.extra;
-        events.push({ type: 'moved', seat, pieceId: piece.id, from: to, to: end, path: Array.from({ length: stride.extra }, (_, i) => to + 1 + i), kind: 'stride' });
-        if (stride.capture && !captured && ids.size) {
-          const bonus = s.turn.bonus;
-          resolveVictims(s, seat, piece, to, end, events, ids);
-          s.turn.bonus = bonus; // đoạn thêm không thưởng thêm lượt
+        let end = to + stride.extra;
+        const extraPath = Array.from({ length: stride.extra }, (_, i) => to + 1 + i);
+        const inStride = passingTrap(s, piece, extraPath.slice(0, -1));
+        if (inStride && !isShielded(s, piece.id)) {
+          end = inStride.prog;
+          piece.prog = end;
+          s.stats[seat].distance += end - to;
+          events.push({ type: 'moved', seat, pieceId: piece.id, from: to, to: end, path: extraPath.slice(0, end - to), kind: 'stride' });
+          springTrap(s, piece, inStride.trap, false, events);
+        } else {
+          if (inStride) { s.traps.splice(inStride.trap, 1); breakShield(s, piece.id, events); }
+          const captured = events.some((e) => (e.type === 'captured' && e.seat === seat) || (e.type === 'phantom_relocated' && e.attacker === seat));
+          const ids = new Set(end < L ? dashVictimsOnTile(s, piece, tileIndex(getMap(s.mapId), piece.seat, end)).map((v) => v.id) : []);
+          piece.prog = end;
+          s.stats[seat].distance += stride.extra;
+          events.push({ type: 'moved', seat, pieceId: piece.id, from: to, to: end, path: Array.from({ length: stride.extra }, (_, i) => to + 1 + i), kind: 'stride' });
+          let countered = false;
+          if (stride.capture && !captured && ids.size) {
+            const bonus = s.turn.bonus;
+            countered = resolveVictims(s, seat, piece, to, end, events, ids);
+            s.turn.bonus = bonus; // đá ở đoạn thêm không được tung thêm
+          }
+          // đoạn thêm cũng tính là dừng chân: nhặt hộp (và bẫy), hoặc về đích
+          if (end >= L) enterHome(s, seat, piece, to, events);
+          else if (!countered) landOn(s, piece, { die: action.die }, events);
         }
       }
     } else {
-      dropPieceStatuses(s, piece.id);
-      events.push({ type: 'entered_home', seat, pieceId: piece.id, step: to - (L - 1) });
-      // lên tới bậc chuồng cao nhất còn trống (các bậc cao hơn đã có quân nhà) thì được thêm lượt
-      // (thắng trận được xét trước: người thắng không cần thêm lượt)
-      if (to > from && to - (L - 1) === highestFreeStep(s, piece) && !hasWon(s, seat)) {
-        s.turn.bonus = true;
-        events.push({ type: 'home_bonus', seat, pieceId: piece.id, step: to - (L - 1) });
-      }
-      gainEnergy(s, seat, ENERGY.gain.goal, 'goal', events);
+      enterHome(s, seat, piece, from, events);
     }
     // đang chờ chọn vật phẩm thì lượt dừng ở đây, chọn xong mới đi tiếp
     if (!s.draft) afterMove(s, seat, action.die, events);
@@ -1161,5 +1299,6 @@ export function validateAction(state: MatchState, seat: Seat, action: Action): v
   }
   if (action.type === 'use_skill' && !allows(skillOption(state), action.target, action.target2)) throw new IllegalActionError('ILLEGAL_ACTION');
   if (action.type === 'use_item' && !allows(itemOptions(state).find((o) => o.slot === action.slot), action.target, action.target2)) throw new IllegalActionError('ILLEGAL_ACTION');
+  if (action.type === 'discard_item' && !state.inventory?.[seat]?.[action.slot]) throw new IllegalActionError('ILLEGAL_ACTION');
   if (action.type === 'pass' && (state.turn.phase !== 'MOVE' || state.turn.moves.length > 0)) throw new IllegalActionError('ILLEGAL_ACTION');
 }

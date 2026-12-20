@@ -17,6 +17,16 @@ function loadSecret(): string {
 /** CCN_FAST=1: rút ngắn mọi độ trễ (dùng cho test tự động) */
 const fast = process.env.CCN_FAST === '1';
 
+/** Nơi lưu: `--store=json|db` thắng `CCN_STORE`; không đặt thì có DATABASE_URL là dùng database. */
+function databaseUrlFor(store = process.argv.find((a) => a.startsWith('--store='))?.slice(8) ?? (process.env.CCN_STORE?.trim() || undefined)): string | undefined {
+  const url = process.env.DATABASE_URL?.trim() || undefined;
+  if (store === undefined) return url;
+  if (store === 'json') return undefined;
+  if (store !== 'db') throw new Error(`CCN_STORE phải là "json" hoặc "db", không phải "${store}"`);
+  if (!url) throw new Error('Chế độ db cần DATABASE_URL');
+  return url;
+}
+
 export const config = {
   port: Number(process.env.PORT ?? 3001),
   host: process.env.HOST ?? '0.0.0.0',
@@ -37,5 +47,5 @@ export const config = {
   docs: process.env.CCN_DOCS !== '0',
   persist: process.env.CCN_PERSIST !== '0',
   /** chuỗi kết nối Postgres (Supabase: Project Settings → Database → Connection string, chế độ Session pooler) */
-  databaseUrl: process.env.DATABASE_URL?.trim() || undefined,
+  databaseUrl: databaseUrlFor(),
 };

@@ -15,7 +15,7 @@ export function CharacterPicker({ value, allowRandom, onConfirm, onClose }: { va
         <h3>{character?.name ?? 'Ngẫu nhiên'}</h3>
         {skill && <span className="skill-chip"><SkillIcon skill={skill} /> {skill.name}</span>}
         <p>{skill?.description ?? 'Vào trận mới biết mình là ai.'}</p>
-        {skill && <small className="skill-cd">Dùng lại sau {skill.activation.cooldownTurns} lượt</small>}
+        {skill && <small className="skill-cd">{skill.activation.energyCost ? `Tốn ${skill.activation.energyCost} năng lượng · ` : ''}Dùng lại sau {skill.activation.cooldownTurns} lượt</small>}
       </div>
       <div className="char-grid" role="radiogroup" aria-label="Nhân vật">
         {allowRandom && <button type="button" role="radio" aria-checked={!picked} aria-label="Ngẫu nhiên" className="coat" onClick={() => setPicked('')}><span className="random">?</span></button>}
