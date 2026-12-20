@@ -151,6 +151,8 @@ test('PWA: mở một lần, tắt web server, tải lại vẫn chơi được'
   const url = 'http://localhost:4174';
   const server = spawn(process.execPath, [join(web, 'node_modules', 'vite', 'bin', 'vite.js'), 'preview', '--port', '4174', '--strictPort'], { cwd: web, stdio: 'ignore' });
   const context = await browser.newContext({ baseURL: url });
+  // cổng này không nằm trong storageState của config: tự đánh dấu đã xem tour, kẻo thẻ tour che nút tung
+  await context.addInitScript(() => localStorage.setItem('ccn.tour', '["match","home","welcome"]'));
   try {
     await expect.poll(() => fetch(url).then((r) => r.ok, () => false), { timeout: 30_000 }).toBe(true);
     const page = await context.newPage();
