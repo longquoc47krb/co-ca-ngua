@@ -451,6 +451,7 @@ html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-mo
 .draft-card > span:last-child { top: 58%; font-size: clamp(.55rem, 1.9vw, .72rem); line-height: 1.2; overflow: hidden; max-height: 22%; opacity: .9; }
 .draft-card.r-common { --rc: #6b6b6b; } .draft-card.r-uncommon { --rc: #1f9d3a; } .draft-card.r-rare { --rc: #1f77d0; }
 .draft-card.r-epic { --rc: #8a3fd6; } .draft-card.r-legendary { --rc: #d88a00; }
+.draft-notes { display: none; }
 .draft-replace { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center; }
 .draft-replace p { width: 100%; text-align: center; margin: 0; }
 .draft-wait { top: 18%; }
@@ -1096,4 +1097,10 @@ html[data-motion="reduce"] .loading * { animation: none !important; transition: 
   .draft-card > span:last-child { left: 13%; right: 13%; top: 55%; max-height: 32%; font-size: clamp(.46rem, 1.55vw + .2rem, .6rem); line-height: 1.15; }
   .draft-card .rarity { top: 48%; font-size: .6rem; }
   .draft-card b { top: 36%; font-size: clamp(.62rem, 2.2vw, .8rem); }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .draft-card .draft-desc { display: none; }
+  .draft-notes { display: block; list-style: none; margin: 10px 0 0; padding: 0; font-size: .78rem; line-height: 1.3; color: #073F32; }
+  .draft-notes li + li { margin-top: 5px; }
+  .draft-notes b { margin-right: 4px; }
 }

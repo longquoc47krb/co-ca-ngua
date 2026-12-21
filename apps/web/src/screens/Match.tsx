@@ -547,11 +547,13 @@ function DraftPicker() {
               <span className="draft-icon"><ItemIcon item={it} /></span>
               <b>{it.name}</b>
               <small className="rarity"><Icon from={THEME.assets.rarityAtlas} name={it.rarity} fallback="◆" /> {RARITY_LABEL[it.rarity]}</small>
-              <span>{it.description}</span>
+              <span className="draft-desc">{it.description}</span>
             </button>
           );
         })}
       </div>
+      {/* điện thoại dọc: thẻ quá hẹp để chứa mô tả, nên mô tả đầy đủ nằm ngay bên dưới */}
+      <ul className="draft-notes">{draft.choices.map((id) => <li key={id}><b>{ITEMS[id].name}</b> {ITEMS[id].description}</li>)}</ul>
       {full && (
         <div className="draft-replace">
           <p>{chosen ? 'Túi đầy — chọn món để thay:' : 'Túi đầy — chọn một món rồi chọn ô thay, hoặc bỏ qua.'}</p>
