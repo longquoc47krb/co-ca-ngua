@@ -61,7 +61,7 @@ export function SandboxPanel({ onClose }: { onClose: () => void }) {
 
   return (
     <Modal title="Chế độ thử nghiệm" onClose={onClose} wide>
-      <p className="hint">Chỉ có khi chơi offline. Thay đổi áp dụng ngay cho ghế của bạn (và đối thủ nếu chọn). Phím tắt: F2 mở hoặc đóng.</p>
+      <p className="hint">Chỉ có khi chơi offline. Thay đổi áp dụng ngay cho ghế của bạn (và đối thủ nếu chọn). Mở hoặc đóng bằng nút tia sét, hoặc phím F2.</p>
       <fieldset className="sbx">
         <legend>Năng lượng</legend>
         <div className="row wrap">

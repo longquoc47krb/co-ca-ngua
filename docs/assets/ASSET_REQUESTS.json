@@ -4136,7 +4136,7 @@
         "Không cắt viền trong suốt (bố cục tính theo cả frame)",
         "Không chữ"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "ui.announcer_layers_double_kick",
@@ -4161,7 +4161,7 @@
         "Không cắt viền trong suốt (bố cục tính theo cả frame)",
         "Không chữ"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "ui.announcer_layers_triple_kick",
@@ -4186,7 +4186,7 @@
         "Không cắt viền trong suốt (bố cục tính theo cả frame)",
         "Không chữ"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "ui.announcer_layers_quadra_kick",
@@ -4211,7 +4211,7 @@
         "Không cắt viền trong suốt (bố cục tính theo cả frame)",
         "Không chữ"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "ui.announcer_layers_penta_kick",
@@ -4236,7 +4236,7 @@
         "Không cắt viền trong suốt (bố cục tính theo cả frame)",
         "Không chữ"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "ui.announcer_layers_hexa_kick",
@@ -4261,7 +4261,7 @@
         "Không cắt viền trong suốt (bố cục tính theo cả frame)",
         "Không chữ"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "ui.announcer_layers_godlike",
@@ -4286,7 +4286,7 @@
         "Không cắt viền trong suốt (bố cục tính theo cả frame)",
         "Không chữ"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "ui.announcer_layers_legendary",
@@ -4311,7 +4311,7 @@
         "Không cắt viền trong suốt (bố cục tính theo cả frame)",
         "Không chữ"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "ui.announcer_layers_revenge",
@@ -4336,7 +4336,7 @@
         "Không cắt viền trong suốt (bố cục tính theo cả frame)",
         "Không chữ"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "ui.announcer_layers_shutdown",
@@ -4361,7 +4361,7 @@
         "Không cắt viền trong suốt (bố cục tính theo cả frame)",
         "Không chữ"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "ui.announcer_layers_wipeout",
@@ -4386,7 +4386,7 @@
         "Không cắt viền trong suốt (bố cục tính theo cả frame)",
         "Không chữ"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "ui.announcer_layers_dream_crusher",
@@ -4411,7 +4411,7 @@
         "Không cắt viền trong suốt (bố cục tính theo cả frame)",
         "Không chữ"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "ui.announcer_layers_not_today",
@@ -4436,7 +4436,7 @@
         "Không cắt viền trong suốt (bố cục tính theo cả frame)",
         "Không chữ"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "ui.announcer_layers_first_finish",
@@ -4461,7 +4461,7 @@
         "Không cắt viền trong suốt (bố cục tính theo cả frame)",
         "Không chữ"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "ui.announcer_layers_victory",
@@ -4486,7 +4486,7 @@
         "Không cắt viền trong suốt (bố cục tính theo cả frame)",
         "Không chữ"
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     }
   ]
 }

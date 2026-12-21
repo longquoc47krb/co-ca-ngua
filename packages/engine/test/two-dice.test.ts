@@ -9,10 +9,11 @@ const fresh = (preset: RulePreset = 'chuan-viet'): MatchState => {
   s.turn.seat = 0;
   return s;
 };
+const extra = (a: number, b: number) => a === b || (Math.min(a, b) === 1 && Math.max(a, b) === 6);
 function setRoll(s: MatchState, a: number, b: number) {
   const roll = { dice: [a, b], natural: [a, b] };
   const moves = movesFor(s, 0, roll);
-  s.turn = { ...s.turn, seat: 0, phase: 'MOVE', ...roll, moves, chain: a === b ? 1 : 0, legal: [...new Set(moves.map((m) => m.pieceId))] };
+  s.turn = { ...s.turn, seat: 0, phase: 'MOVE', ...roll, moves, chain: extra(a, b) ? 1 : 0, legal: [...new Set(moves.map((m) => m.pieceId))] };
 }
 
 describe('2 xúc xắc', () => {
@@ -23,7 +24,7 @@ describe('2 xúc xắc', () => {
     for (const seat of [0, 1, 2, 3] as Seat[]) expect(tileIndex(map, seat, 55)).toBe(map.tiles.findIndex((t) => t.id === map.players[seat].gate));
   });
 
-  it('ra quân bằng đôi hoặc 1-6, tốn cả hai viên; đôi mới thêm lượt', () => {
+  it('ra quân bằng đôi hoặc 1-6, tốn cả hai viên; cả hai đều được thêm lượt', () => {
     for (const [a, b, spawn] of [[3, 3, true], [1, 6, true], [6, 1, true], [1, 5, false], [6, 5, false]] as const) {
       const s = fresh();
       setRoll(s, a, b);
@@ -32,8 +33,22 @@ describe('2 xúc xắc', () => {
       expect(s.turn.moves.every((m) => m.die === undefined)).toBe(true);
       const r = apply(s, { type: 'move', pieceId: 0 });
       expect(r.state.pieces[0].prog).toBe(0);
-      expect(r.state.turn.seat).toBe(a === b ? 0 : 1);
+      expect(r.state.turn.seat).toBe(0);
     }
+  });
+
+  it('tung thật: chỉ đôi hoặc cặp 1–6 mới vào chuỗi thêm lượt', () => {
+    const seen = new Set<boolean>();
+    for (let seed = 1; seed < 300; seed++) {
+      const s = fresh();
+      s.rng = seedState(seed);
+      const rolled = apply(s, { type: 'roll' }).events.find((e) => e.type === 'rolled');
+      if (rolled?.type !== 'rolled') continue;
+      const [a, b] = rolled.values;
+      expect(rolled.chain).toBe(extra(a, b) ? 1 : 0);
+      if (a !== b) seen.add(extra(a, b));
+    }
+    expect([...seen].sort()).toEqual([false, true]);
   });
 
   it('đi tách từng viên, hoặc cộng tổng', () => {

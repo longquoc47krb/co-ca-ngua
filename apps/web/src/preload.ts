@@ -1,7 +1,7 @@
 // Tải asset hai chặng: chặng 'menu' trước khi vào sảnh, chặng 'match' chạy ngầm và chặn trước khi vào trận.
 // Phải tải đủ mới đi tiếp; file lỗi thì đợi người chơi bấm "Thử lại".
 import { create } from 'zustand';
-import { CHARACTERS } from '@ccn/engine';
+import { ANNOUNCER, CHARACTERS } from '@ccn/engine';
 import { assets, assetsReady } from './assets';
 import { canOgg } from './sound';
 import { THEME } from './theme';
@@ -20,7 +20,9 @@ function idsFor(name: StageName): string[] {
   if (name === 'menu') return menu;
   const skip = new Set<string>([...menu, ...Object.values(CHARACTERS).map((c) => c.assets.cutinPose)]);
   // ngựa áo khoác cũ đã được tủ đồ ghép lớp thay thế, không còn nơi nào vẽ
-  return assets.ids().filter((id) => !skip.has(id) && !id.startsWith('piece.horse.courier_'));
+  return assets.ids().filter((id) => !skip.has(id) && !id.startsWith('piece.horse.courier_')
+    // lớp của băng lời bình tải khi sắp cần: không chặn vào trận, chơi offline không cần có sẵn
+    && !id.startsWith(ANNOUNCER.assets.layers));
 }
 
 let wake: (() => void)[] = [];

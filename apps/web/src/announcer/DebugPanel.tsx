@@ -2,9 +2,8 @@
 import { ANNOUNCE_FX, ANNOUNCE_IDS, ANNOUNCER, comboId, type AnnounceId } from '@ccn/engine';
 import { useEffect, useState } from 'react';
 import { Announcer } from './Announcer';
-import { preloadLayers, setFixture } from './art';
+import { preloadLayers } from './art';
 import { fxOf, tuning } from './timeline';
-import { sourceFixture } from './fixture';
 import { preloadAnnouncer, reset, submit } from './manager';
 
 let n = 0;
@@ -15,7 +14,6 @@ const streakOf = (id: AnnounceId) => [2, 3, 4, 5, 6, 7, 8].find((k) => comboId(k
 
 export default function AnnouncerDebug({ inMatch }: { inMatch: boolean }) {
   const [open, setOpen] = useState(() => new URLSearchParams(location.search).has('announcer'));
-  const [source, setSource] = useState(true);
   const [knobs, setKnobs] = useState({ speed: 1, density: 1, durationMs: 0 });
   const [picked, setPicked] = useState<AnnounceId>('first_kick');
   const [fx, setFx] = useState(() => fxOf('first_kick'));
@@ -25,11 +23,7 @@ export default function AnnouncerDebug({ inMatch }: { inMatch: boolean }) {
     replay = () => { reset(); send([id], streakOf(id)); };
     replay();
   };
-  // gói runtime có trong manifest thì luôn được ưu tiên; nguồn tạm chỉ lấp chỗ thiếu
-  useEffect(() => {
-    setFixture(source ? sourceFixture : null);
-    if (open) preloadLayers([...ANNOUNCE_IDS]);
-  }, [source, open]);
+  useEffect(() => { if (open) preloadLayers([...ANNOUNCE_IDS]); }, [open]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => { if (e.code === 'F4') { e.preventDefault(); setOpen((v) => !v); } };
     window.addEventListener('keydown', key);
@@ -43,7 +37,6 @@ export default function AnnouncerDebug({ inMatch }: { inMatch: boolean }) {
       {!inMatch && <Announcer />}
       <aside className="ann-debug" aria-label="Thử lời bình">
         <b>Announcer (dev)</b>
-        <label><input type="checkbox" checked={source} onChange={(e) => setSource(e.target.checked)} /> lớp nguồn A27</label>
         {ANNOUNCE_IDS.map((id) => <button key={id} type="button" style={{ borderColor: ANNOUNCER.events[id].color }} onClick={() => play(id)}>{id}</button>)}
         <label>tốc độ ×{knobs.speed} <input type="range" min={0.25} max={2} step={0.25} value={knobs.speed} onChange={(e) => set('speed', +e.target.value)} /></label>
         <label>mật độ hạt ×{knobs.density} <input type="range" min={0} max={2} step={0.25} value={knobs.density} onChange={(e) => set('density', +e.target.value)} /></label>

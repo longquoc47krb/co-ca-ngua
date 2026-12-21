@@ -7,7 +7,7 @@ import { startLocal, type LocalPlayer } from '../local';
 import { ResumeButton } from '../ResumeButton';
 import { gateMatch } from '../preload';
 import { saveBotOutfit, saveOutfit, savedBotOutfit, savedOutfit } from '../outfit';
-import { sandboxUnlocked } from '../sandboxGate';
+import { sandboxUnlocked, setSandbox, tapCounter } from '../sandboxGate';
 import { useGame } from '../store';
 import { Looks } from '../looks';
 import { THEME } from '../theme';
@@ -33,6 +33,15 @@ export function LocalSetup() {
   const [botOutfits, setBotOutfits] = useState(() => SEATS.map(savedBotOutfit));
   const [open, setOpen] = useState<{ seat: Seat; view: 'seat' | 'character' | 'wardrobe' } | null>(null);
   const [guide, setGuide] = useState(false);
+  const [tap] = useState(() => tapCounter());
+  const secretTap = () => {
+    const left = tap(performance.now());
+    const on = sandboxUnlocked();
+    if (left === 0) {
+      setSandbox(!on);
+      useGame.getState().say(on ? 'Đã tắt chế độ thử nghiệm' : 'Đã bật chế độ thử nghiệm: bắt đầu trận rồi chạm nút tia sét');
+    } else if (left <= 3) useGame.getState().say(`Chạm thêm ${left} lần để ${on ? 'tắt' : 'bật'} chế độ thử nghiệm`);
+  };
   const humanSeats = SEATS.filter((seat) => choices[seat] === 'human');
   const humans = humanSeats.length;
   const players = choices.filter((c) => c !== 'none').length;
@@ -77,7 +86,7 @@ export function LocalSetup() {
 
   return (
     <Looks.Provider value={looks}>
-    <Screen title="Chơi với máy" className="setup" onBack={() => useGame.getState().set({ localSetup: false })}
+    <Screen title="Chơi với máy" onTitleTap={secretTap} className="setup" onBack={() => useGame.getState().set({ localSetup: false })}
       action={<button className="icon-btn" aria-label="Hướng dẫn" title="Hướng dẫn" onClick={() => setGuide(true)}><Glyph name="info" /></button>}
       footer={<>
         {problem && <p className="err" role="alert">{problem}</p>}

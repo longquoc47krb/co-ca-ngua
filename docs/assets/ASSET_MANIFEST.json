@@ -6551,6 +6551,456 @@
       },
       "updatedAt": "2026-12-21",
       "notes": "Original synthesized impacts and tonal stingers. See assets/source/A27/v2/SOURCES.md."
+    },
+    {
+      "id": "ui.announcer_layers_first_kick",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/announcer_layers_first_kick/v1/announcer_layers_first_kick.webp",
+          "bytes": 218692,
+          "sha256": "11cb65c458e8ceeaa3a08854e8bf015ba3f4ee458183203699a5806dcb0bc08d"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/announcer_layers_first_kick/v1/announcer_layers_first_kick.json",
+          "bytes": 314,
+          "sha256": "dd3179042427bb6c6988e2d8e5f59ed292090a982364ff89e6074ad7318ba426"
+        }
+      ],
+      "meta": {
+        "width": 1168,
+        "height": 912,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "A28. Original A27 v2 artwork packed at source WebP dimensions from assets/source/A27/v2/special/first_kick/. See assets/source/A27/v2/SOURCES.md."
+    },
+    {
+      "id": "ui.announcer_layers_double_kick",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/announcer_layers_double_kick/v1/announcer_layers_double_kick.webp",
+          "bytes": 214900,
+          "sha256": "ad5e9133935fd9f6f9b64b61e68245adc1748b530a1494acf947dae4c6819064"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/announcer_layers_double_kick/v1/announcer_layers_double_kick.json",
+          "bytes": 314,
+          "sha256": "dd3179042427bb6c6988e2d8e5f59ed292090a982364ff89e6074ad7318ba426"
+        }
+      ],
+      "meta": {
+        "width": 1168,
+        "height": 912,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "A28. Original A27 v2 artwork packed at source WebP dimensions from assets/source/A27/v2/combo/double_kick/. See assets/source/A27/v2/SOURCES.md."
+    },
+    {
+      "id": "ui.announcer_layers_triple_kick",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/announcer_layers_triple_kick/v1/announcer_layers_triple_kick.webp",
+          "bytes": 216524,
+          "sha256": "9f8e5571beb15abdcd51725003beb63945ba352cebfd98e92833d0646153e0f4"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/announcer_layers_triple_kick/v1/announcer_layers_triple_kick.json",
+          "bytes": 314,
+          "sha256": "dd3179042427bb6c6988e2d8e5f59ed292090a982364ff89e6074ad7318ba426"
+        }
+      ],
+      "meta": {
+        "width": 1168,
+        "height": 912,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "A28. Original A27 v2 artwork packed at source WebP dimensions from assets/source/A27/v2/combo/triple_kick/. See assets/source/A27/v2/SOURCES.md."
+    },
+    {
+      "id": "ui.announcer_layers_quadra_kick",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/announcer_layers_quadra_kick/v1/announcer_layers_quadra_kick.webp",
+          "bytes": 257274,
+          "sha256": "fdcf7af87a9cca380757bbb6625f0655a8ec2fcba3c9058e849f7f8ed80f12e0"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/announcer_layers_quadra_kick/v1/announcer_layers_quadra_kick.json",
+          "bytes": 314,
+          "sha256": "dd3179042427bb6c6988e2d8e5f59ed292090a982364ff89e6074ad7318ba426"
+        }
+      ],
+      "meta": {
+        "width": 1168,
+        "height": 912,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "A28. Original A27 v2 artwork packed at source WebP dimensions from assets/source/A27/v2/combo/quadra_kick/. See assets/source/A27/v2/SOURCES.md."
+    },
+    {
+      "id": "ui.announcer_layers_penta_kick",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/announcer_layers_penta_kick/v1/announcer_layers_penta_kick.webp",
+          "bytes": 247322,
+          "sha256": "3e77c91387e5fd364c9079d5715cf8741ab7b341b773f259c76943977f50a5cc"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/announcer_layers_penta_kick/v1/announcer_layers_penta_kick.json",
+          "bytes": 314,
+          "sha256": "dd3179042427bb6c6988e2d8e5f59ed292090a982364ff89e6074ad7318ba426"
+        }
+      ],
+      "meta": {
+        "width": 1168,
+        "height": 912,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "A28. Original A27 v2 artwork packed at source WebP dimensions from assets/source/A27/v2/combo/penta_kick/. See assets/source/A27/v2/SOURCES.md."
+    },
+    {
+      "id": "ui.announcer_layers_hexa_kick",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/announcer_layers_hexa_kick/v1/announcer_layers_hexa_kick.webp",
+          "bytes": 298398,
+          "sha256": "82d9d59e806e3f984fcd87698a9ecd070cf925f1c19312fc354596ba7186f21f"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/announcer_layers_hexa_kick/v1/announcer_layers_hexa_kick.json",
+          "bytes": 314,
+          "sha256": "dd3179042427bb6c6988e2d8e5f59ed292090a982364ff89e6074ad7318ba426"
+        }
+      ],
+      "meta": {
+        "width": 1168,
+        "height": 912,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "A28. Original A27 v2 artwork packed at source WebP dimensions from assets/source/A27/v2/combo/hexa_kick/. See assets/source/A27/v2/SOURCES.md."
+    },
+    {
+      "id": "ui.announcer_layers_godlike",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/announcer_layers_godlike/v1/announcer_layers_godlike.webp",
+          "bytes": 298506,
+          "sha256": "2969e528f8cc239b5a0d46a9e6d7ac48bccdbacda3fcfc6bcd7f8c1063bb92e8"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/announcer_layers_godlike/v1/announcer_layers_godlike.json",
+          "bytes": 314,
+          "sha256": "dd3179042427bb6c6988e2d8e5f59ed292090a982364ff89e6074ad7318ba426"
+        }
+      ],
+      "meta": {
+        "width": 1168,
+        "height": 912,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "A28. Original A27 v2 artwork packed at source WebP dimensions from assets/source/A27/v2/combo/godlike/. See assets/source/A27/v2/SOURCES.md."
+    },
+    {
+      "id": "ui.announcer_layers_legendary",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/announcer_layers_legendary/v1/announcer_layers_legendary.webp",
+          "bytes": 328552,
+          "sha256": "07320e8d709d8799fee9e2801c6657f62697a3638b6fef59362e85c03ab45063"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/announcer_layers_legendary/v1/announcer_layers_legendary.json",
+          "bytes": 314,
+          "sha256": "dd3179042427bb6c6988e2d8e5f59ed292090a982364ff89e6074ad7318ba426"
+        }
+      ],
+      "meta": {
+        "width": 1168,
+        "height": 912,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "A28. Original A27 v2 artwork packed at source WebP dimensions from assets/source/A27/v2/combo/legendary/. See assets/source/A27/v2/SOURCES.md."
+    },
+    {
+      "id": "ui.announcer_layers_revenge",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/announcer_layers_revenge/v1/announcer_layers_revenge.webp",
+          "bytes": 249050,
+          "sha256": "d43cd3e86646017e15a48bbbf2970e2bb41c3ae19cb4d046259388640796b3cf"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/announcer_layers_revenge/v1/announcer_layers_revenge.json",
+          "bytes": 314,
+          "sha256": "dd3179042427bb6c6988e2d8e5f59ed292090a982364ff89e6074ad7318ba426"
+        }
+      ],
+      "meta": {
+        "width": 1168,
+        "height": 912,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "A28. Original A27 v2 artwork packed at source WebP dimensions from assets/source/A27/v2/special/revenge/. See assets/source/A27/v2/SOURCES.md."
+    },
+    {
+      "id": "ui.announcer_layers_shutdown",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/announcer_layers_shutdown/v1/announcer_layers_shutdown.webp",
+          "bytes": 272528,
+          "sha256": "b7c61604ea1c860e02b02818b22e20302db4b055a31ff22baad282eb4ec80a6e"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/announcer_layers_shutdown/v1/announcer_layers_shutdown.json",
+          "bytes": 314,
+          "sha256": "dd3179042427bb6c6988e2d8e5f59ed292090a982364ff89e6074ad7318ba426"
+        }
+      ],
+      "meta": {
+        "width": 1168,
+        "height": 912,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "A28. Original A27 v2 artwork packed at source WebP dimensions from assets/source/A27/v2/special/shutdown/. See assets/source/A27/v2/SOURCES.md."
+    },
+    {
+      "id": "ui.announcer_layers_wipeout",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/announcer_layers_wipeout/v1/announcer_layers_wipeout.webp",
+          "bytes": 287320,
+          "sha256": "f5385780d65505e178f08d6f560acfe95c76f74a98f2e4155c7b26463417ccad"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/announcer_layers_wipeout/v1/announcer_layers_wipeout.json",
+          "bytes": 314,
+          "sha256": "dd3179042427bb6c6988e2d8e5f59ed292090a982364ff89e6074ad7318ba426"
+        }
+      ],
+      "meta": {
+        "width": 1168,
+        "height": 912,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "A28. Original A27 v2 artwork packed at source WebP dimensions from assets/source/A27/v2/special/wipeout/. See assets/source/A27/v2/SOURCES.md."
+    },
+    {
+      "id": "ui.announcer_layers_dream_crusher",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/announcer_layers_dream_crusher/v1/announcer_layers_dream_crusher.webp",
+          "bytes": 254378,
+          "sha256": "fc4a79fdb71f104a98e6cf479b92bb65ec17db58adaccf29024330aacb00f490"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/announcer_layers_dream_crusher/v1/announcer_layers_dream_crusher.json",
+          "bytes": 314,
+          "sha256": "dd3179042427bb6c6988e2d8e5f59ed292090a982364ff89e6074ad7318ba426"
+        }
+      ],
+      "meta": {
+        "width": 1168,
+        "height": 912,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "A28. Original A27 v2 artwork packed at source WebP dimensions from assets/source/A27/v2/special/dream_crusher/. See assets/source/A27/v2/SOURCES.md."
+    },
+    {
+      "id": "ui.announcer_layers_not_today",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/announcer_layers_not_today/v1/announcer_layers_not_today.webp",
+          "bytes": 257312,
+          "sha256": "8dae0c941d38d86ce0dd9343ee0b4e49b17c14f33fe963402f00d55d92c4e724"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/announcer_layers_not_today/v1/announcer_layers_not_today.json",
+          "bytes": 314,
+          "sha256": "dd3179042427bb6c6988e2d8e5f59ed292090a982364ff89e6074ad7318ba426"
+        }
+      ],
+      "meta": {
+        "width": 1168,
+        "height": 912,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "A28. Original A27 v2 artwork packed at source WebP dimensions from assets/source/A27/v2/special/not_today/. See assets/source/A27/v2/SOURCES.md."
+    },
+    {
+      "id": "ui.announcer_layers_first_finish",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/announcer_layers_first_finish/v1/announcer_layers_first_finish.webp",
+          "bytes": 266230,
+          "sha256": "463b3cf087d9a93e374de0ace563de842501ab16a43bc1693a634f82dd172e65"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/announcer_layers_first_finish/v1/announcer_layers_first_finish.json",
+          "bytes": 314,
+          "sha256": "dd3179042427bb6c6988e2d8e5f59ed292090a982364ff89e6074ad7318ba426"
+        }
+      ],
+      "meta": {
+        "width": 1168,
+        "height": 912,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "A28. Original A27 v2 artwork packed at source WebP dimensions from assets/source/A27/v2/special/first_finish/. See assets/source/A27/v2/SOURCES.md."
+    },
+    {
+      "id": "ui.announcer_layers_victory",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/announcer_layers_victory/v1/announcer_layers_victory.webp",
+          "bytes": 308248,
+          "sha256": "ca86f0f3b318bece6c5c54d316c9a127ff029fd6f11a7b42d602c5690b3c3d7b"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/announcer_layers_victory/v1/announcer_layers_victory.json",
+          "bytes": 314,
+          "sha256": "dd3179042427bb6c6988e2d8e5f59ed292090a982364ff89e6074ad7318ba426"
+        }
+      ],
+      "meta": {
+        "width": 1168,
+        "height": 912,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "A28. Original A27 v2 artwork packed at source WebP dimensions from assets/source/A27/v2/special/victory/. See assets/source/A27/v2/SOURCES.md."
     }
   ]
 }

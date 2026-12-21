@@ -68,12 +68,12 @@ export function Art({ from, frame, className, children }: { from: string; frame:
 }
 
 /** Khung màn hình: thanh trên, nội dung cuộn được, thanh nút chính luôn hiện ở đáy. */
-export function Screen({ title, onBack, backLabel = 'Quay lại', action, footer, children, className = '' }: { title: string; onBack: () => void; backLabel?: string; action?: ReactNode; footer?: ReactNode; children: ReactNode; className?: string }) {
+export function Screen({ title, onTitleTap, onBack, backLabel = 'Quay lại', action, footer, children, className = '' }: { title: string; onTitleTap?: () => void; onBack: () => void; backLabel?: string; action?: ReactNode; footer?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <div className={`screen ${className}`}>
       <header className="screen-head">
         <button className="icon-btn" aria-label={backLabel} title={backLabel} onClick={onBack}><Glyph name="back" /></button>
-        <h1 className="title-pill">{title}</h1>
+        <h1 className={`title-pill ${onTitleTap ? 'tappable' : ''}`} onClick={onTitleTap}>{title}</h1>
         <span className="head-action">{action}</span>
       </header>
       <main className="screen-body">{children}</main>
@@ -374,10 +374,10 @@ export const DICE_LABEL = { 1: '1 xúc xắc', 2: '2 xúc xắc' } as const;
 export const PRESET_HELP = {
   'chuan-viet': {
     1: 'Ra quân bằng 1 hoặc 6 (được thêm lượt), không cản, hai quân mình đứng chung thì không bị đá, lên chuồng đúng bậc, ra mặt ra quân/thêm lượt mà không đi được thì tung lại (3 lần liền mới mất lượt), lên bậc chuồng cao nhất còn trống được thêm lượt, đá quân được tung tiếp, chơi online 12 giây mỗi quyết định',
-    2: 'Đi từng viên hoặc cộng tổng, ra quân bằng đôi hoặc 1-6, ra đôi được thêm lượt, lên chuồng bằng tổng hoặc từng viên, bàn 56 ô, ra mặt ra quân/thêm lượt mà không đi được thì tung lại (3 lần liền mới mất lượt), lên bậc chuồng cao nhất còn trống được thêm lượt, đá quân được tung tiếp, chơi online 12 giây mỗi quyết định',
+    2: 'Đi từng viên hoặc cộng tổng, ra quân bằng đôi hoặc 1-6, ra đôi hoặc 1-6 được thêm lượt, lên chuồng bằng tổng hoặc từng viên, bàn 56 ô, ra mặt ra quân/thêm lượt mà không đi được thì tung lại (3 lần liền mới mất lượt), lên bậc chuồng cao nhất còn trống được thêm lượt, đá quân được tung tiếp, chơi online 12 giây mỗi quyết định',
   },
   nhanh: {
     1: 'Mở màn mỗi người có sẵn 1 quân ở ô xuất phát, ra quân bằng 1 hoặc 6 (được thêm lượt), không cản, hai quân mình đứng chung thì không bị đá, lên chuồng theo số bất kỳ (dư thì không đi), ra mặt ra quân/thêm lượt mà không đi được thì tung lại (3 lần liền mới mất lượt), lên bậc chuồng cao nhất còn trống được thêm lượt, đá quân được tung tiếp, quân đầu tiên lên bậc chuồng 6 là thắng ngay, còn lại xếp theo số quân đã đá, chơi online 12 giây mỗi quyết định',
-    2: 'Mở màn mỗi người có sẵn 1 quân ở ô xuất phát, đi từng viên hoặc cộng tổng, ra quân bằng đôi hoặc 1-6, ra đôi được thêm lượt, hai quân mình đứng chung thì không bị đá, lên chuồng theo số bất kỳ (dư thì không đi), bàn 56 ô, ra mặt ra quân/thêm lượt mà không đi được thì tung lại (3 lần liền mới mất lượt), lên bậc chuồng cao nhất còn trống được thêm lượt, đá quân được tung tiếp, quân đầu tiên lên bậc chuồng 6 là thắng ngay, còn lại xếp theo số quân đã đá, chơi online 12 giây mỗi quyết định',
+    2: 'Mở màn mỗi người có sẵn 1 quân ở ô xuất phát, đi từng viên hoặc cộng tổng, ra quân bằng đôi hoặc 1-6, ra đôi hoặc 1-6 được thêm lượt, hai quân mình đứng chung thì không bị đá, lên chuồng theo số bất kỳ (dư thì không đi), bàn 56 ô, ra mặt ra quân/thêm lượt mà không đi được thì tung lại (3 lần liền mới mất lượt), lên bậc chuồng cao nhất còn trống được thêm lượt, đá quân được tung tiếp, quân đầu tiên lên bậc chuồng 6 là thắng ngay, còn lại xếp theo số quân đã đá, chơi online 12 giây mỗi quyết định',
   },
 } as const;

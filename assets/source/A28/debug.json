@@ -1,0 +1,396 @@
+{
+  "downloads": [
+    "200 announcer_layers_first_kick.webp?v=11cb65c458e8",
+    "200 announcer_layers_first_kick.json?v=dd3179042427",
+    "200 announcer_layers_double_kick.webp?v=ad5e9133935f",
+    "200 announcer_layers_double_kick.json?v=dd3179042427",
+    "200 announcer_layers_triple_kick.webp?v=9f8e5571beb1",
+    "200 announcer_layers_triple_kick.json?v=dd3179042427",
+    "200 announcer_layers_quadra_kick.webp?v=fdcf7af87a9c",
+    "200 announcer_layers_quadra_kick.json?v=dd3179042427",
+    "200 announcer_layers_penta_kick.webp?v=3e77c91387e5",
+    "200 announcer_layers_penta_kick.json?v=dd3179042427",
+    "200 announcer_layers_hexa_kick.webp?v=82d9d59e806e",
+    "200 announcer_layers_hexa_kick.json?v=dd3179042427",
+    "200 announcer_layers_godlike.webp?v=2969e528f8cc",
+    "200 announcer_layers_godlike.json?v=dd3179042427",
+    "200 announcer_layers_legendary.webp?v=07320e8d709d",
+    "200 announcer_layers_legendary.json?v=dd3179042427",
+    "200 announcer_layers_revenge.webp?v=d43cd3e86646",
+    "200 announcer_layers_revenge.json?v=dd3179042427",
+    "200 announcer_layers_shutdown.webp?v=b7c61604ea1c",
+    "200 announcer_layers_shutdown.json?v=dd3179042427",
+    "200 announcer_layers_wipeout.webp?v=f5385780d655",
+    "200 announcer_layers_wipeout.json?v=dd3179042427",
+    "200 announcer_layers_dream_crusher.webp?v=fc4a79fdb71f",
+    "200 announcer_layers_dream_crusher.json?v=dd3179042427",
+    "200 announcer_layers_not_today.webp?v=8dae0c941d38",
+    "200 announcer_layers_not_today.json?v=dd3179042427",
+    "200 announcer_layers_first_finish.webp?v=463b3cf087d9",
+    "200 announcer_layers_first_finish.json?v=dd3179042427",
+    "200 announcer_layers_victory.webp?v=ca86f0f3b318",
+    "200 announcer_layers_victory.json?v=dd3179042427"
+  ],
+  "checks": [
+    {
+      "id": "first_kick",
+      "label": "desktop",
+      "count": 7,
+      "atlas": true,
+      "title": "FIRST KICK",
+      "inside": true
+    },
+    {
+      "id": "double_kick",
+      "label": "desktop",
+      "count": 7,
+      "atlas": true,
+      "title": "DOUBLE KICK",
+      "inside": true
+    },
+    {
+      "id": "triple_kick",
+      "label": "desktop",
+      "count": 7,
+      "atlas": true,
+      "title": "TRIPLE KICK",
+      "inside": true
+    },
+    {
+      "id": "quadra_kick",
+      "label": "desktop",
+      "count": 7,
+      "atlas": true,
+      "title": "QUADRA KICK",
+      "inside": true
+    },
+    {
+      "id": "penta_kick",
+      "label": "desktop",
+      "count": 7,
+      "atlas": true,
+      "title": "PENTA KICK",
+      "inside": true
+    },
+    {
+      "id": "hexa_kick",
+      "label": "desktop",
+      "count": 7,
+      "atlas": true,
+      "title": "HEXA KICK",
+      "inside": true
+    },
+    {
+      "id": "godlike",
+      "label": "desktop",
+      "count": 7,
+      "atlas": true,
+      "title": "GODLIKE",
+      "inside": true
+    },
+    {
+      "id": "legendary",
+      "label": "desktop",
+      "count": 7,
+      "atlas": true,
+      "title": "LEGENDARY",
+      "inside": true
+    },
+    {
+      "id": "revenge",
+      "label": "desktop",
+      "count": 7,
+      "atlas": true,
+      "title": "REVENGE",
+      "inside": true
+    },
+    {
+      "id": "shutdown",
+      "label": "desktop",
+      "count": 7,
+      "atlas": true,
+      "title": "SHUTDOWN",
+      "inside": true
+    },
+    {
+      "id": "wipeout",
+      "label": "desktop",
+      "count": 7,
+      "atlas": true,
+      "title": "WIPEOUT",
+      "inside": true
+    },
+    {
+      "id": "dream_crusher",
+      "label": "desktop",
+      "count": 7,
+      "atlas": true,
+      "title": "DREAM CRUSHER",
+      "inside": true
+    },
+    {
+      "id": "not_today",
+      "label": "desktop",
+      "count": 7,
+      "atlas": true,
+      "title": "NOT TODAY",
+      "inside": true
+    },
+    {
+      "id": "first_finish",
+      "label": "desktop",
+      "count": 7,
+      "atlas": true,
+      "title": "FIRST FINISH",
+      "inside": true
+    },
+    {
+      "id": "victory",
+      "label": "desktop",
+      "count": 7,
+      "atlas": true,
+      "title": "VICTORY",
+      "inside": true
+    },
+    {
+      "id": "first_kick",
+      "label": "portrait",
+      "count": 7,
+      "atlas": true,
+      "title": "FIRST KICK",
+      "inside": true
+    },
+    {
+      "id": "double_kick",
+      "label": "portrait",
+      "count": 7,
+      "atlas": true,
+      "title": "DOUBLE KICK",
+      "inside": true
+    },
+    {
+      "id": "triple_kick",
+      "label": "portrait",
+      "count": 7,
+      "atlas": true,
+      "title": "TRIPLE KICK",
+      "inside": true
+    },
+    {
+      "id": "quadra_kick",
+      "label": "portrait",
+      "count": 7,
+      "atlas": true,
+      "title": "QUADRA KICK",
+      "inside": true
+    },
+    {
+      "id": "penta_kick",
+      "label": "portrait",
+      "count": 7,
+      "atlas": true,
+      "title": "PENTA KICK",
+      "inside": true
+    },
+    {
+      "id": "hexa_kick",
+      "label": "portrait",
+      "count": 7,
+      "atlas": true,
+      "title": "HEXA KICK",
+      "inside": true
+    },
+    {
+      "id": "godlike",
+      "label": "portrait",
+      "count": 7,
+      "atlas": true,
+      "title": "GODLIKE",
+      "inside": true
+    },
+    {
+      "id": "legendary",
+      "label": "portrait",
+      "count": 7,
+      "atlas": true,
+      "title": "LEGENDARY",
+      "inside": true
+    },
+    {
+      "id": "revenge",
+      "label": "portrait",
+      "count": 7,
+      "atlas": true,
+      "title": "REVENGE",
+      "inside": true
+    },
+    {
+      "id": "shutdown",
+      "label": "portrait",
+      "count": 7,
+      "atlas": true,
+      "title": "SHUTDOWN",
+      "inside": true
+    },
+    {
+      "id": "wipeout",
+      "label": "portrait",
+      "count": 7,
+      "atlas": true,
+      "title": "WIPEOUT",
+      "inside": true
+    },
+    {
+      "id": "dream_crusher",
+      "label": "portrait",
+      "count": 7,
+      "atlas": true,
+      "title": "DREAM CRUSHER",
+      "inside": true
+    },
+    {
+      "id": "not_today",
+      "label": "portrait",
+      "count": 7,
+      "atlas": true,
+      "title": "NOT TODAY",
+      "inside": true
+    },
+    {
+      "id": "first_finish",
+      "label": "portrait",
+      "count": 7,
+      "atlas": true,
+      "title": "FIRST FINISH",
+      "inside": true
+    },
+    {
+      "id": "victory",
+      "label": "portrait",
+      "count": 7,
+      "atlas": true,
+      "title": "VICTORY",
+      "inside": true
+    },
+    {
+      "id": "first_kick",
+      "label": "landscape",
+      "count": 7,
+      "atlas": true,
+      "title": "FIRST KICK",
+      "inside": true
+    },
+    {
+      "id": "double_kick",
+      "label": "landscape",
+      "count": 7,
+      "atlas": true,
+      "title": "DOUBLE KICK",
+      "inside": true
+    },
+    {
+      "id": "triple_kick",
+      "label": "landscape",
+      "count": 7,
+      "atlas": true,
+      "title": "TRIPLE KICK",
+      "inside": true
+    },
+    {
+      "id": "quadra_kick",
+      "label": "landscape",
+      "count": 7,
+      "atlas": true,
+      "title": "QUADRA KICK",
+      "inside": true
+    },
+    {
+      "id": "penta_kick",
+      "label": "landscape",
+      "count": 7,
+      "atlas": true,
+      "title": "PENTA KICK",
+      "inside": true
+    },
+    {
+      "id": "hexa_kick",
+      "label": "landscape",
+      "count": 7,
+      "atlas": true,
+      "title": "HEXA KICK",
+      "inside": true
+    },
+    {
+      "id": "godlike",
+      "label": "landscape",
+      "count": 7,
+      "atlas": true,
+      "title": "GODLIKE",
+      "inside": true
+    },
+    {
+      "id": "legendary",
+      "label": "landscape",
+      "count": 7,
+      "atlas": true,
+      "title": "LEGENDARY",
+      "inside": true
+    },
+    {
+      "id": "revenge",
+      "label": "landscape",
+      "count": 7,
+      "atlas": true,
+      "title": "REVENGE",
+      "inside": true
+    },
+    {
+      "id": "shutdown",
+      "label": "landscape",
+      "count": 7,
+      "atlas": true,
+      "title": "SHUTDOWN",
+      "inside": true
+    },
+    {
+      "id": "wipeout",
+      "label": "landscape",
+      "count": 7,
+      "atlas": true,
+      "title": "WIPEOUT",
+      "inside": true
+    },
+    {
+      "id": "dream_crusher",
+      "label": "landscape",
+      "count": 7,
+      "atlas": true,
+      "title": "DREAM CRUSHER",
+      "inside": true
+    },
+    {
+      "id": "not_today",
+      "label": "landscape",
+      "count": 7,
+      "atlas": true,
+      "title": "NOT TODAY",
+      "inside": true
+    },
+    {
+      "id": "first_finish",
+      "label": "landscape",
+      "count": 7,
+      "atlas": true,
+      "title": "FIRST FINISH",
+      "inside": true
+    },
+    {
+      "id": "victory",
+      "label": "landscape",
+      "count": 7,
+      "atlas": true,
+      "title": "VICTORY",
+      "inside": true
+    }
+  ]
+}

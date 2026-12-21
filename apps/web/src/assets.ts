@@ -14,6 +14,7 @@ export const assetsReady = () => (ready ??= assets.loadManifest().then(() => { i
 const MIME: Record<string, string> = { png: 'image/png', webp: 'image/webp' };
 /** Ảnh đã kiểm tra hash, dưới dạng blob URL (sống suốt phiên). */
 export async function imageUrl(id: string): Promise<string | null> {
+  if (!id) return null; // asset tùy chọn chưa có: nơi gọi truyền ID rỗng
   await assetsReady();
   return assets.load(id, (f) => {
     const path = f.entry.files.find((x) => x.role === 'main')!.path;

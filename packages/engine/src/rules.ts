@@ -513,16 +513,15 @@ function openingBoost(s: MatchState, dice: number[]): number[] {
   return options[pick.value];
 }
 
+/** Hai viên là một cặp ra quân (vd 1 và 6), không kể thứ tự. */
+const isSpawnPair = (cfg: MatchState['config'], [a, b]: number[]) => cfg.spawnPairs.some(([x, y]) => (a === x && b === y) || (a === y && b === x));
+/** Được thêm lượt. 1 xúc xắc: mặt trong `extraRolls`; 2 xúc xắc: đôi hoặc cặp ra quân (1 và 6). */
 const isExtra = (cfg: MatchState['config'], natural: number[]) =>
-  natural.length === 2 ? natural[0] === natural[1] : cfg.extraRolls.includes(natural[0]);
+  natural.length === 2 ? natural[0] === natural[1] || isSpawnPair(cfg, natural) : cfg.extraRolls.includes(natural[0]);
 
-/** Mặt đặc biệt: được ra quân hoặc thêm lượt (1 xúc xắc: mặt ra quân/thêm lượt; 2 xúc xắc: đôi hoặc cặp ra quân, vd 1-6). */
-const isSpecial = (cfg: MatchState['config'], natural: number[]) => {
-  if (isExtra(cfg, natural)) return true;
-  if (natural.length === 1) return cfg.spawnRolls.includes(natural[0]);
-  const [a, b] = natural;
-  return a === b || cfg.spawnPairs.some(([x, y]) => (a === x && b === y) || (a === y && b === x));
-};
+/** Mặt đặc biệt: được ra quân hoặc thêm lượt (với 2 xúc xắc hai việc này cùng một điều kiện). */
+const isSpecial = (cfg: MatchState['config'], natural: number[]) =>
+  isExtra(cfg, natural) || (natural.length === 1 && cfg.spawnRolls.includes(natural[0]));
 /** Số lần tung liên tiếp ra mặt đặc biệt mà không đi được; tới mức này thì mất lượt. */
 const MAX_SPECIAL_RETRIES = 3;
 

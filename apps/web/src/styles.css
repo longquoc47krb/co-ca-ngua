@@ -84,6 +84,8 @@ label input, label select, label .row { margin-top: .25rem; }
 .modal.wide, .modal.profile { width: min(720px, 100%); }
 .modal.sheet { width: min(520px, 100%); }
 .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; }
+/* chạm liên tiếp không phóng to hay bôi đen chữ */
+.title-pill.tappable { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .modal-head .title-pill { flex: 1; min-width: 0; font-size: 1.1rem; }
 .modal-body { padding: 4px 16px 16px; overflow: auto; min-height: 0; display: flex; flex-direction: column; }
 .modal-body > * { flex: none; }

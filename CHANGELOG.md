@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — bật chế độ thử nghiệm trên điện thoại
+
+- Ở màn "Chơi với máy" chạm 7 lần liền vào tiêu đề để bật hoặc tắt (từ lần thứ 4 có nhắc số lần còn lại). Cách mở bằng console và phím F2 vẫn giữ.
+
+## Unreleased — 2 xúc xắc: cặp 1 và 6 được tung tiếp
+
+- Chế độ 2 xúc xắc: thêm lượt khi ra đôi **hoặc cặp 1 và 6** (trước chỉ ra đôi). Chế độ 1 xúc xắc không đổi. `ENGINE_VERSION` 26.
+
 ## Unreleased — vào chuồng không cần đúng cửa
 
 - **Cổ điển, Siêu cấp:** quân trên đường đua không còn phải dừng đúng cửa chuồng; điểm dư sau cửa leo thẳng lên bậc tương ứng, vượt quá bậc 6 thì không đi được. Trong chuồng vẫn leo từng bậc và phải tung đúng số bậc kế tiếp.
@@ -11,7 +19,7 @@
 - Engine phát hiện danh hiệu (`announce.ts`), phát sự kiện `announce` và `kick_blocked` nên mọi máy nhận giống nhau và nối lại không phát lại. `ENGINE_VERSION` 24.
 - Web: hàng đợi ưu tiên, băng phía trên bàn cờ, hạt canvas, rung bàn (tắt được), giọng thông báo có âm lượng riêng, giảm chuyển động. Bảng thử lời bình chỉ có ở bản dev (F4 hoặc `?announcer`).
 - Cấu hình: `packages/content/packs/announcer.json`. Yêu cầu Codex A27 (`docs/assets/CODEX_PROMPT_ANNOUNCER.md`); Codex đã giao và game đã ghép (v2); thiếu asset thì vẫn dùng CSS/canvas.
-- Băng nhiều lớp A27 v2 (cánh, huy hiệu, ngọc, hào quang, chữ serif vàng). Bản chính thức chờ Codex đóng gói `ui.announcer_layers_*`; trong lúc đó dùng băng atlas v2, bản dev xem được bằng lớp nguồn.
+- Băng nhiều lớp A27 v2 (cánh, huy hiệu, ngọc, hào quang, chữ serif vàng). Dùng 15 gói `ui.announcer_layers_*` của Codex (A28), tải khi cần, không precache; gói chưa tải kịp thì hiện băng atlas v2.
 - Màn diễn kiểu điện ảnh: tụ năng lượng, cánh bung, huy hiệu, chữ đập (giọng đọc và tiếng va chạm phát đúng lúc này), sóng xung kích, giữ có ngọc nhấp và vệt sáng, thoát thu nhỏ trôi lên. 8 preset riêng cho danh hiệu đặc biệt (`fx` trong `announcer.json`); nâng combo không diễn lại từ đầu. Bảng thử chỉnh được tốc độ, mật độ hạt, thời gian, preset.
 - Không còn dùng `ui.combo_banner`.
 - Mô phỏng 3.000 ván bot Khó: số lần đá đạt bậc 2: 5537, 3: 580, 4: 51, 5: 4, 6: 1; chưa lần nào đạt 7 hoặc 8+.
