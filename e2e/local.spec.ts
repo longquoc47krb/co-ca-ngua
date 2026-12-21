@@ -84,7 +84,8 @@ test('PvE: chơi trọn một trận với máy, không có server', async ({ pa
 
   await setup(page, ['human', 'hard', 'medium', 'easy']);
   await page.getByRole('button', { name: 'Bắt đầu' }).click();
-  await expect(page.locator('.board-canvas')).toBeVisible();
+  // lần tải đầu phải nạp hình của mọi bản đồ: máy chậm mất hơn 5 giây mặc định
+  await expect(page.locator('.board-canvas')).toBeVisible({ timeout: 60_000 });
   await playUntil(page, () => result(page).isVisible());
 
   await expect(page.locator('.ranking li')).toHaveCount(4);
