@@ -12,6 +12,17 @@
     "voice": "audio.announcer_voice",
     "sfx": "audio.announcer_sfx"
   },
+  "item": {
+    "layers": "ui.item_banner_",
+    "sfx": "audio.item_banner_sfx",
+    "rarities": {
+      "common": { "color": "#CBD5E1" },
+      "uncommon": { "color": "#4ADE80" },
+      "rare": { "color": "#38BDF8" },
+      "epic": { "color": "#B57BFF" },
+      "legendary": { "color": "#FFC53D" }
+    }
+  },
   "events": {
     "first_kick": {
       "fx": "metallic_impact",

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — băng dùng vật phẩm
+
+- Dùng vật phẩm hiện băng cùng kiểu với băng combo: cánh và hào quang theo màu độ hiếm, ảnh vật phẩm trong huy hiệu, tên chữ vàng, người dùng và tác dụng ở dưới. Vật phẩm đặt bẫy vẫn giấu. Thời lượng và luật không đổi.
+- Dùng tranh và tiếng của Codex cho 5 độ hiếm (A29); khi chưa tải được (vd. offline lần đầu) thì vẽ tạm bằng CSS.
+
 ## Unreleased — bật chế độ thử nghiệm trên điện thoại
 
 - Ở màn "Chơi với máy" chạm 7 lần liền vào tiêu đề để bật hoặc tắt (từ lần thứ 4 có nhắc số lần còn lại). Cách mở bằng console và phím F2 vẫn giữ.

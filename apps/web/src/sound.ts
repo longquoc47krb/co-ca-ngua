@@ -72,7 +72,7 @@ function noise(dur: number, vol = 0.1) {
 }
 
 // ── Clip ────────────────────────────────────────────────────────────────────────
-export type Pack = 'sfx_board' | 'sfx_ui' | 'sfx_skills' | 'announcer_sfx' | 'announcer_voice';
+export type Pack = 'sfx_board' | 'sfx_ui' | 'sfx_skills' | 'announcer_sfx' | 'announcer_voice' | 'item_banner_sfx';
 /** asset đã có trong manifest chưa (gói tùy chọn thì hỏi trước để khỏi cảnh báo) */
 export const hasAsset = (id: string) => !!assets.get(id);
 const buffers = new Map<string, AudioBuffer>();

@@ -156,6 +156,8 @@ export type AnnounceFx = (typeof ANNOUNCE_FX)[number];
 export interface AnnouncerConfig {
   rules: { shutdownStreak: number; revengeTurns: number; dreamDistance: number };
   assets: { /** tiền tố ID gói lớp của từng danh hiệu: tiền tố + event id */ layers: string; banners: string; emblems: string; particles: string; voice: string; sfx: string };
+  /** băng dùng vật phẩm: mỗi độ hiếm một màu và một gói lớp (tiền tố ID + độ hiếm), tiếng = tên độ hiếm */
+  item: { layers: string; sfx: string; rarities: Record<ItemRarity, { color: string }> };
   events: Record<AnnounceId, AnnouncerEventDef>;
 }
 

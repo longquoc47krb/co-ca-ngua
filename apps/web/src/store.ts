@@ -65,7 +65,7 @@ interface GameStore {
   toast: string | null;
   lowQuality: boolean;
   /** băng giới thiệu khi ai đó dùng kỹ năng / vật phẩm; `itemId` null = vật phẩm giấu */
-  cutin: { kind: 'skill' | 'item'; defId: string | null; seat: number; id: number; /** câu mô tả tác động cụ thể */ text: string } | null;
+  cutin: { kind: 'skill' | 'item'; defId: string | null; seat: number; id: number; ms: number; /** câu mô tả tác động cụ thể */ text: string } | null;
   ui: { profileOpen: boolean; sound: boolean; fast: boolean; chatOpen: boolean; menuOpen: boolean };
   set: (p: Partial<GameStore>) => void;
   setUi: (p: Partial<GameStore['ui']>) => void;

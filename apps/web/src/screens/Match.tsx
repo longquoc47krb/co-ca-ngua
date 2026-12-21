@@ -17,6 +17,7 @@ import { applyGfx, getGfx, onGfxChange } from '../quality';
 import { AudioPanel, GfxPanel, MotionPanel, EMOTES, Emote, Glyph, Icon, ItemIcon, Modal, Portrait, SeatBadge, SkillIcon, SoundButton, TeamBadge, useNow, CinematicSettings, PHRASES } from '../ui';
 import { Result } from './Result';
 import { Announcer } from '../announcer/Announcer';
+import { ItemBanner, preloadItemBanners } from '../announcer/ItemBanner';
 import { preloadAnnouncer } from '../announcer/manager';
 import { TurnCard } from './TurnCard';
 import { SandboxPanel } from './Sandbox';
@@ -577,15 +578,18 @@ function CutIn() {
   const artUrl = useImage(ownerChar ? CHARACTERS[ownerChar].assets.cutin : '');
   // đúng một lần khi băng hiện ra; hạ nhạc nền trong lúc cut-in rồi trả lại êm
   useEffect(() => {
-    if (!cutin) return;
+    // băng vật phẩm tự lo tiếng và hạ nhạc
+    if (!cutin || (cutin.kind === 'item' && cutin.defId)) return;
     (cutin.kind === 'skill' ? sfx.cutin : sfx.cutinItem)();
     duckMusic(true);
     return () => duckMusic(false);
   }, [cutin?.id]);
+  useEffect(() => { void assetsReady().then(preloadItemBanners); }, []);
   if (!cutin || !match) return null;
   const owner = match.seats.find((s) => s.seat === cutin.seat);
   const skill = cutin.kind === 'skill' ? SKILLS[cutin.defId!] : null;
   const item = cutin.kind === 'item' && cutin.defId ? ITEMS[cutin.defId] : null;
+  if (item) return <ItemBanner key={cutin.id} item={item} owner={owner?.name ?? ''} ownerColor={looks[cutin.seat].color} text={cutin.text} ms={cutin.ms} />;
   // Có khung Codex làm -> thẻ cut-in dân gian; chưa có -> dải màu cũ.
   if (skill && frameUrl) {
     return (
@@ -603,9 +607,9 @@ function CutIn() {
     <div key={cutin.id} className="cutin" role="status" style={{ ['--c' as any]: looks[cutin.seat].color, ...(cutin.text ? { ['--d' as any]: '1.7s' } : {}) }}>
       {skill && owner?.character
         ? <Portrait id={owner.character} size={96} />
-        : <span className="cutin-icon">{item ? <ItemIcon item={item} /> : <SeatBadge seat={cutin.seat as Seat} size={56} />}</span>}
+        : <span className="cutin-icon"><SeatBadge seat={cutin.seat as Seat} size={56} /></span>}
       <span>
-        <b>{skill?.name ?? item?.name ?? 'Vật phẩm bí mật'}</b>
+        <b>{skill?.name ?? 'Vật phẩm bí mật'}</b>
         <span>{owner?.name}</span>
         {cutin.text && <span className="cutin-text">{cutin.text}</span>}
       </span>

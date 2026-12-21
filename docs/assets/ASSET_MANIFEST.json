@@ -7001,6 +7001,230 @@
       },
       "updatedAt": "2026-12-21",
       "notes": "A28. Original A27 v2 artwork packed at source WebP dimensions from assets/source/A27/v2/special/victory/. See assets/source/A27/v2/SOURCES.md."
+    },
+    {
+      "id": "ui.item_banner_common",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "path": "ui/item_banner_common/v1/item_banner_common.webp",
+          "role": "main",
+          "bytes": 261020,
+          "sha256": "e6f84d07d23ca05e0cb9a1b9f96e3054b774858a9dd32b4ba07c53412ec3a531"
+        },
+        {
+          "path": "ui/item_banner_common/v1/item_banner_common.json",
+          "role": "atlas_data",
+          "bytes": 320,
+          "sha256": "80923c13afc3aa87d3240e7c593cb398558d2c18879c320d07552ef4aea45ca7"
+        }
+      ],
+      "meta": {
+        "width": 1452,
+        "height": 1636,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Original ImageGen art, additive effects and project A27 v2 jewel. See assets/source/A29/SOURCES.md."
+    },
+    {
+      "id": "ui.item_banner_uncommon",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "path": "ui/item_banner_uncommon/v1/item_banner_uncommon.webp",
+          "role": "main",
+          "bytes": 261500,
+          "sha256": "8227d06c806e90729f6051a88a91a7c5261d95a9fd35db611a3f52ff8ad54273"
+        },
+        {
+          "path": "ui/item_banner_uncommon/v1/item_banner_uncommon.json",
+          "role": "atlas_data",
+          "bytes": 320,
+          "sha256": "80923c13afc3aa87d3240e7c593cb398558d2c18879c320d07552ef4aea45ca7"
+        }
+      ],
+      "meta": {
+        "width": 1452,
+        "height": 1636,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Original ImageGen art, additive effects and project A27 v2 jewel. See assets/source/A29/SOURCES.md."
+    },
+    {
+      "id": "ui.item_banner_rare",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "path": "ui/item_banner_rare/v1/item_banner_rare.webp",
+          "role": "main",
+          "bytes": 303850,
+          "sha256": "fc9e003990d702fd56b69909e9324aff67b7ddaf3e45ba2bc086c2e65b4b13c3"
+        },
+        {
+          "path": "ui/item_banner_rare/v1/item_banner_rare.json",
+          "role": "atlas_data",
+          "bytes": 320,
+          "sha256": "80923c13afc3aa87d3240e7c593cb398558d2c18879c320d07552ef4aea45ca7"
+        }
+      ],
+      "meta": {
+        "width": 1452,
+        "height": 1636,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Original ImageGen art, additive effects and project A27 v2 jewel. See assets/source/A29/SOURCES.md."
+    },
+    {
+      "id": "ui.item_banner_epic",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "path": "ui/item_banner_epic/v1/item_banner_epic.webp",
+          "role": "main",
+          "bytes": 292314,
+          "sha256": "2f3ff1be614a2da45ae74a9c64bd8cfb3c8dbd3a3c96d3255981be73acb4dcdc"
+        },
+        {
+          "path": "ui/item_banner_epic/v1/item_banner_epic.json",
+          "role": "atlas_data",
+          "bytes": 320,
+          "sha256": "80923c13afc3aa87d3240e7c593cb398558d2c18879c320d07552ef4aea45ca7"
+        }
+      ],
+      "meta": {
+        "width": 1452,
+        "height": 1636,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Original ImageGen art, additive effects and project A27 v2 jewel. See assets/source/A29/SOURCES.md."
+    },
+    {
+      "id": "ui.item_banner_legendary",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "path": "ui/item_banner_legendary/v1/item_banner_legendary.webp",
+          "role": "main",
+          "bytes": 302912,
+          "sha256": "f33057daa3b3b2a4b1419a7a0035acfc5e5b037eb5084ab7b167719d2fd2d4a8"
+        },
+        {
+          "path": "ui/item_banner_legendary/v1/item_banner_legendary.json",
+          "role": "atlas_data",
+          "bytes": 320,
+          "sha256": "80923c13afc3aa87d3240e7c593cb398558d2c18879c320d07552ef4aea45ca7"
+        }
+      ],
+      "meta": {
+        "width": 1452,
+        "height": 1636,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Original ImageGen art, additive effects and project A27 v2 jewel. See assets/source/A29/SOURCES.md."
+    },
+    {
+      "id": "audio.item_banner_sfx",
+      "version": 1,
+      "status": "READY",
+      "type": "audio",
+      "files": [
+        {
+          "path": "audio/item_banner_sfx/v1/common.ogg",
+          "role": "main",
+          "bytes": 8745,
+          "sha256": "d70ff76ca6474c69c3b2bf5ba4e9274872c0430637d9dd2200d8006e5023bfc1"
+        },
+        {
+          "path": "audio/item_banner_sfx/v1/common.mp3",
+          "role": "fallback",
+          "bytes": 5031,
+          "sha256": "1baf9d186b3cc932b62f3fc7531a6420bc6180692a0f76da1883497cb6f6016e"
+        },
+        {
+          "path": "audio/item_banner_sfx/v1/uncommon.ogg",
+          "role": "main",
+          "bytes": 9328,
+          "sha256": "9664ad3c03ccbeca448c3496d8a6ee1b41c3c109105f71f7f836517d762d75cb"
+        },
+        {
+          "path": "audio/item_banner_sfx/v1/uncommon.mp3",
+          "role": "fallback",
+          "bytes": 5862,
+          "sha256": "b119a63ad18d2b83144658cbb9cabe564dbeac993b0b09512791fd2276641a7a"
+        },
+        {
+          "path": "audio/item_banner_sfx/v1/rare.ogg",
+          "role": "main",
+          "bytes": 10657,
+          "sha256": "dc756906df3c920fd39162dfb8e7120ed89916643b0726b66c3db9b7a4ce669f"
+        },
+        {
+          "path": "audio/item_banner_sfx/v1/rare.mp3",
+          "role": "fallback",
+          "bytes": 7059,
+          "sha256": "62c1089050e2bed3ffee1673b74cbdf6784691d67a103dafedc877f6a2f3e8f5"
+        },
+        {
+          "path": "audio/item_banner_sfx/v1/epic.ogg",
+          "role": "main",
+          "bytes": 12913,
+          "sha256": "d4e4bf5d05efa8c713010e764a2b479a2b5811498ef0e56edf2fbdc14bf340b4"
+        },
+        {
+          "path": "audio/item_banner_sfx/v1/epic.mp3",
+          "role": "fallback",
+          "bytes": 9039,
+          "sha256": "aaf9314b829c65517c45480e8f1296e944516997c63770407d595a66dffb159d"
+        },
+        {
+          "path": "audio/item_banner_sfx/v1/legendary.ogg",
+          "role": "main",
+          "bytes": 14451,
+          "sha256": "abcf4fc45d86b4933699747f3017e03d8caed3e8fc875cb2d00bcaf0e12ed204"
+        },
+        {
+          "path": "audio/item_banner_sfx/v1/legendary.mp3",
+          "role": "fallback",
+          "bytes": 10917,
+          "sha256": "6a06c3c60aa792db6748d5068fbbcbac837e0e97f8180d8d86b3215ae75c109f"
+        }
+      ],
+      "meta": {
+        "sampleRate": 44100,
+        "channels": 1
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Original synthesized item stingers. See assets/source/A29/SOURCES.md."
     }
   ]
 }

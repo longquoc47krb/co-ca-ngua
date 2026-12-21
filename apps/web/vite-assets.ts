@@ -33,7 +33,7 @@ function onDemand(usable: Entry[]): Set<string> {
   const characters = JSON.parse(readFileSync(resolve(root, 'packages/content/packs/characters.json'), 'utf8')) as Record<string, unknown>;
   const poses = JSON.stringify(characters).match(/character\.c\d+\.cutin_pose/g) ?? [];
   // lớp của băng lời bình chỉ tải khi sắp cần
-  const announcer = usable.filter((a) => a.id.startsWith('ui.announcer_layers_')).map((a) => a.id);
+  const announcer = usable.filter((a) => a.id.startsWith('ui.announcer_layers_') || a.id.startsWith('ui.item_banner_')).map((a) => a.id);
   const ids = new Set([...theme.outfits.map((o) => o.asset), ...poses, ...announcer]);
   return new Set(usable.filter((a) => ids.has(a.id)).flatMap((a) => a.files.map((f) => `game-assets/${f.path}`)));
 }

@@ -82,6 +82,7 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 | A27 | P2 | Codex: băng, huy hiệu, hạt, giọng đọc, tiếng hiệu ứng (`docs/assets/CODEX_PROMPT_ANNOUNCER.md`) | T523 | DONE |
 | T525 | P1 | Renderer băng nhiều lớp A27 v2 | — | DONE |
 | A28 | P1 | Codex: đóng gói `ui.announcer_layers_*` (15 atlas) từ `assets/source/A27/v2` | T525 | DONE |
+| A29 | P2 | Codex: băng dùng vật phẩm, 5 bộ lớp theo độ hiếm + tiếng (`CODEX_PROMPT_ITEM_BANNER.md`); phần hiển thị trong game đã chạy bằng bản tạm | A28 | DONE |
 | T524 | P2 | e2e `welcome.spec.ts` thiếu fixture `assets/source/welcome_farm/manifest.proposal.json` (lỗi có từ trước) | — | TODO |
 
 ## Phân công

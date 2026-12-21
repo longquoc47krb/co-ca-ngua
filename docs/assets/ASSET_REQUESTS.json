@@ -4487,6 +4487,156 @@
         "Không chữ"
       ],
       "status": "INTEGRATED"
+    },
+    {
+      "id": "ui.item_banner_common",
+      "category": "ui",
+      "description": "Băng dùng vật phẩm bậc Thường: bảy lớp (#CBD5E1; bạc thép, gọn, cánh ngắn, ít hạt).",
+      "visualReference": "docs/assets/CODEX_PROMPT_ITEM_BANNER.md (A29); cùng ngôn ngữ với assets/source/A27/v2/preview.png",
+      "format": "webp atlas + JSON",
+      "resolution": "tối đa 2048x2048",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không (code tự chuyển động)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "acceptanceCriteria": [
+        "Đủ 7 frame: aura, particles, wingLeft, wingRight, emblem, backplate, gemstone",
+        "Bố cục khớp apps/web/src/announcer/itemLayout.json",
+        "Tâm huy hiệu để trống (ô socket) cho ảnh vật phẩm",
+        "Không chữ, số, logo"
+      ],
+      "priority": "P2",
+      "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "ui.item_banner_uncommon",
+      "category": "ui",
+      "description": "Băng dùng vật phẩm bậc Khá: bảy lớp (#4ADE80; đồng xanh và ngọc lục, cánh lá/gió).",
+      "visualReference": "docs/assets/CODEX_PROMPT_ITEM_BANNER.md (A29); cùng ngôn ngữ với assets/source/A27/v2/preview.png",
+      "format": "webp atlas + JSON",
+      "resolution": "tối đa 2048x2048",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không (code tự chuyển động)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "acceptanceCriteria": [
+        "Đủ 7 frame: aura, particles, wingLeft, wingRight, emblem, backplate, gemstone",
+        "Bố cục khớp apps/web/src/announcer/itemLayout.json",
+        "Tâm huy hiệu để trống (ô socket) cho ảnh vật phẩm",
+        "Không chữ, số, logo"
+      ],
+      "priority": "P2",
+      "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "ui.item_banner_rare",
+      "category": "ui",
+      "description": "Băng dùng vật phẩm bậc Hiếm: bảy lớp (#38BDF8; bạc và pha lê xanh, cánh pha lê, tia điện nhẹ).",
+      "visualReference": "docs/assets/CODEX_PROMPT_ITEM_BANNER.md (A29); cùng ngôn ngữ với assets/source/A27/v2/preview.png",
+      "format": "webp atlas + JSON",
+      "resolution": "tối đa 2048x2048",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không (code tự chuyển động)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "acceptanceCriteria": [
+        "Đủ 7 frame: aura, particles, wingLeft, wingRight, emblem, backplate, gemstone",
+        "Bố cục khớp apps/web/src/announcer/itemLayout.json",
+        "Tâm huy hiệu để trống (ô socket) cho ảnh vật phẩm",
+        "Không chữ, số, logo"
+      ],
+      "priority": "P2",
+      "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "ui.item_banner_epic",
+      "category": "ui",
+      "description": "Băng dùng vật phẩm bậc Sử thi: bảy lớp (#B57BFF; kim loại tím, cánh ma thuật, khung rộng hơn).",
+      "visualReference": "docs/assets/CODEX_PROMPT_ITEM_BANNER.md (A29); cùng ngôn ngữ với assets/source/A27/v2/preview.png",
+      "format": "webp atlas + JSON",
+      "resolution": "tối đa 2048x2048",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không (code tự chuyển động)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "acceptanceCriteria": [
+        "Đủ 7 frame: aura, particles, wingLeft, wingRight, emblem, backplate, gemstone",
+        "Bố cục khớp apps/web/src/announcer/itemLayout.json",
+        "Tâm huy hiệu để trống (ô socket) cho ảnh vật phẩm",
+        "Không chữ, số, logo"
+      ],
+      "priority": "P2",
+      "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "ui.item_banner_legendary",
+      "category": "ui",
+      "description": "Băng dùng vật phẩm bậc Huyền thoại: bảy lớp (#FFC53D; vàng khối, ruby, vương miện, cánh thiên mã, hào quang lớn nhất).",
+      "visualReference": "docs/assets/CODEX_PROMPT_ITEM_BANNER.md (A29); cùng ngôn ngữ với assets/source/A27/v2/preview.png",
+      "format": "webp atlas + JSON",
+      "resolution": "tối đa 2048x2048",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không (code tự chuyển động)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "acceptanceCriteria": [
+        "Đủ 7 frame: aura, particles, wingLeft, wingRight, emblem, backplate, gemstone",
+        "Bố cục khớp apps/web/src/announcer/itemLayout.json",
+        "Tâm huy hiệu để trống (ô socket) cho ảnh vật phẩm",
+        "Không chữ, số, logo"
+      ],
+      "priority": "P2",
+      "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "audio.item_banner_sfx",
+      "category": "audio",
+      "description": "Tiếng mở băng dùng vật phẩm, 5 clip tên = độ hiếm, mạnh dần.",
+      "visualReference": "docs/assets/CODEX_PROMPT_ITEM_BANNER.md (A29); cùng ngôn ngữ với assets/source/A27/v2/preview.png",
+      "format": "ogg + mp3 (role main = ogg, fallback = mp3)",
+      "resolution": "44.1 kHz, mono",
+      "aspectRatio": "không áp dụng",
+      "cameraAngle": "không áp dụng",
+      "anchor": "không áp dụng",
+      "animation": "không (một lần phát)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "acceptanceCriteria": [
+        "Đủ common, uncommon, rare, epic, legendary; mỗi tên ogg + mp3",
+        "Dài 0,5–1,2 giây",
+        "Đỉnh khoảng −3 dBFS, không click",
+        "Âm gốc hoặc giấy phép thương mại, ghi nguồn"
+      ],
+      "priority": "P2",
+      "milestone": "M5",
+      "status": "INTEGRATED"
     }
   ]
 }

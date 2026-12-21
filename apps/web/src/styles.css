@@ -1209,3 +1209,23 @@ html[data-motion="reduce"] .loading * { animation: none !important; transition: 
 @media (orientation: landscape) and (max-height: 520px) { .ann-card b { font-size: 1.4rem; } .ann-card { padding: 4px 18px; } .ann-emblem { display: none; } }
 .ann-debug { position: fixed; left: 8px; top: 8px; z-index: 80; display: flex; flex-direction: column; gap: 3px; max-height: calc(100% - 16px); overflow: auto; padding: 8px; border-radius: 10px; background: rgba(8, 12, 22, .92); color: #fff; font-size: .75rem; }
 .ann-debug button { color: #fff; background: #1b2638; border: 2px solid #567; border-radius: 6px; padding: 2px 8px; cursor: pointer; }
+
+/* ===== Băng dùng vật phẩm: dùng lại hoạt ảnh của băng lời bình ===== */
+.announcer.item-banner { top: calc(var(--safe-t) + 14%); }
+/* tên vật phẩm là tiếng Việt: Georgia thiếu vài chữ có dấu (vd. "ầ") nên bị hở khoảng */
+.item-banner .ann-stage text { font-family: 'Times New Roman', 'Noto Serif', serif; }
+.item-socket { position: absolute; display: block; animation: ann-emblem calc(.46s * var(--t-k)) ease-out var(--t-emblem) both; }
+.item-socket :is(.item-art, .icon-img, img, svg) { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
+.item-note { position: relative; max-width: 94%; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 16px 6px; border-radius: 14px; border: 2px solid var(--c); background: rgba(8, 12, 22, .9); color: #fff; text-align: center; animation: ann-name-in .25s ease-out var(--t-text) both; }
+.item-note b { font-size: .85rem; font-weight: 800; filter: brightness(1.4); }
+.item-note span { font-size: clamp(.9rem, 2.6vw, 1.1rem); font-weight: 700; line-height: 1.25; }
+/* bản tạm khi chưa có gói lớp của Codex */
+.item-banner .ly-aura.ph { background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 60%, transparent), transparent 70%); }
+.item-banner .ly-wingLeft.ph { background: linear-gradient(90deg, transparent, var(--c)); clip-path: polygon(0 8%, 100% 45%, 100% 100%, 42% 78%, 58% 62%, 18% 52%, 36% 40%); }
+.item-banner .ly-wingRight.ph { background: linear-gradient(270deg, transparent, var(--c)); clip-path: polygon(100% 8%, 0 45%, 0 100%, 58% 78%, 42% 62%, 82% 52%, 64% 40%); }
+.item-banner .ly-emblem.ph { border-radius: 50%; background: radial-gradient(closest-side, #101a2e 68%, #7a5317 70%, #fff0bd 78%, #b9852f 90%, #5a3a0d 98%, transparent 100%); box-shadow: 0 0 22px var(--c); }
+.item-banner .ly-backplate.ph { background: #c99a45; clip-path: polygon(5% 22%, 95% 22%, 100% 55%, 95% 88%, 5% 88%, 0 55%); }
+.item-banner .ly-backplate.ph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, #24324f, #0b1222); clip-path: polygon(5.6% 26%, 94.4% 26%, 98.8% 55%, 94.4% 84%, 5.6% 84%, 1.2% 55%); }
+.item-banner .ly-gemstone.ph { background: linear-gradient(135deg, #fff, var(--c) 55%, #0b1222); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+/* giảm chuyển động: đặt sau các luật reduce của băng lời bình */
+:root[data-motion='reduce'] .item-banner :is(.item-socket, .item-note) { animation: none; }

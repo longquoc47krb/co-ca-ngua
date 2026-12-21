@@ -68,8 +68,9 @@ let revealId = 0;
 /** Băng lớn giữa màn hình; trả về khi đã lướt xong. */
 async function cutIn(kind: 'skill' | 'item', defId: string | null, seat: number, speed: number, text = '') {
   const id = ++cutinId;
-  useGame.setState({ cutin: { kind, defId, seat, id, text } });
-  await sleep((text ? 1700 : 1100) / speed);
+  const ms = (text ? 1700 : 1100) / speed;
+  useGame.setState({ cutin: { kind, defId, seat, id, text, ms } });
+  await sleep(ms);
   if (useGame.getState().cutin?.id === id) useGame.setState({ cutin: null });
 }
 function pushLog(text: string, kind: LogLine['kind'] = 'normal', seat?: number) {

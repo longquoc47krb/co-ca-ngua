@@ -21,8 +21,8 @@ function idsFor(name: StageName): string[] {
   const skip = new Set<string>([...menu, ...Object.values(CHARACTERS).map((c) => c.assets.cutinPose)]);
   // ngựa áo khoác cũ đã được tủ đồ ghép lớp thay thế, không còn nơi nào vẽ
   return assets.ids().filter((id) => !skip.has(id) && !id.startsWith('piece.horse.courier_')
-    // lớp của băng lời bình tải khi sắp cần: không chặn vào trận, chơi offline không cần có sẵn
-    && !id.startsWith(ANNOUNCER.assets.layers));
+    // lớp của băng lời bình và băng vật phẩm tải khi sắp cần: không chặn vào trận, chơi offline không cần có sẵn
+    && !id.startsWith(ANNOUNCER.assets.layers) && !id.startsWith(ANNOUNCER.item.layers));
 }
 
 let wake: (() => void)[] = [];
