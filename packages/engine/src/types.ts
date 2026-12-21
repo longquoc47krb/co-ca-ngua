@@ -133,6 +133,8 @@ export interface MatchState {
   /** chỗ đứng của 4 quân mỗi ghế ở đầu các lượt gần nhất của chính ghế đó (mới nhất trước) */
   hist: Record<number, number[][]>;
   zones: Zone[];
+  /** cổng chuồng đã mở (`config.homeGate`): ghế không có mặt ở đây là còn khóa */
+  gates?: Partial<Record<Seat, { pieceId: number; turn: number }>>;
   /** RNG riêng cho hộp và vật phẩm — bí mật như `rng` */
   loot: RngState;
   characters: Partial<Record<Seat, string>>;
@@ -220,6 +222,7 @@ export type GameEvent =
   | { type: 'pity_reward'; seat: Seat; kind: 'draft' | 'bonus' | 'defense' | 'mobility' }
   | { type: 'trap_placed'; seat: Seat; tile: number }
   | { type: 'trap_expired'; seat: Seat; tile: number }
+  | { type: 'home_gate_opened'; seat: Seat; pieceId: number; tile: number; turn: number }
   | { type: 'barrier_placed'; seat: Seat; tiles: number[] }
   | { type: 'barrier_expired'; tile: number }
   /** vật phẩm đổi chủ hoặc đổi dạng; ngoài người liên quan thì không thấy `itemId` */

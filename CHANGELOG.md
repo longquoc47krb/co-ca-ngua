@@ -31,6 +31,15 @@
 
 ## Unreleased — cấp độ, 20 vật phẩm mới, luật ô, cut-in 3 giây
 
+- **Bản đồ:** chọn khi tạo trận (chơi với máy hoặc chủ phòng online), cả phòng thấy cùng một cảnh; luật và đường đi không đổi. Có Thảo Nguyên Huyền Thoại (mặc định, cảnh tràn màn hình, nền ba lớp, đốm sáng, đuốc). Khi chọn có ảnh xem trước của từng bản đồ.
+- **Bản đồ Phố Việt:** phố cổ, Tháp Rùa, cầu Long Biên, tường hoa giấy, cổng chuồng và xúc xắc riêng.
+- Sửa biểu tượng trên đầu quân hiện dấu "?" (Phản chiếu, Ẩn mình, Hồi sinh và 5 trạng thái khác): nay dùng atlas 16 biểu tượng.
+- Sửa huy hiệu lên cấp không hiện ở cấp 2–4.
+- Thảo Nguyên Huyền Thoại chuyển sang đêm trăng (nền, hoa lá, ánh sáng, đom đóm). Nền Phố Việt vẽ lại để thấy Tháp Rùa, hồ và cầu Long Biên.
+- Bốn đuốc góc bàn Thảo Nguyên: lửa bập bùng lệch pha, quầng sáng, ánh hắt cục bộ, tàn lửa (theo mức đồ họa).
+- Ngựa hí khi ra quân, lên chuồng, đá đối thủ, lên cấp và dùng kỹ năng nhân vật.
+- **Cổng chuồng:** mỗi người phải đưa một quân dừng đúng ô trước cổng để mở đường vào chuồng (mở một lần, giữ đến hết trận). Ảnh hưởng chủ yếu tới Tốc chiến và giai đoạn cuối. Cổng 3D `prop.home_gate` có animation mở, tia sáng, âm thanh và thông báo; bot biết ưu tiên mở cổng.
+- **Tường thành 3D:** ô bị Tường Đá / Hàng Rào Gai chắn nay hiện thành đá `prop.barrier_wall` (rỗng giữa, cờ và khiên màu chủ tường) thay ảnh phẳng.
 - **Hỏa Long:** đá được quân thì quân đó đi tiếp phần điểm còn lại (tầm lao trừ khoảng cách; 2 xúc xắc tính theo viên lớn) như nước đi thường: đá thêm quân gặp trên đường, theo luật chặn, chướng ngại, bẫy và đúng số vào chuồng; không đi hết thì đi được bao nhiêu hay bấy nhiêu. Lao không đá được ai thì dừng tại chỗ. Vẫn được tung tiếp khi đá.
 - **Giao diện theo Nông trại tuổi thơ** (`assets/source/teams/CLAUDE_UI.md`): sảnh dùng cùng đồng cỏ, chiếu và bảng gỗ với màn chào; chế độ và hình thức là nút có ảnh; huy hiệu đội; màn đội thắng; ô an toàn `prop.tile_safe`; hiệu ứng `vfx.fx_energy_drain` khi bị rút năng lượng; camera tự căn bàn theo khung; hộp thoại trên điện thoại trượt từ đáy.
 - **Trò chuyện trong trận:** bỏ nút trên thanh công cụ; nhật ký và tin nhắn neo sát đáy (máy tính tối đa 40% màn, điện thoại dọc 3 dòng, chạm để mở), nút biểu cảm cạnh ô nhắn.

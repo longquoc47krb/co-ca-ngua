@@ -7,6 +7,7 @@ const seat = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]);
 const preset = z.enum(['chuan-viet', 'nhanh']);
 const settings = {
   rulePreset: preset.optional(),
+  arena: z.string().max(32).optional(),
   dice: z.union([z.literal(1), z.literal(2)]).optional(),
   isPrivate: z.boolean().optional(),
   maxPlayers: z.number().int().min(2).max(4).optional(),
@@ -76,6 +77,8 @@ export interface RoomSettings {
   rulePreset: RulePreset;
   dice: 1 | 2;
   mapId: string;
+  /** bản đồ (cảnh chơi) chủ phòng chọn */
+  arena: string;
   isPrivate: boolean;
   maxPlayers: number;
   stopOnFirstWinner: boolean;
@@ -112,6 +115,7 @@ export interface MatchMeta {
   matchId: string;
   seedHash: string;
   mapId: string;
+  arena: string;
   ruleConfig: MatchState['config'];
   items: boolean;
   seats: { seat: Seat; pid?: string; name: string; kind: 'human' | 'bot'; status: string; level?: string; character?: string; outfit?: string }[];
@@ -155,6 +159,8 @@ export interface TurnInfo {
   zones: { tiles: number[]; owner: Seat; turns: number }[];
   /** Tường chắn công khai (vật phẩm Tường Đá, Hàng Rào Gai) */
   barriers: { tile: number; owner: Seat; expires: number }[];
+  /** ghế đã mở cổng chuồng (chỉ có nghĩa khi `ruleConfig.homeGate`) */
+  gates: Seat[];
   /** Song Mệnh đang chờ chọn một trong hai kết quả */
   fate: number[][] | null;
   /** bẫy của chính người xem */

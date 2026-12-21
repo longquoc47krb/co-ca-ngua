@@ -123,7 +123,7 @@ export function createFx(name: string, to?: THREE.Vector3): Fx | null {
 }
 
 const statusTextures = new Map<string, THREE.Texture>();
-const STATUS_COLOR: Record<string, string> = { shield: '#6fc0ff', sleep: '#c7a4ff', slow: '#ffb266', silence: '#ff8a9a', cc_immunity: '#9ff0c0', frost_mark: '#9fe2ff', water_phantom: '#5aa8ff' };
+const STATUS_COLOR: Record<string, string> = { shield: '#6fc0ff', sleep: '#c7a4ff', slow: '#ffb266', silence: '#ff8a9a', cc_immunity: '#9ff0c0', frost_mark: '#9fe2ff', water_phantom: '#5aa8ff', reflect: '#a8e6ff', stealth: '#b9c3d6', revive: '#ff9fb4', anchor: '#d9b877', stasis: '#8ff0e8', bounty: '#ffd34a', marked: '#ff6b5e', item_lock: '#e0a060' };
 /** Trạng thái chưa có khung trong atlas: huy hiệu dùng hình vẽ sẵn. */
 const STATUS_SHAPE: Record<string, Shape> = { frost_mark: 'flake', water_phantom: 'drop' };
 /** Trạng thái có quầng duy trì quanh quân. */

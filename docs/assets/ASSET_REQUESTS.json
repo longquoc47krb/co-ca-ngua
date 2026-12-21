@@ -1984,28 +1984,26 @@
     {
       "id": "ui.status_icon_atlas",
       "category": "ui",
-      "description": "Icon sáu trạng thái hiệu ứng hiện trên đầu quân và trong log: shield (Khiên), sleep (Ngủ), slow (Chậm), silence (Câm lặng), cc_immunity (Miễn khống chế), energy (năng lượng ⚡ cho thanh năng lượng). Phiên bản 2: giữ nguyên 6 frame cũ, thêm `frost_mark` (bông tuyết có dấu ấn) và `water_phantom` (giọt nước đôi bóng); trắng một màu, cùng nét.",
+      "description": "v3: giữ nguyên 8 khung cũ, thêm 8 khung 256x256 cùng phong cách: reflect (gương, hai mũi tên quay lại), stealth (mắt gạch chéo), revive (tim có dấu cộng), anchor (mỏ neo), stasis (đồng hồ cát), bounty (đồng tiền thưởng), marked (hồng tâm truy nã), item_lock (ổ khóa). Tên khung phải trùng id trạng thái. Game đang dùng hình vẽ tạm bằng code cho 8 khung này.",
       "visualReference": "Cùng bộ với ui.item_icon_atlas: nét đậm, bo tròn, cùng độ dày, hình đặc một màu trắng. Phân biệt rõ ở 20px: khiên (hình khiên), ngủ (chữ z và trăng), chậm (ốc sên hoặc mũi tên cong xuống), câm lặng (miệng bị khóa), miễn khống chế (khiên có vòng sáng), năng lượng (tia chớp).",
       "format": "png + atlas JSON",
-      "resolution": "768x512 (lưới 3x2, ô 256x256)",
+      "resolution": "png + atlas JSON 1024x1024 (lưới 4x4, ô 256x256)",
       "aspectRatio": "n/a",
       "cameraAngle": "chính diện 2D",
       "anchor": "[0.5, 0.5]",
       "animation": "không",
       "colorCustomization": "trắng, code tô màu",
       "budget": {
-        "maxBytes": 122880
+        "maxBytes": 245760
       },
       "priority": "P2",
       "milestone": "M4",
       "acceptanceCriteria": [
-        "Đủ 6 frame: shield, sleep, slow, silence, cc_immunity, energy",
-        "Đọc được ở 20px",
-        "Nền trong suốt",
-        "Hình đặc một màu trắng (dùng làm mask)",
-        "v2: đủ 8 frame, gồm frost_mark và water_phantom"
+        "v3: giữ nguyên 8 khung cũ, thêm 8 khung 256x256 cùng phong cách: reflect (gương, hai mũi tên quay lại), stealth (mắt gạch chéo), revive (tim có dấu cộng), anchor (mỏ neo), stasis (đồng hồ cát), bounty (đồng tiền thưởng), marked (hồng tâm truy nã), item_lock (ổ khóa). Tên khung phải trùng id trạng thái. Game đang dùng hình vẽ tạm bằng code cho 8 khung này.",
+        "Hình trắng đơn sắc trên nền trong suốt như 8 khung cũ (game tự tô màu theo trạng thái), không chữ, không viền tròn.",
+        "Đọc được khi hiển thị 32 px."
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "prop.item_tile",
@@ -3141,7 +3139,7 @@
     {
       "id": "audio.sfx_board",
       "category": "audio",
-      "description": "Hiệu ứng bàn cờ: tung xúc xắc, bước đi (3 biến thể), ra quân, đá quân, lên chuồng, thêm lượt, đến lượt, bẫy, nhặt/dùng/hồi vật phẩm, combo 2–4 lần đá, thắng, thua. Danh sách tên tệp và độ dài trong CODEX_PROMPT_AUDIO.md.",
+      "description": "Hiệu ứng bàn cờ: tung xúc xắc, bước đi (3 biến thể), ra quân, đá quân, lên chuồng, thêm lượt, đến lượt, bẫy, nhặt/dùng/hồi vật phẩm, combo 2–4 lần đá, thắng, thua. Danh sách tên tệp và độ dài trong CODEX_PROMPT_AUDIO.md. v4: thêm 5 tiếng ngựa hí neigh_spawn (ra quân), neigh_home (lên chuồng), neigh_capture (đá đối thủ), neigh_level_up (lên cấp), neigh_skill (dùng kỹ năng nhân vật).",
       "visualReference": "docs/assets/CODEX_PROMPT_AUDIO.md (A24): tạo hoặc tìm âm thanh gốc / CC0 / giấy phép thương mại, ghi nguồn trong notes; phong cách gỗ, sứ, chuông đồng, sáo trúc.",
       "format": "ogg + mp3 (mỗi âm một cặp tệp cùng tên; role main = ogg, fallback = mp3)",
       "resolution": "44.1 kHz, mono",
@@ -3151,16 +3149,16 @@
       "animation": "không (một lần phát)",
       "colorCustomization": "không",
       "budget": {
-        "maxBytes": 614400
+        "maxBytes": 819200
       },
       "priority": "P2",
       "acceptanceCriteria": [
-        "Đủ 22 tên tệp theo bảng",
-        "Hiệu ứng ngắn, cắt sát, đỉnh khoảng −3 dBFS",
-        "hop có 3 biến thể hop_1..3",
-        "Chuẩn hóa mức nghe, không clip, không tiếng click ở đầu/cuối",
-        "Ghi nguồn và giấy phép từng tệp trong notes và assets/source/A24/SOURCES.md",
-        "Không giọng nói, không lời hát, không nhái thương hiệu khác"
+        "Giữ nguyên toàn bộ âm của v3; thêm 5 cặp ogg + mp3 đúng tên: neigh_spawn, neigh_home, neigh_capture, neigh_level_up, neigh_skill.",
+        "neigh_spawn: hí ngắn hào hứng, kèm khịt mũi (0,6–0,9 s). neigh_home: hí vui, đắc thắng nhẹ (0,8–1,1 s). neigh_capture: hí mạnh, dứt khoát (0,5–0,8 s). neigh_level_up: hí dài vươn cao, oai hùng (1,0–1,4 s). neigh_skill: hí dồn ngắn kiểu xung trận (0,5–0,7 s).",
+        "Năm âm nghe khác nhau rõ, hoạt hình vui tai, không chói, không gây sợ.",
+        "Chỉ có tiếng ngựa: không nhạc, không tiếng va chạm (game phát chồng lên âm sẵn có). Mono 44,1 kHz, không có khoảng lặng đầu, đỉnh ≤ -3 dBFS, độ to tương đương các âm cũ.",
+        "Nguồn âm được phép dùng (tự tổng hợp hoặc giấy phép CC0), ghi rõ trong assets/source.",
+        "Giao v4 ở thư mục mới, giữ file v3; manifest READY; pnpm assets:validate đạt."
       ],
       "milestone": "M5",
       "status": "INTEGRATED"
@@ -4636,6 +4634,739 @@
       ],
       "priority": "P2",
       "milestone": "M5",
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.barrier_wall",
+      "category": "prop",
+      "description": "Tường thành 3D cho ô bị chắn (vật phẩm Tường Đá, Hàng Rào Gai): thành đá vuông rỗng giữa, tường có lỗ châu mai, bốn tháp góc, cờ và khiên màu chủ tường.",
+      "visualReference": "Đồng quê, đá xám ấm và rêu; đọc được trên nền chiếu và ô màu kem.",
+      "format": "glb",
+      "resolution": "không texture (vertex color)",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên xuống, camera xoay được 360°",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "material tint_primary (chủ tường)",
+      "budget": {
+        "maxBytes": 131072,
+        "maxTriangles": 1500
+      },
+      "priority": "P2",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Giữa ô rỗng để quân đồng đội đứng được",
+        "Rộng ≤ 1.1 để ba ô liền nhau không lấn nhau",
+        "Đối xứng bốn phía, không cần xoay theo đường đi"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.home_gate",
+      "category": "prop",
+      "description": "Cổng chuồng hai cánh giữa ô trước cổng và bậc chuồng đầu tiên. Node, material và clip theo mục Model có animation trong ASSET_CONTRACT.md.",
+      "visualReference": "Stylized fantasy MOBA: trụ đá, viền vàng, cánh gỗ đai vàng mang màu đội, ổ khóa và tinh thể. Không quá cao.",
+      "format": "glb, có animation",
+      "resolution": "không texture (material color, vertex color)",
+      "aspectRatio": "n/a",
+      "cameraAngle": "top-down và 3/4, camera xoay được 360°",
+      "anchor": "giữa chân cổng",
+      "animation": "Gate_Closed_Idle, Gate_Open (1.2 s), Gate_Open_Idle, Gate_Close",
+      "colorCustomization": "MAT_TeamColor và MAT_Energy (game đổi theo ghế)",
+      "budget": {
+        "maxBytes": 307200,
+        "maxTriangles": 2000
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "800–2000 tam giác, dưới 300 KB",
+        "Hai cánh xoay quanh đúng bản lề",
+        "Cánh mở không xuyên quân đứng ở ô hai bên"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "board.grassland",
+      "category": "board",
+      "description": "Theme Thảo Nguyên Huyền Thoại, v2: chỉ nâng cấp 4 ngọn đuốc góc bàn cho hợp đêm trăng. Nội dung và kích thước còn lại như v1 (docs/assets/ASSET_SPEC.md mục 3).",
+      "visualReference": "assets/runtime/board/grassland/v1/grassland.glb, assets/runtime/background/grassland_far/v2/far.webp",
+      "format": "glb",
+      "resolution": "texture theo ASSET_CONTRACT",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên xuống",
+      "anchor": "tâm đáy",
+      "animation": "không (game tự điều khiển từng ngọn lửa)",
+      "colorCustomization": "material tint_primary nếu theo ghế",
+      "budget": {
+        "maxBytes": 2621440,
+        "maxTriangles": 14000
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Lửa sáng rõ trong đêm: lõi trắng vàng, thân vàng cam, đầu đỏ cam; dáng tự nhiên, nhiều lớp, có chiều sâu.",
+        "Quầng sáng ấm quanh đuốc tương phản ánh trăng xanh lạnh (quầng và tàn lửa do game vẽ, không nướng vào model).",
+        "Bệ đuốc đá cổ, viền kim loại vàng đồng; fantasy hoạt hình vẽ tay, đồng nhất với Thảo Nguyên v2.",
+        "Giữ nguyên mặt bàn, texture cỏ, tường, pha lê, kích thước, tọa độ và vị trí 4 trụ như v1. Chỉ sửa phần đuốc.",
+        "Mỗi ngọn lửa một node riêng tên flame_1..flame_4 (v1 đang gộp 4 ngọn trong một mesh); pivot của node đặt tại chân lửa. Các lớp của một ngọn nằm dưới node đó.",
+        "Material lửa tên fire, có emissive (được dùng chung cho 4 ngọn).",
+        "GLB không nhúng camera hay đèn.",
+        "Tối đa 2621440 byte, 14000 tam giác (v1: 1,93 MB, 4020 tam giác).",
+        "Giao v2 ở board/grassland/v2/, giữ nguyên file v1; manifest READY; pnpm assets:validate đạt.",
+        "Kèm ảnh preview trong bối cảnh đêm."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.tile_path_grassland",
+      "category": "prop",
+      "description": "Theme Thảo Nguyên Huyền Thoại. Nội dung và kích thước: docs/assets/ASSET_SPEC.md mục 3.",
+      "visualReference": "docs/assets/ASSET_SPEC.md",
+      "format": "glb",
+      "resolution": "texture theo ASSET_CONTRACT",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên xuống",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "material tint_primary nếu theo ghế",
+      "budget": {
+        "maxBytes": 61440,
+        "maxTriangles": 150
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Đạt mục 4 của ASSET_SPEC.md"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.tile_safe_grassland",
+      "category": "prop",
+      "description": "Theme Thảo Nguyên Huyền Thoại. Nội dung và kích thước: docs/assets/ASSET_SPEC.md mục 3.",
+      "visualReference": "docs/assets/ASSET_SPEC.md",
+      "format": "glb",
+      "resolution": "texture theo ASSET_CONTRACT",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên xuống",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "material tint_primary nếu theo ghế",
+      "budget": {
+        "maxBytes": 81920,
+        "maxTriangles": 300
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Đạt mục 4 của ASSET_SPEC.md"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.tile_spawn_grassland",
+      "category": "prop",
+      "description": "Theme Thảo Nguyên Huyền Thoại. Nội dung và kích thước: docs/assets/ASSET_SPEC.md mục 3.",
+      "visualReference": "docs/assets/ASSET_SPEC.md",
+      "format": "glb",
+      "resolution": "texture theo ASSET_CONTRACT",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên xuống",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "material tint_primary nếu theo ghế",
+      "budget": {
+        "maxBytes": 61440,
+        "maxTriangles": 150
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Đạt mục 4 của ASSET_SPEC.md"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.tile_gate_grassland",
+      "category": "prop",
+      "description": "Theme Thảo Nguyên Huyền Thoại. Nội dung và kích thước: docs/assets/ASSET_SPEC.md mục 3.",
+      "visualReference": "docs/assets/ASSET_SPEC.md",
+      "format": "glb",
+      "resolution": "texture theo ASSET_CONTRACT",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên xuống",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "material tint_primary nếu theo ghế",
+      "budget": {
+        "maxBytes": 61440,
+        "maxTriangles": 150
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Đạt mục 4 của ASSET_SPEC.md"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.tile_home_grassland",
+      "category": "prop",
+      "description": "Theme Thảo Nguyên Huyền Thoại. Nội dung và kích thước: docs/assets/ASSET_SPEC.md mục 3.",
+      "visualReference": "docs/assets/ASSET_SPEC.md",
+      "format": "glb",
+      "resolution": "texture theo ASSET_CONTRACT",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên xuống",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "material tint_primary nếu theo ghế",
+      "budget": {
+        "maxBytes": 61440,
+        "maxTriangles": 150
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Đạt mục 4 của ASSET_SPEC.md"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.yard_grassland",
+      "category": "prop",
+      "description": "Theme Thảo Nguyên Huyền Thoại. Nội dung và kích thước: docs/assets/ASSET_SPEC.md mục 3.",
+      "visualReference": "docs/assets/ASSET_SPEC.md",
+      "format": "glb",
+      "resolution": "texture theo ASSET_CONTRACT",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên xuống",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "material tint_primary nếu theo ghế",
+      "budget": {
+        "maxBytes": 256000,
+        "maxTriangles": 2000
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Đạt mục 4 của ASSET_SPEC.md"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.center_emblem_grassland",
+      "category": "prop",
+      "description": "Theme Thảo Nguyên Huyền Thoại. Nội dung và kích thước: docs/assets/ASSET_SPEC.md mục 3.",
+      "visualReference": "docs/assets/ASSET_SPEC.md",
+      "format": "glb",
+      "resolution": "texture theo ASSET_CONTRACT",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên xuống",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "material tint_primary nếu theo ghế",
+      "budget": {
+        "maxBytes": 184320,
+        "maxTriangles": 1500
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Đạt mục 4 của ASSET_SPEC.md"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.corner_decor_grassland",
+      "category": "prop",
+      "description": "Theme Thảo Nguyên Huyền Thoại. Nội dung và kích thước: docs/assets/ASSET_SPEC.md mục 3.",
+      "visualReference": "docs/assets/ASSET_SPEC.md",
+      "format": "glb",
+      "resolution": "texture theo ASSET_CONTRACT",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên xuống",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "material tint_primary nếu theo ghế",
+      "budget": {
+        "maxBytes": 184320,
+        "maxTriangles": 1500
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Đạt mục 4 của ASSET_SPEC.md"
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "background.grassland_far",
+      "category": "background",
+      "description": "Thảo Nguyên v2, đêm trăng: cùng bố cục thung lũng, thác, núi, lâu đài nhưng trời đêm xanh chàm, sao, trăng tròn tâm (1150, 385) đường kính ~100 px trên tranh 2560x1440; chân núi y 450..520; ánh trăng bạc phản chiếu trên sông, cửa sổ lâu đài sáng ấm.",
+      "visualReference": "docs/assets/ASSET_SPEC.md",
+      "format": "webp",
+      "resolution": "2560x1440",
+      "aspectRatio": "16:9",
+      "cameraAngle": "3/4 từ trên xuống",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 460800
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Thảo Nguyên v2, đêm trăng: cùng bố cục thung lũng, thác, núi, lâu đài nhưng trời đêm xanh chàm, sao, trăng tròn tâm (1150, 385) đường kính ~100 px trên tranh 2560x1440; chân núi y 450..520; ánh trăng bạc phản chiếu trên sông, cửa sổ lâu đài sáng ấm.",
+        "Đúng định dạng, kích thước và budget như v1; không chữ, UI hay logo."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "background.grassland_mid",
+      "category": "background",
+      "description": "Thảo Nguyên v2, đêm trăng: cùng bố cục và vùng trong suốt như v1, đổi sang ánh sáng trăng xanh lạnh, viền sáng bạc phía hướng trăng.",
+      "visualReference": "docs/assets/ASSET_SPEC.md",
+      "format": "webp (alpha)",
+      "resolution": "2560x1440",
+      "aspectRatio": "16:9",
+      "cameraAngle": "3/4 từ trên xuống",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 358400
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Thảo Nguyên v2, đêm trăng: cùng bố cục và vùng trong suốt như v1, đổi sang ánh sáng trăng xanh lạnh, viền sáng bạc phía hướng trăng.",
+        "Đúng định dạng, kích thước và budget như v1; không chữ, UI hay logo."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "background.grassland_fore",
+      "category": "background",
+      "description": "Thảo Nguyên v2, đêm trăng: cùng bố cục và vùng trong suốt như v1; cỏ hoa tối xanh, vài hoa và đom đóm phát sáng nhẹ ở hai góc.",
+      "visualReference": "docs/assets/ASSET_SPEC.md",
+      "format": "webp (alpha)",
+      "resolution": "2560x1440",
+      "aspectRatio": "16:9",
+      "cameraAngle": "3/4 từ trên xuống",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Thảo Nguyên v2, đêm trăng: cùng bố cục và vùng trong suốt như v1; cỏ hoa tối xanh, vài hoa và đom đóm phát sáng nhẹ ở hai góc.",
+        "Đúng định dạng, kích thước và budget như v1; không chữ, UI hay logo."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.wall_foliage_grassland",
+      "category": "prop",
+      "description": "Thảo Nguyên v2, đêm trăng: cùng hình khối và vị trí như v1; lá hoa tông xanh đêm, một số hoa trắng và lam sáng nhẹ.",
+      "visualReference": "Ảnh tham chiếu của Owner: tường đá có rêu, dây leo rủ, cụm hoa hồng/trắng/vàng/tím không đều; dày ở góc, thưa ở giữa cạnh. Cùng nét vẽ với background.grassland_*.",
+      "format": "glb",
+      "resolution": "texture atlas 1024x1024 nhúng trong GLB, có alpha",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên xuống (nghiêng ~45°), camera xoay được 360°",
+      "anchor": "tâm mặt trên của bàn (y = 0 là mặt cỏ)",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 614400,
+        "maxTriangles": 8000
+      },
+      "priority": "P2",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Thảo Nguyên v2, đêm trăng: cùng hình khối và vị trí như v1; lá hoa tông xanh đêm, một số hoa trắng và lam sáng nhẹ.",
+        "Đúng định dạng, kích thước và budget như v1; không chữ, UI hay logo."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "board.pho_viet",
+      "category": "board",
+      "description": "Phố Việt. Sân gạch nung, tường đá cổ, bốn trụ đèn lồng góc có material fire. Mặt y=0, trống trong ±7.15.",
+      "visualReference": "assets/source/pho-viet.png",
+      "format": "glb",
+      "resolution": "17.5 × 17.5",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên, xoay 360°",
+      "anchor": "tâm mặt bàn",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 2621440,
+        "maxTriangles": 14000
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Sân gạch nung, tường đá cổ, bốn trụ đèn lồng góc có material fire. Mặt y=0, trống trong ±7.15.",
+        "17.5 × 17.5",
+        "Cùng phong cách Phố Việt, không chữ, UI hay logo."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.tile_path_pho_viet",
+      "category": "prop",
+      "description": "Phố Việt. Đá kem khắc lá sen.",
+      "visualReference": "assets/source/pho-viet.png",
+      "format": "glb",
+      "resolution": "0.94 × 0.14 × 0.94",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên, xoay 360°",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 61440,
+        "maxTriangles": 150
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Đá kem khắc lá sen.",
+        "0.94 × 0.14 × 0.94",
+        "Cùng phong cách Phố Việt, không chữ, UI hay logo."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.tile_safe_pho_viet",
+      "category": "prop",
+      "description": "Phố Việt. Khiên và hoa giấy, nhận ra ô an toàn.",
+      "visualReference": "assets/source/pho-viet.png",
+      "format": "glb",
+      "resolution": "0.94, cao ≤ 0.2",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên, xoay 360°",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 81920,
+        "maxTriangles": 300
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Khiên và hoa giấy, nhận ra ô an toàn.",
+        "0.94, cao ≤ 0.2",
+        "Cùng phong cách Phố Việt, không chữ, UI hay logo."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.tile_spawn_pho_viet",
+      "category": "prop",
+      "description": "Phố Việt. Ngôi sao sáng trên nền màu ghế.",
+      "visualReference": "assets/source/pho-viet.png",
+      "format": "glb",
+      "resolution": "0.94",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên, xoay 360°",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "tint_primary",
+      "budget": {
+        "maxBytes": 61440,
+        "maxTriangles": 150
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Ngôi sao sáng trên nền màu ghế.",
+        "0.94",
+        "Cùng phong cách Phố Việt, không chữ, UI hay logo."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.tile_gate_pho_viet",
+      "category": "prop",
+      "description": "Phố Việt. Mũi tên hướng +X trên nền màu ghế.",
+      "visualReference": "assets/source/pho-viet.png",
+      "format": "glb",
+      "resolution": "0.94",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên, xoay 360°",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "tint_primary",
+      "budget": {
+        "maxBytes": 61440,
+        "maxTriangles": 150
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Mũi tên hướng +X trên nền màu ghế.",
+        "0.94",
+        "Cùng phong cách Phố Việt, không chữ, UI hay logo."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.tile_home_pho_viet",
+      "category": "prop",
+      "description": "Phố Việt. Bậc về đích, họa tiết đồng.",
+      "visualReference": "assets/source/pho-viet.png",
+      "format": "glb",
+      "resolution": "0.8",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên, xoay 360°",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "tint_primary",
+      "budget": {
+        "maxBytes": 61440,
+        "maxTriangles": 150
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Bậc về đích, họa tiết đồng.",
+        "0.8",
+        "Cùng phong cách Phố Việt, không chữ, UI hay logo."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.yard_pho_viet",
+      "category": "prop",
+      "description": "Phố Việt. Bệ tròn viền đồng, mặt cao 0.12, bốn chỗ đứng (±0.77, ±0.77).",
+      "visualReference": "assets/source/pho-viet.png",
+      "format": "glb",
+      "resolution": "Đường kính ≤ 3.6",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên, xoay 360°",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "tint_primary",
+      "budget": {
+        "maxBytes": 256000,
+        "maxTriangles": 2000
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Bệ tròn viền đồng, mặt cao 0.12, bốn chỗ đứng (±0.77, ±0.77).",
+        "Đường kính ≤ 3.6",
+        "Cùng phong cách Phố Việt, không chữ, UI hay logo."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.center_emblem_pho_viet",
+      "category": "prop",
+      "description": "Phố Việt. Bệ xúc xắc lấy cảm hứng từ trống đồng.",
+      "visualReference": "assets/source/pho-viet.png",
+      "format": "glb",
+      "resolution": "Đường kính ≤ 1.75, cao ≤ 0.15",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên, xoay 360°",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 184320,
+        "maxTriangles": 1500
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Bệ xúc xắc lấy cảm hứng từ trống đồng.",
+        "Đường kính ≤ 1.75, cao ≤ 0.15",
+        "Cùng phong cách Phố Việt, không chữ, UI hay logo."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "background.pho_viet_far",
+      "category": "background",
+      "description": "Phố Việt, vẽ lại (v2): bàn cờ giữ nguyên vị trí nên tháp Rùa, mặt hồ và cầu Long Biên phải nằm gọn trong dải phía trên bàn. Tọa độ trên tranh 2560x1440: tháp Rùa tâm x=1180, đỉnh y>=265, chân y=370 (cao ~105 px); bờ xa và chân trời y=360; mặt hồ từ y=370 đến ít nhất y=600; cầu Long Biên x=1400..1900, đỉnh y>=270, mặt cầu y~360; vỉa gạch từ y~600 xuống đáy.",
+      "visualReference": "assets/source/pho-viet.png",
+      "format": "webp",
+      "resolution": "2560x1440",
+      "aspectRatio": "16:9",
+      "cameraAngle": "toàn cảnh",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 460800
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Phố Việt, vẽ lại (v2): bàn cờ giữ nguyên vị trí nên tháp Rùa, mặt hồ và cầu Long Biên phải nằm gọn trong dải phía trên bàn. Tọa độ trên tranh 2560x1440: tháp Rùa tâm x=1180, đỉnh y>=265, chân y=370 (cao ~105 px); bờ xa và chân trời y=360; mặt hồ từ y=370 đến ít nhất y=600; cầu Long Biên x=1400..1900, đỉnh y>=270, mặt cầu y~360; vỉa gạch từ y~600 xuống đáy.",
+        "Không đặt chi tiết quan trọng ngoài x=560..1900 (HUD và nhà hai bên che) hoặc trên y=260 (ngoài màn hình).",
+        "Điện thoại dọc chỉ thấy x=950..1610: tháp và đầu cầu phải nằm trong khoảng này.",
+        "Vùng y>430, x=690..1700 bị bàn che: vẽ tiếp bình thường, không đặt chi tiết.",
+        "2560x1440, cùng phong cách Phố Việt, không chữ, UI hay logo."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "background.pho_viet_mid",
+      "category": "background",
+      "description": "Phố Việt. Nhà vàng, đèn lồng và hoa giấy ở hai mép ≤ 20% mỗi bên, giữa trong suốt.",
+      "visualReference": "assets/source/pho-viet.png",
+      "format": "webp (alpha)",
+      "resolution": "2560x1440",
+      "aspectRatio": "16:9",
+      "cameraAngle": "toàn cảnh",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 358400
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Nhà vàng, đèn lồng và hoa giấy ở hai mép ≤ 20% mỗi bên, giữa trong suốt.",
+        "2560x1440",
+        "Cùng phong cách Phố Việt, không chữ, UI hay logo."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "background.pho_viet_fore",
+      "category": "background",
+      "description": "Phố Việt. Xích lô và hàng quán ở hai góc dưới, nền trong suốt.",
+      "visualReference": "assets/source/pho-viet.png",
+      "format": "webp (alpha)",
+      "resolution": "2560x1440",
+      "aspectRatio": "16:9",
+      "cameraAngle": "toàn cảnh",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Xích lô và hàng quán ở hai góc dưới, nền trong suốt.",
+        "2560x1440",
+        "Cùng phong cách Phố Việt, không chữ, UI hay logo."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.wall_foliage_pho_viet",
+      "category": "prop",
+      "description": "Phố Việt. Hoa lá, đá vụn bốn cạnh, thẻ alpha MASK, không lấn ±7.15.",
+      "visualReference": "assets/source/pho-viet.png",
+      "format": "glb",
+      "resolution": "±9.75, cao ≤ 0.7",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên, xoay 360°",
+      "anchor": "tâm mặt bàn",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 614400,
+        "maxTriangles": 8000
+      },
+      "priority": "P2",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Hoa lá, đá vụn bốn cạnh, thẻ alpha MASK, không lấn ±7.15.",
+        "±9.75, cao ≤ 0.7",
+        "Cùng phong cách Phố Việt, không chữ, UI hay logo."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.corner_decor_pho_viet",
+      "category": "prop",
+      "description": "Phố Việt. Trụ đèn dự phòng cho biến thể không có đèn góc.",
+      "visualReference": "assets/source/pho-viet.png",
+      "format": "glb",
+      "resolution": "chân ≤ 0.9, cao ≤ 1.2",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên, xoay 360°",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "tint_primary",
+      "budget": {
+        "maxBytes": 184320,
+        "maxTriangles": 1500
+      },
+      "priority": "P2",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Trụ đèn dự phòng cho biến thể không có đèn góc.",
+        "chân ≤ 0.9, cao ≤ 1.2",
+        "Cùng phong cách Phố Việt, không chữ, UI hay logo."
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "prop.home_gate_pho_viet",
+      "category": "prop",
+      "description": "Phố Việt. Cổng gỗ sơn son, giữ node, material và bốn clip theo assets/source/A29/README.md.",
+      "visualReference": "assets/source/pho-viet.png",
+      "format": "glb",
+      "resolution": "rộng ≤ 1.2, cao ≤ 0.75",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên, xoay 360°",
+      "anchor": "tâm đáy",
+      "animation": "Gate_Closed_Idle, Gate_Open, Gate_Open_Idle, Gate_Close",
+      "colorCustomization": "MAT_TeamColor, MAT_Energy",
+      "budget": {
+        "maxBytes": 307200,
+        "maxTriangles": 2000
+      },
+      "priority": "P2",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Cổng gỗ sơn son, giữ node, material và bốn clip theo assets/source/A29/README.md.",
+        "rộng ≤ 1.2, cao ≤ 0.75",
+        "Cùng phong cách Phố Việt, không chữ, UI hay logo."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.dice_pho_viet",
+      "category": "prop",
+      "description": "Phố Việt. Men ngà, mặt 1 đỏ. +Y=1, -Y=6, +X=3, -X=4, +Z=2, -Z=5.",
+      "visualReference": "assets/source/pho-viet.png",
+      "format": "glb",
+      "resolution": "cạnh 0.9",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên, xoay 360°",
+      "anchor": "tâm khối",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 262144,
+        "maxTriangles": 1200
+      },
+      "priority": "P2",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Men ngà, mặt 1 đỏ. +Y=1, -Y=6, +X=3, -X=4, +Z=2, -Z=5.",
+        "cạnh 0.9",
+        "Cùng phong cách Phố Việt, không chữ, UI hay logo."
+      ],
       "status": "INTEGRATED"
     }
   ]

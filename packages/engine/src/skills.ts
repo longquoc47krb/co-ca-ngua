@@ -195,6 +195,8 @@ export function strideValid(state: MatchState, piece: Piece, to: number, extra: 
   const map = getMap(state.mapId), L = map.loopLength;
   // đoạn thêm được lên chuồng (không quá bậc cao nhất)
   if (piece.prog < 0 || to <= piece.prog || to > L - 1 || to + extra > L - 1 + map.players[piece.seat].home.length) return false;
+  // đoạn đi thêm chỉ đi ngang cổng: cổng phải mở sẵn mới vào được chuồng
+  if (state.config.homeGate && to + extra > L - 1 && !state.gates?.[piece.seat]) return false;
   for (let q = to + 1; q <= to + extra; q++) {
     if (q >= L) {
       const taken = state.pieces.some((p) => p.id !== piece.id && p.seat === piece.seat && p.prog === q);

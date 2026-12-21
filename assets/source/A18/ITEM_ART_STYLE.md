@@ -47,3 +47,25 @@ Dùng ui.skill_art v2. Mỗi huy hiệu tròn có nền tối, viền nguyên t�
 | flame_dragon_rush | Hỏa Long Xung Kích | Đầu rồng và đuôi lửa cam đỏ |
 
 Nguồn ImageGen trong ../A20/source.png và prompt.txt. Xem contact.png theo thứ tự bảng từ trái sang phải. before_after.png đối chiếu ảnh A19 với ảnh A20 ở 32, 48 và 64 px.
+
+## A25 · 20 vật phẩm đồng quê
+
+Dùng ui.item_art_v3 cho tranh màu. Với khóa item_art.<frame>, lấy phần sau dấu chấm và tìm 128/<frame>.webp cho túi đồ hoặc 256/<frame>.webp cho bảng chi tiết. Bỏ tiền tố item. nếu đầu vào là ID vật phẩm. Giữ nguyên màu tranh. Viền đã có sẵn theo độ hiếm, tránh vẽ chồng thêm viền.
+
+| Độ hiếm | Viền | Số thứ tự trong bảng A25 |
+|---|---|---|
+| Thường | Bạc #bfccd4 | 1–4 |
+| Ít gặp | Xanh lá #7be495 | 5–9 |
+| Hiếm | Xanh lam #5ec8ff | 10–14 |
+| Sử thi | Tím #d18bff | 15–17 |
+| Huyền thoại | Vàng #ffd45e | 18–20 |
+
+Khi cần mask hoặc tranh chưa tải, tra presentation.icon theo tên frame trong ui.item_icon_atlas_d. Lưới 4 cột × 5 hàng theo thứ tự A25. Tô màu theo ngữ cảnh. Thiên Ấn dùng hình rồng trên đế vuông, không có chữ.
+
+Hai tranh nguồn OpenAI ImageGen a.png và b.png cùng bộ nét tự vẽ trong pack.cjs nằm ở assets/source/A25/. contact.png ghép tranh với mask. sizes.png đối chiếu mask 20 px và tranh 32, 48, 64 px.
+
+## A27 · 26 vật phẩm và tường chắn
+
+Tra ui.item_art_v4 theo 128/<frame>.webp hoặc 256/<frame>.webp. Tranh đã có viền độ hiếm theo bảng A25, giữ nguyên màu. Các vật phẩm dùng lại ảnh cũ vẫn tra trong các gói trước. Bình hút khí và trận hút linh cùng có luồng sáng ngọc. Hai cấp ngưng đọng dùng tinh thể hổ phách đơn và mặt dây chuyền hổ phách có bướm.
+
+Tranh gốc OpenAI ImageGen ở A27/a.png và b.png. A27/pack.cjs tạo WebP, contact.png và sizes.png. Tường chắn dùng A27/wall.png với ánh sáng động dựng bằng A26/pack.cjs. Đặt vfx.barrier_tile ở tâm một ô, phát lặp 8 khung ở 8 fps.

@@ -1,0 +1,25 @@
+{
+  "id": "thao-nguyen",
+  "name": "Thảo Nguyên Huyền Thoại",
+  "assets": {
+    "board": "board.grassland",
+    "tilePath": "prop.tile_path_grassland",
+    "tileSafe": "prop.tile_safe_grassland",
+    "tileSpawn": "prop.tile_spawn_grassland",
+    "tileGate": "prop.tile_gate_grassland",
+    "tileHome": "prop.tile_home_grassland",
+    "yard": "prop.yard_grassland",
+    "centerEmblem": "prop.center_emblem_grassland",
+    "cornerDecor": "prop.corner_decor_grassland"
+  },
+  "scene": {
+    "layers": { "far": "background.grassland_far", "mid": "background.grassland_mid", "fore": "background.grassland_fore" },
+    "liftPortrait": 0,
+    "hemisphere": { "sky": "#a9c1ff", "ground": "#1f3a4d", "intensity": 1.05 },
+    "sun": { "color": "#c4d8ff", "intensity": 1.4 },
+    "motes": "#d6ff72",
+    "torches": { "glow": "#ff9a2e", "light": "#ffab45", "ember": "#ffb347" },
+    "wallDecor": "prop.wall_foliage_grassland",
+    "hideCorners": true
+  }
+}

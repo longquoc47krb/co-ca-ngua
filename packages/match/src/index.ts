@@ -3,7 +3,7 @@
 import {
   ruleConfig, apply, levelOf, chooseAction, chooseMove, createMatch, filterEvents, itemOptions, makeRng, redactFor, skillOption, skillWhy, validateAction, viewFor,
   IllegalActionError, type Action, type BotLevel, type GameEvent, type MatchState, type Rng, type Seat,
-  type StampedEvent, type RulePreset, type RuleConfig,
+  type StampedEvent, type RulePreset, type RuleConfig, arenaId
 } from '@ccn/engine';
 import type { MatchMeta } from '@ccn/protocol';
 
@@ -58,6 +58,8 @@ export interface MatchOptions {
   /** số viên xúc xắc, mặc định 1 */
   dice?: 1 | 2;
   mapId?: string;
+  /** bản đồ (cảnh chơi) */
+  arena?: string;
   /** hex 64 ký tự, sinh bởi host bằng nguồn ngẫu nhiên an toàn */
   seed: string;
   /** cam kết SHA-256(seed) gửi đầu trận; rỗng khi host chính là người chơi (offline) */
@@ -174,6 +176,7 @@ export class MatchController {
       matchId: this.id,
       seedHash: this.seedHash,
       mapId: this.state.mapId,
+      arena: arenaId(this.opts.arena),
       ruleConfig: this.state.config,
       items: this.state.itemsOn,
       seats: this.seats.map((s) => ({ seat: s.seat, pid: s.pid, name: s.name, kind: s.kind, status: s.status, level: s.kind === 'bot' ? s.level : undefined, character: s.character, outfit: s.outfit })),
@@ -207,6 +210,7 @@ export class MatchController {
       itemTiles: this.state.itemTiles.map(({ tile, status, readyRound }) => ({ tile, status, ...(readyRound !== undefined ? { readyRound } : {}) })),
       draft: view.draft && { id: view.draft.id, seat: view.draft.seat, choices: view.draft.choices, seconds: view.draft.seconds, source: view.draft.source, deadline: this.draftDeadline },
       traps: view.traps.map(({ tile, owner }) => ({ tile, owner })),
+      gates: Object.keys(this.state.gates ?? {}).map(Number) as Seat[],
       barriers: this.state.barriers.map(({ tile, owner, expires }) => ({ tile, owner, expires })),
       zones: this.state.zones.map(({ tiles, owner, turns }) => ({ tiles: [...tiles], owner, turns })),
       fate: t.fate ? t.fate.map((f) => [...f]) : null,

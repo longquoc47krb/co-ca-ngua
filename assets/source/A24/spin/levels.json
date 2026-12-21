@@ -1,0 +1,16 @@
+{
+  "music": {
+    "match.ogg": {
+      "seconds": 96.0,
+      "peak": -5.68,
+      "edge": 0.00388,
+      "lufs": -16.1
+    },
+    "match.mp3": {
+      "seconds": 96.0,
+      "peak": -6.23,
+      "edge": 0.00462,
+      "lufs": -16.5
+    }
+  }
+}

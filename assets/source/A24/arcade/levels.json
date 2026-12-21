@@ -1,0 +1,40 @@
+{
+  "music": {
+    "menu.ogg": {
+      "seconds": 64.0,
+      "peak": -5.09,
+      "edge": 0.00076,
+      "lufs": -16.0
+    },
+    "menu.mp3": {
+      "seconds": 64.0,
+      "peak": -5.75,
+      "edge": 0.0001,
+      "lufs": -16.5
+    },
+    "match.ogg": {
+      "seconds": 96.0,
+      "peak": -4.47,
+      "edge": 0.0008,
+      "lufs": -16.0
+    },
+    "match.mp3": {
+      "seconds": 96.0,
+      "peak": -5.13,
+      "edge": 0.00058,
+      "lufs": -16.5
+    },
+    "victory.ogg": {
+      "seconds": 8.0,
+      "peak": -5.83,
+      "edge": 0.00112,
+      "lufs": -16.0
+    },
+    "victory.mp3": {
+      "seconds": 8.0,
+      "peak": -6.36,
+      "edge": 0.00121,
+      "lufs": -16.5
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "sfx_ui": {
+    "level_up.ogg": {
+      "seconds": 1.262902,
+      "peak": -3.37,
+      "edge": 0.0,
+      "lufs": null
+    },
+    "level_up.mp3": {
+      "seconds": 1.26,
+      "peak": -3.0,
+      "edge": 0.0,
+      "lufs": null
+    }
+  }
+}

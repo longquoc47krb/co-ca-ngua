@@ -1,6 +1,6 @@
 {
   "record": {
-    "engineVersion": 26,
+    "engineVersion": 27,
     "seed": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
     "config": {
       "preset": "nhanh",

@@ -88,6 +88,8 @@ Khung và ảnh nhân vật không chứa chữ. Cả hai nền trong suốt. Th
 
 **Animation (model):** do code điều khiển, model không cần clip.
 
+**Model có animation (ngoại lệ, `prop.home_gate`):** clip nhúng trong GLB, game chọn theo tên; node, material, hướng và clip bắt buộc ghi trong `assets/source/A29/README.md`. Material đổi màu theo ghế của model này là `MAT_TeamColor` và `MAT_Energy`.
+
 **Tô màu người chơi:** material cần đổi màu đặt tên `tint_primary` (màu ghế) và `tint_secondary` (màu ghế tối hơn), albedo trắng/xám. Ảnh 2D: kèm file `tint_mask` (trắng = vùng tô). Không vẽ sẵn 4 bản màu.
 
 **Anchor:** ảnh 2D ghi `meta.anchor: [x, y]` chuẩn hóa 0–1, gốc trên-trái.

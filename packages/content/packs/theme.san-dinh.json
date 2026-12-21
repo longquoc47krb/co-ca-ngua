@@ -103,6 +103,8 @@
     "emoteOverlay": "piece.horse.emote_overlay",
     "itemBox": "prop.item_box",
     "trap": "prop.trap",
+    "barrier": "prop.barrier_wall",
+    "homeGate": "prop.home_gate",
     "tilePath": "prop.tile_path",
     "tileSpawn": "prop.tile_spawn",
     "tileGate": "prop.tile_gate",

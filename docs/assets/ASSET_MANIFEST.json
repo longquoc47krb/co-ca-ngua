@@ -2092,33 +2092,33 @@
     },
     {
       "id": "ui.status_icon_atlas",
-      "version": 2,
+      "version": 3,
       "status": "READY",
       "type": "atlas",
       "files": [
         {
           "role": "main",
-          "path": "ui/status_icon_atlas/v2/status_icon_atlas.png",
-          "bytes": 49638,
-          "sha256": "3f632f9a6769f55470ab7c52677e99823b42ad322970ce6feec5ffa7afee0b80"
+          "path": "ui/status_icon_atlas/v3/status_icon_atlas.png",
+          "bytes": 132954,
+          "sha256": "f10e160831ff2821156aba93786d0b63f6ef21c417effbdd6c6833a7b180f7a1"
         },
         {
           "role": "atlas_data",
-          "path": "ui/status_icon_atlas/v2/status_icon_atlas.json",
-          "bytes": 358,
-          "sha256": "3e5260fbff65163afc8775eff2c208cf44e5a441b1f9761e18803b517475f500"
+          "path": "ui/status_icon_atlas/v3/status_icon_atlas.json",
+          "bytes": 704,
+          "sha256": "885b7191a58e6ea09acecc3e4971ae1665a5ca02af6176476c4c909dff44c5e1"
         }
       ],
       "meta": {
         "width": 1024,
-        "height": 512,
+        "height": 1024,
         "anchor": [
           0.5,
           0.5
         ]
       },
-      "updatedAt": "2026-12-19",
-      "notes": "Original A22 artwork in assets/source/A22/frost_mark.svg and water_phantom.svg. Six v1 frames unchanged. Fourth column holds the two new masks."
+      "updatedAt": "2026-12-21",
+      "notes": "T614. Original vector masks in assets/source/status_icon_atlas/v3/. First eight frames pixel-identical to v2."
     },
     {
       "id": "prop.item_tile",
@@ -3882,281 +3882,341 @@
     },
     {
       "id": "audio.sfx_board",
-      "version": 3,
+      "version": 4,
       "status": "READY",
       "type": "audio",
       "files": [
         {
           "role": "main",
-          "path": "audio/sfx_board/v3/bonus_turn.ogg",
+          "path": "audio/sfx_board/v4/bonus_turn.ogg",
           "bytes": 6796,
           "sha256": "773494a43d0e3689900634a69d253a7d53839fe881e150022bba9ec20364a498"
         },
         {
           "role": "fallback",
-          "path": "audio/sfx_board/v3/bonus_turn.mp3",
+          "path": "audio/sfx_board/v4/bonus_turn.mp3",
           "bytes": 9134,
           "sha256": "d0d09d8fafb4bd7135528991fc3ce1efada674d72e3f1b5e7b18c306ae21339a"
         },
         {
           "role": "main",
-          "path": "audio/sfx_board/v3/capture.ogg",
+          "path": "audio/sfx_board/v4/capture.ogg",
           "bytes": 7040,
           "sha256": "4b0162ab8e95eb07bcd623439c8b8d101fd97b0cd1433b939bdeafedc3ec48d8"
         },
         {
           "role": "fallback",
-          "path": "audio/sfx_board/v3/capture.mp3",
+          "path": "audio/sfx_board/v4/capture.mp3",
           "bytes": 10075,
           "sha256": "c91665e16073a2646c939ef161d52f6d7b9448b25c8aebca40ee1b197085f1c9"
         },
         {
           "role": "main",
-          "path": "audio/sfx_board/v3/capture_2.ogg",
+          "path": "audio/sfx_board/v4/capture_2.ogg",
           "bytes": 7026,
           "sha256": "f4689df508c09dfbe629fb63b447c9b835bda312ce4431bff93d757ef25829d9"
         },
         {
           "role": "fallback",
-          "path": "audio/sfx_board/v3/capture_2.mp3",
+          "path": "audio/sfx_board/v4/capture_2.mp3",
           "bytes": 9134,
           "sha256": "b0c577a5e7a2cb66cc13e9b77cf4e606d3d20952ea9bc70c785d90a3f1dd516f"
         },
         {
           "role": "main",
-          "path": "audio/sfx_board/v3/combo_2.ogg",
+          "path": "audio/sfx_board/v4/combo_2.ogg",
           "bytes": 7576,
           "sha256": "3dcf112bc58e65d992f23530dfa960bff65a547d355c95c31763aaefc0eb9755"
         },
         {
           "role": "fallback",
-          "path": "audio/sfx_board/v3/combo_2.mp3",
+          "path": "audio/sfx_board/v4/combo_2.mp3",
           "bytes": 11642,
           "sha256": "7702103bf4c8b58cf6337d50b2f7ad230c10c34b795eb46eabf039d1531c16c7"
         },
         {
           "role": "main",
-          "path": "audio/sfx_board/v3/combo_3.ogg",
+          "path": "audio/sfx_board/v4/combo_3.ogg",
           "bytes": 8497,
           "sha256": "da01f371c472583c048769a115e75c51f553bf7684cf06378812f3636f504590"
         },
         {
           "role": "fallback",
-          "path": "audio/sfx_board/v3/combo_3.mp3",
+          "path": "audio/sfx_board/v4/combo_3.mp3",
           "bytes": 14150,
           "sha256": "ded2886667784f698a6c42032dcaad9e4affbd38a54108edf1fb2d58cbf500f1"
         },
         {
           "role": "main",
-          "path": "audio/sfx_board/v3/combo_4.ogg",
+          "path": "audio/sfx_board/v4/combo_4.ogg",
           "bytes": 9869,
           "sha256": "03db3b9226cae187825256da3fecfaa404159c803b9d976d03476165681576be"
         },
         {
           "role": "fallback",
-          "path": "audio/sfx_board/v3/combo_4.mp3",
+          "path": "audio/sfx_board/v4/combo_4.mp3",
           "bytes": 16971,
           "sha256": "47902c05b84a30ba1ee6d3bffe0d6540d0346e6a766ad0d1f589504d94932890"
         },
         {
           "role": "main",
-          "path": "audio/sfx_board/v3/dice_roll.ogg",
+          "path": "audio/sfx_board/v4/dice_roll.ogg",
           "bytes": 9832,
           "sha256": "16a1562414dbedc89ceebcd18800b75014cb952b2bf2591733521a0df9511e69"
         },
         {
           "role": "fallback",
-          "path": "audio/sfx_board/v3/dice_roll.mp3",
+          "path": "audio/sfx_board/v4/dice_roll.mp3",
           "bytes": 13209,
           "sha256": "5cfda330db98128e95c4f80a5e9d06dec5bed1e7ec3f64b98df4187e435e5bbb"
         },
         {
           "role": "main",
-          "path": "audio/sfx_board/v3/dice_roll_2.ogg",
+          "path": "audio/sfx_board/v4/dice_roll_2.ogg",
           "bytes": 9101,
           "sha256": "b916a5016ace1ec3d02245d8d3b5f38e48a31f6253720fb40c1822659d8598e9"
         },
         {
           "role": "fallback",
-          "path": "audio/sfx_board/v3/dice_roll_2.mp3",
+          "path": "audio/sfx_board/v4/dice_roll_2.mp3",
           "bytes": 12269,
           "sha256": "21d4aed0cb4b350f3b4c9eab243f9ccbca55a78703ea646ec7fd89596f29afc2"
         },
         {
           "role": "main",
-          "path": "audio/sfx_board/v3/home.ogg",
+          "path": "audio/sfx_board/v4/home.ogg",
           "bytes": 5797,
           "sha256": "45aeae114e8f6c4b026782049645356206f655269b1596b2bbd19321514e9786"
         },
         {
           "role": "fallback",
-          "path": "audio/sfx_board/v3/home.mp3",
+          "path": "audio/sfx_board/v4/home.mp3",
           "bytes": 7880,
           "sha256": "ea724370640bb2818cd93f8e19a0f4b66861b676cb02b681b57dc226ceb590d5"
         },
         {
           "role": "main",
-          "path": "audio/sfx_board/v3/home_bonus.ogg",
+          "path": "audio/sfx_board/v4/home_bonus.ogg",
           "bytes": 7196,
           "sha256": "f2fa35851e07203a1b7770f248e1309840d0ce460b1e866c260ed0c7ea1af865"
         },
         {
           "role": "fallback",
-          "path": "audio/sfx_board/v3/home_bonus.mp3",
+          "path": "audio/sfx_board/v4/home_bonus.mp3",
           "bytes": 11642,
           "sha256": "0b1c569b903aa9b7b0ecedf6cbf137ed25e47f85dbecd65341c467dd92a6e4cb"
         },
         {
           "role": "main",
-          "path": "audio/sfx_board/v3/hop_1.ogg",
+          "path": "audio/sfx_board/v4/hop_1.ogg",
           "bytes": 5978,
           "sha256": "f3654533d0dc608dc7ad9796ac5cbe74e9772f67db96a337d8f5d8903fab72a6"
         },
         {
           "role": "fallback",
-          "path": "audio/sfx_board/v3/hop_1.mp3",
+          "path": "audio/sfx_board/v4/hop_1.mp3",
           "bytes": 2968,
           "sha256": "43ab6e0695f2565b7760166a31a3643f34d762e76413c2693c9f6bd11d0b343c"
         },
         {
           "role": "main",
-          "path": "audio/sfx_board/v3/hop_2.ogg",
+          "path": "audio/sfx_board/v4/hop_2.ogg",
           "bytes": 6273,
           "sha256": "df2db1e9930d610cc8a973bdff3a2452ec5ed21b73dafcc65e059d15bb6b1cb0"
         },
         {
           "role": "fallback",
-          "path": "audio/sfx_board/v3/hop_2.mp3",
+          "path": "audio/sfx_board/v4/hop_2.mp3",
           "bytes": 3386,
           "sha256": "1ef1d715b3555f28826da173c68acaab13da722e4e09e9b7dd7cad9a7e7f920c"
         },
         {
           "role": "main",
-          "path": "audio/sfx_board/v3/hop_3.ogg",
+          "path": "audio/sfx_board/v4/hop_3.ogg",
           "bytes": 5547,
           "sha256": "e2c344dd31c30819d5a826b62dff0d08c18fa844da5be2491dda17fac67fe050"
         },
         {
           "role": "fallback",
-          "path": "audio/sfx_board/v3/hop_3.mp3",
+          "path": "audio/sfx_board/v4/hop_3.mp3",
           "bytes": 2968,
           "sha256": "00de32ff1372068f31273ae1da6f0abbce357335b2e79e97f32a5a463c2f3b59"
         },
         {
           "role": "main",
-          "path": "audio/sfx_board/v3/item_pickup.ogg",
+          "path": "audio/sfx_board/v4/item_pickup.ogg",
           "bytes": 6402,
           "sha256": "53998d74a13ef85079ee762e4e6085e200f313dd90a530a9d7b8f56b78caae98"
         },
         {
           "role": "fallback",
-          "path": "audio/sfx_board/v3/item_pickup.mp3",
+          "path": "audio/sfx_board/v4/item_pickup.mp3",
           "bytes": 7880,
           "sha256": "d2b866bd868742fed500434ff2c2fdd9d32a83e53a8b16b933ebfc88edd0ff9f"
         },
         {
           "role": "main",
-          "path": "audio/sfx_board/v3/item_pickup_2.ogg",
+          "path": "audio/sfx_board/v4/item_pickup_2.ogg",
           "bytes": 6435,
           "sha256": "075139e747733f204e5a341f273c42918504fd89215df024bbf8c0b0e52bb8d8"
         },
         {
           "role": "fallback",
-          "path": "audio/sfx_board/v3/item_pickup_2.mp3",
+          "path": "audio/sfx_board/v4/item_pickup_2.mp3",
           "bytes": 7880,
           "sha256": "02fa7ae2b2110ce3ab149b2f3a1205593b09e7a60bda9e42488154fdf4ea1482"
         },
         {
           "role": "main",
-          "path": "audio/sfx_board/v3/item_respawn.ogg",
+          "path": "audio/sfx_board/v4/item_respawn.ogg",
           "bytes": 5960,
           "sha256": "e4f21b6d7bbc58eac011b41b3fc7a5855f039b9d9fb18c550ddc79b0c2e42976"
         },
         {
           "role": "fallback",
-          "path": "audio/sfx_board/v3/item_respawn.mp3",
+          "path": "audio/sfx_board/v4/item_respawn.mp3",
           "bytes": 7880,
           "sha256": "0d7b08a80abaeb7797804e548667d6002982813f8d46436d6ddfc2710342aded"
         },
         {
           "role": "main",
-          "path": "audio/sfx_board/v3/item_use.ogg",
+          "path": "audio/sfx_board/v4/item_use.ogg",
           "bytes": 6032,
           "sha256": "28c79f0059587517d0202004fabeeec31480b8bc309d87c45461d9d209878f93"
         },
         {
           "role": "fallback",
-          "path": "audio/sfx_board/v3/item_use.mp3",
+          "path": "audio/sfx_board/v4/item_use.mp3",
           "bytes": 6940,
           "sha256": "ea60e91758ddb1e5bf81f597b7459a1c837c8a80074976670c11feb145925c46"
         },
         {
           "role": "main",
-          "path": "audio/sfx_board/v3/lose.ogg",
+          "path": "audio/sfx_board/v4/lose.ogg",
           "bytes": 11209,
           "sha256": "4c3d079be24ef6e7643c8858eeac21d01b0a6c8c15bbf9910555262de72474bf"
         },
         {
           "role": "fallback",
-          "path": "audio/sfx_board/v3/lose.mp3",
+          "path": "audio/sfx_board/v4/lose.mp3",
           "bytes": 28569,
           "sha256": "eabf03f81ec06168db28e30c1960a7c2874df14c14aa0aec679620cfdb7940ba"
         },
         {
           "role": "main",
-          "path": "audio/sfx_board/v3/spawn.ogg",
+          "path": "audio/sfx_board/v4/spawn.ogg",
           "bytes": 5301,
           "sha256": "064a0640741425c02e773945c12a952920db09eaba6e7488fb2c1de0189f952e"
         },
         {
           "role": "fallback",
-          "path": "audio/sfx_board/v3/spawn.mp3",
+          "path": "audio/sfx_board/v4/spawn.mp3",
           "bytes": 6940,
           "sha256": "2bab4deb51ba7967440d41b07cc2744914c164e84a3ecbedd610abab3538cbc5"
         },
         {
           "role": "main",
-          "path": "audio/sfx_board/v3/trap_trigger.ogg",
+          "path": "audio/sfx_board/v4/trap_trigger.ogg",
           "bytes": 5465,
           "sha256": "ea24c2676fd28f7948d6cca5eead96734f9dcc72635a9c7971e31eb685e6b492"
         },
         {
           "role": "fallback",
-          "path": "audio/sfx_board/v3/trap_trigger.mp3",
+          "path": "audio/sfx_board/v4/trap_trigger.mp3",
           "bytes": 7880,
           "sha256": "5a4c37a7e72b9e513971a5d8bef237e64a3fc8f6d497df42e6cd722d1a91bac2"
         },
         {
           "role": "main",
-          "path": "audio/sfx_board/v3/turn_start.ogg",
+          "path": "audio/sfx_board/v4/turn_start.ogg",
           "bytes": 5780,
           "sha256": "29f679bac82f3a6abc3b43925c514fd56b34e02f412d2a88f0b74447dae1d835"
         },
         {
           "role": "fallback",
-          "path": "audio/sfx_board/v3/turn_start.mp3",
+          "path": "audio/sfx_board/v4/turn_start.mp3",
           "bytes": 6940,
           "sha256": "f254227837cbf9c976b07e0922bf0f33362075bd0bd88a86d9cfadd7732f4260"
         },
         {
           "role": "main",
-          "path": "audio/sfx_board/v3/win.ogg",
+          "path": "audio/sfx_board/v4/win.ogg",
           "bytes": 13197,
           "sha256": "906f1e6e5aead3f9382e69f34028cbd57982dfb112144036b33a7c7127c525f0"
         },
         {
           "role": "fallback",
-          "path": "audio/sfx_board/v3/win.mp3",
+          "path": "audio/sfx_board/v4/win.mp3",
           "bytes": 30137,
           "sha256": "2da4bff06c99d4d95a5dd05f6e3ba808d044820537fe2f50fb18890232a328e1"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_board/v4/neigh_spawn.ogg",
+          "bytes": 12062,
+          "sha256": "691fe332b5d98ed616233dae50867d1163410a41c65abedc12e28cfb97cb01d8"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_board/v4/neigh_spawn.mp3",
+          "bytes": 10238,
+          "sha256": "d2da175f9f216c249895fcb07609f9fc86fdbd57b70389d1005e9f5e47092903"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_board/v4/neigh_home.ogg",
+          "bytes": 13482,
+          "sha256": "1455701df1d0fc69fd5942e67c5005a8785c12eeb52a73101dd1f561dc979a08"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_board/v4/neigh_home.mp3",
+          "bytes": 11462,
+          "sha256": "94caa26269940b3c5497ec92102eee20d0be89b8de6d28797fa637685ff7797c"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_board/v4/neigh_capture.ogg",
+          "bytes": 8871,
+          "sha256": "3ab52f2c2b858e31b500d40f53065c47ad7c27bfae05dc30cf71092eed09eca2"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_board/v4/neigh_capture.mp3",
+          "bytes": 8100,
+          "sha256": "a6c24e1fdfafea398784829bc863f72ff30fc10454dedcbd2af09ea4e1227440"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_board/v4/neigh_level_up.ogg",
+          "bytes": 14476,
+          "sha256": "20d756e9c463dcb26c3f12d61bb54b4812fd25aef2080464772707330493c031"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_board/v4/neigh_level_up.mp3",
+          "bytes": 14489,
+          "sha256": "f07e14862fcff332af13bba2253ced9d0247e857826e72a4940258d74c5868e1"
+        },
+        {
+          "role": "main",
+          "path": "audio/sfx_board/v4/neigh_skill.ogg",
+          "bytes": 9472,
+          "sha256": "9b3dcbeaf9d458e9e6c967fe93006898e4fd07ed9a12f5c384f5f84d5cc50065"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/sfx_board/v4/neigh_skill.mp3",
+          "bytes": 7470,
+          "sha256": "c4798425e0d6a58d8f4559c19f99c3e9af0f10d7c03bdbe60d2ffbff78c10d4b"
         }
       ],
       "meta": {
         "sampleRate": 44100,
         "channels": 1
       },
-      "updatedAt": "2026-12-19",
-      "notes": "hop_1..3: real hoofbeats by bruno.auzet, CC0, https://freesound.org/people/bruno.auzet/sounds/527430/ edited with NumPy and FFmpeg. Remaining files unchanged from v2, original OpenAI Codex A24 wood, ceramic and arcade effects, commercial use without attribution. See assets/source/A24/SOURCES.md."
+      "updatedAt": "2026-12-21",
+      "notes": "T618 v4. Five neigh_* calls synthesized by OpenAI Codex, no samples. Commercial use without attribution. See assets/source/T618/SOURCES.md. Inherited v3 credits: hop_1..3: real hoofbeats by bruno.auzet, CC0, https://freesound.org/people/bruno.auzet/sounds/527430/ edited with NumPy and FFmpeg. Remaining files unchanged from v2, original OpenAI Codex A24 wood, ceramic and arcade effects, commercial use without attribution. See assets/source/A24/SOURCES.md."
     },
     {
       "id": "audio.sfx_ui",
@@ -7225,6 +7285,730 @@
       },
       "updatedAt": "2026-12-21",
       "notes": "Original synthesized item stingers. See assets/source/A29/SOURCES.md."
+    },
+    {
+      "id": "prop.barrier_wall",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/barrier_wall/v1/barrier_wall.glb",
+          "bytes": 112328,
+          "sha256": "ef33e4a38d6b65363ee717243ce69934e6438c9c850a2f88c2c927b63e4e2bba"
+        }
+      ],
+      "meta": {
+        "triangles": 1476,
+        "origin": "tâm đáy",
+        "materials": [
+          "natural",
+          "tint_primary"
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Original procedural geometry, assets/source/A28/wall.mjs."
+    },
+    {
+      "id": "prop.home_gate",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/home_gate/v1/home_gate.glb",
+          "bytes": 116712,
+          "sha256": "c67d6bb4429dcdac68dfe17d661f4c502882f6ac3ca6efb8aa78e07505db3c11"
+        }
+      ],
+      "meta": {
+        "triangles": 1788,
+        "origin": "giữa chân cổng",
+        "front": "+X quay về ô trước cổng; cánh mở về -X",
+        "animations": [
+          "Gate_Closed_Idle",
+          "Gate_Open",
+          "Gate_Open_Idle",
+          "Gate_Close"
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Original procedural geometry and keyframes, assets/source/A29/home_gate.mjs."
+    },
+    {
+      "id": "board.grassland",
+      "version": 2,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "board/grassland/v2/grassland.glb",
+          "bytes": 2012972,
+          "sha256": "153b33a3e4c3709505312714e676f4c290f7b76aa2a0d2bf7f3c8f3ce17cd4cb"
+        }
+      ],
+      "meta": {
+        "triangles": 6960,
+        "materials": [
+          "frame",
+          "surface",
+          "metal",
+          "fire"
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "T616. Original layered flame meshes and emissive gradient. Source assets/source/grassland/v2/grassland.gltf. Nodes flame_1..flame_4 pivot at y=0.77. Shared fire material. Runtime motion and halo handled separately in T617."
+    },
+    {
+      "id": "prop.tile_path_grassland",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/tile_path_grassland/v1/tile_path_grassland.glb",
+          "bytes": 25460,
+          "sha256": "1df7b80e9535db9216f059acf46ff817d7b25a9f429f53e891a0760a73365317"
+        }
+      ],
+      "meta": {
+        "triangles": 104,
+        "materials": [
+          "metal",
+          "stone"
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Original artwork via OpenAI ImageGen, Canvas and Three.js. Source in assets/source/grassland/."
+    },
+    {
+      "id": "prop.tile_safe_grassland",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/tile_safe_grassland/v1/tile_safe_grassland.glb",
+          "bytes": 48132,
+          "sha256": "f4dc187f6c213de487c4c4097ad17e927d831eb36b2b23237e77e9d5b0aa734f"
+        }
+      ],
+      "meta": {
+        "triangles": 276,
+        "materials": [
+          "metal",
+          "stone"
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Original artwork via OpenAI ImageGen, Canvas and Three.js. Source in assets/source/grassland/."
+    },
+    {
+      "id": "prop.tile_spawn_grassland",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/tile_spawn_grassland/v1/tile_spawn_grassland.glb",
+          "bytes": 21856,
+          "sha256": "b142dea375a92c14cca7e1df29e2dd0810321ea46693492ba3c35b2f804f92f4"
+        }
+      ],
+      "meta": {
+        "triangles": 108,
+        "materials": [
+          "metal",
+          "tint_primary"
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Original artwork via OpenAI ImageGen, Canvas and Three.js. Source in assets/source/grassland/."
+    },
+    {
+      "id": "prop.tile_gate_grassland",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/tile_gate_grassland/v1/tile_gate_grassland.glb",
+          "bytes": 21064,
+          "sha256": "d0f2dc44528c84776b87bb8189aba2360db13a44cbfbaae16d50c47053cba973"
+        }
+      ],
+      "meta": {
+        "triangles": 102,
+        "materials": [
+          "metal",
+          "tint_primary"
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Original artwork via OpenAI ImageGen, Canvas and Three.js. Source in assets/source/grassland/."
+    },
+    {
+      "id": "prop.tile_home_grassland",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/tile_home_grassland/v1/tile_home_grassland.glb",
+          "bytes": 20268,
+          "sha256": "c45bafb6e25d175331b356c9f892b2f2814d8088b9173e3b2473bcfcadb5bcb9"
+        }
+      ],
+      "meta": {
+        "triangles": 96,
+        "materials": [
+          "metal",
+          "tint_primary"
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Original artwork via OpenAI ImageGen, Canvas and Three.js. Source in assets/source/grassland/."
+    },
+    {
+      "id": "prop.yard_grassland",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/yard_grassland/v1/yard_grassland.glb",
+          "bytes": 244796,
+          "sha256": "b2df97660c536bae622e7131bb32d9f80a3266e070b20bf86037e6df1dbde43f"
+        }
+      ],
+      "meta": {
+        "triangles": 1624,
+        "materials": [
+          "frame",
+          "metal",
+          "tint_primary"
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Original artwork via OpenAI ImageGen, Canvas and Three.js. Source in assets/source/grassland/."
+    },
+    {
+      "id": "prop.center_emblem_grassland",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/center_emblem_grassland/v1/center_emblem_grassland.glb",
+          "bytes": 136088,
+          "sha256": "b50c6e30d661475e058ce8eff8e425cd2f65ef7f7ded4c8252fbe24fa41378e8"
+        }
+      ],
+      "meta": {
+        "triangles": 876,
+        "materials": [
+          "frame",
+          "metal"
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Original artwork via OpenAI ImageGen, Canvas and Three.js. Source in assets/source/grassland/."
+    },
+    {
+      "id": "prop.corner_decor_grassland",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/corner_decor_grassland/v1/corner_decor_grassland.glb",
+          "bytes": 70452,
+          "sha256": "ffc6e2e48a2dabb1758318d612628af3edbb55e44b4ebf87585decc086ba9590"
+        }
+      ],
+      "meta": {
+        "triangles": 302,
+        "materials": [
+          "frame",
+          "metal",
+          "tint_primary"
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Original artwork via OpenAI ImageGen, Canvas and Three.js. Source in assets/source/grassland/."
+    },
+    {
+      "id": "background.grassland_far",
+      "version": 2,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "background/grassland_far/v2/far.webp",
+          "bytes": 435068,
+          "sha256": "1d7d1ac3ed946142ce5f1c13e557c52a5ca52b0c049299a9ba758ee378a926ae"
+        }
+      ],
+      "meta": {
+        "width": 2560,
+        "height": 1440,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "T615. Original OpenAI ImageGen and Canvas moonlight artwork from Grassland v1. Sources in assets/source/grassland/v2/."
+    },
+    {
+      "id": "background.grassland_mid",
+      "version": 2,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "background/grassland_mid/v2/mid.webp",
+          "bytes": 316930,
+          "sha256": "8b9236fedaa894d4161770332a4d53f238f6e0d244f68f76caef8f8647d80342"
+        }
+      ],
+      "meta": {
+        "width": 2560,
+        "height": 1440,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "T615. Original OpenAI ImageGen and Canvas moonlight artwork from Grassland v1. Sources in assets/source/grassland/v2/."
+    },
+    {
+      "id": "background.grassland_fore",
+      "version": 2,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "background/grassland_fore/v2/fore.webp",
+          "bytes": 241044,
+          "sha256": "2488cdba9511d259d72119b5cd8260f1d6fe857b50766dfd7d23b900f1021298"
+        }
+      ],
+      "meta": {
+        "width": 2560,
+        "height": 1440,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "T615. Original OpenAI ImageGen and Canvas moonlight artwork from Grassland v1. Sources in assets/source/grassland/v2/."
+    },
+    {
+      "id": "prop.wall_foliage_grassland",
+      "version": 2,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/wall_foliage_grassland/v2/wall_foliage_grassland.glb",
+          "bytes": 605612,
+          "sha256": "2cb7a58141b8b7d1c3b3efe007b96e0fb4c7e4185365de2e3272c1026236d85e"
+        }
+      ],
+      "meta": {
+        "triangles": 896,
+        "materials": [
+          "Meadow"
+        ],
+        "alphaMode": "MASK",
+        "textureSize": [
+          1024,
+          1024
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "T615. Original OpenAI ImageGen and Canvas moonlight artwork from Grassland v1. Sources in assets/source/grassland/v2/."
+    },
+    {
+      "id": "board.pho_viet",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "board/pho_viet/v1/pho_viet.glb",
+          "bytes": 2170336,
+          "sha256": "ce591296d3c052edc2c2b110c37defdc75d1296b5f2315d342df6d7d97895cb8"
+        }
+      ],
+      "meta": {
+        "triangles": 5276,
+        "materials": [
+          "frame",
+          "surface",
+          "metal",
+          "brass",
+          "fire"
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Phố Việt, assets/source/pho_viet/. Adapted from project Grassland geometry and OpenAI ImageGen art."
+    },
+    {
+      "id": "prop.tile_path_pho_viet",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/tile_path_pho_viet/v1/tile_path_pho_viet.glb",
+          "bytes": 27364,
+          "sha256": "3a69d2ad5366b5020d886e8cda1d506d47ee1c9f1cfe6b8ae96d49286f3d748d"
+        }
+      ],
+      "meta": {
+        "triangles": 104,
+        "materials": [
+          "metal",
+          "stone"
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Phố Việt, assets/source/pho_viet/. Adapted from project Grassland geometry and OpenAI ImageGen art."
+    },
+    {
+      "id": "prop.tile_safe_pho_viet",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/tile_safe_pho_viet/v1/tile_safe_pho_viet.glb",
+          "bytes": 50036,
+          "sha256": "7bf7e2c7d973daaf1e0492aa861ee706f9f98d3de0e112568feb41c05104ab63"
+        }
+      ],
+      "meta": {
+        "triangles": 276,
+        "materials": [
+          "metal",
+          "stone"
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Phố Việt, assets/source/pho_viet/. Adapted from project Grassland geometry and OpenAI ImageGen art."
+    },
+    {
+      "id": "prop.tile_spawn_pho_viet",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/tile_spawn_pho_viet/v1/tile_spawn_pho_viet.glb",
+          "bytes": 23148,
+          "sha256": "75e0d83a19ccb2f5264738ac779619b576cbfe5e18d4f717b7f5cae373ca0029"
+        }
+      ],
+      "meta": {
+        "triangles": 108,
+        "materials": [
+          "metal",
+          "tint_primary"
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Phố Việt, assets/source/pho_viet/. Adapted from project Grassland geometry and OpenAI ImageGen art."
+    },
+    {
+      "id": "prop.tile_gate_pho_viet",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/tile_gate_pho_viet/v1/tile_gate_pho_viet.glb",
+          "bytes": 22356,
+          "sha256": "5ec222976f4cae7e9ebd44b9dea313ed45a0b29ca6004a3caa21635f1c2d3d8c"
+        }
+      ],
+      "meta": {
+        "triangles": 102,
+        "materials": [
+          "metal",
+          "tint_primary"
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Phố Việt, assets/source/pho_viet/. Adapted from project Grassland geometry and OpenAI ImageGen art."
+    },
+    {
+      "id": "prop.tile_home_pho_viet",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/tile_home_pho_viet/v1/tile_home_pho_viet.glb",
+          "bytes": 21564,
+          "sha256": "505cb40178a0e68a1bd8d8c5a7835e88f9e693b449ad839e541a808f7e66b0db"
+        }
+      ],
+      "meta": {
+        "triangles": 96,
+        "materials": [
+          "metal",
+          "tint_primary"
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Phố Việt, assets/source/pho_viet/. Adapted from project Grassland geometry and OpenAI ImageGen art."
+    },
+    {
+      "id": "prop.yard_pho_viet",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/yard_pho_viet/v1/yard_pho_viet.glb",
+          "bytes": 246300,
+          "sha256": "34a6b834d44dcfed35caef9408b5062026a21d0d87b1f33b77b200c687831b7d"
+        }
+      ],
+      "meta": {
+        "triangles": 1684,
+        "materials": [
+          "frame",
+          "metal",
+          "tint_primary",
+          "drum"
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Phố Việt, assets/source/pho_viet/. Adapted from project Grassland geometry and OpenAI ImageGen art."
+    },
+    {
+      "id": "prop.center_emblem_pho_viet",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/center_emblem_pho_viet/v1/center_emblem_pho_viet.glb",
+          "bytes": 160844,
+          "sha256": "ee0d6edff9149f0cb0bfb00c880e60bc1a0172f2083e8cfc0e8da51594bc0390"
+        }
+      ],
+      "meta": {
+        "triangles": 936,
+        "materials": [
+          "frame",
+          "metal",
+          "drum"
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Phố Việt, assets/source/pho_viet/. Adapted from project Grassland geometry and OpenAI ImageGen art."
+    },
+    {
+      "id": "background.pho_viet_far",
+      "version": 2,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "background/pho_viet_far/v2/far.webp",
+          "bytes": 450630,
+          "sha256": "ac224659a4c2bfcfd6f9ff0b6d150a8fec2c9fb822a614d631f341b92063afd3"
+        }
+      ],
+      "meta": {
+        "width": 2560,
+        "height": 1440,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Original OpenAI ImageGen redraw and Canvas composition, assets/source/pho_viet/far.png. Turtle Tower and lake aligned for portrait HUD."
+    },
+    {
+      "id": "background.pho_viet_mid",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "background/pho_viet_mid/v1/mid.webp",
+          "bytes": 357054,
+          "sha256": "2a4b48082fa923aceeaf8be0c69a89218dfa5ff071bc850b930fb985c1d22552"
+        }
+      ],
+      "meta": {
+        "width": 2560,
+        "height": 1440,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Original OpenAI ImageGen artwork based on Owner reference. Source in assets/source/pho_viet/."
+    },
+    {
+      "id": "background.pho_viet_fore",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "background/pho_viet_fore/v1/fore.webp",
+          "bytes": 246344,
+          "sha256": "06c10251ea053ad8f6ea40325887899bad50f95ea28d9db18a0e3e8eae343632"
+        }
+      ],
+      "meta": {
+        "width": 2560,
+        "height": 1440,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Original OpenAI ImageGen artwork based on Owner reference. Source in assets/source/pho_viet/."
+    },
+    {
+      "id": "prop.wall_foliage_pho_viet",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/wall_foliage_pho_viet/v1/wall_foliage_pho_viet.glb",
+          "bytes": 595396,
+          "sha256": "0b9a28f33122225d0aaea257cc81fdf04b90931667179277efeb5957c1ee22de"
+        }
+      ],
+      "meta": {
+        "triangles": 896,
+        "materials": [
+          "HoaGiay"
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Phố Việt, assets/source/pho_viet/. Adapted from project Grassland geometry and OpenAI ImageGen art."
+    },
+    {
+      "id": "prop.corner_decor_pho_viet",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/corner_decor_pho_viet/v1/corner_decor_pho_viet.glb",
+          "bytes": 80396,
+          "sha256": "06b94c283dbe7a91a114324be4f0d915ecf76cc77d3dd46802075039784ac32d"
+        }
+      ],
+      "meta": {
+        "triangles": 302,
+        "materials": [
+          "frame",
+          "metal",
+          "tint_primary"
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Phố Việt, assets/source/pho_viet/. Adapted from project Grassland geometry and OpenAI ImageGen art."
+    },
+    {
+      "id": "prop.home_gate_pho_viet",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/home_gate_pho_viet/v1/home_gate_pho_viet.glb",
+          "bytes": 116532,
+          "sha256": "12e853ab58b7e253b115f2555781329681e050595214da3fe672263feed4737e"
+        }
+      ],
+      "meta": {
+        "triangles": 1788,
+        "materials": [
+          "MAT_Stone",
+          "MAT_Gold",
+          "MAT_Door",
+          "MAT_TeamColor",
+          "MAT_Lock",
+          "MAT_Energy"
+        ],
+        "animations": [
+          "Gate_Closed_Idle",
+          "Gate_Open",
+          "Gate_Open_Idle",
+          "Gate_Close"
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Phố Việt, assets/source/pho_viet/. Adapted from project prop.home_gate v1."
+    },
+    {
+      "id": "prop.dice_pho_viet",
+      "version": 1,
+      "status": "READY",
+      "type": "model",
+      "files": [
+        {
+          "role": "main",
+          "path": "prop/dice_pho_viet/v1/dice_pho_viet.glb",
+          "bytes": 112480,
+          "sha256": "77092d600669d47025b0ea626d9696324cc51767eeae6062e5216c602baa2063"
+        }
+      ],
+      "meta": {
+        "triangles": 1032,
+        "materials": [
+          "IvoryPorcelain"
+        ]
+      },
+      "updatedAt": "2026-12-21",
+      "notes": "Phố Việt, assets/source/pho_viet/. Adapted from project prop.dice v2."
     }
   ]
 }

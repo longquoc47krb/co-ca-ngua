@@ -26,6 +26,7 @@ export function Guide({ onClose }: { onClose: () => void }) {
       <p><TeamBadge seat={0} /> <TeamBadge seat={1} /> <b>Đồng đội 2v2:</b> {TEAM_HELP} Kỹ năng và vật phẩm bỏ qua đồng đội; bình năng lượng chọn được người nhận.</p>
       <p className="guide-modes">{(['co-dien', 'toc-chien', 'sieu-cap'] as const).map((m) => <span key={m}><Art from={THEME.assets.modeIcons} frame={m.replace('-', '_')} className="choice-art" /> {MODE_LABEL[m]}</span>)}</p>
       <p><b>Siêu cấp:</b> luật Cổ điển thêm vật phẩm và nhân vật với kỹ năng riêng. Cổ điển không có hai thứ này; Tốc chiến bật tắt tùy ý.</p>
+      <p><b>Cổng chuồng:</b> mỗi người có một cổng, đầu trận đang khóa. Đưa một quân của mình dừng đúng ô ngay trước cổng thì cổng mở đến hết trận; đi ngang qua không tính. Cổng còn khóa thì không quân nào vào chuồng được.</p>
       <p><b>Ô an toàn:</b> 4 ô góc bàn (có hình khiên mái nhà). Quân của nhiều người cùng đứng được, không ai bị đá ở đó. Kỹ năng và vật phẩm vẫn tác động được; bẫy chỉ đặt được khi ô đang trống, tường chắn thì không đặt được, hộp vật phẩm vẫn có thể xuất hiện.</p>
       <h3>Năng lượng</h3>
       <p>Kỹ năng và vật phẩm đều tốn năng lượng (dùng cho Siêu cấp và Tốc chiến). Mỗi người khởi đầu {ENERGY.start}, trần {ENERGY.max}.</p>

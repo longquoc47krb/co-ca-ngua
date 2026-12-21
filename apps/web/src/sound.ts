@@ -1,5 +1,6 @@
 // Âm thanh: clip Arcade 16-bit của Codex (qua AssetManager, ưu tiên OGG, dự phòng MP3) + WebAudio tổng hợp làm phương án cuối.
 // Một AudioContext duy nhất, ba bus: master → (music | sfx). Clip chưa tải xong hoặc hỏng thì dùng tiếng tổng hợp, không bao giờ cả hai.
+import { NEIGHS, neighGate, type Neigh } from './neigh';
 import { assets, assetsReady } from './assets';
 import { useAudioSettings } from './audioSettings';
 
@@ -134,7 +135,9 @@ export async function preloadPack(pack: Pack) {
 export const preloadSkillSounds = () => { void preloadPack('sfx_skills'); };
 
 /** Phát một clip qua bus sfx. false nếu chưa sẵn sàng/hỏng/tắt → nơi gọi dùng tiếng tổng hợp. */
-export function playClip(pack: Pack, name: string, o: { volume?: number; rate?: number; delay?: number } = {}): boolean {
+/** kênh độc chiếm: clip mới ngắt clip đang phát cùng kênh */
+const channels = new Map<string, AudioBufferSourceNode>();
+export function playClip(pack: Pack, name: string, o: { volume?: number; rate?: number; delay?: number; channel?: string } = {}): boolean {
   const assetId = `audio.${pack}`;
   const buf = buffers.get(`${assetId}/${name}`);
   if (!buf) { void loadBuffer(assetId, name); return false; }
@@ -145,6 +148,10 @@ export function playClip(pack: Pack, name: string, o: { volume?: number; rate?: 
     g.gain.value = o.volume ?? 1;
     s.connect(g).connect(sfxOut());
     s.onended = () => { s.disconnect(); g.disconnect(); };
+    if (o.channel) {
+      try { channels.get(o.channel)?.stop(); } catch { /* đã dừng */ }
+      channels.set(o.channel, s);
+    }
     s.start(c.currentTime + (o.delay ?? 0));
     return true;
   } catch { return false; }
@@ -265,7 +272,10 @@ export function preloadCommon() { void preloadPack('sfx_ui'); void preloadPack('
 const clip = (pack: Pack, name: string, volume = 1) => playClip(pack, name, { volume });
 const seq = (pack: Pack, names: string[], group: string, volume = 1) => clip(pack, variant(group, names), volume);
 
+const mayNeigh = neighGate();
 export const sfx = {
+  /** ngựa hí, phát chồng lên tiếng của sự kiện; chưa có clip thì im lặng */
+  neigh(kind: Neigh) { if (mayNeigh(kind, performance.now() / 1000)) playClip('sfx_board', NEIGHS[kind].clip, { channel: 'neigh' }); },
   roll() { if (!seq('sfx_board', ['dice_roll', 'dice_roll_2'], 'dice')) { noise(0.45, 0.14); tone(220, 0.1, 'square', 0.04, 0.35); } },
   hop() { if (!seq('sfx_board', ['hop_1', 'hop_2', 'hop_3'], 'hop', 0.8)) { tone(520 + Math.random() * 80, 0.07, 'triangle', 0.09); noise(0.04, 0.05); } }, // tiếng vó
   /** quân ra chuồng/xuất quân */
@@ -289,6 +299,12 @@ export const sfx = {
   homeBonus() { if (!clip('sfx_board', 'home_bonus')) this.bonus(); },
   /** đến lượt mình */
   turn() { if (!clip('sfx_board', 'turn_start')) { tone(740, 0.12, 'sine', 0.1); tone(990, 0.16, 'sine', 0.1, 0.1); } },
+  /** cổng chuồng: mở khóa (0 ms), cánh cửa chuyển động (400 ms), xác nhận (1000 ms), khớp clip Gate_Open */
+  gate(speed = 1) {
+    tone(1245, 0.07, 'square', 0.06, 0.2 / speed); tone(1865, 0.12, 'triangle', 0.09, 0.27 / speed);
+    tone(95, 0.6 / speed, 'sawtooth', 0.07, 0.4 / speed, 150);
+    [523, 784, 1047].forEach((f, i) => tone(f, 0.3, 'triangle', 0.1, (1 + i * 0.08) / speed));
+  },
   /** giẫm bẫy */
   trap() { if (!clip('sfx_board', 'trap_trigger')) tone(200, 0.3, 'square', 0.08, 0, 80); },
   win() { if (!clip('sfx_board', 'win')) [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.25, 'triangle', 0.13, i * 0.12)); },

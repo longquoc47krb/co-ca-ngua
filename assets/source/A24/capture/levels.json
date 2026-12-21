@@ -1,0 +1,28 @@
+{
+  "sfx_board": {
+    "capture.ogg": {
+      "seconds": 0.805442,
+      "peak": -2.85,
+      "edge": 0.0,
+      "lufs": null
+    },
+    "capture.mp3": {
+      "seconds": 0.78,
+      "peak": -2.99,
+      "edge": 5e-05,
+      "lufs": null
+    },
+    "capture_2.ogg": {
+      "seconds": 0.7,
+      "peak": -3.28,
+      "edge": 1e-05,
+      "lufs": null
+    },
+    "capture_2.mp3": {
+      "seconds": 0.7,
+      "peak": -3.0,
+      "edge": 0.0,
+      "lufs": null
+    }
+  }
+}

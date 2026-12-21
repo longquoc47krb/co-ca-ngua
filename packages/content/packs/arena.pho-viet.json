@@ -1,0 +1,26 @@
+{
+  "id": "pho-viet",
+  "name": "Phố Việt",
+  "assets": {
+    "board": "board.pho_viet",
+    "dice": "prop.dice_pho_viet",
+    "homeGate": "prop.home_gate_pho_viet",
+    "tilePath": "prop.tile_path_pho_viet",
+    "tileSafe": "prop.tile_safe_pho_viet",
+    "tileSpawn": "prop.tile_spawn_pho_viet",
+    "tileGate": "prop.tile_gate_pho_viet",
+    "tileHome": "prop.tile_home_pho_viet",
+    "yard": "prop.yard_pho_viet",
+    "centerEmblem": "prop.center_emblem_pho_viet"
+  },
+  "scene": {
+    "layers": { "far": "background.pho_viet_far", "mid": "background.pho_viet_mid", "fore": "background.pho_viet_fore" },
+    "lift": 22,
+    "liftPortrait": 0,
+    "hemisphere": { "sky": "#f6e3bd", "ground": "#574037", "intensity": 1.05 },
+    "sun": { "color": "#ffdfa8", "intensity": 1.75 },
+    "motes": "#D9A441",
+    "hideCorners": true,
+    "wallDecor": "prop.wall_foliage_pho_viet"
+  }
+}

@@ -110,6 +110,7 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
   useEffect(() => {
     const b = new Board3D(ref.current!, {
       mapId: match.mapId,
+      arena: match.arena,
       winMinStep: match.ruleConfig.winMinStep,
       mySeat,
       looks,
@@ -163,6 +164,8 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
     // vùng cấm của Mộc công khai: rễ phủ lên từng ô của vùng
     boardRef.current?.setBarriers(turn.barriers ?? []);
     boardRef.current?.setRoots((turn.zones ?? []).flatMap((z) => z.tiles.map((tile) => ({ tile, owner: z.owner }))));
+    // đặt thẳng trạng thái: hoạt cảnh mở đã chạy theo sự kiện, còn kết nối lại thì không phát lại
+    if (match.ruleConfig.homeGate) boardRef.current?.setGates(activeSeats, turn.gates ?? []);
   }, [turn, busy]);
 
   useEffect(() => {
@@ -639,6 +642,7 @@ function PieceInfo({ looks }: { looks: ReturnType<typeof seatLooks> }) {
   return (
     <div className="piece-info" role="tooltip" aria-label="Hiệu ứng của quân" style={{ left: Math.min(at.x + 14, window.innerWidth - 300), top: Math.max(8, Math.min(at.y - 12, window.innerHeight - 220)) }}>
       <header><b style={{ color: looks[piece.seat].color }}>Quân {order} của {owner?.name ?? looks[piece.seat].name}</b> <small>{where}</small></header>
+      {match.ruleConfig.homeGate && turn && !(turn.gates ?? []).includes(piece.seat) && piece.prog >= 0 && piece.prog < getMap(match.mapId).loopLength && <p className="gate-hint">Đưa quân đến đúng ô trước cổng để mở đường vào chuồng.</p>}
       {effects.length === 0 ? <p className="none">Không có hiệu ứng nào.</p> : (
         <ul>{effects.map((e) => (
           <li key={e.key} className={e.buff ? 'buff' : 'debuff'}>
@@ -765,6 +769,7 @@ export function Match() {
   const room = useGame((s) => s.room);
   const result = useGame((s) => s.result);
   const banner = useGame((s) => s.banner);
+  const gateNotice = useGame((s) => s.gateNotice);
   const levelUp = useGame((s) => s.levelUp);
   const badge = useAtlas('ui.level_badge_atlas');
   const levelName = (seat: number) => match?.seats.find((x) => x.seat === seat)?.name ?? '';
@@ -821,8 +826,12 @@ export function Match() {
       <div className="board-area">
         <BoardCanvas key={`${match.matchId}:${gfx}`} mySeat={mySeat} />
         {!result && <TurnClock mySeat={mySeat} />}
-        {levelUp && <div key={levelUp.id} className="levelup" role="status" aria-label={`${levelName(levelUp.seat)} lên cấp ${levelUp.level}`}><i className="lu-rays" /><i className="lu-ring" />{badge && <span className="lu-badge" style={{ backgroundImage: `url(${badge.url})`, backgroundPosition: `${-(levelUp.level - 1) * 100 / 3}% 0`, backgroundSize: '400% 100%' }} />}<b>LÊN CẤP {levelUp.level}</b><small>Trần năng lượng {levelUp.cap}</small></div>}
+        {levelUp && <div key={levelUp.id} className="levelup" role="status" aria-label={`${levelName(levelUp.seat)} lên cấp ${levelUp.level}`}><i className="lu-rays" /><i className="lu-ring" />{badge && <span className="lu-badge" style={{ backgroundImage: `url(${badge.url})`, backgroundPosition: `${(levelUp.level - 1) * 100 / 3}% 0`, backgroundSize: '400% 100%' }} />}<b>LÊN CẤP {levelUp.level}</b><small>Trần năng lượng {levelUp.cap}</small></div>}
         {banner && <div key={banner.id} className={`banner ${banner.kind}`}><span>{banner.text}</span></div>}
+        {gateNotice && <div key={gateNotice.id} className="gate-notice" role="status" style={{ borderColor: looks[gateNotice.seat].color }}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" style={{ color: looks[gateNotice.seat].color }}><path fill="currentColor" d="M3 3h3v18H3zm15 0h3v18h-3zM6 4l4 3v10l-4 3zm12 0l-4 3v10l4 3z" /></svg>
+          <b>CỔNG CHUỒNG ĐÃ MỞ</b><small>Đường về đích đã được khai thông!</small>
+        </div>}
         {low && <div className="lowq">Đã giảm chất lượng đồ họa để mượt hơn</div>}
       </div>
 

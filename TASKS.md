@@ -156,4 +156,14 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 | T606 | P1 | Đấu đội 2v2, giai đoạn cuối, ô an toàn, giao diện Nông trại, màn tải hai chặng | — | DONE |
 | T607 | P1 | Tủ đồ ngựa ghép lớp và biểu cảm theo màu lông | — | DONE |
 | T608 | P1 | Bạn bè: tìm theo ID/tên, lời mời, nhắn tin (100 tin/cặp), thống kê, mời vào phòng, link phòng | T504 | DONE |
+| T610 | P1 | Cổng chuồng: luật `homeGate`, bot, đồng bộ, model `prop.home_gate` có animation, hiệu ứng, âm thanh, thông báo; tường thành 3D cho ô bị chắn | — | DONE |
+| T611 | P1 | Bản đồ Thảo Nguyên Huyền Thoại: hệ bản đồ (`packs/arena.*.json`) chọn khi tạo trận, nền 3 lớp parallax, ánh sáng, đốm sáng, lửa đuốc, chế độ nhẹ. Còn lại: xem trên điện thoại thật, bàn 56 ô, cổng đá riêng (tùy chọn) | — | DONE |
+| T612 | P2 | Bản đồ Phố Việt (`pho-viet`): bàn, ô, cảnh ba lớp, hoa giấy quanh tường, cổng chuồng và xúc xắc riêng. `prop.corner_decor_pho_viet` chưa dùng (khung bàn đã có đèn lồng góc) | T611 | DONE |
+| T613 | P2 | Vẽ lại `background.pho_viet_far` để Tháp Rùa, hồ và cầu Long Biên không bị bàn che (tọa độ trong ASSET_REQUESTS.json), rồi ghép và chụp lại. Ảnh chọn bản đồ tự cập nhật theo | Codex | DONE |
+| T614 | P2 | 8 biểu tượng trạng thái còn thiếu trong `ui.status_icon_atlas` (v3). Sau khi giao: xóa `three/statusPaths.ts`, chụp lại trong trận | Codex | DONE |
+| T615 | P2 | Thảo Nguyên đổi sang đêm trăng: ba lớp nền và hoa lá quanh tường v2. Sau khi giao: chỉnh `hemisphere`/`sun`/`motes` (đom đóm), thêm `liftPortrait: 0`, chụp lại | Codex | DONE |
+| T616 | P2 | Đuốc Thảo Nguyên đêm trăng: `board.grassland` v2 (bốn ngọn lửa tách node `flame_1..4`, pivot ở chân lửa). Yêu cầu chi tiết trong ASSET_REQUESTS.json | Codex | DONE |
+| T617 | P2 | Hiệu ứng đuốc Three.js, chỉ cho Thảo Nguyên (khai trong `arena` json): lửa bập bùng lệch pha, quầng additive, ánh sáng cục bộ, tàn lửa theo gió; mức High/Medium/Low, tôn trọng reduced-motion, không cấp phát mỗi frame, dọn khi đổi bản đồ. Kiểm bàn 48 và 56 ô, desktop, mobile, xoay camera; chụp ảnh và quay video. Phụ thuộc T616. Mức: Cao = đầy đủ, Tự động máy khỏe = vừa, Thấp/máy yếu = nhẹ. Chưa đo FPS trên điện thoại thật | T616 | DONE |
+| T618 | P2 | Năm tiếng ngựa hí trong `audio.sfx_board` v4 (`neigh_spawn/home/capture/level_up/skill`). Yêu cầu trong ASSET_REQUESTS.json | Codex | DONE |
+| T619 | P2 | Phát tiếng hí khi ra quân, lên chuồng, đá đối thủ, lên cấp, dùng kỹ năng nhân vật; chồng lên âm sẵn có, theo cài đặt âm lượng hiệu ứng, không chồng nhiều tiếng hí cùng lúc. Phụ thuộc T618 | T618 | DONE |
 | T609 | P1 | Tốc chiến luật mới, 12 giây mỗi quyết định, khiên cho đi chung ô, bẫy chặn đường, chọn kho JSON/database, script xóa database | — | DONE |

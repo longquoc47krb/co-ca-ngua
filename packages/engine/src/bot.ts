@@ -60,7 +60,8 @@ export function chooseMove(state: MatchState, level: BotLevel, rng: Rng): MoveAc
     const scored = moves.map((m) => {
       const piece = state.pieces[m.pieceId];
       const to = targetProg(state, piece, m.die) as number;
-      const cat = to >= L ? 3 : victimsAt(state, seat, to).length ? 2 : piece.prog === -1 ? 1 : 0;
+      const opens = state.config.homeGate && to === L - 1 && !state.gates?.[piece.seat];
+      const cat = to >= L || opens ? 3 : victimsAt(state, seat, to).length ? 2 : piece.prog === -1 ? 1 : 0;
       return { m, cat, far: piece.prog };
     });
     scored.sort((a, b) => b.cat - a.cat || b.far - a.far);
@@ -77,7 +78,7 @@ export function chooseMove(state: MatchState, level: BotLevel, rng: Rng): MoveAc
 
 /** Trọng số của bot Vừa/Khó, chỉnh bằng `pnpm sim`. */
 const MEDIUM_NOISE = 0.1;
-const W = { zone: 12, home: 100, capture: 40, victim: 1, spawn: 40, lead: 0.3, step: 0.5, risk: 2, keep: 10, box: 15, deny: 24, homeBonus: 35, danger: 10 };
+const W = { zone: 12, home: 100, capture: 40, victim: 1, spawn: 40, lead: 0.3, step: 0.5, risk: 2, keep: 10, box: 15, deny: 24, homeBonus: 35, danger: 10, gate: 60 };
 
 /** Mọi kết quả tung có thể, kèm xác suất. */
 function rolls(count: 1 | 2): { dice: number[]; p: number }[] {
@@ -141,6 +142,8 @@ function moveScore(state: MatchState, seat: Seat, move: MoveOption, lossOf: Loss
     if (e.type === 'captured') v += W.capture + e.fromProg * W.victim;
     // lên bậc chuồng cao nhất còn trống: được thêm lượt
     if (e.type === 'home_bonus') v += W.homeBonus;
+    // mở cổng chuồng của phe mình (chỉ xảy ra một lần nên mở rồi thì hết ưu tiên)
+    if (e.type === 'home_gate_opened') v += allied(state, e.seat, seat) ? W.gate : -W.gate;
     // nhặt được hộp; không quan tâm trong hộp có gì
     if (e.type === 'item_gained' && state.inventory[seat].length < ITEM_CONFIG.inventory.maxSlots) v += W.box;
   }
@@ -193,6 +196,7 @@ function faceValue(state: MatchState, seat: Seat, dice: number[]): number {
     const to = targetFor(state, piece, roll, m.die) as number;
     let v = (piece.prog < 0 ? 0 : to - piece.prog) * W.step + (piece.prog === -1 ? W.spawn : 0) + (to >= L ? W.home : 0);
     for (const x of victimsAt(state, seat, to)) v += W.capture + x.prog * W.victim;
+    if (state.config.homeGate && to === L - 1 && !state.gates?.[piece.seat]) v += W.gate;
     best = Math.max(best, v);
   }
   return best < 0 ? -W.keep : best;

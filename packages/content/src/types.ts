@@ -17,6 +17,7 @@ export interface RuleConfig {
   extraOnCapture: boolean; // đá được quân thì được tung thêm
   blocking: boolean; // luật chặn (không nhảy qua quân)
   exactHome: boolean; // lên chuồng đúng bậc n+1
+  homeGate?: boolean; // cổng chuồng: phải dừng đúng ô trước cổng một lần mới vào được
   winMinStep: number; // bậc nhỏ nhất được tính khi thắng
   turnSeconds: number;
   maxMatchSeconds: number | null;
@@ -89,7 +90,36 @@ export interface ThemeDef {
   /** tên hiệu ứng (`presentation.fx`) → spritesheet; chưa có asset thì vẽ bằng code */
   fx: Record<string, string>;
   /** vai trò hiển thị → Asset ID */
-  assets: Record<'board' | 'background' | 'dice' | 'piece' | 'captureVfx' | 'skillVfx' | 'shieldVfx' | 'skillIcons' | 'itemIcons' | 'itemIconsB' | 'statusIcons' | 'emotes' | 'emoteOverlay' | 'itemBox' | 'trap' | 'tilePath' | 'tileSpawn' | 'tileGate' | 'tileHome' | 'yard' | 'centerEmblem' | 'cornerDecor' | 'logo' | 'icons' | 'emblems' | 'appIcon' | 'lobbyBackground' | 'welcomeBackground' | 'welcomeArt' | 'navIcons' | 'lobbyArt' | 'victoryArt' | 'cutinFrame' | 'itemTile' | 'rarityAtlas' | 'draftCardFrame' | 'itemPickupVfx' | 'itemRespawnVfx' | 'itemShadow' | 'hudAtlas' | 'hudGlowAtlas' | 'hudIconAtlas' | 'cutinBgAtlas' | 'cutinTitleAtlas' | 'cutinImpactAtlas' | 'tileSafe' | 'teamBadges' | 'modeIcons' | 'teamVictory' | 'wardrobeTabs', string>;
+  assets: Record<'board' | 'background' | 'dice' | 'piece' | 'captureVfx' | 'skillVfx' | 'shieldVfx' | 'skillIcons' | 'itemIcons' | 'itemIconsB' | 'statusIcons' | 'emotes' | 'emoteOverlay' | 'itemBox' | 'trap' | 'barrier' | 'homeGate' | 'tilePath' | 'tileSpawn' | 'tileGate' | 'tileHome' | 'yard' | 'centerEmblem' | 'cornerDecor' | 'logo' | 'icons' | 'emblems' | 'appIcon' | 'lobbyBackground' | 'welcomeBackground' | 'welcomeArt' | 'navIcons' | 'lobbyArt' | 'victoryArt' | 'cutinFrame' | 'itemTile' | 'rarityAtlas' | 'draftCardFrame' | 'itemPickupVfx' | 'itemRespawnVfx' | 'itemShadow' | 'hudAtlas' | 'hudGlowAtlas' | 'hudIconAtlas' | 'cutinBgAtlas' | 'cutinTitleAtlas' | 'cutinImpactAtlas' | 'tileSafe' | 'teamBadges' | 'modeIcons' | 'teamVictory' | 'wardrobeTabs', string>;
+}
+
+/**
+ * Bản đồ (cảnh chơi) chọn khi tạo trận: chỉ là hình, đường đi và luật do `MapDef` quyết định.
+ * Phần nào không khai thì dùng asset của theme gốc.
+ */
+export interface ArenaDef {
+  id: string;
+  name: string;
+  assets: Partial<ThemeDef['assets']>;
+  /** không có thì giữ cảnh mặc định */
+  scene?: {
+    /** ba lớp ảnh nền; `fore` nằm trước bàn */
+    layers: { far: string; mid: string; fore: string };
+    /** nâng lớp xa lên bao nhiêu % chiều cao để đường chân trời nằm trên bàn (mặc định 30) */
+    lift?: number;
+    /** như `lift` nhưng cho màn dọc, nơi thẻ người chơi che phần trên của tranh; bỏ trống thì dùng `lift` */
+    liftPortrait?: number;
+    hemisphere: { sky: string; ground: string; intensity: number };
+    sun: { color: string; intensity: number };
+    /** khung bàn đã có đuốc ở góc: không đặt thêm trụ */
+    hideCorners?: boolean;
+    /** model dây leo, hoa quanh tường (theo lưới 13, phóng cho bàn lớn); chưa có asset thì dựng cỏ đá bằng code */
+    wallDecor?: string;
+    /** hiệu ứng đuốc cho các node `flame_*` của model bàn: màu quầng, màu ánh sáng hắt, màu tàn lửa */
+    torches?: { glow: string; light: string; ember: string };
+    /** màu đốm sáng bay quanh bàn */
+    motes?: string;
+  };
 }
 
 export type SkillOp =

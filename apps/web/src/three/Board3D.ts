@@ -1,8 +1,13 @@
-import { startLow } from '../quality';
+import { getGfx, startLow, weakDevice } from '../quality';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { getMap, progPosition, tileIndex, type PieceSource, type MapDef, type Seat, type SeatLook } from '@ccn/engine';
+import { ARENAS, arenaId, getMap, progPosition, tileIndex, type PieceSource, type MapDef, type Seat, type ArenaDef, type SeatLook } from '@ccn/engine';
 import { THEME } from '../theme';
+import { prefersReducedMotion } from '../cinematic/settings';
+import { Scenery } from './scenery';
+import { torchTier } from './torchMath';
+import { Torches } from './torches';
+import { HomeGates } from './gates';
 import { createAura, createFx, loadStatusIcons, shapeTexture, statusTexture } from './fx';
 import { loadBadgeTexture, loadEmoteTextures, loadFrameTexture, loadModel, loadPieceTextures, loadSharedEmoteTextures, loadSheet, loadTexture, type Sheet } from './loaders';
 
@@ -73,6 +78,8 @@ function tinted(model: THREE.Object3D, owner: Seat | undefined): THREE.Object3D 
 
 export interface BoardOptions {
   mapId: string;
+  /** bản đồ (cảnh chơi); bỏ trống là mặc định */
+  arena?: string;
   winMinStep: number;
   mySeat: Seat;
   /** màu 4 ghế, theo áo người chơi chọn */
@@ -265,6 +272,14 @@ export class Board3D {
   private roots = new THREE.Group();
   private barrierGroup = new THREE.Group();
   private barrierEpoch = 0;
+  private wallModel: Promise<THREE.Object3D | null> | null = null;
+  private gates: HomeGates;
+  /** bản đồ của trận: asset thay cho theme gốc và cảnh xung quanh */
+  private readonly arena: ArenaDef;
+  private readonly assetIds: typeof THEME.assets;
+  private scenery: Scenery | null = null;
+  private torches: Torches | null = null;
+  private homeAzimuth = 0;
   private rootEpoch = 0;
   private disposed = false;
   private diceTex: THREE.CanvasTexture[] = [];
@@ -283,17 +298,27 @@ export class Board3D {
     void loadStatusIcons().then((changed) => { if (changed) this.refreshStatuses(); });
     opts.looks.forEach((l, seat) => { SEAT_HEX[seat] = new THREE.Color(l.color).getHex(); });
     this.map = getMap(opts.mapId);
+    this.arena = ARENAS[arenaId(opts.arena)];
+    this.assetIds = { ...THEME.assets, ...this.arena.assets };
     this.grow = this.map.size / BASE_SIZE;
     const low = startLow();
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !low, alpha: false, powerPreference: low ? 'default' : 'high-performance' });
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !low, alpha: !!this.arena.scene, powerPreference: low ? 'default' : 'high-performance' });
     this.renderer.setPixelRatio(low ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.shadowMap.enabled = !low;
     if (low) { this.lowQ = true; this.opts.onQuality?.(true); }
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.scene.background = new THREE.Color(BACKDROP);
-    this.scene.fog = new THREE.Fog(BACKDROP, 28 * this.grow, 60 * this.grow);
-    this.camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+    // giao diện có ảnh nền riêng thì canvas trong suốt, không sương mù
+    if (this.arena.scene) {
+      this.renderer.setClearColor(0x000000, 0);
+      this.scenery = new Scenery(canvas, this.scene, this.arena.scene, this.map.size * K + 3, this.grow);
+      this.scenery.setStill(low || prefersReducedMotion());
+    } else {
+      this.scene.background = new THREE.Color(BACKDROP);
+      this.scene.fog = new THREE.Fog(BACKDROP, 28 * this.grow, 60 * this.grow);
+    }
+    // cảnh có nền vẽ: ống kính hẹp hơn để bớt phối cảnh, bàn trông to và vuông vức
+    this.camera = new THREE.PerspectiveCamera(this.arena.scene ? 27 : 38, 1, 0.1, 140);
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enablePan = false;
     this.controls.enableDamping = true;
@@ -309,6 +334,12 @@ export class Board3D {
     this.world.add(this.boxes, this.traps, this.roots, this.barrierGroup);
     this.buildLights();
     this.buildBoard();
+    this.gates = new HomeGates(this.world, ([0, 1, 2, 3] as Seat[]).map((seat) => {
+      const path = this.map.players[seat].homePos.map((g) => this.worldOf(g));
+      const out = this.worldOf(this.map.tiles[tileIndex(this.map, seat, this.map.loopLength - 1)].pos);
+      const pos = out.clone().add(path[0]).multiplyScalar(0.5).setY(0.06);
+      return { seat, color: SEAT_HEX[seat], pos, path, yaw: Math.atan2(-(out.z - path[0].z), out.x - path[0].x) };
+    }), this.assetIds.homeGate);
     for (const die of this.dice) {
       die.add(this.buildDice());
       die.position.copy(this.diceHome);
@@ -345,7 +376,7 @@ export class Board3D {
   // ---------- asset ----------
   /** Thay placeholder bằng asset khi có; thiếu asset nào thì giữ nguyên phần đó. */
   private async loadAssets() {
-    const ids = THEME.assets;
+    const ids = this.assetIds;
     const apply = <T>(p: Promise<T | null>, use: (v: T) => void) =>
       p.then((v) => { if (v && !this.disposed) use(v); }).catch((e) => console.warn('[asset]', e));
     // phần bàn cờ: model nào có thì thay hình dựng sẵn của phần đó
@@ -359,6 +390,9 @@ export class Board3D {
       apply(loadModel(ids.board), (model) => {
         this.world.remove(...this.tableMeshes);
         this.tableMeshes = [model];
+        const colors = this.arena.scene?.torches;
+        this.torches = colors ? Torches.from(model, colors, torchTier(getGfx(), weakDevice(), this.lowQ), prefersReducedMotion()) : null;
+        if (!this.torches) this.scenery?.addFlames(model);
         model.scale.x *= this.grow; model.scale.z *= this.grow;
         this.world.add(model);
       }),
@@ -370,7 +404,7 @@ export class Board3D {
         apply(loadTexture(ids.itemShadow), (t) => { this.shadowTex = t; this.drawBoxes(); }),
         apply(loadModel(ids.trap), (model) => { this.trapModel = model; this.drawTraps(); }),
       ] : []),
-      apply(loadTexture(ids.background), (t) => { t.mapping = THREE.EquirectangularReflectionMapping; this.scene.background = t; }),
+      ...(this.scenery ? [] : [apply(loadTexture(ids.background), (t) => { t.mapping = THREE.EquirectangularReflectionMapping; this.scene.background = t; })]),
       apply(loadSheet(ids.captureVfx), (sheet) => { this.captureSheet = sheet; }),
       apply(loadSheet(ids.skillVfx), (sheet) => { this.skillSheet = sheet; }),
       apply(loadSheet(ids.shieldVfx), (sheet) => { this.shieldSheet = sheet; this.refreshShields(); }),
@@ -456,8 +490,9 @@ export class Board3D {
 
   // ---------- dựng cảnh ----------
   private buildLights() {
-    this.scene.add(new THREE.HemisphereLight(0xfff4e0, 0x2a3a4a, 0.85));
-    const sun = new THREE.DirectionalLight(0xfff0d8, 1.7);
+    const look = this.arena.scene;
+    this.scene.add(new THREE.HemisphereLight(look?.hemisphere.sky ?? 0xfff4e0, look?.hemisphere.ground ?? 0x2a3a4a, look?.hemisphere.intensity ?? 0.85));
+    const sun = new THREE.DirectionalLight(look?.sun.color ?? 0xfff0d8, look?.sun.intensity ?? 1.7);
     sun.position.set(7, 15, 6);
     sun.castShadow = true;
     sun.shadow.mapSize.set(this.lowQ ? 512 : 1536, this.lowQ ? 512 : 1536);
@@ -538,8 +573,10 @@ export class Board3D {
       yard.position.copy(yc).setY(0.09); yard.receiveShadow = true; this.put('yard', yard);
       this.slot('yard', { pos: yc.clone().setY(0.03), owner: seat });
       // bốn góc bàn, mỗi góc cạnh chuồng của một ghế
+      // sau đường vòng (mặc định) hoặc trong góc bãi cỏ, tùy khung bàn của giao diện
       const corner = (this.map.size - 1) / 2 * K + 1;
-      this.slot('corner', { pos: new THREE.Vector3(Math.sign(yc.x) * corner, 0, Math.sign(yc.z) * corner), owner: seat, turn: (seat * Math.PI) / 2 });
+      // khung bàn đã có đuốc ở góc thì không đặt thêm trụ
+      if (!this.arena.scene?.hideCorners) this.slot('corner', { pos: new THREE.Vector3(Math.sign(yc.x) * corner, 0, Math.sign(yc.z) * corner), owner: seat, turn: (seat * Math.PI) / 2 });
       const glow = new THREE.Mesh(
         new THREE.RingGeometry(1.85, 2.12, 48),
         new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }),
@@ -605,11 +642,12 @@ export class Board3D {
     const theta = [Math.PI, Math.PI / 2, 0, (3 * Math.PI) / 2][seat];
     const aspect = this.canvas.clientWidth / Math.max(1, this.canvas.clientHeight);
     // khung dọc thì nhìn gần từ trên xuống để bàn chiếm được nhiều chiều cao hơn
-    const polar = aspect < 0.85 ? 0.55 : 0.82;
+    const polar = aspect < 0.85 ? 0.55 : this.arena.scene ? 0.76 : 0.82;
     const dist = 24 * this.grow;
     this.camera.position.set(Math.sin(polar) * Math.sin(theta) * dist, Math.cos(polar) * dist, Math.sin(polar) * Math.cos(theta) * dist);
     this.controls.target.set(0, 0, 0);
     this.controls.update();
+    this.homeAzimuth = this.controls.getAzimuthalAngle();
     this.autoFit = true;
     this.fitted = null;
     this.fit();
@@ -627,7 +665,9 @@ export class Board3D {
     if (last && Math.abs(dist - last.dist) > 0.01) this.autoFit = false;
     if (!this.autoFit) return;
     if (last && last.size === size && Math.abs(az - last.az) < 0.002 && Math.abs(polar - last.polar) < 0.002) return;
-    const half = (this.map.size * K) / 2 + 0.5;
+    // có cảnh vẽ thì chừa cả khung đá và một dải cỏ, trời quanh bàn
+    const framed = !!this.arena.scene;
+    const half = (this.map.size * K) / 2 + (framed ? 1.35 : 0.5);
     const corners = [-half, half].flatMap((x) => [-half, half].flatMap((z) => [0, 0.9].map((y) => new THREE.Vector3(x, y, z))));
     const dir = this.camera.position.clone().sub(this.controls.target).normalize();
     const probe = this.camera.clone();
@@ -644,14 +684,14 @@ export class Board3D {
     for (let i = 0; i < 20; i++) {
       const mid = (near + far) / 2, b = bounds(mid);
       // 2 là cả bề rộng khung (NDC); chừa lề cho hiệu ứng và nút đè lên mép trên
-      if (b.x1 - b.x0 <= 1.94 && b.y1 - b.y0 <= 1.84) far = mid; else near = mid;
+      if (b.x1 - b.x0 <= 1.94 && b.y1 - b.y0 <= (framed ? 1.72 : 1.84)) far = mid; else near = mid;
     }
     const b = bounds(far);
     this.controls.maxDistance = Math.max(26 * this.grow, far);
     this.camera.position.copy(this.controls.target).addScaledVector(dir, far);
     const p = this.canvas.parentElement ?? this.canvas;
     const w = Math.max(1, p.clientWidth), h = Math.max(1, p.clientHeight);
-    this.camera.setViewOffset(w, h, ((b.x0 + b.x1) / 4) * w, (-(b.y0 + b.y1) / 4) * h, w, h);
+    this.camera.setViewOffset(w, h, ((b.x0 + b.x1) / 4) * w, (-(b.y0 + b.y1) / 4) * h - (framed ? h * 0.04 : 0), w, h);
     this.fitted = { dist: this.camera.position.distanceTo(this.controls.target), az, polar, size };
   }
 
@@ -665,6 +705,14 @@ export class Board3D {
     this.autoFit = true;
     this.fitted = null;
     this.fit();
+  }
+
+  /** Cổng chuồng của các ghế đang chơi; `open` là ghế đã mở. Đặt thẳng trạng thái, không hoạt cảnh. */
+  setGates(seats: Seat[], open: Seat[]) { this.gates.set(seats, open); }
+  /** Hoạt cảnh mở cổng; xong khi cửa đã mở hẳn. */
+  async openGate(seat: Seat, speed: number, animate: boolean): Promise<void> {
+    const seconds = await this.gates.open(seat, speed, animate, animate && !this.lowQ);
+    if (seconds) await this.tween(seconds, () => {}, (k) => k);
   }
 
   setActiveSeat(seat: Seat | null) { this.activeSeat = seat; }
@@ -814,15 +862,24 @@ export class Board3D {
     };
     requestAnimationFrame(blink);
   }
-  /** Tường chắn: dùng spritesheet Codex vẽ (`vfx.barrier_tile`) dán lên ô; chưa có asset thì dùng khối đá tạm. */
+  /** Tường chắn: tường thành 3D (`prop.barrier_wall`); thiếu model thì spritesheet `vfx.barrier_tile` dán lên ô, thiếu cả hai thì khối đá tạm. */
   setBarriers(list: { tile: number; owner: Seat }[]) {
     const epoch = ++this.barrierEpoch;
-    void this.fxSheet('barrier_tile').then((sheet) => {
+    this.wallModel ??= loadModel(this.assetIds.barrier).catch(() => null);
+    void this.wallModel.then(async (wall) => {
+      const sheet = wall ? null : await this.fxSheet('barrier_tile');
       if (epoch !== this.barrierEpoch || this.disposed) return;
       this.clearLoops('barriers');
-      for (const n of this.barrierGroup.children) n.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); (o.material as THREE.Material).dispose(); } });
+      // bản sao của model dùng chung hình học với cache nên chỉ giải phóng phần tự dựng
+      for (const n of this.barrierGroup.children) if (!n.userData.wall) n.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); (o.material as THREE.Material).dispose(); } });
       this.barrierGroup.clear();
       for (const { tile, owner } of list) {
+        if (wall) {
+          const node = tinted(wall, owner);
+          node.userData.wall = true;
+          this.barrierGroup.add(this.onTile(node, tile));
+          continue;
+        }
         if (sheet) {
           const map = sheet.texture.clone();
           map.repeat.set(1 / sheet.cols, 1 / sheet.rows);
@@ -1390,6 +1447,8 @@ export class Board3D {
       for (const fx of this.shieldFx.values()) fx.map?.offset.set((i % cols) / cols, 1 - (Math.floor(i / cols) + 1) / rows);
     }
     for (const crate of this.crates) crate.rotation.y = this.time;
+    this.gates.update(dt);
+    this.torches?.update(this.time);
     for (const aura of this.auras) aura.update(this.time);
     for (const l of this.loops) Board3D.frame(l.map, l.sheet, Math.floor(this.time * l.sheet.fps) % l.sheet.frames);
     if (this.trail && this.time >= this.trail.next) {
@@ -1447,6 +1506,7 @@ export class Board3D {
     } else this.world.position.set(0, 0, 0);
     this.controls.update();
     this.fit();
+    this.scenery?.update(this.time, this.controls.getAzimuthalAngle() - this.homeAzimuth);
     this.renderer.render(this.scene, this.camera);
 
     // chất lượng thích ứng: tụt dưới ~40 fps kéo dài thì tắt bóng + giảm độ phân giải
@@ -1456,7 +1516,9 @@ export class Board3D {
         this.lowQ = true;
         this.renderer.shadowMap.enabled = false;
         this.renderer.setPixelRatio(1);
+        this.torches?.setTier('low'); // trước khi đánh dấu vẽ lại material: số đèn thay đổi
         this.scene.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m) m.needsUpdate = true; });
+        this.scenery?.setStill(true);
         this.opts.onQuality?.(true);
       }
     }
@@ -1608,6 +1670,9 @@ export class Board3D {
     this.canvas.removeEventListener('contextmenu', this.noMenu);
     clearTimeout(this.holdTimer);
     this.controls.dispose();
+    this.scenery?.dispose();
+    this.torches?.dispose();
+    this.gates.dispose(); // trước khi duyệt cảnh, để không giải phóng hình học dùng chung
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh;
       if ((o as THREE.Sprite).isSprite) { (o as THREE.Sprite).material.dispose(); return; } // hình học sprite dùng chung

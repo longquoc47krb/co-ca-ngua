@@ -57,7 +57,9 @@ describe('V4: Phong — Phong Hành', () => {
   };
   const captured = (events: GameEvent[]) => events.filter((e) => e.type === 'captured').map((e) => (e as { pieceId: number }).pieceId);
   it('đoạn thêm lên được chuồng', () => {
-    const r = run({ 0: L - 4 }, 2); // đi thường tới ô cuối đường rồi thêm 2 bậc
+    const s = give(setup('c01', { 0: L - 4 }), 0, 3);
+    s.gates = { 0: { pieceId: 0, turn: 1 } }; // đi ngang cổng nên cổng phải mở sẵn
+    const r = apply(use(s, 0, 2).state, { type: 'move', pieceId: 0 }); // đi thường tới ô cuối đường rồi thêm 2 bậc
     expect(r.state.pieces[0].prog).toBeGreaterThan(L - 1);
     expect(types(r.events)).toContain('entered_home');
   });

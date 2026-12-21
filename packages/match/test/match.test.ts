@@ -28,6 +28,14 @@ describe('MatchController', () => {
   beforeEach(() => { vi.useFakeTimers(); });
   afterEach(() => { vi.useRealTimers(); });
 
+  it('cổng chuồng đã mở có trong dữ liệu gửi lại khi kết nối lại; trận mới thì mọi cổng khóa', () => {
+    const { m } = make([seat(0, 'human'), seat(2, 'human')], { sandbox: true });
+    expect(m.turnInfo(0).gates).toEqual([]);
+    m.sandboxEdit((st) => { st.gates = { 2: { pieceId: 8, turn: 3 } }; });
+    for (const viewer of [0, 2, 'spectator'] as const) expect(m.turnInfo(viewer).gates).toEqual([2]);
+    expect(make([seat(0, 'human'), seat(2, 'human')]).m.turnInfo().gates).toEqual([]);
+  });
+
   it('trận toàn bot tự chạy đến hết và phát lại được', async () => {
     const { m, result } = make([seat(0, 'bot'), seat(2, 'bot')]);
     m.start();

@@ -74,6 +74,7 @@ describe('luật Chuẩn Việt', () => {
 
   it('từ đường đua đi thẳng vào chuồng; từ cửa tung k lên bậc k; từ bậc n cần đúng n+1', () => {
     const s = fresh();
+    s.gates = { 0: { pieceId: 0, turn: 1 } };
     put(s, 0, 0, 45);
     expect(to(s, 0, 2)).toBe(47); // đúng cửa
     expect(to(s, 0, 3)).toBe(48); // dư 1 → bậc 1
@@ -158,6 +159,7 @@ describe('luật Nhanh', () => {
   });
   it('vào cột đích theo số xúc xắc, không vượt bậc 6', () => {
     const s = fresh('nhanh');
+    s.gates = { 0: { pieceId: 0, turn: 1 } };
     put(s, 0, 0, 45);
     expect(to(s, 0, 5)).toBe(50);
     expect(to(s, 0, 6)).toBe(51);

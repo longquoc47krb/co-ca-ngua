@@ -11,7 +11,7 @@ import { setMyOutfit } from '../outfit';
 import { sfx } from '../sound';
 import { useGame } from '../store';
 import { THEME } from '../theme';
-import { Glyph, Modal, Portrait, modeHelp, modeOf, modeSettings, RuleSettings, TeamBadge, Screen, SeatBadge, Setting, SoundButton, Toggle, useCopy, useNow } from '../ui';
+import { Glyph, Modal, Portrait, modeHelp, modeOf, modeSettings, RuleSettings, ArenaSetting, TeamBadge, Screen, SeatBadge, Setting, SoundButton, Toggle, useCopy, useNow } from '../ui';
 import { Wardrobe } from '../Wardrobe';
 
 type Sheet = 'character' | 'chat' | { wardrobe: number } | null;
@@ -131,6 +131,7 @@ export function Room() {
         </ul>
         <details className="card settings rules" open={rulesOpen}>
           <summary><Glyph name="rules" /> Luật chơi</summary>
+          <ArenaSetting value={settings.arena} disabled={locked} onChange={(arena) => call('room:settings', { arena })} />
           <RuleSettings mode={modeOf(settings.rulePreset, settings.items, settings.characters)} dice={settings.dice} disabled={locked} teams={settings.teams} onTeams={(teams) => call('room:settings', { teams })}
             onMode={(mode) => call('room:settings', modeSettings(mode, settings.items, settings.characters))} onDice={(dice) => call('room:settings', { dice })} />
           <Setting label="Số người tối đa" icon="users" value={settings.maxPlayers} disabled={locked || settings.teams} onChange={(v) => call('room:settings', { maxPlayers: Number(v) })}>

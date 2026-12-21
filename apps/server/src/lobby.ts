@@ -1,6 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import type { RoomSettings, RoomStatus, RoomView } from '@ccn/protocol';
-import { CHARACTERS, ENGINE_VERSION, RULE_PRESETS, THEMES, contentHash, findOutfit, outfitColorId, ruleConfig, type BotLevel, type RulePreset, type Seat } from '@ccn/engine';
+import { CHARACTERS, ENGINE_VERSION, RULE_PRESETS, THEMES, contentHash, findOutfit, outfitColorId, ruleConfig, type BotLevel, type RulePreset, type Seat, arenaId } from '@ccn/engine';
 import { config } from './config.js';
 import { MatchRuntime, type Emitter, type MatchResult, type MatchSeat, type RestoreData } from './match.js';
 import type { LiveMatchRow, Store } from './store.js';
@@ -139,6 +139,7 @@ export class Lobby {
         rulePreset: opts.rulePreset ?? 'chuan-viet',
         dice: opts.dice ?? 1,
         mapId: ruleConfig(opts.rulePreset ?? 'chuan-viet', opts.dice).mapId,
+        arena: arenaId(opts.arena),
         isPrivate: opts.isPrivate ?? false,
         maxPlayers: Math.min(4, Math.max(2, opts.maxPlayers ?? 4)),
         stopOnFirstWinner: opts.stopOnFirstWinner ?? false,
@@ -233,6 +234,7 @@ export class Lobby {
     }
     if (patch.rulePreset && RULE_PRESETS[patch.rulePreset]) room.settings.rulePreset = patch.rulePreset;
     if (patch.dice !== undefined) room.settings.dice = patch.dice;
+    if (patch.arena !== undefined) room.settings.arena = arenaId(patch.arena);
     room.settings.mapId = ruleConfig(room.settings.rulePreset, room.settings.dice).mapId;
     if (patch.isPrivate !== undefined) room.settings.isPrivate = patch.isPrivate;
     if (patch.stopOnFirstWinner !== undefined) room.settings.stopOnFirstWinner = patch.stopOnFirstWinner;
@@ -385,7 +387,7 @@ export class Lobby {
       id, room.id, seats, room.settings.rulePreset, room.settings.stopOnFirstWinner,
       { toRoom: this.hooks.toRoom, toUser: (userId, event, payload) => this.hooks.toUser(userId, event, payload) },
       (r) => this.onMatchEnd(room, r), room.settings.mapId, room.settings.items, room.settings.dice,
-      () => this.store.markLive(id), restore, room.settings.teams,
+      () => this.store.markLive(id), restore, room.settings.teams, room.settings.arena,
     );
     room.match = match;
     this.store.trackLive(id, room.id, () => this.liveData(room));

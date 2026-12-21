@@ -11,6 +11,8 @@ export type LocalPlayer = 'human' | BotLevel;
 export interface LocalConfig {
   players: { seat: Seat; player: LocalPlayer; name: string; character?: string; outfit?: string }[];
   preset: RulePreset;
+  /** bản đồ (cảnh chơi) */
+  arena?: string;
   teams?: boolean;
   dice?: 1 | 2;
   stopOnFirstWinner: boolean;
@@ -106,7 +108,7 @@ function launch(cfg: LocalConfig, saved?: SavedMatch): boolean {
   const make = () => new MatchController({
     restore: saved && { actions: saved.actions, limitLeftMs: saved.limitLeftMs ?? undefined },
     onProgress: () => save?.(),
-    id: `local-${++matchNo}`, seats, preset: cfg.preset, stopOnFirstWinner: cfg.stopOnFirstWinner, teams: cfg.teams, items: cfg.items, dice: cfg.dice, sandbox: cfg.sandbox,
+    id: `local-${++matchNo}`, seats, preset: cfg.preset, stopOnFirstWinner: cfg.stopOnFirstWinner, teams: cfg.teams, items: cfg.items, dice: cfg.dice, sandbox: cfg.sandbox, arena: cfg.arena,
     seed, seedHash: '', botSeed,
     emit: receive, onEnd: (r) => { save = null; clearSaved(); onEnded(toResult(r)); }, delay: (ms) => ms / SPEED, turnTimer: false, chooseBotAction,
   });

@@ -148,6 +148,8 @@ export function targetFor(state: MatchState, piece: Piece, roll: Roll, die?: num
       if (t > last) return null;
     }
   }
+  // Cổng chuồng còn khóa thì không quân nào từ đường vòng vào được; quân đang đứng ngay trước cổng coi như đã đủ điều kiện
+  if (cfg.homeGate && p >= 0 && p < GATE && t >= L && !state.gates?.[piece.seat]) return null;
   // xúc xắc đã chỉnh chỉ dùng cho quân trên đường chạy: không lên chuồng, không đi trong chuồng
   if (roll.adjusted && p >= 0 && t >= L) return null;
   // chuồng chỉ tính tổng hai viên
@@ -334,6 +336,7 @@ function clone(state: MatchState): MatchState {
     barriers: (state.barriers ?? []).map((b) => ({ ...b })),
     hist: Object.fromEntries(Object.entries(state.hist ?? {}).map(([k, v]) => [k, v.map((x) => [...x])])),
     zones: (state.zones ?? []).map((z) => ({ ...z, tiles: [...z.tiles] })),
+    ...(state.gates && { gates: { ...state.gates } }),
     stats: Object.fromEntries(Object.entries(state.stats).map(([k, v]) => [k, { ...v }])) as MatchState['stats'],
   };
 }
@@ -1134,8 +1137,26 @@ export function highestFreeStep(s: MatchState, piece: Piece): number {
   return 0;
 }
 
+/**
+ * Mở cổng chuồng cho ghế có quân đang đứng đúng ô ngay trước cổng. Gọi sau khi mọi hệ quả của nước đi
+ * (bẫy, phản chấn, dịch chuyển) đã xử lý xong nên chỉ xét vị trí cuối; đi ngang qua không tính. Mỗi ghế mở một lần.
+ */
+function openGates(s: MatchState, events: GameEvent[]): boolean {
+  if (!s.config.homeGate) return false;
+  const map = getMap(s.mapId), gate = gateProg(map.loopLength);
+  let opened = false;
+  for (const p of s.pieces) {
+    if (p.prog !== gate || s.gates?.[p.seat]) continue;
+    s.gates = { ...s.gates, [p.seat]: { pieceId: p.id, turn: s.turnCount } };
+    events.push({ type: 'home_gate_opened', seat: p.seat, pieceId: p.id, tile: tileIndex(map, p.seat, gate), turn: s.turnCount });
+    opened = true;
+  }
+  return opened;
+}
+
 /** Phần còn lại của một nước đi: kiểm tra thắng, hết trận, viên xúc xắc còn lại hoặc kết thúc lần tung. */
 function afterMove(s: MatchState, seat: Seat, die: number | undefined, events: GameEvent[]) {
+  openGates(s, events); // trước khi tính nước cho viên xúc xắc còn lại
   let finished = false;
   if (!s.config.teams && hasWon(s, seat)) {
     s.ranking.push(seat);
@@ -1306,6 +1327,9 @@ export function apply(state: MatchState, action: Action): ApplyResult {
   } else {
     throw new IllegalActionError('ILLEGAL_ACTION');
   }
+
+  // cổng có thể mở ngoài nước đi thường (đổi chỗ, hoặc còn chờ chọn vật phẩm): khi đó tính lại nước đi
+  if (s.status === 'playing' && openGates(s, events) && s.turn.phase === 'MOVE' && s.turn.dice && !s.draft && !s.turn.stride) setDice(s, s.turn.seat, s.turn.dice);
 
   const all = announce(s, state.turn.seat, events);
   s.version += 1;

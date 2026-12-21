@@ -65,6 +65,7 @@ function banner(text: string, kind: 'info' | 'good' | 'bad' = 'info') {
 let cutinId = 0;
 let levelUpId = 0;
 let revealId = 0;
+let gateId = 0;
 /** Băng lớn giữa màn hình; trả về khi đã lướt xong. */
 async function cutIn(kind: 'skill' | 'item', defId: string | null, seat: number, speed: number, text = '') {
   const id = ++cutinId;
@@ -148,7 +149,7 @@ async function handle(ev: StampedEvent, speed: number) {
     case 'moved': {
       lastMoved = ev.pieceId;
       if (ev.from === -1) pushLog(`${nameOf(ev.seat)} ra quân`);
-      for (let i = 0; i < ev.path.length; i++) setTimeout(() => (i === 0 && ev.from === -1 ? sfx.spawn() : sfx.hop()), (i * 130) / speed);
+      for (let i = 0; i < ev.path.length; i++) setTimeout(() => { if (i === 0 && ev.from === -1) { sfx.spawn(); sfx.neigh('spawn'); } else sfx.hop(); }, (i * 130) / speed);
       // lao tới / đi thêm bằng kỹ năng: để lại vệt theo hiệu ứng của kỹ năng nhân vật
       const character = ev.kind && ev.kind !== 'rewind' ? st.match?.seats.find((x) => x.seat === ev.seat)?.character : undefined;
       const trail = character ? SKILLS[CHARACTERS[character].skill]?.presentation.fx : boosted === ev.seat ? 'speed' : undefined;
@@ -161,6 +162,7 @@ async function handle(ev: StampedEvent, speed: number) {
       const combo = comboId(ev.streak);
       // có gói âm thanh announcer thì chỉ giữ tiếng đá, không thì dùng tiếng combo sẵn có
       sfx.capture(hasAnnouncerSfx() ? 1 : ev.streak);
+      sfx.neigh('capture');
       if (combo) {
         void board?.playComboTrail(ev.pieceId, speed);
         void board?.playComboBurst(ev.pieceId, Math.min(3, ev.streak), speed);
@@ -183,6 +185,7 @@ async function handle(ev: StampedEvent, speed: number) {
     case 'kick_blocked': summarized.delete(ev.seq); pushLog(`Khiên đỡ cú đá cho quân của ${nameOf(ev.seat)}`); break;
     case 'entered_home': {
       sfx.home();
+      sfx.neigh('home');
       pushLog(`${nameOf(ev.seat)} lên chuồng bậc ${ev.step}`);
       board?.react(ev.pieceId, 'joy');
       if (board) await board.pop(ev.pieceId);
@@ -190,6 +193,7 @@ async function handle(ev: StampedEvent, speed: number) {
     }
     case 'skill_used': {
       const skill = SKILLS[ev.skillId];
+      sfx.neigh('skill');
       const after = followUps();
       const eff = describeEffect(skill, after, pieceLabel);
       for (const e of after) summarized.add(e.seq);
@@ -318,6 +322,15 @@ async function handle(ev: StampedEvent, speed: number) {
       if (gen === generation) setPiece(ev.pieceId, ev.to);
       break;
     }
+    case 'home_gate_opened': {
+      sfx.gate(speed);
+      pushLog(`${nameOf(ev.seat)} mở cổng chuồng`);
+      useGame.setState({ gateNotice: { seat: ev.seat, id: ++gateId } });
+      const id = gateId;
+      setTimeout(() => { if (useGame.getState().gateNotice?.id === id) useGame.setState({ gateNotice: null }); }, 1600);
+      if (board) await board.openGate(ev.seat, speed, !prefersReducedMotion()); else await sleep(600 / speed);
+      break;
+    }
     case 'barrier_placed': pushLog(`${nameOf(ev.seat)} dựng tường chắn ${ev.tiles.length} ô`); sfx.hop(); break;
     case 'barrier_expired': break; // tường vẽ theo trạng thái lượt
     case 'item_changed': {
@@ -373,6 +386,7 @@ async function handle(ev: StampedEvent, speed: number) {
     case 'level_up': {
       // lên cấp: nâng trần năng lượng, hồi đúng phần trần mới
       sfx.levelUp();
+      sfx.neigh('level_up');
       pushLog(`${nameOf(ev.seat)} lên cấp ${ev.level}: trần năng lượng ${ev.cap}`);
       const id = ++levelUpId;
       useGame.setState({ levelUp: { id, seat: ev.seat, level: ev.level, cap: ev.cap } });

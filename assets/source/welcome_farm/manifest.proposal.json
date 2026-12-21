@@ -1,0 +1,56 @@
+[
+  {
+    "id": "background.welcome_farm",
+    "version": 1,
+    "type": "image",
+    "status": "WIP",
+    "files": [
+      {
+        "role": "main",
+        "path": "background/welcome_farm/v1/meadow.webp",
+        "bytes": 496740,
+        "sha256": "a000f11860b3c407f74b807e98c362bde0b0d1039a052e7884e67e7dfa9c6e6a"
+      }
+    ],
+    "meta": {
+      "width": 1672,
+      "height": 941,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "updatedAt": "2026-12-19",
+    "notes": "Original OpenAI ImageGen farm artwork and custom Canvas icons. Source assets/source/welcome_farm/."
+  },
+  {
+    "id": "ui.welcome_farm",
+    "version": 1,
+    "type": "atlas",
+    "status": "WIP",
+    "files": [
+      {
+        "role": "main",
+        "path": "ui/welcome_farm/v1/farm.webp",
+        "bytes": 369102,
+        "sha256": "9d9330d8d1a883c1c22b9e912beae5c4bc4b2642357bca900d76f99b85956894"
+      },
+      {
+        "role": "atlas_data",
+        "path": "ui/welcome_farm/v1/farm.json",
+        "bytes": 1051,
+        "sha256": "e07eda9c2de8bb4170458367cc78cc0940bf6e5839f95ff2c27f324002b766ca"
+      }
+    ],
+    "meta": {
+      "width": 1536,
+      "height": 1152,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "updatedAt": "2026-12-19",
+    "notes": "Original OpenAI ImageGen farm artwork and custom Canvas icons. Source assets/source/welcome_farm/."
+  }
+]

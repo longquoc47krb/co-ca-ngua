@@ -4,6 +4,7 @@ import { CharacterPicker } from '../CharacterPicker';
 import { Guide } from '../Guide';
 import { HorseArt } from '../HorseArt';
 import { startLocal, type LocalPlayer } from '../local';
+import { lastArena, rememberArena } from '../arena';
 import { ResumeButton } from '../ResumeButton';
 import { gateMatch } from '../preload';
 import { saveBotOutfit, saveOutfit, savedBotOutfit, savedOutfit } from '../outfit';
@@ -11,7 +12,7 @@ import { sandboxUnlocked, setSandbox, tapCounter } from '../sandboxGate';
 import { useGame } from '../store';
 import { Looks } from '../looks';
 import { THEME } from '../theme';
-import { Glyph, modeOf, modeSettings, Modal, Portrait, RuleSettings, Screen, SeatBadge, TeamBadge, Toggle } from '../ui';
+import { Glyph, modeOf, modeSettings, Modal, Portrait, RuleSettings, Screen, SeatBadge, TeamBadge, Toggle, ArenaSetting } from '../ui';
 import { Wardrobe } from '../Wardrobe';
 
 type Choice = LocalPlayer | 'none';
@@ -23,6 +24,7 @@ export function LocalSetup() {
   const [choices, setChoices] = useState<Choice[]>(['human', 'medium', 'medium', 'medium']);
   const [preset, setPreset] = useState<RulePreset>('chuan-viet');
   const [dice, setDice] = useState<1 | 2>(1);
+  const [arena, setArena] = useState(lastArena);
   const [stopOnFirstWinner, setStop] = useState(false);
   const [teams, setTeams] = useState(false);
   const [skills, setSkills] = useState(true);
@@ -72,7 +74,7 @@ export function LocalSetup() {
     await gateMatch();
     let n = 0, bots = 0;
     startLocal({
-      preset, dice, teams, stopOnFirstWinner: !teams && stopOnFirstWinner, items: items || sandboxUnlocked(), sandbox: sandboxUnlocked(),
+      preset, arena, dice, teams, stopOnFirstWinner: !teams && stopOnFirstWinner, items: items || sandboxUnlocked(), sandbox: sandboxUnlocked(),
       players: SEATS.flatMap((seat) => {
         const player = choices[seat];
         if (player === 'none') return [];
@@ -109,6 +111,7 @@ export function LocalSetup() {
         ))}
       </section>
       <section className="card settings">
+        <ArenaSetting value={arena} onChange={(id) => { setArena(id); rememberArena(id); }} />
         <RuleSettings mode={modeOf(preset, items, skills)} dice={dice} onDice={setDice} teams={teams}
           onTeams={(on) => { setTeams(on); if (on) setChoices((list) => list.map((c) => (c === 'none' ? 'medium' : c))); }}
           onMode={(mode) => { const m = modeSettings(mode, items, skills); setPreset(m.rulePreset); setItems(m.items); setSkills(m.characters); }} />

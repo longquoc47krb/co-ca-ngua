@@ -5,13 +5,15 @@ import itemPack from '../packs/items.json';
 import characters from '../packs/characters.json';
 import rulesets from '../packs/rulesets.json';
 import sanDinhTheme from '../packs/theme.san-dinh.json';
+import thaoNguyenArena from '../packs/arena.thao-nguyen.json';
+import phoVietArena from '../packs/arena.pho-viet.json';
 import skills from '../packs/skills.json';
 import cinematics from '../packs/cinematics.json';
 import balance from '../packs/balance_config.json';
 import statusPack from '../packs/status_effects.json';
 import itemBalance from '../packs/item_balance_config.json';
 import announcerPack from '../packs/announcer.json';
-import type { CinematicDef, StatusDef, StatusRules, BalanceConfig, CharacterDef, ItemBalanceConfig, ItemDef, MapDef, OutfitDef, RuleConfig, RulePreset, SkillDef, ThemeDef, FaceFit } from './types';
+import type { CinematicDef, StatusDef, StatusRules, BalanceConfig, CharacterDef, ItemBalanceConfig, ItemDef, MapDef, OutfitDef, RuleConfig, RulePreset, SkillDef, ThemeDef, FaceFit, ArenaDef } from './types';
 
 export * from './types';
 
@@ -22,6 +24,14 @@ export const RULE_PRESETS = rulesets as unknown as Record<RulePreset, RuleConfig
 export const ruleConfig = (preset: RulePreset, dice: 1 | 2 = 1): RuleConfig =>
   dice === 2 ? { ...RULE_PRESETS[preset], ...(twoDice[preset] as Partial<RuleConfig>) } : RULE_PRESETS[preset];
 export const THEMES: Record<string, ThemeDef> = { 'san-dinh': sanDinhTheme as ThemeDef };
+
+/** Bản đồ chọn được khi tạo trận. Thêm bản đồ mới: một file `packs/arena.<id>.json` và một dòng ở đây. */
+export const ARENAS: Record<string, ArenaDef> = Object.fromEntries(
+  ([thaoNguyenArena, phoVietArena] as ArenaDef[]).map((a) => [a.id, a]),
+);
+export const DEFAULT_ARENA_ID = thaoNguyenArena.id;
+/** id lạ hoặc thiếu (trận, phòng lưu từ bản cũ) thì dùng bản đồ mặc định */
+export const arenaId = (id?: string): string => (id && Object.hasOwn(ARENAS, id) ? id : DEFAULT_ARENA_ID);
 
 export const SKILLS = skills as unknown as Record<string, SkillDef>;
 export const CINEMATICS = cinematics as unknown as Record<string, CinematicDef>;

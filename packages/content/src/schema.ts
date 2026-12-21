@@ -18,6 +18,7 @@ export const ruleSchema = z.strictObject({
   spawnRolls: z.array(z.number().int().min(1).max(6)).min(1),
   blocking: z.boolean(),
   exactHome: z.boolean(),
+  homeGate: z.boolean().optional(),
   winMinStep: z.number().int().min(1),
   turnSeconds: z.number().int().positive(),
   maxMatchSeconds: z.number().int().positive().nullable(),
@@ -75,13 +76,30 @@ export const themeSchema = z.strictObject({
   fx: z.record(z.string(), assetId),
   assets: z.strictObject({
     board: assetId, background: assetId, dice: assetId, piece: assetId, captureVfx: assetId, skillVfx: assetId, shieldVfx: assetId, skillIcons: assetId,
-    itemIcons: assetId, itemIconsB: assetId, statusIcons: assetId, emotes: assetId, emoteOverlay: assetId, itemBox: assetId, trap: assetId,
+    itemIcons: assetId, itemIconsB: assetId, statusIcons: assetId, emotes: assetId, emoteOverlay: assetId, itemBox: assetId, trap: assetId, barrier: assetId, homeGate: assetId,
     tilePath: assetId, tileSpawn: assetId, tileGate: assetId, tileHome: assetId, yard: assetId, centerEmblem: assetId, cornerDecor: assetId,
     logo: assetId, icons: assetId, emblems: assetId, appIcon: assetId,
     lobbyBackground: assetId, welcomeBackground: assetId, welcomeArt: assetId, navIcons: assetId, lobbyArt: assetId, victoryArt: assetId, cutinFrame: assetId, itemTile: assetId, rarityAtlas: assetId, draftCardFrame: assetId, itemPickupVfx: assetId, itemRespawnVfx: assetId, itemShadow: assetId, hudAtlas: assetId, hudGlowAtlas: assetId, hudIconAtlas: assetId,
     cutinBgAtlas: assetId, cutinTitleAtlas: assetId, cutinImpactAtlas: assetId,
     tileSafe: assetId, teamBadges: assetId, modeIcons: assetId, teamVictory: assetId, wardrobeTabs: assetId,
   }),
+});
+
+export const arenaSchema = z.strictObject({
+  id: z.string().regex(/^[a-z0-9-]+$/).max(32),
+  name: z.string(),
+  assets: themeSchema.shape.assets.partial(),
+  scene: z.strictObject({
+    layers: z.strictObject({ far: assetId, mid: assetId, fore: assetId }),
+    lift: z.number().min(0).max(50).optional(),
+    liftPortrait: z.number().min(0).max(50).optional(),
+    hemisphere: z.strictObject({ sky: hex, ground: hex, intensity: z.number().positive() }),
+    sun: z.strictObject({ color: hex, intensity: z.number().positive() }),
+    hideCorners: z.boolean().optional(),
+    wallDecor: assetId.optional(),
+    torches: z.object({ glow: z.string(), light: z.string(), ember: z.string() }).strict().optional(),
+    motes: hex.optional(),
+  }).optional(),
 });
 
 export const skillSchema = z.strictObject({

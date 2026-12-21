@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { getGfx, setGfx, type Gfx } from './quality';
+import { ARENAS, arenaId, type ArenaDef } from '@ccn/engine';
 import { atlasCss } from '@ccn/assets';
 import { CHARACTERS } from '@ccn/engine';
 import { useAtlas, useImage, useItemArt, useSkillArt, type Atlas } from './assets';
@@ -186,6 +187,36 @@ export function Setting({ label, icon, value, onChange, disabled, children }: { 
       <Glyph name={icon} /><span className="grow">{label}</span>
       <select value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>{children}</select>
     </label>
+  );
+}
+
+/** Ảnh xem trước ghép từ ba lớp nền của bản đồ; bản đồ không có nền thì dùng nền chung. */
+function ArenaThumb({ arena }: { arena: ArenaDef }) {
+  const layers = arena.scene?.layers;
+  const far = useImage(layers?.far ?? THEME.assets.background), mid = useImage(layers?.mid ?? ''), fore = useImage(layers?.fore ?? '');
+  return (
+    <span className="arena-thumb" aria-hidden>
+      {[far, mid, fore].map((url, i) => url && <img key={i} src={url} alt="" />)}
+    </span>
+  );
+}
+
+/** Chọn bản đồ (cảnh chơi) qua ảnh xem trước. */
+export function ArenaSetting({ value, onChange, disabled }: { value: string; onChange: (id: string) => void; disabled?: boolean }) {
+  const name = useId();
+  return (
+    <fieldset className="arena-picker" disabled={disabled}>
+      <legend><Glyph name="rules" />Bản đồ</legend>
+      <div className="arena-list">
+        {Object.values(ARENAS).map((a) => (
+          <label key={a.id} className="arena-card">
+            <input type="radio" name={name} value={a.id} checked={a.id === arenaId(value)} onChange={() => onChange(a.id)} />
+            <ArenaThumb arena={a} />
+            <span className="arena-name">{a.name}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 

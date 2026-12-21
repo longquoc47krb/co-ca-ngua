@@ -158,3 +158,14 @@ Redis chỉ thêm khi cần chạy nhiều tiến trình; MVP một tiến trìn
 | Integration | `server/test/smoke.ts` | phòng, chơi trọn trận, reconnect |
 | E2E | Playwright `[M2]` | chơi một trận PvE trên trình duyệt |
 | Asset | `scripts/validate-assets.mjs` | contract, hash, budget |
+
+## Bản đồ (cảnh chơi)
+
+Hai khái niệm tách nhau: `MapDef` (`mapId`) là đường đi và ô, engine dùng; `ArenaDef` (`arena`) là hình, engine không biết tới.
+Người tạo trận chọn `arena`; server kiểm tra id rồi gửi cho mọi máy trong `MatchMeta`. Id lạ hoặc thiếu thì về mặc định.
+
+Thêm bản đồ mới:
+
+1. Đặt yêu cầu asset với ID riêng, ghép khi `READY`.
+2. Tạo `packages/content/packs/arena.<id>.json`: `id`, `name`, `assets` (chỉ khai phần khác theme gốc), `scene` tùy chọn (ba lớp nền, ánh sáng, đốm sáng, `hideCorners`).
+3. Thêm vào danh sách `ARENAS` trong `packages/content/src/index.ts`. Màn thiết lập và phòng online tự hiện, ảnh xem trước ghép sẵn từ ba lớp nền.

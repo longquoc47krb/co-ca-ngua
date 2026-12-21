@@ -1,13 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { BALANCE, CINEMATICS, STATUSES, STATUS_RULES, ITEMS, ITEM_CONFIG, CHARACTERS, MAPS, RULE_PRESETS, SKILLS, THEMES, findOutfit, pieceSources, seatLooks } from '../src';
-import { balanceSchema, cinematicSchema, statusFileSchema, characterSchema, itemBalanceSchema, itemSchema, mapSchema, ruleSchema, skillSchema, themeSchema } from '../src/schema';
+import { BALANCE, CINEMATICS, STATUSES, STATUS_RULES, ITEMS, ITEM_CONFIG, CHARACTERS, MAPS, RULE_PRESETS, SKILLS, THEMES, findOutfit, pieceSources, seatLooks, ARENAS } from '../src';
+import { balanceSchema, cinematicSchema, statusFileSchema, characterSchema, itemBalanceSchema, itemSchema, mapSchema, ruleSchema, skillSchema, themeSchema, arenaSchema } from '../src/schema';
 
 describe('content pack', () => {
   it('mọi bản đồ, luật, theme đúng schema', () => {
     for (const m of Object.values(MAPS)) mapSchema.parse(m);
     for (const r of Object.values(RULE_PRESETS)) ruleSchema.parse(r);
     for (const t of Object.values(THEMES)) themeSchema.parse(t);
+    for (const [id, a] of Object.entries(ARENAS)) expect(arenaSchema.parse(a).id).toBe(id);
   });
 
   it('nhân vật và kỹ năng đúng schema, tham chiếu khớp nhau', () => {

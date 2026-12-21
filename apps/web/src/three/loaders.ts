@@ -15,6 +15,12 @@ export async function loadModel(id: string): Promise<THREE.Object3D | null> {
   return copy;
 }
 
+/** Model kèm animation clip nhúng sẵn. */
+export async function loadRig(id: string): Promise<{ scene: THREE.Group; clips: THREE.AnimationClip[] } | null> {
+  await assetsReady();
+  return assets.load(id, async (f) => { const g = await new GLTFLoader().parseAsync(f.bytes('main'), ''); return { scene: g.scene, clips: g.animations }; }, 'gltf-rig');
+}
+
 export async function loadTexture(id: string): Promise<THREE.Texture | null> {
   const url = await imageUrl(id);
   if (!url) return null;
