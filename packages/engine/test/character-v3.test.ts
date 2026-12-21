@@ -276,12 +276,13 @@ describe('V4: Vân — Thiên Mệnh', () => {
 });
 
 describe('V3: Hỏa — Hỏa Long Xung Kích', () => {
-  it('lao tới đá quân đối thủ trong tầm điểm xúc xắc, bỏ phần di chuyển còn lại', () => {
+  it('lao tới đá quân đối thủ trong tầm điểm xúc xắc, rồi đi tiếp phần điểm còn lại', () => {
     const s = give(setup('c08', { 0: 10, 4: sameTile(1, 14) }), 0, 6);
     const r = use(s, 0, 4);
     expect(r.events.find((e) => e.type === 'moved')).toMatchObject({ kind: 'dash', from: 10, to: 14 });
     expect(types(r.events)).toContain('captured');
-    expect(r.state.pieces[0].prog).toBe(14);
+    expect(r.events.filter((e) => e.type === 'moved').map((e) => ({ from: (e as { from: number }).from, to: (e as { to: number }).to }))).toEqual([{ from: 10, to: 14 }, { from: 14, to: 16 }]); // tung 6, cách 4 → còn 2
+    expect(r.state.pieces[0].prog).toBe(16);
     expect(r.state.pieces[4].prog).toBe(-1);
     expect(r.state.cooldowns[0]).toBe(6);
     expect(r.state.turn).toMatchObject({ seat: 0, phase: 'ROLL' }); // đá được thì tung tiếp
@@ -291,8 +292,39 @@ describe('V3: Hỏa — Hỏa Long Xung Kích', () => {
     s.effects.push({ kind: 'shield', pieceId: 8, turns: 1 });
     const r = use(give(s, 0, 6), 0, 5);
     expect(r.events.filter((e) => e.type === 'captured').map((e) => (e as { pieceId: number }).pieceId)).toEqual([4, 5]);
-    expect(r.state.pieces[0].prog).toBe(14);
+    expect(r.state.pieces[0].prog).toBe(16); // đá xong còn 2 điểm
     expect(r.state.pieces[8].prog).toBe(s.pieces[8].prog);
+  });
+  it('đi tiếp phần còn lại cũng đá quân đối thủ gặp trên đường và dừng đúng ô có quân', () => {
+    const s = setup('c08', { 0: 20, 4: sameTile(1, 22), 5: sameTile(1, 24), 6: sameTile(1, 26) });
+    const r = use(give(s, 0, 6), 0, 4); // cách 2, còn 4: qua ô 23, đá ô 24 và 26
+    expect(r.events.filter((e) => e.type === 'captured').map((e) => (e as { pieceId: number }).pieceId)).toEqual([4, 5, 6]);
+    expect(r.state.pieces[0].prog).toBe(26);
+  });
+  it('mục tiêu cách đúng tổng hai viên (2 xúc xắc) thì không còn điểm đi tiếp', () => {
+    const s = setup('c08', { 0: 11, 4: sameTile(1, 18) });
+    s.config = { ...s.config, dice: 2 };
+    const roll = { dice: [3, 4], natural: [3, 4] };
+    s.turn = { ...give(s, 0, 3).turn, ...roll, moves: movesFor(s, 0, roll) };
+    const r = use(s, 0, 4);
+    expect(r.state.pieces[0].prog).toBe(18);
+  });
+  it('2 xúc xắc: còn lại = viên lớn − khoảng cách', () => {
+    const s = setup('c08', { 0: 11, 4: sameTile(1, 13) });
+    s.config = { ...s.config, dice: 2 };
+    const roll = { dice: [3, 4], natural: [3, 4] };
+    s.turn = { ...give(s, 0, 3).turn, ...roll, moves: movesFor(s, 0, roll) };
+    expect(use(s, 0, 4).state.pieces[0].prog).toBe(15); // cách 2, còn 4 − 2 = 2
+  });
+  it('lao mà không đá được ai (Thủy Ảnh) thì dừng tại chỗ, không đi tiếp', () => {
+    const s = setup('c08', { 0: 10, 4: sameTile(1, 12) }, 'c07');
+    s.effects.push({ kind: 'water_phantom', pieceId: 4, turns: 1, amount: 6 });
+    expect(use(give(s, 0, 6), 0, 4).state.pieces[0].prog).toBe(12);
+  });
+  it('đi tiếp bị chướng ngại chặn thì dừng ở ô xa nhất đi được', () => {
+    const s = setup('c08', { 0: 20, 4: sameTile(1, 22) });
+    s.barriers = [{ tile: (SP[0] + 24) % L, owner: 1, expires: s.round + 3 }];
+    expect(use(give(s, 0, 6), 0, 4).state.pieces[0].prog).toBe(23); // còn 4 điểm nhưng ô 24 bị chặn
   });
   it('năng lượng thưởng tăng theo số quân đá liên tiếp trong lượt, từ quân thứ 3 giữ nguyên', () => {
     const s = give(setup('c08', { 0: 10, 4: sameTile(1, 11), 5: sameTile(1, 13), 6: sameTile(1, 14), 7: sameTile(1, 15) }), 0, 6);

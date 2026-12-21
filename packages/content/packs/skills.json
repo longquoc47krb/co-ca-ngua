@@ -380,7 +380,7 @@
   "skill.flame_dragon_rush": {
     "id": "skill.flame_dragon_rush",
     "name": "Hỏa Long",
-    "description": "Hóa thân thành rồng lửa, lao tới một quân đối thủ trong phạm vi điểm xúc xắc và đá mọi quân đối thủ trên đường tới đó (trừ quân có khiên, đứng cặp hoặc ở ô an toàn). Chơi 2 xúc xắc: tầm lao bằng viên lớn hơn; riêng quân cách đúng tổng hai viên cũng lao tới được. Đá được quân thì được tung tiếp.",
+    "description": "Hóa thân thành rồng lửa, lao tới một quân đối thủ trong phạm vi điểm xúc xắc và đá mọi quân đối thủ trên đường tới đó (trừ quân có khiên, đứng cặp hoặc ở ô an toàn). Chơi 2 xúc xắc: tầm lao bằng viên lớn hơn; riêng quân cách đúng tổng hai viên cũng lao tới được. Đá được quân thì quân đó đi tiếp phần điểm còn lại (tầm lao trừ khoảng cách) như nước đi thường, đá thêm quân gặp phải, và được tung tiếp.",
     "activation": {
       "phase": "post_roll",
       "cooldownTurns": 6,

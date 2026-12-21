@@ -2,6 +2,7 @@
 
 ## Unreleased — cấp độ, 20 vật phẩm mới, luật ô, cut-in 3 giây
 
+- **Hỏa Long:** đá được quân thì quân đó đi tiếp phần điểm còn lại (tầm lao trừ khoảng cách; 2 xúc xắc tính theo viên lớn) như nước đi thường: đá thêm quân gặp trên đường, theo luật chặn, chướng ngại, bẫy và đúng số vào chuồng; không đi hết thì đi được bao nhiêu hay bấy nhiêu. Lao không đá được ai thì dừng tại chỗ. Vẫn được tung tiếp khi đá.
 - **Giao diện theo Nông trại tuổi thơ** (`assets/source/teams/CLAUDE_UI.md`): sảnh dùng cùng đồng cỏ, chiếu và bảng gỗ với màn chào; chế độ và hình thức là nút có ảnh; huy hiệu đội; màn đội thắng; ô an toàn `prop.tile_safe`; hiệu ứng `vfx.fx_energy_drain` khi bị rút năng lượng; camera tự căn bàn theo khung; hộp thoại trên điện thoại trượt từ đáy.
 - **Trò chuyện trong trận:** bỏ nút trên thanh công cụ; nhật ký và tin nhắn neo sát đáy (máy tính tối đa 40% màn, điện thoại dọc 3 dòng, chạm để mở), nút biểu cảm cạnh ô nhắn.
 - **Sửa lỗi:** kỹ năng chưa dùng được nay hiện nút mờ kèm lý do (trước đó nút biến mất, bảng vẫn ghi "Sẵn sàng"); khung nhật ký không còn đè lên thẻ người chơi.

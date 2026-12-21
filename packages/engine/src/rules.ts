@@ -1068,8 +1068,8 @@ function resolveVictims(s: MatchState, seat: Seat, attacker: Piece, from: number
 }
 
 /**
- * Hỏa Long: quân mình lao tới ô quân được chọn và đá, bỏ phần di chuyển còn lại.
- * Đá luôn mọi quân đối thủ đá được trên đường tới đích (cả 1 và 2 xúc xắc); đá được thì được tung thêm theo `extraOnCapture`.
+ * Hỏa Long: quân mình lao tới ô quân được chọn và đá mọi quân đối thủ đá được trên đường (cả 1 và 2 xúc xắc).
+ * Đá được quân thì đi tiếp phần điểm còn lại (tầm lao trừ khoảng cách) như một nước đi thường, và được tung thêm theo `extraOnCapture`.
  */
 function dragonDash(s: MatchState, seat: Seat, ownId: number, enemyId: number, events: GameEvent[]) {
   const map = getMap(s.mapId);
@@ -1078,10 +1078,29 @@ function dragonDash(s: MatchState, seat: Seat, ownId: number, enemyId: number, e
   const tile = tileIndex(map, enemy.seat, enemy.prog);
   const to = (tile - map.players[piece.seat].spawnIndex + map.loopLength) % map.loopLength;
   const from = piece.prog;
+  const natural = s.turn.natural ?? [];
+  const range = s.config.dice === 2 ? Math.max(0, ...natural) : natural.reduce((a, b) => a + b, 0);
+  const spare = Math.max(0, range - (to - from));
+  const mark = events.length;
+  const countered = dashLeg(s, seat, piece, to, events);
+  if (countered) return void (!s.draft && afterMove(s, seat, undefined, events));
+  const hit = events.slice(mark).some((e) => (e.type === 'captured' && e.seat === seat) || (e.type === 'phantom_relocated' && e.attacker === seat));
+  if (hit && spare > 0 && piece.prog === to && dashOn(s, seat, piece, spare, events)) {
+    // đã đi tiếp và tự xử lý điểm dừng
+  } else landOn(s, piece, {}, events);
+  if (!s.draft) afterMove(s, seat, undefined, events);
+}
+
+/** Một đoạn lao tới `to`: quét và đá mọi quân đá được trên đường. Trả về true nếu bị khiên phản chấn bật lại. */
+function dashLeg(s: MatchState, seat: Seat, piece: Piece, to: number, events: GameEvent[], hitEnd = true): boolean {
+  const map = getMap(s.mapId);
+  const L = map.loopLength;
+  const from = piece.prog;
   const path = Array.from({ length: to - from }, (_, i) => from + 1 + i);
+  const mid = path.slice(0, -1).filter((prog) => prog < L);
   // chốt danh sách trước khi đá: quân Thủy Ảnh lùi lại không bị đá lần thứ hai
-  const passed = path.slice(0, -1).map((prog) => ({ prog, ids: new Set(dashVictimsOnTile(s, piece, tileIndex(map, piece.seat, prog)).map((p) => p.id)) })).filter((x) => x.ids.size);
-  const swept = path.slice(0, -1).flatMap((prog) => victimsOnTile(s, seat, tileIndex(map, piece.seat, prog)).filter((v) => isShielded(s, v.id) && !onSafeTile(s, v)));
+  const passed = mid.map((prog) => ({ prog, ids: new Set(dashVictimsOnTile(s, piece, tileIndex(map, piece.seat, prog)).map((p) => p.id)) })).filter((x) => x.ids.size);
+  const swept = mid.flatMap((prog) => victimsOnTile(s, seat, tileIndex(map, piece.seat, prog)).filter((v) => isShielded(s, v.id) && !onSafeTile(s, v)));
   s.stats[seat].distance += to - from;
   s.moveCount += 1;
   events.push({ type: 'moved', seat, pieceId: piece.id, from, to, path, kind: 'dash' });
@@ -1091,8 +1110,33 @@ function dragonDash(s: MatchState, seat: Seat, ownId: number, enemyId: number, e
     resolveVictims(s, seat, piece, from, prog, events, ids);
   }
   piece.prog = to;
-  if (!resolveVictims(s, seat, piece, from, to, events)) landOn(s, piece, {}, events);
-  if (!s.draft) afterMove(s, seat, undefined, events);
+  return hitEnd && to < L ? resolveVictims(s, seat, piece, from, to, events) : false;
+}
+
+/**
+ * Phần điểm còn lại sau khi Hỏa Long đá được quân: đi tiếp tối đa `spare` ô như nước đi thường
+ * (luật chặn, chướng ngại, đúng số vào chuồng, bẫy đều áp dụng); không đi hết thì đi được bao nhiêu hay bấy nhiêu.
+ * Trả về true nếu đã đi và xử lý xong điểm dừng.
+ */
+function dashOn(s: MatchState, seat: Seat, piece: Piece, spare: number, events: GameEvent[]): boolean {
+  const L = getMap(s.mapId).loopLength;
+  const here = piece.prog;
+  let end: number | null = null;
+  for (let k = spare; k >= 1 && end === null; k--) end = targetFor(s, piece, { dice: [k], natural: [k] }, 0);
+  if (end === null || end <= here) return false;
+  const path = Array.from({ length: end - here }, (_, i) => here + 1 + i);
+  const trap = passingTrap(s, piece, path.slice(0, -1));
+  let caught: number | null = null;
+  if (trap) {
+    if (isShielded(s, piece.id)) { s.traps.splice(trap.trap, 1); breakShield(s, piece.id, events); }
+    else { caught = trap.trap; end = trap.prog; }
+  }
+  const countered = dashLeg(s, seat, piece, end, events, caught === null);
+  if (countered) return true;
+  if (caught !== null) springTrap(s, piece, caught, false, events);
+  else if (end >= L) enterHome(s, seat, piece, here, events);
+  else landOn(s, piece, {}, events);
+  return true;
 }
 
 /** Bậc chuồng cao nhất chưa có quân nhà của chủ quân `piece` (không tính chính quân đó). */
