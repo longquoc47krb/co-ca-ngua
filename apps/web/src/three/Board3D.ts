@@ -277,6 +277,7 @@ export class Board3D {
   private lowQ = false;
   private activeSeat: Seat | null = null;
   private shakeT = 0;
+  private shakeAmp = 0.14;
 
   constructor(private canvas: HTMLCanvasElement, private opts: BoardOptions) {
     void loadStatusIcons().then((changed) => { if (changed) this.refreshStatuses(); });
@@ -1232,6 +1233,11 @@ export class Board3D {
 
   private lastCaptureAt: THREE.Vector3 | null = null;
   /** Vụ nổ vàng của combo đá liên tiếp; `tier` 1 = Song Cước, 2 = Tam Cước, 3 = Liên Hoàn Cước. */
+  /** Rung bàn theo lời bình; `strength` 0..1. */
+  shake(strength: number) {
+    this.shakeT = 0.2 + 0.25 * strength;
+    this.shakeAmp = 0.08 + 0.22 * strength;
+  }
   async playComboBurst(pieceId: number, tier: number, speed = 1): Promise<void> {
     const pv = this.pieces.get(pieceId); if (!pv) return;
     const sheet = await this.fxSheet('combo_burst');
@@ -1266,6 +1272,7 @@ export class Board3D {
     const pv = this.pieces.get(pieceId); if (!pv) return;
     this.lastCaptureAt = pv.group.position.clone();
     this.shakeT = 0.28;
+    this.shakeAmp = 0.14;
     void this.runFx('capture', pv.group.position.clone(), speed);
     this.playEffect(this.captureSheet, pv.group.position, attacker ?? pv.seat, speed);
     const to = this.pieceWorld(pv.seat, -1, pieceId % 4);
@@ -1436,7 +1443,7 @@ export class Board3D {
     }
     if (this.shakeT > 0) {
       this.shakeT -= dt;
-      this.world.position.set((Math.random() - 0.5) * 0.14, 0, (Math.random() - 0.5) * 0.14);
+      this.world.position.set((Math.random() - 0.5) * this.shakeAmp, 0, (Math.random() - 0.5) * this.shakeAmp);
     } else this.world.position.set(0, 0, 0);
     this.controls.update();
     this.fit();

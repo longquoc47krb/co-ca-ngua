@@ -122,7 +122,7 @@ export function SoundButton() {
 
 /** Giảm chuyển động: theo hệ điều hành, luôn giảm, hoặc luôn đầy đủ. Cut-in và băng rôn vẫn hiện, chỉ bớt hoạt ảnh. */
 export function MotionPanel() {
-  const { motion, set } = useCinematicSettings();
+  const { motion, screenShake, set } = useCinematicSettings();
   const opts: [Motion, string][] = [['auto', 'Theo thiết bị'], ['reduce', 'Giảm chuyển động'], ['full', 'Đầy đủ']];
   return (
     <fieldset className="cin-settings">
@@ -130,6 +130,7 @@ export function MotionPanel() {
       <div className="row wrap" role="radiogroup" aria-label="Chế độ chuyển động">
         {opts.map(([id, name]) => <button key={id} type="button" role="radio" aria-checked={motion === id} className={`btn ${motion === id ? 'primary' : 'ghost'}`} onClick={() => set({ motion: id })}>{name}</button>)}
       </div>
+      <label className="row"><input type="checkbox" checked={screenShake} onChange={(e) => set({ screenShake: e.target.checked })} /> Rung bàn cờ khi có combo lớn</label>
     </fieldset>
   );
 }
@@ -152,7 +153,7 @@ export function GfxPanel() {
 /** Âm lượng tổng, nhạc nền, hiệu ứng: lưu trên máy này. */
 export function AudioPanel() {
   const a = useAudioSettings();
-  const rows: [string, 'master' | 'music' | 'sfx', 'musicOn' | 'sfxOn' | null][] = [['Âm lượng chung', 'master', null], ['Nhạc nền', 'music', 'musicOn'], ['Hiệu ứng', 'sfx', 'sfxOn']];
+  const rows: [string, 'master' | 'music' | 'sfx' | 'voice', 'musicOn' | 'sfxOn' | 'voiceOn' | null][] = [['Âm lượng chung', 'master', null], ['Nhạc nền', 'music', 'musicOn'], ['Hiệu ứng', 'sfx', 'sfxOn'], ['Giọng thông báo', 'voice', 'voiceOn']];
   return (
     <fieldset className="cin-settings">
       <legend>Âm thanh</legend>
@@ -282,16 +283,6 @@ export function SkillIcon({ skill, size = '128' }: { skill: { id: string; presen
   // kỹ năng mới mượn tranh của kỹ năng cũ cùng nhân vật qua `presentation.art` cho tới khi có tranh riêng (A20)
   const url = art?.url(skill.presentation.art ?? skill.id, size);
   return url ? <img className="skill-art" src={url} alt="" draggable={false} /> : <Icon from={THEME.assets.skillIcons} name={skill.presentation.icon} fallback={skill.presentation.fallback} />;
-}
-
-/** Dải băng nền của biểu ngữ combo (ba mức); chưa có asset thì biểu ngữ giữ kiểu CSS cũ. */
-const RIBBON = ['song_cuoc', 'tam_cuoc', 'lien_hoan_cuoc'];
-export function ComboRibbon({ tier }: { tier: number }) {
-  const sheet = useAtlas('ui.combo_banner');
-  const f = sheet?.frames[RIBBON[Math.min(2, Math.max(0, tier - 1))]];
-  if (!sheet || !f) return null;
-  const css = atlasCss(f, sheet);
-  return <i className="combo-ribbon" aria-hidden style={{ backgroundImage: `url(${sheet.url})`, backgroundSize: css.size, backgroundPosition: css.position }} />;
 }
 
 /** Chấm màu + họa tiết riêng để người mù màu phân biệt */

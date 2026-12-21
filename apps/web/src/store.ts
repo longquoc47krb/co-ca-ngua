@@ -41,7 +41,7 @@ interface GameStore {
   levelUp: { id: number; seat: number; level: number; cap: number } | null;
   /** kết quả vật phẩm "xem": túi của đối thủ, hiện ở một bảng nhỏ cho tới khi người chơi đóng */
   reveal: { id: number; target: number; items: string[] } | null;
-  banner: { text: string; kind: 'info' | 'good' | 'bad' | 'streak'; id: number; /** mức combo 1–3 (chọn khung dải băng) */ tier?: number } | null;
+  banner: { text: string; kind: 'info' | 'good' | 'bad'; id: number } | null;
   log: LogLine[];
   chat: ChatMsg[];
   emotes: { seat: number; emoteId: number; id: number }[];

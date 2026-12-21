@@ -10,7 +10,7 @@ Ghi ngày 17/12/2026. **Luật đường đua, xúc xắc và bàn cờ đã và
 - **Ra quân:** ô xuất quân đang có quân đối thủ thì đá.
 - **Đá được quân thì tung tiếp** (cả “Nhanh” và hai chế độ xúc xắc). Cách hiểu đang dùng: không tính vào chuỗi ba lần; đá hai quân trong một lần tung vẫn chỉ thêm một lần tung.
 - **Chuỗi thêm lượt:** lần thứ ba liên tiếp thì mất lượt.
-- **Vào chuồng:** quân đứng đúng cửa chuồng đổ số mấy thì lên thẳng bậc đó; sau đó leo từng bậc (đang ở bậc n cần đúng số n+1).
+- **Vào chuồng:** đi thẳng từ đường đua vào chuồng, không cần dừng ở cửa: điểm dư sau cửa thành số bậc, vượt quá bậc 6 thì không đi được. Quân đang đứng ở cửa đổ số mấy thì lên bậc đó. Trong chuồng leo từng bậc (đang ở bậc n cần đúng số n+1).
 - **Thắng:** bốn quân chiếm bậc 6, 5, 4, 3.
 - **Thời lượng:** không giới hạn.
 

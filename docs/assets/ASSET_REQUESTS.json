@@ -1,6 +1,6 @@
 {
   "contractVersion": "1.2",
-  "updatedAt": "2026-12-19",
+  "updatedAt": "2026-12-21",
   "requests": [
     {
       "id": "ui.app_icon",
@@ -3982,6 +3982,509 @@
         "Khớp pixel với outfit_baba_front",
         "Chỉ phần nằm sau đầu",
         "tint_mask cùng kích thước"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.announcer_banners",
+      "category": "ui",
+      "description": "Băng nền cho 15 danh hiệu lời bình; tên frame = event id. KHÔNG có chữ.",
+      "visualReference": "Theo docs/assets/CODEX_PROMPT_ANNOUNCER.md (A27): nguyên bản, phong cách cờ cá ngựa Việt Nam, không nhái MOBA cụ thể.",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "priority": "P2",
+      "milestone": "M5",
+      "status": "INTEGRATED",
+      "format": "webp atlas + JSON",
+      "resolution": "2048x768 (lưới 4x4, ô 512x192, 15 frame)",
+      "aspectRatio": "8:3",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 614400
+      },
+      "acceptanceCriteria": [
+        "Đủ 15 frame đúng tên",
+        "Vùng giữa tối, trống để đặt chữ và huy hiệu",
+        "Chịu được kéo giãn ngang 2.2:1 đến 3.2:1",
+        "Không chữ, số, watermark",
+        "Nguồn trong assets/source/A27/ và preview.png"
+      ]
+    },
+    {
+      "id": "ui.announcer_emblems",
+      "category": "ui",
+      "description": "Huy hiệu nhỏ phía trên tên danh hiệu; tên frame = event id.",
+      "visualReference": "Theo docs/assets/CODEX_PROMPT_ANNOUNCER.md (A27): nguyên bản, phong cách cờ cá ngựa Việt Nam, không nhái MOBA cụ thể.",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "priority": "P2",
+      "milestone": "M5",
+      "status": "INTEGRATED",
+      "format": "webp atlas + JSON",
+      "resolution": "768x768 (lưới 4x4, ô 192, 15 frame)",
+      "aspectRatio": "1:1",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "acceptanceCriteria": [
+        "Đủ 15 frame đúng tên",
+        "Đọc được ở 56px",
+        "Nền trong suốt",
+        "Không chữ, số, watermark"
+      ]
+    },
+    {
+      "id": "vfx.announcer_particles",
+      "category": "vfx",
+      "description": "Một hạt cho mỗi preset của canvas lời bình; tên frame = tên preset.",
+      "visualReference": "Theo docs/assets/CODEX_PROMPT_ANNOUNCER.md (A27): nguyên bản, phong cách cờ cá ngựa Việt Nam, không nhái MOBA cụ thể.",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "priority": "P2",
+      "milestone": "M5",
+      "status": "INTEGRATED",
+      "format": "webp atlas + JSON",
+      "resolution": "1024x128 (8 ô 128)",
+      "aspectRatio": "1:1",
+      "animation": "không (code tự chuyển động)",
+      "colorCustomization": "không, vẽ sẵn màu theo preset",
+      "budget": {
+        "maxBytes": 102400
+      },
+      "acceptanceCriteria": [
+        "Đủ 8 frame đúng tên",
+        "Đọc được ở 8–24px",
+        "Nền trong suốt",
+        "Không chữ, số, watermark"
+      ]
+    },
+    {
+      "id": "audio.announcer_voice",
+      "category": "audio",
+      "description": "Giọng xướng 15 danh hiệu (tiếng Anh); tên tệp = event id.",
+      "visualReference": "Theo docs/assets/CODEX_PROMPT_ANNOUNCER.md (A27): nguyên bản, phong cách cờ cá ngựa Việt Nam, không nhái MOBA cụ thể.",
+      "format": "ogg + mp3 (mỗi âm một cặp tệp cùng tên; role main = ogg, fallback = mp3)",
+      "resolution": "44.1 kHz, mono",
+      "aspectRatio": "không áp dụng",
+      "cameraAngle": "không áp dụng",
+      "anchor": "không áp dụng",
+      "animation": "không (một lần phát)",
+      "colorCustomization": "không",
+      "priority": "P2",
+      "milestone": "M5",
+      "status": "INTEGRATED",
+      "budget": {
+        "maxBytes": 1048576
+      },
+      "acceptanceCriteria": [
+        "Đủ 15 tên tệp, mỗi tên ogg + mp3",
+        "Mỗi câu ≤ 1,6 s (legendary, victory ≤ 2,2 s)",
+        "Giọng gốc hoặc TTS có giấy phép thương mại; không nhái giọng người thật hay game khác",
+        "Ghi nguồn và giấy phép trong assets/source/A27/SOURCES.md",
+        "Đỉnh khoảng −3 dBFS, không click đầu/cuối"
+      ]
+    },
+    {
+      "id": "audio.announcer_sfx",
+      "category": "audio",
+      "description": "Tiếng va chạm/nhạc hiệu cho 15 danh hiệu, mạnh dần theo bậc; tên tệp = event id.",
+      "visualReference": "Theo docs/assets/CODEX_PROMPT_ANNOUNCER.md (A27): nguyên bản, phong cách cờ cá ngựa Việt Nam, không nhái MOBA cụ thể.",
+      "format": "ogg + mp3 (mỗi âm một cặp tệp cùng tên; role main = ogg, fallback = mp3)",
+      "resolution": "44.1 kHz, mono",
+      "aspectRatio": "không áp dụng",
+      "cameraAngle": "không áp dụng",
+      "anchor": "không áp dụng",
+      "animation": "không (một lần phát)",
+      "colorCustomization": "không",
+      "priority": "P2",
+      "milestone": "M5",
+      "status": "INTEGRATED",
+      "budget": {
+        "maxBytes": 921600
+      },
+      "acceptanceCriteria": [
+        "Đủ 15 tên tệp, mỗi tên ogg + mp3",
+        "double_kick đến legendary tăng dần độ dày",
+        "Chừa chỗ cho giọng đọc (không che dải 1–4 kHz)",
+        "Ghi nguồn và giấy phép trong assets/source/A27/SOURCES.md",
+        "Đỉnh khoảng −3 dBFS, không click đầu/cuối"
+      ]
+    },
+    {
+      "id": "ui.announcer_layers_first_kick",
+      "category": "ui",
+      "description": "Bảy lớp A27 v2 của băng first_kick, đóng gói từ assets/source/A27/v2 (không vẽ lại).",
+      "visualReference": "docs/assets/CODEX_PROMPT_ANNOUNCER.md mục \"Gói lớp A27 v2\"; assets/source/A27/v2/preview.png",
+      "format": "webp atlas + JSON",
+      "resolution": "tối đa 2048x2048, từng frame giữ kích thước WebP nguồn",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không (code tự chuyển động)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "milestone": "M5",
+      "acceptanceCriteria": [
+        "Đủ 7 frame: aura, particles, wingLeft, wingRight, emblem, backplate, gemstone",
+        "wingRight giữ nguyên chiều đã lật",
+        "Không cắt viền trong suốt (bố cục tính theo cả frame)",
+        "Không chữ"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.announcer_layers_double_kick",
+      "category": "ui",
+      "description": "Bảy lớp A27 v2 của băng double_kick, đóng gói từ assets/source/A27/v2 (không vẽ lại).",
+      "visualReference": "docs/assets/CODEX_PROMPT_ANNOUNCER.md mục \"Gói lớp A27 v2\"; assets/source/A27/v2/preview.png",
+      "format": "webp atlas + JSON",
+      "resolution": "tối đa 2048x2048, từng frame giữ kích thước WebP nguồn",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không (code tự chuyển động)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "milestone": "M5",
+      "acceptanceCriteria": [
+        "Đủ 7 frame: aura, particles, wingLeft, wingRight, emblem, backplate, gemstone",
+        "wingRight giữ nguyên chiều đã lật",
+        "Không cắt viền trong suốt (bố cục tính theo cả frame)",
+        "Không chữ"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.announcer_layers_triple_kick",
+      "category": "ui",
+      "description": "Bảy lớp A27 v2 của băng triple_kick, đóng gói từ assets/source/A27/v2 (không vẽ lại).",
+      "visualReference": "docs/assets/CODEX_PROMPT_ANNOUNCER.md mục \"Gói lớp A27 v2\"; assets/source/A27/v2/preview.png",
+      "format": "webp atlas + JSON",
+      "resolution": "tối đa 2048x2048, từng frame giữ kích thước WebP nguồn",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không (code tự chuyển động)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "milestone": "M5",
+      "acceptanceCriteria": [
+        "Đủ 7 frame: aura, particles, wingLeft, wingRight, emblem, backplate, gemstone",
+        "wingRight giữ nguyên chiều đã lật",
+        "Không cắt viền trong suốt (bố cục tính theo cả frame)",
+        "Không chữ"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.announcer_layers_quadra_kick",
+      "category": "ui",
+      "description": "Bảy lớp A27 v2 của băng quadra_kick, đóng gói từ assets/source/A27/v2 (không vẽ lại).",
+      "visualReference": "docs/assets/CODEX_PROMPT_ANNOUNCER.md mục \"Gói lớp A27 v2\"; assets/source/A27/v2/preview.png",
+      "format": "webp atlas + JSON",
+      "resolution": "tối đa 2048x2048, từng frame giữ kích thước WebP nguồn",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không (code tự chuyển động)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "milestone": "M5",
+      "acceptanceCriteria": [
+        "Đủ 7 frame: aura, particles, wingLeft, wingRight, emblem, backplate, gemstone",
+        "wingRight giữ nguyên chiều đã lật",
+        "Không cắt viền trong suốt (bố cục tính theo cả frame)",
+        "Không chữ"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.announcer_layers_penta_kick",
+      "category": "ui",
+      "description": "Bảy lớp A27 v2 của băng penta_kick, đóng gói từ assets/source/A27/v2 (không vẽ lại).",
+      "visualReference": "docs/assets/CODEX_PROMPT_ANNOUNCER.md mục \"Gói lớp A27 v2\"; assets/source/A27/v2/preview.png",
+      "format": "webp atlas + JSON",
+      "resolution": "tối đa 2048x2048, từng frame giữ kích thước WebP nguồn",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không (code tự chuyển động)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "milestone": "M5",
+      "acceptanceCriteria": [
+        "Đủ 7 frame: aura, particles, wingLeft, wingRight, emblem, backplate, gemstone",
+        "wingRight giữ nguyên chiều đã lật",
+        "Không cắt viền trong suốt (bố cục tính theo cả frame)",
+        "Không chữ"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.announcer_layers_hexa_kick",
+      "category": "ui",
+      "description": "Bảy lớp A27 v2 của băng hexa_kick, đóng gói từ assets/source/A27/v2 (không vẽ lại).",
+      "visualReference": "docs/assets/CODEX_PROMPT_ANNOUNCER.md mục \"Gói lớp A27 v2\"; assets/source/A27/v2/preview.png",
+      "format": "webp atlas + JSON",
+      "resolution": "tối đa 2048x2048, từng frame giữ kích thước WebP nguồn",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không (code tự chuyển động)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "milestone": "M5",
+      "acceptanceCriteria": [
+        "Đủ 7 frame: aura, particles, wingLeft, wingRight, emblem, backplate, gemstone",
+        "wingRight giữ nguyên chiều đã lật",
+        "Không cắt viền trong suốt (bố cục tính theo cả frame)",
+        "Không chữ"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.announcer_layers_godlike",
+      "category": "ui",
+      "description": "Bảy lớp A27 v2 của băng godlike, đóng gói từ assets/source/A27/v2 (không vẽ lại).",
+      "visualReference": "docs/assets/CODEX_PROMPT_ANNOUNCER.md mục \"Gói lớp A27 v2\"; assets/source/A27/v2/preview.png",
+      "format": "webp atlas + JSON",
+      "resolution": "tối đa 2048x2048, từng frame giữ kích thước WebP nguồn",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không (code tự chuyển động)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "milestone": "M5",
+      "acceptanceCriteria": [
+        "Đủ 7 frame: aura, particles, wingLeft, wingRight, emblem, backplate, gemstone",
+        "wingRight giữ nguyên chiều đã lật",
+        "Không cắt viền trong suốt (bố cục tính theo cả frame)",
+        "Không chữ"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.announcer_layers_legendary",
+      "category": "ui",
+      "description": "Bảy lớp A27 v2 của băng legendary, đóng gói từ assets/source/A27/v2 (không vẽ lại).",
+      "visualReference": "docs/assets/CODEX_PROMPT_ANNOUNCER.md mục \"Gói lớp A27 v2\"; assets/source/A27/v2/preview.png",
+      "format": "webp atlas + JSON",
+      "resolution": "tối đa 2048x2048, từng frame giữ kích thước WebP nguồn",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không (code tự chuyển động)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "milestone": "M5",
+      "acceptanceCriteria": [
+        "Đủ 7 frame: aura, particles, wingLeft, wingRight, emblem, backplate, gemstone",
+        "wingRight giữ nguyên chiều đã lật",
+        "Không cắt viền trong suốt (bố cục tính theo cả frame)",
+        "Không chữ"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.announcer_layers_revenge",
+      "category": "ui",
+      "description": "Bảy lớp A27 v2 của băng revenge, đóng gói từ assets/source/A27/v2 (không vẽ lại).",
+      "visualReference": "docs/assets/CODEX_PROMPT_ANNOUNCER.md mục \"Gói lớp A27 v2\"; assets/source/A27/v2/preview.png",
+      "format": "webp atlas + JSON",
+      "resolution": "tối đa 2048x2048, từng frame giữ kích thước WebP nguồn",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không (code tự chuyển động)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "milestone": "M5",
+      "acceptanceCriteria": [
+        "Đủ 7 frame: aura, particles, wingLeft, wingRight, emblem, backplate, gemstone",
+        "wingRight giữ nguyên chiều đã lật",
+        "Không cắt viền trong suốt (bố cục tính theo cả frame)",
+        "Không chữ"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.announcer_layers_shutdown",
+      "category": "ui",
+      "description": "Bảy lớp A27 v2 của băng shutdown, đóng gói từ assets/source/A27/v2 (không vẽ lại).",
+      "visualReference": "docs/assets/CODEX_PROMPT_ANNOUNCER.md mục \"Gói lớp A27 v2\"; assets/source/A27/v2/preview.png",
+      "format": "webp atlas + JSON",
+      "resolution": "tối đa 2048x2048, từng frame giữ kích thước WebP nguồn",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không (code tự chuyển động)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "milestone": "M5",
+      "acceptanceCriteria": [
+        "Đủ 7 frame: aura, particles, wingLeft, wingRight, emblem, backplate, gemstone",
+        "wingRight giữ nguyên chiều đã lật",
+        "Không cắt viền trong suốt (bố cục tính theo cả frame)",
+        "Không chữ"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.announcer_layers_wipeout",
+      "category": "ui",
+      "description": "Bảy lớp A27 v2 của băng wipeout, đóng gói từ assets/source/A27/v2 (không vẽ lại).",
+      "visualReference": "docs/assets/CODEX_PROMPT_ANNOUNCER.md mục \"Gói lớp A27 v2\"; assets/source/A27/v2/preview.png",
+      "format": "webp atlas + JSON",
+      "resolution": "tối đa 2048x2048, từng frame giữ kích thước WebP nguồn",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không (code tự chuyển động)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "milestone": "M5",
+      "acceptanceCriteria": [
+        "Đủ 7 frame: aura, particles, wingLeft, wingRight, emblem, backplate, gemstone",
+        "wingRight giữ nguyên chiều đã lật",
+        "Không cắt viền trong suốt (bố cục tính theo cả frame)",
+        "Không chữ"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.announcer_layers_dream_crusher",
+      "category": "ui",
+      "description": "Bảy lớp A27 v2 của băng dream_crusher, đóng gói từ assets/source/A27/v2 (không vẽ lại).",
+      "visualReference": "docs/assets/CODEX_PROMPT_ANNOUNCER.md mục \"Gói lớp A27 v2\"; assets/source/A27/v2/preview.png",
+      "format": "webp atlas + JSON",
+      "resolution": "tối đa 2048x2048, từng frame giữ kích thước WebP nguồn",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không (code tự chuyển động)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "milestone": "M5",
+      "acceptanceCriteria": [
+        "Đủ 7 frame: aura, particles, wingLeft, wingRight, emblem, backplate, gemstone",
+        "wingRight giữ nguyên chiều đã lật",
+        "Không cắt viền trong suốt (bố cục tính theo cả frame)",
+        "Không chữ"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.announcer_layers_not_today",
+      "category": "ui",
+      "description": "Bảy lớp A27 v2 của băng not_today, đóng gói từ assets/source/A27/v2 (không vẽ lại).",
+      "visualReference": "docs/assets/CODEX_PROMPT_ANNOUNCER.md mục \"Gói lớp A27 v2\"; assets/source/A27/v2/preview.png",
+      "format": "webp atlas + JSON",
+      "resolution": "tối đa 2048x2048, từng frame giữ kích thước WebP nguồn",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không (code tự chuyển động)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "milestone": "M5",
+      "acceptanceCriteria": [
+        "Đủ 7 frame: aura, particles, wingLeft, wingRight, emblem, backplate, gemstone",
+        "wingRight giữ nguyên chiều đã lật",
+        "Không cắt viền trong suốt (bố cục tính theo cả frame)",
+        "Không chữ"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.announcer_layers_first_finish",
+      "category": "ui",
+      "description": "Bảy lớp A27 v2 của băng first_finish, đóng gói từ assets/source/A27/v2 (không vẽ lại).",
+      "visualReference": "docs/assets/CODEX_PROMPT_ANNOUNCER.md mục \"Gói lớp A27 v2\"; assets/source/A27/v2/preview.png",
+      "format": "webp atlas + JSON",
+      "resolution": "tối đa 2048x2048, từng frame giữ kích thước WebP nguồn",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không (code tự chuyển động)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "milestone": "M5",
+      "acceptanceCriteria": [
+        "Đủ 7 frame: aura, particles, wingLeft, wingRight, emblem, backplate, gemstone",
+        "wingRight giữ nguyên chiều đã lật",
+        "Không cắt viền trong suốt (bố cục tính theo cả frame)",
+        "Không chữ"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.announcer_layers_victory",
+      "category": "ui",
+      "description": "Bảy lớp A27 v2 của băng victory, đóng gói từ assets/source/A27/v2 (không vẽ lại).",
+      "visualReference": "docs/assets/CODEX_PROMPT_ANNOUNCER.md mục \"Gói lớp A27 v2\"; assets/source/A27/v2/preview.png",
+      "format": "webp atlas + JSON",
+      "resolution": "tối đa 2048x2048, từng frame giữ kích thước WebP nguồn",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không (code tự chuyển động)",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 409600
+      },
+      "priority": "P2",
+      "milestone": "M5",
+      "acceptanceCriteria": [
+        "Đủ 7 frame: aura, particles, wingLeft, wingRight, emblem, backplate, gemstone",
+        "wingRight giữ nguyên chiều đã lật",
+        "Không cắt viền trong suốt (bố cục tính theo cả frame)",
+        "Không chữ"
       ],
       "status": "REQUESTED"
     }

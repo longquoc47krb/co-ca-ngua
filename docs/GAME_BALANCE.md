@@ -38,8 +38,7 @@ Nguồn thông số tập trung (không hard-code trong logic):
 - Bot dùng cùng cơ chế đánh giá mô phỏng cũ (ngưỡng `ai.min`), chưa phải "Skill Utility Score" đầy đủ. Đã sửa: Phong thử từng cách chỉnh, Mộc chọn ô bẫy theo số quân bám sau, Hỏa hạ ngưỡng từ 20 xuống 5 vì V2 giảm tầm đổi nên ngưỡng cũ khiến bot **không bao giờ** dùng (đo thật: 0 lần/trận).
 - Mô phỏng chưa có: Skill Success Rate, Crowd Control Duration, Average Progress Advantage; Shield Block Rate chỉ có số khiên dựng/hết.
 
-## Giai đoạn cuối
+## Vào chuồng
 
-**Giai đoạn cuối (Cổ điển, Siêu cấp):** khi quân đầu tiên của bất kỳ ai lên tới ô chuồng số 6, từ đó đến hết trận bỏ luật đúng số: đổ dư vẫn vào chuồng, leo tự do trong chuồng, dừng ở ô trống cao nhất. Áp dụng cho mọi người.
+Cổ điển, Siêu cấp: đi thẳng từ đường đua vào chuồng (không cần dừng ở cửa); trong chuồng vẫn phải tung đúng số bậc kế tiếp. Đã bỏ "giai đoạn cuối". Chưa chạy mô phỏng cân bằng sau thay đổi này.
 
-Lưu ý khi theo dõi cân bằng: vì đổ dư được dừng ở ô cao nhất còn trống, thưởng thêm lượt khi lên ô chuồng cao nhất xảy ra thường hơn. Chưa chạy mô phỏng lại sau luật này.

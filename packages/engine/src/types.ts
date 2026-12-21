@@ -1,3 +1,4 @@
+import type { AnnounceId } from '@ccn/content';
 // Kiểu dữ liệu dùng chung giữa server, bot và client.
 import type { RngState } from './rng';
 
@@ -68,8 +69,6 @@ export interface SeatInfo {
 export interface MatchState {
   /** CHỈ chế độ thử nghiệm: ép kết quả xúc xắc của một ghế (đặt qua MatchController.sandboxEdit) */
   forcedDice?: { seat: number; values: number[]; sticky: boolean } | null;
-  /** đã có quân lên bậc chuồng cao nhất: bỏ luật lên chuồng đúng số */
-  finalPhase?: boolean;
   /** 2v2: đội thắng khi trận kết thúc */
   winnerTeam?: 0 | 1;
   /** 2v2: số quân cả trận đã về đích (tính điểm về sớm) */
@@ -148,6 +147,8 @@ export interface MatchState {
   effects: Effect[];
   /** giảm dần khống chế cứng: tới `until` (turnCount) ghế này miễn nhiễm khống chế cứng khác */
   ccDr: Record<number, { until: number }>;
+  /** trí nhớ cho lời bình trận (chỉ trình diễn, không ảnh hưởng luật) */
+  announce: AnnounceMemory;
   round: number;
   turnCount: number;
   moveCount: number;
@@ -157,6 +158,17 @@ export interface MatchState {
   left: Seat[]; // ghế đã rời trận / bị loại
   rng: RngState;
   stats: Record<number, { captures: number; captured: number; sixes: number; distance: number; /** điểm đội (2v2) */ score?: number }>;
+}
+
+export interface AnnounceMemory {
+  firstKick: boolean;
+  firstFinish: boolean;
+  /** số quân đã đá kể từ lần gần nhất bị đá, theo ghế (cộng dồn qua các lượt) */
+  spree: Record<number, number>;
+  /** mỗi lần bị đá: ai đá và còn mấy lượt của mình để trả thù */
+  grudges: Record<number, { by: Seat; left: number }[]>;
+  /** số quân trên đường đua của mỗi ghế lúc bắt đầu lượt hiện tại */
+  track: Record<number, number>;
 }
 
 /** `die`: dùng một viên theo chỉ số; bỏ trống = dùng hết số còn lại (tổng). */
@@ -179,6 +191,10 @@ export type GameEvent =
   | { type: 'rolled'; seat: Seat; values: number[]; chain: number }
   | { type: 'moved'; seat: Seat; pieceId: number; from: number; to: number; spawn?: boolean; path: number[]; /** dash: Hỏa lao tới; stride: đoạn đi thêm của Phong; rewind: quay về chỗ cũ */ kind?: 'dash' | 'stride' | 'rewind' }
   | { type: 'captured'; seat: Seat; victimSeat: Seat; pieceId: number; fromProg: number; /** quân thứ mấy bị ghế này đá trong lượt (1 = đầu tiên) */ streak: number }
+  /** khiên đỡ cú đá: không quân nào về chuồng */
+  | { type: 'kick_blocked'; seat: Seat; attacker: Seat; pieceId: number }
+  /** lời bình đi ngay sau sự kiện gây ra nó; `ids` là mọi danh hiệu đạt được cùng lúc */
+  | { type: 'announce'; seat: Seat; ids: AnnounceId[]; streak?: number; victimSeat?: Seat }
   | { type: 'entered_home'; seat: Seat; pieceId: number; step: number }
   | { type: 'no_moves'; seat: Seat; values: number[]; partial?: boolean }
   | { type: 'skill_used'; seat: Seat; skillId: string; target?: number }
@@ -204,7 +220,6 @@ export type GameEvent =
   | { type: 'pity_reward'; seat: Seat; kind: 'draft' | 'bonus' | 'defense' | 'mobility' }
   | { type: 'trap_placed'; seat: Seat; tile: number }
   | { type: 'trap_expired'; seat: Seat; tile: number }
-  | { type: 'final_phase'; seat: Seat }
   | { type: 'barrier_placed'; seat: Seat; tiles: number[] }
   | { type: 'barrier_expired'; tile: number }
   /** vật phẩm đổi chủ hoặc đổi dạng; ngoài người liên quan thì không thấy `itemId` */

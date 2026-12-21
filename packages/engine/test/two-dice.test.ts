@@ -76,11 +76,11 @@ describe('2 xúc xắc', () => {
 
   it('chỉ dùng được một số thì đi số đó rồi bỏ số còn lại', () => {
     const s = fresh();
-    s.pieces[0].prog = 52; // cách cửa chuồng 3 ô
+    s.pieces[0].prog = 57; // bậc 2: chỉ viên 3 leo được lên bậc 3
     setRoll(s, 3, 5);
     expect(s.turn.moves).toEqual([{ pieceId: 0, die: 0 }]);
     const r = apply(s, { type: 'move', pieceId: 0, die: 0 });
-    expect(r.state.pieces[0].prog).toBe(55);
+    expect(r.state.pieces[0].prog).toBe(58);
   });
 
   it('ra đôi ba lần liên tiếp thì mất lượt', () => {

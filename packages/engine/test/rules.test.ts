@@ -72,11 +72,16 @@ describe('luật Chuẩn Việt', () => {
     expect(r.state.stats[0].captures).toBe(1);
   });
 
-  it('phải dừng đúng cửa chuồng; từ cửa tung k lên bậc k; từ bậc n cần đúng n+1', () => {
+  it('từ đường đua đi thẳng vào chuồng; từ cửa tung k lên bậc k; từ bậc n cần đúng n+1', () => {
     const s = fresh();
     put(s, 0, 0, 45);
-    expect(to(s, 0, 3)).toBeNull(); // vượt cửa
-    expect(to(s, 0, 2)).toBe(47);
+    expect(to(s, 0, 2)).toBe(47); // đúng cửa
+    expect(to(s, 0, 3)).toBe(48); // dư 1 → bậc 1
+    expect(to(s, 0, 6)).toBe(51); // dư 4 → bậc 4
+    put(s, 0, 1, 48); // quân mình ở bậc 1 không chặn đường, nhưng không đứng chung bậc
+    expect(to(s, 0, 3)).toBeNull();
+    expect(to(s, 0, 4)).toBe(49);
+    put(s, 0, 1, -1);
     put(s, 0, 0, 47);
     expect(to(s, 0, 4)).toBe(51); // bậc 4
     put(s, 0, 0, 49); // bậc 2

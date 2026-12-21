@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased — vào chuồng không cần đúng cửa
+
+- **Cổ điển, Siêu cấp:** quân trên đường đua không còn phải dừng đúng cửa chuồng; điểm dư sau cửa leo thẳng lên bậc tương ứng, vượt quá bậc 6 thì không đi được. Trong chuồng vẫn leo từng bậc và phải tung đúng số bậc kế tiếp.
+- Bỏ "giai đoạn cuối" (bỏ đúng số khi có quân lên bậc 6). `ENGINE_VERSION` 25.
+
+## Unreleased — lời bình khi đá quân (Combo Announcer)
+
+- Thay Song Cước / Tam Cước / Liên Hoàn Cước bằng DOUBLE KICK → LEGENDARY (2 đến 8+ cú đá trong một lượt, kể cả lượt tung thêm), cùng FIRST KICK, REVENGE, SHUTDOWN, WIPEOUT, DREAM CRUSHER, NOT TODAY, FIRST FINISH, VICTORY. Chỉ trình diễn, không đổi luật hay phần thưởng.
+- Engine phát hiện danh hiệu (`announce.ts`), phát sự kiện `announce` và `kick_blocked` nên mọi máy nhận giống nhau và nối lại không phát lại. `ENGINE_VERSION` 24.
+- Web: hàng đợi ưu tiên, băng phía trên bàn cờ, hạt canvas, rung bàn (tắt được), giọng thông báo có âm lượng riêng, giảm chuyển động. Bảng thử lời bình chỉ có ở bản dev (F4 hoặc `?announcer`).
+- Cấu hình: `packages/content/packs/announcer.json`. Yêu cầu Codex A27 (`docs/assets/CODEX_PROMPT_ANNOUNCER.md`); Codex đã giao và game đã ghép (v2); thiếu asset thì vẫn dùng CSS/canvas.
+- Băng nhiều lớp A27 v2 (cánh, huy hiệu, ngọc, hào quang, chữ serif vàng). Bản chính thức chờ Codex đóng gói `ui.announcer_layers_*`; trong lúc đó dùng băng atlas v2, bản dev xem được bằng lớp nguồn.
+- Màn diễn kiểu điện ảnh: tụ năng lượng, cánh bung, huy hiệu, chữ đập (giọng đọc và tiếng va chạm phát đúng lúc này), sóng xung kích, giữ có ngọc nhấp và vệt sáng, thoát thu nhỏ trôi lên. 8 preset riêng cho danh hiệu đặc biệt (`fx` trong `announcer.json`); nâng combo không diễn lại từ đầu. Bảng thử chỉnh được tốc độ, mật độ hạt, thời gian, preset.
+- Không còn dùng `ui.combo_banner`.
+- Mô phỏng 3.000 ván bot Khó: số lần đá đạt bậc 2: 5537, 3: 580, 4: 51, 5: 4, 6: 1; chưa lần nào đạt 7 hoặc 8+.
+
 ## Unreleased — cấp độ, 20 vật phẩm mới, luật ô, cut-in 3 giây
 
 - **Hỏa Long:** đá được quân thì quân đó đi tiếp phần điểm còn lại (tầm lao trừ khoảng cách; 2 xúc xắc tính theo viên lớn) như nước đi thường: đá thêm quân gặp trên đường, theo luật chặn, chướng ngại, bẫy và đúng số vào chuồng; không đi hết thì đi được bao nhiêu hay bấy nhiêu. Lao không đá được ai thì dừng tại chỗ. Vẫn được tung tiếp khi đá.

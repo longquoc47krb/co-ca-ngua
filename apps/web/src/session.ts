@@ -189,7 +189,7 @@ export function targetOf(pieceId: number): number | null {
   if (!st.match || !st.turn?.dice || !st.turn.natural) return null;
   const piece = st.pieces.find((p) => p.id === pieceId);
   if (!piece) return null;
-  const state = { config: st.match.ruleConfig, finalPhase: st.turn.finalPhase, mapId: st.match.mapId, pieces: st.pieces, effects: st.turn.shields.map((x) => ({ kind: 'shield', ...x })) };
+  const state = { config: st.match.ruleConfig, mapId: st.match.mapId, pieces: st.pieces, effects: st.turn.shields.map((x) => ({ kind: 'shield', ...x })) };
   return targetFor(state as any, piece as any, { dice: st.turn.dice, natural: st.turn.natural, reverse: st.turn.reverse }, chosenDie());
 }
 

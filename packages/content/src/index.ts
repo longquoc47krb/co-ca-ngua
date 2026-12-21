@@ -10,6 +10,7 @@ import cinematics from '../packs/cinematics.json';
 import balance from '../packs/balance_config.json';
 import statusPack from '../packs/status_effects.json';
 import itemBalance from '../packs/item_balance_config.json';
+import announcerPack from '../packs/announcer.json';
 import type { CinematicDef, StatusDef, StatusRules, BalanceConfig, CharacterDef, ItemBalanceConfig, ItemDef, MapDef, OutfitDef, RuleConfig, RulePreset, SkillDef, ThemeDef, FaceFit } from './types';
 
 export * from './types';
@@ -29,6 +30,7 @@ export const CHARACTERS = characters as Record<string, CharacterDef>;
 export const STATUSES = statusPack.statuses as unknown as Record<string, StatusDef>;
 export const STATUS_RULES: StatusRules = statusPack.rules;
 export const BALANCE = balance as BalanceConfig;
+export const ANNOUNCER = announcerPack as unknown as import('./types').AnnouncerConfig;
 export const ENERGY = BALANCE.energy;
 
 export const ITEMS = itemPack.items as unknown as Record<string, ItemDef>;

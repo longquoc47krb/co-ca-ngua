@@ -1,3 +1,5 @@
+import { ANNOUNCER, comboId } from '@ccn/engine';
+import { hasAnnouncerSfx, hooks, reset as resetAnnouncer, submit as announce } from './announcer/manager';
 import { CHARACTERS, describeEffect, EFFECT_EVENTS, ITEMS, SKILLS, STATUSES, type Seat, type StampedEvent } from '@ccn/engine';
 import type { Board3D } from './three/Board3D';
 import { sfx } from './sound';
@@ -17,6 +19,8 @@ let boosted: number | null = null;
 /** hiệu ứng của kỹ năng / vật phẩm vừa dùng, cho các sự kiện đi sau nó */
 let lastFx: string | null = null;
 export const setBoard = (b: Board3D | null) => { board = b; };
+hooks.shake = (strength) => board?.shake(strength);
+hooks.confetti = () => { void confetti(); };
 
 const queue: StampedEvent[] = [];
 let running = false;
@@ -53,8 +57,8 @@ async function confetti() {
   setTimeout(() => box.remove(), 2000);
 }
 
-function banner(text: string, kind: 'info' | 'good' | 'bad' | 'streak' = 'info', tier?: number) {
-  useGame.setState({ banner: { text, kind, id: ++bannerId, tier } });
+function banner(text: string, kind: 'info' | 'good' | 'bad' = 'info') {
+  useGame.setState({ banner: { text, kind, id: ++bannerId } });
   const id = bannerId;
   setTimeout(() => { if (useGame.getState().banner?.id === id) useGame.setState({ banner: null }); }, 1500);
 }
@@ -99,7 +103,7 @@ export function enqueue(events: StampedEvent[]) {
 }
 /** Tăng mỗi lần reset: hoạt ảnh dở dang của trạng thái cũ không được ghi đè trạng thái mới. */
 let generation = 0;
-export function resetPlayback() { generation++; cinematicManager.reset(); queue.length = 0; summarized.clear(); useGame.setState({ busy: running }); }
+export function resetPlayback() { generation++; cinematicManager.reset(); resetAnnouncer(); queue.length = 0; summarized.clear(); useGame.setState({ busy: running }); }
 
 async function run() {
   if (running) return;
@@ -153,16 +157,16 @@ async function handle(ev: StampedEvent, speed: number) {
       break;
     }
     case 'captured': {
-      sfx.capture(ev.streak); // clip đá + clip combo (quân thứ 2 trở đi), không còn tiếng tổng hợp chồng lên
-      // đá liên tiếp trong cùng lượt: tên chiêu lớn dần, kèm âm thanh, tia vàng và pháo giấy
-      const combo = ev.streak >= 2 ? (['Song Cước', 'Tam Cước'][ev.streak - 2] ?? 'Liên Hoàn Cước') : null;
+      const combo = comboId(ev.streak);
+      // có gói âm thanh announcer thì chỉ giữ tiếng đá, không thì dùng tiếng combo sẵn có
+      sfx.capture(hasAnnouncerSfx() ? 1 : ev.streak);
       if (combo) {
-        banner(`${combo}! ×${ev.streak}`, 'streak', Math.min(3, ev.streak));
         void board?.playComboTrail(ev.pieceId, speed);
         void board?.playComboBurst(ev.pieceId, Math.min(3, ev.streak), speed);
-        if (ev.streak >= 3) void confetti();
-      } else banner(`${nameOf(ev.seat)} đá ${nameOf(ev.victimSeat)}!`, 'bad');
-      pushLog(`${nameOf(ev.seat)} đá quân của ${nameOf(ev.victimSeat)}${combo ? ` — ${combo} ×${ev.streak}` : ''}`);
+      }
+      // có lời bình đi sau thì băng lời bình thay cho dòng chữ nhỏ
+      if (queue[0]?.type !== 'announce') banner(`${nameOf(ev.seat)} đá ${nameOf(ev.victimSeat)}!`, 'bad');
+      pushLog(`${nameOf(ev.seat)} đá quân của ${nameOf(ev.victimSeat)}${combo ? ` — ${ANNOUNCER.events[combo].title} ×${ev.streak}` : ''}`);
       // quân vừa đi tới là quân đá: nó cười, quân bị đá khóc
       if (board && lastMoved !== null) board.react(lastMoved, 'laugh');
       board?.react(ev.pieceId, 'cry');
@@ -170,6 +174,12 @@ async function handle(ev: StampedEvent, speed: number) {
       if (gen === generation) setPiece(ev.pieceId, -1);
       break;
     }
+    case 'announce': {
+      summarized.delete(ev.seq);
+      announce({ key: `${st.match?.matchId}:${ev.seq}`, ids: ev.ids, seat: ev.seat, name: nameOf(ev.seat), streak: ev.streak });
+      break;
+    }
+    case 'kick_blocked': summarized.delete(ev.seq); pushLog(`Khiên đỡ cú đá cho quân của ${nameOf(ev.seat)}`); break;
     case 'entered_home': {
       sfx.home();
       pushLog(`${nameOf(ev.seat)} lên chuồng bậc ${ev.step}`);
@@ -332,7 +342,6 @@ async function handle(ev: StampedEvent, speed: number) {
     }
     case 'zone_placed': pushLog(`${nameOf(ev.seat)} dựng vùng cấm ${ev.tiles.length} ô, kéo dài ${ev.turns} vòng`); break;
     case 'zone_expired': pushLog(`Vùng cấm của ${nameOf(ev.seat)} biến mất`); break;
-    case 'final_phase': banner('Giai đoạn cuối: lên chuồng không cần đúng số!', 'good'); pushLog(`${nameOf(ev.seat)} lên bậc cao nhất: từ giờ mọi người lên chuồng không cần đúng số`); break;
     case 'fate_rolled': banner(`Song Mệnh: ${ev.options.map((o) => o.join('+')).join(' hoặc ')}`, 'info'); pushLog(`${nameOf(ev.seat)} tung hai kết quả: ${ev.options.map((o) => o.join('+')).join(' / ')}`); await sleep(600 / speed); break;
     case 'fate_picked': pushLog(`${nameOf(ev.seat)} chọn ${ev.values.join('+')}`); break;
     case 'lightning_chain': {

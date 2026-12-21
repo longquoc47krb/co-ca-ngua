@@ -98,6 +98,8 @@ Khung và ảnh nhân vật không chứa chữ. Cả hai nền trong suốt. Th
 
 **Icon vật phẩm màu đầy đủ (`ui.item_art`, đề xuất A18):** khác các atlas mask ở trên, đây là ảnh màu (PNG/WebP, 1:1, game 256×256 và 128×128), nền tối hoặc trong suốt tùy biến thể; code **không** tô màu. Mỗi vật phẩm một tệp đặt tên theo ID không tiền tố `item.`. Gameplay chỉ tham chiếu `presentation.icon`; khi asset READY, game ưu tiên `ui.item_art` rồi mới tới atlas mask, thiếu thì dùng `fallback`.
 
+**Lời bình khi đá quân (A27):** `ui.announcer_banners`, `ui.announcer_emblems` (frame = event id), `vfx.announcer_particles` (frame = tên preset), `audio.announcer_voice`, `audio.announcer_sfx` (tên tệp = event id). Asset ID khai báo ở một chỗ: `packages/content/packs/announcer.json`. Đều tùy chọn: thiếu thì game dùng bản vẽ CSS/canvas và âm thanh sẵn có. Băng nhiều lớp dùng thêm `ui.announcer_layers_<event id>` (atlas 7 frame: aura, particles, wingLeft, wingRight, emblem, backplate, gemstone; tải khi cần, không precache). Chi tiết: `docs/assets/CODEX_PROMPT_ANNOUNCER.md`.
+
 ## 6. Ngân sách tổng
 
 Nạp ban đầu ≤ 3 MB; một trận (đã gồm nạp ban đầu) ≤ 12 MB; ≤ 100k tam giác và ≤ 150 draw call trên điện thoại tầm trung.

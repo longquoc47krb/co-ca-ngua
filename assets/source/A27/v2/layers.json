@@ -1,0 +1,2559 @@
+{
+  "canvas": [
+    1536,
+    768
+  ],
+  "units": "pixels, top-left xywh, pivot normalized",
+  "events": {
+    "first_kick": {
+      "title": "FIRST KICK",
+      "type": "special",
+      "tier": null,
+      "primaryColor": "#47baff",
+      "secondaryColor": "#d8ae5c",
+      "particlePreset": "burst",
+      "layers": {
+        "aura": {
+          "master": "special/first_kick/aura.png",
+          "mobile": "special/first_kick/aura.webp",
+          "size": [
+            1024,
+            512
+          ],
+          "rect": [
+            0,
+            0,
+            1536,
+            768
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "lighter"
+        },
+        "particles": {
+          "master": "special/first_kick/particles.png",
+          "mobile": "special/first_kick/particles.webp",
+          "size": [
+            1536,
+            768
+          ],
+          "rect": [
+            0,
+            0,
+            1536,
+            768
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "lighter"
+        },
+        "wingLeft": {
+          "master": "special/first_kick/wing_left.png",
+          "mobile": "special/first_kick/wing_left.webp",
+          "size": [
+            768,
+            512
+          ],
+          "rect": [
+            56,
+            266,
+            448,
+            178
+          ],
+          "pivot": [
+            1,
+            1
+          ],
+          "blend": "source-over"
+        },
+        "wingRight": {
+          "master": "special/first_kick/wing_right.png",
+          "mobile": "special/first_kick/wing_right.webp",
+          "size": [
+            768,
+            512
+          ],
+          "rect": [
+            1032,
+            266,
+            448,
+            178
+          ],
+          "pivot": [
+            0,
+            1
+          ],
+          "blend": "source-over"
+        },
+        "emblem": {
+          "master": "special/first_kick/emblem.png",
+          "mobile": "special/first_kick/emblem.webp",
+          "size": [
+            512,
+            512
+          ],
+          "rect": [
+            596.5,
+            112.60000000000002,
+            343,
+            343
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        },
+        "backplate": {
+          "master": "special/first_kick/backplate.png",
+          "mobile": "special/first_kick/backplate.webp",
+          "size": [
+            1536,
+            512
+          ],
+          "rect": [
+            47,
+            311,
+            1442,
+            362
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        },
+        "gemstone": {
+          "master": "special/first_kick/gemstone.png",
+          "mobile": "special/first_kick/gemstone.webp",
+          "size": [
+            256,
+            256
+          ],
+          "rect": [
+            737,
+            380.63599999999997,
+            62,
+            62
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        }
+      },
+      "preview": "special/first_kick/preview.webp",
+      "typography": {
+        "center": [
+          768,
+          497
+        ],
+        "maxWidth": 970,
+        "font": "Georgia Bold",
+        "fontSize": 131,
+        "gradient": [
+          "#fcd891",
+          "#fffce2",
+          "#fae5b7",
+          "#c3853e",
+          "#fff3c2"
+        ]
+      },
+      "drawOrder": [
+        "aura",
+        "particles",
+        "wingLeft",
+        "wingRight",
+        "emblem",
+        "backplate",
+        "gemstone",
+        "typography"
+      ]
+    },
+    "double_kick": {
+      "title": "DOUBLE KICK",
+      "type": "combo",
+      "tier": 2,
+      "primaryColor": "#169aff",
+      "secondaryColor": "#d8ae5c",
+      "particlePreset": "blue_energy_burst",
+      "layers": {
+        "aura": {
+          "master": "combo/double_kick/aura.png",
+          "mobile": "combo/double_kick/aura.webp",
+          "size": [
+            1024,
+            512
+          ],
+          "rect": [
+            0,
+            0,
+            1536,
+            768
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "lighter"
+        },
+        "particles": {
+          "master": "combo/double_kick/particles.png",
+          "mobile": "combo/double_kick/particles.webp",
+          "size": [
+            1536,
+            768
+          ],
+          "rect": [
+            0,
+            0,
+            1536,
+            768
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "lighter"
+        },
+        "wingLeft": {
+          "master": "combo/double_kick/wing_left.png",
+          "mobile": "combo/double_kick/wing_left.webp",
+          "size": [
+            768,
+            512
+          ],
+          "rect": [
+            56,
+            266,
+            448,
+            178
+          ],
+          "pivot": [
+            1,
+            1
+          ],
+          "blend": "source-over"
+        },
+        "wingRight": {
+          "master": "combo/double_kick/wing_right.png",
+          "mobile": "combo/double_kick/wing_right.webp",
+          "size": [
+            768,
+            512
+          ],
+          "rect": [
+            1032,
+            266,
+            448,
+            178
+          ],
+          "pivot": [
+            0,
+            1
+          ],
+          "blend": "source-over"
+        },
+        "emblem": {
+          "master": "combo/double_kick/emblem.png",
+          "mobile": "combo/double_kick/emblem.webp",
+          "size": [
+            512,
+            512
+          ],
+          "rect": [
+            596.5,
+            116.80000000000001,
+            343,
+            343
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        },
+        "backplate": {
+          "master": "combo/double_kick/backplate.png",
+          "mobile": "combo/double_kick/backplate.webp",
+          "size": [
+            1536,
+            512
+          ],
+          "rect": [
+            47,
+            317,
+            1442,
+            356
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        },
+        "gemstone": {
+          "master": "combo/double_kick/gemstone.png",
+          "mobile": "combo/double_kick/gemstone.webp",
+          "size": [
+            256,
+            256
+          ],
+          "rect": [
+            737,
+            384.968,
+            62,
+            62
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        }
+      },
+      "preview": "combo/double_kick/preview.webp",
+      "typography": {
+        "center": [
+          768,
+          500
+        ],
+        "maxWidth": 970,
+        "font": "Georgia Bold",
+        "fontSize": 131,
+        "gradient": [
+          "#fcd891",
+          "#fffce2",
+          "#fae5b7",
+          "#c3853e",
+          "#fff3c2"
+        ]
+      },
+      "drawOrder": [
+        "aura",
+        "particles",
+        "wingLeft",
+        "wingRight",
+        "emblem",
+        "backplate",
+        "gemstone",
+        "typography"
+      ]
+    },
+    "triple_kick": {
+      "title": "TRIPLE KICK",
+      "type": "combo",
+      "tier": 3,
+      "primaryColor": "#af52ff",
+      "secondaryColor": "#d8ae5c",
+      "particlePreset": "purple_lightning",
+      "layers": {
+        "aura": {
+          "master": "combo/triple_kick/aura.png",
+          "mobile": "combo/triple_kick/aura.webp",
+          "size": [
+            1024,
+            512
+          ],
+          "rect": [
+            0,
+            0,
+            1536,
+            768
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "lighter"
+        },
+        "particles": {
+          "master": "combo/triple_kick/particles.png",
+          "mobile": "combo/triple_kick/particles.webp",
+          "size": [
+            1536,
+            768
+          ],
+          "rect": [
+            0,
+            0,
+            1536,
+            768
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "lighter"
+        },
+        "wingLeft": {
+          "master": "combo/triple_kick/wing_left.png",
+          "mobile": "combo/triple_kick/wing_left.webp",
+          "size": [
+            768,
+            512
+          ],
+          "rect": [
+            56,
+            237,
+            482,
+            207
+          ],
+          "pivot": [
+            1,
+            1
+          ],
+          "blend": "source-over"
+        },
+        "wingRight": {
+          "master": "combo/triple_kick/wing_right.png",
+          "mobile": "combo/triple_kick/wing_right.webp",
+          "size": [
+            768,
+            512
+          ],
+          "rect": [
+            998,
+            237,
+            482,
+            207
+          ],
+          "pivot": [
+            0,
+            1
+          ],
+          "blend": "source-over"
+        },
+        "emblem": {
+          "master": "combo/triple_kick/emblem.png",
+          "mobile": "combo/triple_kick/emblem.webp",
+          "size": [
+            512,
+            512
+          ],
+          "rect": [
+            590,
+            98,
+            356,
+            356
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        },
+        "backplate": {
+          "master": "combo/triple_kick/backplate.png",
+          "mobile": "combo/triple_kick/backplate.webp",
+          "size": [
+            1536,
+            512
+          ],
+          "rect": [
+            47,
+            308.5,
+            1442,
+            365
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        },
+        "gemstone": {
+          "master": "combo/triple_kick/gemstone.png",
+          "mobile": "combo/triple_kick/gemstone.webp",
+          "size": [
+            256,
+            256
+          ],
+          "rect": [
+            735,
+            376.97,
+            66,
+            66
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        }
+      },
+      "preview": "combo/triple_kick/preview.webp",
+      "typography": {
+        "center": [
+          768,
+          496
+        ],
+        "maxWidth": 970,
+        "font": "Georgia Bold",
+        "fontSize": 131,
+        "gradient": [
+          "#fcd891",
+          "#fffce2",
+          "#fae5b7",
+          "#c3853e",
+          "#fff3c2"
+        ]
+      },
+      "drawOrder": [
+        "aura",
+        "particles",
+        "wingLeft",
+        "wingRight",
+        "emblem",
+        "backplate",
+        "gemstone",
+        "typography"
+      ]
+    },
+    "quadra_kick": {
+      "title": "QUADRA KICK",
+      "type": "combo",
+      "tier": 4,
+      "primaryColor": "#ff8614",
+      "secondaryColor": "#d8ae5c",
+      "particlePreset": "orange_shockwave",
+      "layers": {
+        "aura": {
+          "master": "combo/quadra_kick/aura.png",
+          "mobile": "combo/quadra_kick/aura.webp",
+          "size": [
+            1024,
+            512
+          ],
+          "rect": [
+            0,
+            0,
+            1536,
+            768
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "lighter"
+        },
+        "particles": {
+          "master": "combo/quadra_kick/particles.png",
+          "mobile": "combo/quadra_kick/particles.webp",
+          "size": [
+            1536,
+            768
+          ],
+          "rect": [
+            0,
+            0,
+            1536,
+            768
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "lighter"
+        },
+        "wingLeft": {
+          "master": "combo/quadra_kick/wing_left.png",
+          "mobile": "combo/quadra_kick/wing_left.webp",
+          "size": [
+            768,
+            512
+          ],
+          "rect": [
+            56,
+            208,
+            516,
+            236
+          ],
+          "pivot": [
+            1,
+            1
+          ],
+          "blend": "source-over"
+        },
+        "wingRight": {
+          "master": "combo/quadra_kick/wing_right.png",
+          "mobile": "combo/quadra_kick/wing_right.webp",
+          "size": [
+            768,
+            512
+          ],
+          "rect": [
+            964,
+            208,
+            516,
+            236
+          ],
+          "pivot": [
+            0,
+            1
+          ],
+          "blend": "source-over"
+        },
+        "emblem": {
+          "master": "combo/quadra_kick/emblem.png",
+          "mobile": "combo/quadra_kick/emblem.webp",
+          "size": [
+            512,
+            512
+          ],
+          "rect": [
+            583.5,
+            84.39999999999998,
+            369,
+            369
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        },
+        "backplate": {
+          "master": "combo/quadra_kick/backplate.png",
+          "mobile": "combo/quadra_kick/backplate.webp",
+          "size": [
+            1536,
+            512
+          ],
+          "rect": [
+            47,
+            284.5,
+            1442,
+            443
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        },
+        "gemstone": {
+          "master": "combo/quadra_kick/gemstone.png",
+          "mobile": "combo/quadra_kick/gemstone.webp",
+          "size": [
+            256,
+            256
+          ],
+          "rect": [
+            733,
+            372.654,
+            70,
+            70
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        }
+      },
+      "preview": "combo/quadra_kick/preview.webp",
+      "typography": {
+        "center": [
+          768,
+          511
+        ],
+        "maxWidth": 970,
+        "font": "Georgia Bold",
+        "fontSize": 131,
+        "gradient": [
+          "#fcd891",
+          "#fffce2",
+          "#fae5b7",
+          "#c3853e",
+          "#fff3c2"
+        ]
+      },
+      "drawOrder": [
+        "aura",
+        "particles",
+        "wingLeft",
+        "wingRight",
+        "emblem",
+        "backplate",
+        "gemstone",
+        "typography"
+      ]
+    },
+    "penta_kick": {
+      "title": "PENTA KICK",
+      "type": "combo",
+      "tier": 5,
+      "primaryColor": "#ff1e32",
+      "secondaryColor": "#d8ae5c",
+      "particlePreset": "red_explosion",
+      "layers": {
+        "aura": {
+          "master": "combo/penta_kick/aura.png",
+          "mobile": "combo/penta_kick/aura.webp",
+          "size": [
+            1024,
+            512
+          ],
+          "rect": [
+            0,
+            0,
+            1536,
+            768
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "lighter"
+        },
+        "particles": {
+          "master": "combo/penta_kick/particles.png",
+          "mobile": "combo/penta_kick/particles.webp",
+          "size": [
+            1536,
+            768
+          ],
+          "rect": [
+            0,
+            0,
+            1536,
+            768
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "lighter"
+        },
+        "wingLeft": {
+          "master": "combo/penta_kick/wing_left.png",
+          "mobile": "combo/penta_kick/wing_left.webp",
+          "size": [
+            768,
+            512
+          ],
+          "rect": [
+            56,
+            179,
+            550,
+            265
+          ],
+          "pivot": [
+            1,
+            1
+          ],
+          "blend": "source-over"
+        },
+        "wingRight": {
+          "master": "combo/penta_kick/wing_right.png",
+          "mobile": "combo/penta_kick/wing_right.webp",
+          "size": [
+            768,
+            512
+          ],
+          "rect": [
+            930,
+            179,
+            550,
+            265
+          ],
+          "pivot": [
+            0,
+            1
+          ],
+          "blend": "source-over"
+        },
+        "emblem": {
+          "master": "combo/penta_kick/emblem.png",
+          "mobile": "combo/penta_kick/emblem.webp",
+          "size": [
+            512,
+            512
+          ],
+          "rect": [
+            577,
+            73.60000000000002,
+            382,
+            382
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        },
+        "backplate": {
+          "master": "combo/penta_kick/backplate.png",
+          "mobile": "combo/penta_kick/backplate.webp",
+          "size": [
+            1536,
+            512
+          ],
+          "rect": [
+            47,
+            291.5,
+            1442,
+            427
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        },
+        "gemstone": {
+          "master": "combo/penta_kick/gemstone.png",
+          "mobile": "combo/penta_kick/gemstone.webp",
+          "size": [
+            256,
+            256
+          ],
+          "rect": [
+            731,
+            373.206,
+            74,
+            74
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        }
+      },
+      "preview": "combo/penta_kick/preview.webp",
+      "typography": {
+        "center": [
+          768,
+          510
+        ],
+        "maxWidth": 970,
+        "font": "Georgia Bold",
+        "fontSize": 131,
+        "gradient": [
+          "#fcd891",
+          "#fffce2",
+          "#fae5b7",
+          "#c3853e",
+          "#fff3c2"
+        ]
+      },
+      "drawOrder": [
+        "aura",
+        "particles",
+        "wingLeft",
+        "wingRight",
+        "emblem",
+        "backplate",
+        "gemstone",
+        "typography"
+      ]
+    },
+    "hexa_kick": {
+      "title": "HEXA KICK",
+      "type": "combo",
+      "tier": 6,
+      "primaryColor": "#ffba14",
+      "secondaryColor": "#d8ae5c",
+      "particlePreset": "gold_lightning",
+      "layers": {
+        "aura": {
+          "master": "combo/hexa_kick/aura.png",
+          "mobile": "combo/hexa_kick/aura.webp",
+          "size": [
+            1024,
+            512
+          ],
+          "rect": [
+            0,
+            0,
+            1536,
+            768
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "lighter"
+        },
+        "particles": {
+          "master": "combo/hexa_kick/particles.png",
+          "mobile": "combo/hexa_kick/particles.webp",
+          "size": [
+            1536,
+            768
+          ],
+          "rect": [
+            0,
+            0,
+            1536,
+            768
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "lighter"
+        },
+        "wingLeft": {
+          "master": "combo/hexa_kick/wing_left.png",
+          "mobile": "combo/hexa_kick/wing_left.webp",
+          "size": [
+            768,
+            512
+          ],
+          "rect": [
+            56,
+            150,
+            584,
+            294
+          ],
+          "pivot": [
+            1,
+            1
+          ],
+          "blend": "source-over"
+        },
+        "wingRight": {
+          "master": "combo/hexa_kick/wing_right.png",
+          "mobile": "combo/hexa_kick/wing_right.webp",
+          "size": [
+            768,
+            512
+          ],
+          "rect": [
+            896,
+            150,
+            584,
+            294
+          ],
+          "pivot": [
+            0,
+            1
+          ],
+          "blend": "source-over"
+        },
+        "emblem": {
+          "master": "combo/hexa_kick/emblem.png",
+          "mobile": "combo/hexa_kick/emblem.webp",
+          "size": [
+            512,
+            512
+          ],
+          "rect": [
+            570.5,
+            62.60000000000002,
+            395,
+            395
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        },
+        "backplate": {
+          "master": "combo/hexa_kick/backplate.png",
+          "mobile": "combo/hexa_kick/backplate.webp",
+          "size": [
+            1536,
+            512
+          ],
+          "rect": [
+            47,
+            284.5,
+            1442,
+            457
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        },
+        "gemstone": {
+          "master": "combo/hexa_kick/gemstone.png",
+          "mobile": "combo/hexa_kick/gemstone.webp",
+          "size": [
+            256,
+            256
+          ],
+          "rect": [
+            729,
+            372.546,
+            78,
+            78
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        }
+      },
+      "preview": "combo/hexa_kick/preview.webp",
+      "typography": {
+        "center": [
+          768,
+          518
+        ],
+        "maxWidth": 970,
+        "font": "Georgia Bold",
+        "fontSize": 131,
+        "gradient": [
+          "#fcd891",
+          "#fffce2",
+          "#fae5b7",
+          "#c3853e",
+          "#fff3c2"
+        ]
+      },
+      "drawOrder": [
+        "aura",
+        "particles",
+        "wingLeft",
+        "wingRight",
+        "emblem",
+        "backplate",
+        "gemstone",
+        "typography"
+      ]
+    },
+    "godlike": {
+      "title": "GODLIKE",
+      "type": "combo",
+      "tier": 7,
+      "primaryColor": "#318bff",
+      "secondaryColor": "#d8ae5c",
+      "particlePreset": "divine_rays",
+      "layers": {
+        "aura": {
+          "master": "combo/godlike/aura.png",
+          "mobile": "combo/godlike/aura.webp",
+          "size": [
+            1024,
+            512
+          ],
+          "rect": [
+            0,
+            0,
+            1536,
+            768
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "lighter"
+        },
+        "particles": {
+          "master": "combo/godlike/particles.png",
+          "mobile": "combo/godlike/particles.webp",
+          "size": [
+            1536,
+            768
+          ],
+          "rect": [
+            0,
+            0,
+            1536,
+            768
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "lighter"
+        },
+        "wingLeft": {
+          "master": "combo/godlike/wing_left.png",
+          "mobile": "combo/godlike/wing_left.webp",
+          "size": [
+            768,
+            512
+          ],
+          "rect": [
+            56,
+            121,
+            618,
+            323
+          ],
+          "pivot": [
+            1,
+            1
+          ],
+          "blend": "source-over"
+        },
+        "wingRight": {
+          "master": "combo/godlike/wing_right.png",
+          "mobile": "combo/godlike/wing_right.webp",
+          "size": [
+            768,
+            512
+          ],
+          "rect": [
+            862,
+            121,
+            618,
+            323
+          ],
+          "pivot": [
+            0,
+            1
+          ],
+          "blend": "source-over"
+        },
+        "emblem": {
+          "master": "combo/godlike/emblem.png",
+          "mobile": "combo/godlike/emblem.webp",
+          "size": [
+            512,
+            512
+          ],
+          "rect": [
+            564,
+            50.80000000000001,
+            408,
+            408
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        },
+        "backplate": {
+          "master": "combo/godlike/backplate.png",
+          "mobile": "combo/godlike/backplate.webp",
+          "size": [
+            1536,
+            512
+          ],
+          "rect": [
+            47,
+            289,
+            1442,
+            446
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        },
+        "gemstone": {
+          "master": "combo/godlike/gemstone.png",
+          "mobile": "combo/godlike/gemstone.webp",
+          "size": [
+            256,
+            256
+          ],
+          "rect": [
+            727,
+            371.988,
+            82,
+            82
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        }
+      },
+      "preview": "combo/godlike/preview.webp",
+      "typography": {
+        "center": [
+          768,
+          517
+        ],
+        "maxWidth": 970,
+        "font": "Georgia Bold",
+        "fontSize": 131,
+        "gradient": [
+          "#fcd891",
+          "#fffce2",
+          "#fae5b7",
+          "#c3853e",
+          "#fff3c2"
+        ]
+      },
+      "drawOrder": [
+        "aura",
+        "particles",
+        "wingLeft",
+        "wingRight",
+        "emblem",
+        "backplate",
+        "gemstone",
+        "typography"
+      ]
+    },
+    "legendary": {
+      "title": "LEGENDARY",
+      "type": "combo",
+      "tier": 8,
+      "primaryColor": "#47bdff",
+      "secondaryColor": "#d8ae5c",
+      "particlePreset": "legendary_burst",
+      "layers": {
+        "aura": {
+          "master": "combo/legendary/aura.png",
+          "mobile": "combo/legendary/aura.webp",
+          "size": [
+            1024,
+            512
+          ],
+          "rect": [
+            0,
+            0,
+            1536,
+            768
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "lighter"
+        },
+        "particles": {
+          "master": "combo/legendary/particles.png",
+          "mobile": "combo/legendary/particles.webp",
+          "size": [
+            1536,
+            768
+          ],
+          "rect": [
+            0,
+            0,
+            1536,
+            768
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "lighter"
+        },
+        "wingLeft": {
+          "master": "combo/legendary/wing_left.png",
+          "mobile": "combo/legendary/wing_left.webp",
+          "size": [
+            768,
+            512
+          ],
+          "rect": [
+            56,
+            12,
+            705,
+            432
+          ],
+          "pivot": [
+            1,
+            1
+          ],
+          "blend": "source-over"
+        },
+        "wingRight": {
+          "master": "combo/legendary/wing_right.png",
+          "mobile": "combo/legendary/wing_right.webp",
+          "size": [
+            768,
+            512
+          ],
+          "rect": [
+            775,
+            12,
+            705,
+            432
+          ],
+          "pivot": [
+            0,
+            1
+          ],
+          "blend": "source-over"
+        },
+        "emblem": {
+          "master": "combo/legendary/emblem.png",
+          "mobile": "combo/legendary/emblem.webp",
+          "size": [
+            512,
+            512
+          ],
+          "rect": [
+            520.5,
+            15,
+            495,
+            495
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        },
+        "backplate": {
+          "master": "combo/legendary/backplate.png",
+          "mobile": "combo/legendary/backplate.webp",
+          "size": [
+            1536,
+            512
+          ],
+          "rect": [
+            47,
+            281.5,
+            1442,
+            485
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        },
+        "gemstone": {
+          "master": "combo/legendary/gemstone.png",
+          "mobile": "combo/legendary/gemstone.webp",
+          "size": [
+            256,
+            256
+          ],
+          "rect": [
+            725,
+            373.33,
+            86,
+            86
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        }
+      },
+      "preview": "combo/legendary/preview.webp",
+      "typography": {
+        "center": [
+          768,
+          529
+        ],
+        "maxWidth": 970,
+        "font": "Georgia Bold",
+        "fontSize": 131,
+        "gradient": [
+          "#fcd891",
+          "#fffce2",
+          "#fae5b7",
+          "#c3853e",
+          "#fff3c2"
+        ]
+      },
+      "drawOrder": [
+        "aura",
+        "particles",
+        "wingLeft",
+        "wingRight",
+        "emblem",
+        "backplate",
+        "gemstone",
+        "typography"
+      ]
+    },
+    "revenge": {
+      "title": "REVENGE",
+      "type": "special",
+      "tier": null,
+      "primaryColor": "#e10d29",
+      "secondaryColor": "#d8ae5c",
+      "particlePreset": "burst",
+      "layers": {
+        "aura": {
+          "master": "special/revenge/aura.png",
+          "mobile": "special/revenge/aura.webp",
+          "size": [
+            1024,
+            512
+          ],
+          "rect": [
+            0,
+            0,
+            1536,
+            768
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "lighter"
+        },
+        "particles": {
+          "master": "special/revenge/particles.png",
+          "mobile": "special/revenge/particles.webp",
+          "size": [
+            1536,
+            768
+          ],
+          "rect": [
+            0,
+            0,
+            1536,
+            768
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "lighter"
+        },
+        "wingLeft": {
+          "master": "special/revenge/wing_left.png",
+          "mobile": "special/revenge/wing_left.webp",
+          "size": [
+            768,
+            512
+          ],
+          "rect": [
+            56,
+            208,
+            516,
+            236
+          ],
+          "pivot": [
+            1,
+            1
+          ],
+          "blend": "source-over"
+        },
+        "wingRight": {
+          "master": "special/revenge/wing_right.png",
+          "mobile": "special/revenge/wing_right.webp",
+          "size": [
+            768,
+            512
+          ],
+          "rect": [
+            964,
+            208,
+            516,
+            236
+          ],
+          "pivot": [
+            0,
+            1
+          ],
+          "blend": "source-over"
+        },
+        "emblem": {
+          "master": "special/revenge/emblem.png",
+          "mobile": "special/revenge/emblem.webp",
+          "size": [
+            512,
+            512
+          ],
+          "rect": [
+            583.5,
+            99,
+            369,
+            369
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        },
+        "backplate": {
+          "master": "special/revenge/backplate.png",
+          "mobile": "special/revenge/backplate.webp",
+          "size": [
+            1536,
+            512
+          ],
+          "rect": [
+            47,
+            309,
+            1442,
+            410
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        },
+        "gemstone": {
+          "master": "special/revenge/gemstone.png",
+          "mobile": "special/revenge/gemstone.webp",
+          "size": [
+            256,
+            256
+          ],
+          "rect": [
+            733,
+            387.98,
+            70,
+            70
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        }
+      },
+      "preview": "special/revenge/preview.webp",
+      "typography": {
+        "center": [
+          768,
+          519
+        ],
+        "maxWidth": 970,
+        "font": "Georgia Bold",
+        "fontSize": 131,
+        "gradient": [
+          "#fcd891",
+          "#fffce2",
+          "#fae5b7",
+          "#c3853e",
+          "#fff3c2"
+        ]
+      },
+      "drawOrder": [
+        "aura",
+        "particles",
+        "wingLeft",
+        "wingRight",
+        "emblem",
+        "backplate",
+        "gemstone",
+        "typography"
+      ]
+    },
+    "shutdown": {
+      "title": "SHUTDOWN",
+      "type": "special",
+      "tier": null,
+      "primaryColor": "#ff4823",
+      "secondaryColor": "#d8ae5c",
+      "particlePreset": "burst",
+      "layers": {
+        "aura": {
+          "master": "special/shutdown/aura.png",
+          "mobile": "special/shutdown/aura.webp",
+          "size": [
+            1024,
+            512
+          ],
+          "rect": [
+            0,
+            0,
+            1536,
+            768
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "lighter"
+        },
+        "particles": {
+          "master": "special/shutdown/particles.png",
+          "mobile": "special/shutdown/particles.webp",
+          "size": [
+            1536,
+            768
+          ],
+          "rect": [
+            0,
+            0,
+            1536,
+            768
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "lighter"
+        },
+        "wingLeft": {
+          "master": "special/shutdown/wing_left.png",
+          "mobile": "special/shutdown/wing_left.webp",
+          "size": [
+            768,
+            512
+          ],
+          "rect": [
+            56,
+            179,
+            550,
+            265
+          ],
+          "pivot": [
+            1,
+            1
+          ],
+          "blend": "source-over"
+        },
+        "wingRight": {
+          "master": "special/shutdown/wing_right.png",
+          "mobile": "special/shutdown/wing_right.webp",
+          "size": [
+            768,
+            512
+          ],
+          "rect": [
+            930,
+            179,
+            550,
+            265
+          ],
+          "pivot": [
+            0,
+            1
+          ],
+          "blend": "source-over"
+        },
+        "emblem": {
+          "master": "special/shutdown/emblem.png",
+          "mobile": "special/shutdown/emblem.webp",
+          "size": [
+            512,
+            512
+          ],
+          "rect": [
+            577,
+            68,
+            382,
+            382
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        },
+        "backplate": {
+          "master": "special/shutdown/backplate.png",
+          "mobile": "special/shutdown/backplate.webp",
+          "size": [
+            1536,
+            512
+          ],
+          "rect": [
+            47,
+            288,
+            1442,
+            420
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        },
+        "gemstone": {
+          "master": "special/shutdown/gemstone.png",
+          "mobile": "special/shutdown/gemstone.webp",
+          "size": [
+            256,
+            256
+          ],
+          "rect": [
+            731,
+            367.76,
+            74,
+            74
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        }
+      },
+      "preview": "special/shutdown/preview.webp",
+      "typography": {
+        "center": [
+          768,
+          503
+        ],
+        "maxWidth": 970,
+        "font": "Georgia Bold",
+        "fontSize": 131,
+        "gradient": [
+          "#fcd891",
+          "#fffce2",
+          "#fae5b7",
+          "#c3853e",
+          "#fff3c2"
+        ]
+      },
+      "drawOrder": [
+        "aura",
+        "particles",
+        "wingLeft",
+        "wingRight",
+        "emblem",
+        "backplate",
+        "gemstone",
+        "typography"
+      ]
+    },
+    "wipeout": {
+      "title": "WIPEOUT",
+      "type": "special",
+      "tier": null,
+      "primaryColor": "#9427ff",
+      "secondaryColor": "#d8ae5c",
+      "particlePreset": "orange_shockwave",
+      "layers": {
+        "aura": {
+          "master": "special/wipeout/aura.png",
+          "mobile": "special/wipeout/aura.webp",
+          "size": [
+            1024,
+            512
+          ],
+          "rect": [
+            0,
+            0,
+            1536,
+            768
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "lighter"
+        },
+        "particles": {
+          "master": "special/wipeout/particles.png",
+          "mobile": "special/wipeout/particles.webp",
+          "size": [
+            1536,
+            768
+          ],
+          "rect": [
+            0,
+            0,
+            1536,
+            768
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "lighter"
+        },
+        "wingLeft": {
+          "master": "special/wipeout/wing_left.png",
+          "mobile": "special/wipeout/wing_left.webp",
+          "size": [
+            768,
+            512
+          ],
+          "rect": [
+            56,
+            208,
+            516,
+            236
+          ],
+          "pivot": [
+            1,
+            1
+          ],
+          "blend": "source-over"
+        },
+        "wingRight": {
+          "master": "special/wipeout/wing_right.png",
+          "mobile": "special/wipeout/wing_right.webp",
+          "size": [
+            768,
+            512
+          ],
+          "rect": [
+            964,
+            208,
+            516,
+            236
+          ],
+          "pivot": [
+            0,
+            1
+          ],
+          "blend": "source-over"
+        },
+        "emblem": {
+          "master": "special/wipeout/emblem.png",
+          "mobile": "special/wipeout/emblem.webp",
+          "size": [
+            512,
+            512
+          ],
+          "rect": [
+            583.5,
+            80.19999999999999,
+            369,
+            369
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        },
+        "backplate": {
+          "master": "special/wipeout/backplate.png",
+          "mobile": "special/wipeout/backplate.webp",
+          "size": [
+            1536,
+            512
+          ],
+          "rect": [
+            47,
+            280,
+            1442,
+            444
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        },
+        "gemstone": {
+          "master": "special/wipeout/gemstone.png",
+          "mobile": "special/wipeout/gemstone.webp",
+          "size": [
+            256,
+            256
+          ],
+          "rect": [
+            733,
+            368.432,
+            70,
+            70
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        }
+      },
+      "preview": "special/wipeout/preview.webp",
+      "typography": {
+        "center": [
+          768,
+          507
+        ],
+        "maxWidth": 970,
+        "font": "Georgia Bold",
+        "fontSize": 131,
+        "gradient": [
+          "#fcd891",
+          "#fffce2",
+          "#fae5b7",
+          "#c3853e",
+          "#fff3c2"
+        ]
+      },
+      "drawOrder": [
+        "aura",
+        "particles",
+        "wingLeft",
+        "wingRight",
+        "emblem",
+        "backplate",
+        "gemstone",
+        "typography"
+      ]
+    },
+    "dream_crusher": {
+      "title": "DREAM CRUSHER",
+      "type": "special",
+      "tier": null,
+      "primaryColor": "#ff4121",
+      "secondaryColor": "#d8ae5c",
+      "particlePreset": "purple_lightning",
+      "layers": {
+        "aura": {
+          "master": "special/dream_crusher/aura.png",
+          "mobile": "special/dream_crusher/aura.webp",
+          "size": [
+            1024,
+            512
+          ],
+          "rect": [
+            0,
+            0,
+            1536,
+            768
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "lighter"
+        },
+        "particles": {
+          "master": "special/dream_crusher/particles.png",
+          "mobile": "special/dream_crusher/particles.webp",
+          "size": [
+            1536,
+            768
+          ],
+          "rect": [
+            0,
+            0,
+            1536,
+            768
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "lighter"
+        },
+        "wingLeft": {
+          "master": "special/dream_crusher/wing_left.png",
+          "mobile": "special/dream_crusher/wing_left.webp",
+          "size": [
+            768,
+            512
+          ],
+          "rect": [
+            56,
+            208,
+            516,
+            236
+          ],
+          "pivot": [
+            1,
+            1
+          ],
+          "blend": "source-over"
+        },
+        "wingRight": {
+          "master": "special/dream_crusher/wing_right.png",
+          "mobile": "special/dream_crusher/wing_right.webp",
+          "size": [
+            768,
+            512
+          ],
+          "rect": [
+            964,
+            208,
+            516,
+            236
+          ],
+          "pivot": [
+            0,
+            1
+          ],
+          "blend": "source-over"
+        },
+        "emblem": {
+          "master": "special/dream_crusher/emblem.png",
+          "mobile": "special/dream_crusher/emblem.webp",
+          "size": [
+            512,
+            512
+          ],
+          "rect": [
+            583.5,
+            85,
+            369,
+            369
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        },
+        "backplate": {
+          "master": "special/dream_crusher/backplate.png",
+          "mobile": "special/dream_crusher/backplate.webp",
+          "size": [
+            1536,
+            512
+          ],
+          "rect": [
+            47,
+            289,
+            1442,
+            430
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        },
+        "gemstone": {
+          "master": "special/dream_crusher/gemstone.png",
+          "mobile": "special/dream_crusher/gemstone.webp",
+          "size": [
+            256,
+            256
+          ],
+          "rect": [
+            733,
+            373.53999999999996,
+            70,
+            70
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        }
+      },
+      "preview": "special/dream_crusher/preview.webp",
+      "typography": {
+        "center": [
+          768,
+          509
+        ],
+        "maxWidth": 970,
+        "font": "Georgia Bold",
+        "fontSize": 131,
+        "gradient": [
+          "#fcd891",
+          "#fffce2",
+          "#fae5b7",
+          "#c3853e",
+          "#fff3c2"
+        ]
+      },
+      "drawOrder": [
+        "aura",
+        "particles",
+        "wingLeft",
+        "wingRight",
+        "emblem",
+        "backplate",
+        "gemstone",
+        "typography"
+      ]
+    },
+    "not_today": {
+      "title": "NOT TODAY",
+      "type": "special",
+      "tier": null,
+      "primaryColor": "#1a92ff",
+      "secondaryColor": "#d8ae5c",
+      "particlePreset": "burst",
+      "layers": {
+        "aura": {
+          "master": "special/not_today/aura.png",
+          "mobile": "special/not_today/aura.webp",
+          "size": [
+            1024,
+            512
+          ],
+          "rect": [
+            0,
+            0,
+            1536,
+            768
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "lighter"
+        },
+        "particles": {
+          "master": "special/not_today/particles.png",
+          "mobile": "special/not_today/particles.webp",
+          "size": [
+            1536,
+            768
+          ],
+          "rect": [
+            0,
+            0,
+            1536,
+            768
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "lighter"
+        },
+        "wingLeft": {
+          "master": "special/not_today/wing_left.png",
+          "mobile": "special/not_today/wing_left.webp",
+          "size": [
+            768,
+            512
+          ],
+          "rect": [
+            56,
+            237,
+            482,
+            207
+          ],
+          "pivot": [
+            1,
+            1
+          ],
+          "blend": "source-over"
+        },
+        "wingRight": {
+          "master": "special/not_today/wing_right.png",
+          "mobile": "special/not_today/wing_right.webp",
+          "size": [
+            768,
+            512
+          ],
+          "rect": [
+            998,
+            237,
+            482,
+            207
+          ],
+          "pivot": [
+            0,
+            1
+          ],
+          "blend": "source-over"
+        },
+        "emblem": {
+          "master": "special/not_today/emblem.png",
+          "mobile": "special/not_today/emblem.webp",
+          "size": [
+            512,
+            512
+          ],
+          "rect": [
+            590,
+            100.60000000000002,
+            356,
+            356
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        },
+        "backplate": {
+          "master": "special/not_today/backplate.png",
+          "mobile": "special/not_today/backplate.webp",
+          "size": [
+            1536,
+            512
+          ],
+          "rect": [
+            47,
+            291,
+            1442,
+            432
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        },
+        "gemstone": {
+          "master": "special/not_today/gemstone.png",
+          "mobile": "special/not_today/gemstone.webp",
+          "size": [
+            256,
+            256
+          ],
+          "rect": [
+            735,
+            378.096,
+            66,
+            66
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        }
+      },
+      "preview": "special/not_today/preview.webp",
+      "typography": {
+        "center": [
+          768,
+          512
+        ],
+        "maxWidth": 970,
+        "font": "Georgia Bold",
+        "fontSize": 131,
+        "gradient": [
+          "#fcd891",
+          "#fffce2",
+          "#fae5b7",
+          "#c3853e",
+          "#fff3c2"
+        ]
+      },
+      "drawOrder": [
+        "aura",
+        "particles",
+        "wingLeft",
+        "wingRight",
+        "emblem",
+        "backplate",
+        "gemstone",
+        "typography"
+      ]
+    },
+    "first_finish": {
+      "title": "FIRST FINISH",
+      "type": "special",
+      "tier": null,
+      "primaryColor": "#00ce82",
+      "secondaryColor": "#d8ae5c",
+      "particlePreset": "divine_rays",
+      "layers": {
+        "aura": {
+          "master": "special/first_finish/aura.png",
+          "mobile": "special/first_finish/aura.webp",
+          "size": [
+            1024,
+            512
+          ],
+          "rect": [
+            0,
+            0,
+            1536,
+            768
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "lighter"
+        },
+        "particles": {
+          "master": "special/first_finish/particles.png",
+          "mobile": "special/first_finish/particles.webp",
+          "size": [
+            1536,
+            768
+          ],
+          "rect": [
+            0,
+            0,
+            1536,
+            768
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "lighter"
+        },
+        "wingLeft": {
+          "master": "special/first_finish/wing_left.png",
+          "mobile": "special/first_finish/wing_left.webp",
+          "size": [
+            768,
+            512
+          ],
+          "rect": [
+            56,
+            208,
+            516,
+            236
+          ],
+          "pivot": [
+            1,
+            1
+          ],
+          "blend": "source-over"
+        },
+        "wingRight": {
+          "master": "special/first_finish/wing_right.png",
+          "mobile": "special/first_finish/wing_right.webp",
+          "size": [
+            768,
+            512
+          ],
+          "rect": [
+            964,
+            208,
+            516,
+            236
+          ],
+          "pivot": [
+            0,
+            1
+          ],
+          "blend": "source-over"
+        },
+        "emblem": {
+          "master": "special/first_finish/emblem.png",
+          "mobile": "special/first_finish/emblem.webp",
+          "size": [
+            512,
+            512
+          ],
+          "rect": [
+            583.5,
+            94,
+            369,
+            369
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        },
+        "backplate": {
+          "master": "special/first_finish/backplate.png",
+          "mobile": "special/first_finish/backplate.webp",
+          "size": [
+            1536,
+            512
+          ],
+          "rect": [
+            47,
+            299.5,
+            1442,
+            425
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        },
+        "gemstone": {
+          "master": "special/first_finish/gemstone.png",
+          "mobile": "special/first_finish/gemstone.webp",
+          "size": [
+            256,
+            256
+          ],
+          "rect": [
+            733,
+            382.65,
+            70,
+            70
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        }
+      },
+      "preview": "special/first_finish/preview.webp",
+      "typography": {
+        "center": [
+          768,
+          517
+        ],
+        "maxWidth": 970,
+        "font": "Georgia Bold",
+        "fontSize": 131,
+        "gradient": [
+          "#fcd891",
+          "#fffce2",
+          "#fae5b7",
+          "#c3853e",
+          "#fff3c2"
+        ]
+      },
+      "drawOrder": [
+        "aura",
+        "particles",
+        "wingLeft",
+        "wingRight",
+        "emblem",
+        "backplate",
+        "gemstone",
+        "typography"
+      ]
+    },
+    "victory": {
+      "title": "VICTORY",
+      "type": "special",
+      "tier": null,
+      "primaryColor": "#ffba31",
+      "secondaryColor": "#d8ae5c",
+      "particlePreset": "legendary_burst",
+      "layers": {
+        "aura": {
+          "master": "special/victory/aura.png",
+          "mobile": "special/victory/aura.webp",
+          "size": [
+            1024,
+            512
+          ],
+          "rect": [
+            0,
+            0,
+            1536,
+            768
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "lighter"
+        },
+        "particles": {
+          "master": "special/victory/particles.png",
+          "mobile": "special/victory/particles.webp",
+          "size": [
+            1536,
+            768
+          ],
+          "rect": [
+            0,
+            0,
+            1536,
+            768
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "lighter"
+        },
+        "wingLeft": {
+          "master": "special/victory/wing_left.png",
+          "mobile": "special/victory/wing_left.webp",
+          "size": [
+            768,
+            512
+          ],
+          "rect": [
+            56,
+            121,
+            618,
+            323
+          ],
+          "pivot": [
+            1,
+            1
+          ],
+          "blend": "source-over"
+        },
+        "wingRight": {
+          "master": "special/victory/wing_right.png",
+          "mobile": "special/victory/wing_right.webp",
+          "size": [
+            768,
+            512
+          ],
+          "rect": [
+            862,
+            121,
+            618,
+            323
+          ],
+          "pivot": [
+            0,
+            1
+          ],
+          "blend": "source-over"
+        },
+        "emblem": {
+          "master": "special/victory/emblem.png",
+          "mobile": "special/victory/emblem.webp",
+          "size": [
+            512,
+            512
+          ],
+          "rect": [
+            564,
+            46.80000000000001,
+            408,
+            408
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        },
+        "backplate": {
+          "master": "special/victory/backplate.png",
+          "mobile": "special/victory/backplate.webp",
+          "size": [
+            1536,
+            512
+          ],
+          "rect": [
+            47,
+            282,
+            1442,
+            456
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        },
+        "gemstone": {
+          "master": "special/victory/gemstone.png",
+          "mobile": "special/victory/gemstone.webp",
+          "size": [
+            256,
+            256
+          ],
+          "rect": [
+            727,
+            367.76800000000003,
+            82,
+            82
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "blend": "source-over"
+        }
+      },
+      "preview": "special/victory/preview.webp",
+      "typography": {
+        "center": [
+          768,
+          515
+        ],
+        "maxWidth": 970,
+        "font": "Georgia Bold",
+        "fontSize": 131,
+        "gradient": [
+          "#fcd891",
+          "#fffce2",
+          "#fae5b7",
+          "#c3853e",
+          "#fff3c2"
+        ]
+      },
+      "drawOrder": [
+        "aura",
+        "particles",
+        "wingLeft",
+        "wingRight",
+        "emblem",
+        "backplate",
+        "gemstone",
+        "typography"
+      ]
+    }
+  }
+}

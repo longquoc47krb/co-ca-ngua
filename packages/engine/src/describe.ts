@@ -5,7 +5,7 @@ import type { GameEvent } from './types';
 export interface EffectLine { text: string; pieceIds: number[] }
 
 /** Các sự kiện là hệ quả của một lần dùng kỹ năng / vật phẩm (đi ngay sau `skill_used` / `item_used`). */
-export const EFFECT_EVENTS = new Set<GameEvent['type']>(['die_changed', 'shielded', 'pushed', 'slept', 'swapped', 'trap_placed', 'trap_expired', 'status_applied', 'status_blocked', 'status_ended', 'energy', 'fate_rolled', 'zone_placed', 'shield_ended']);
+export const EFFECT_EVENTS = new Set<GameEvent['type']>(['die_changed', 'shielded', 'pushed', 'slept', 'swapped', 'trap_placed', 'trap_expired', 'status_applied', 'status_blocked', 'status_ended', 'energy', 'fate_rolled', 'zone_placed', 'shield_ended', 'kick_blocked', 'announce']);
 
 const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const stripPhase = (s: string) => s.replace(/^(Trước|Sau) khi tung:\s*/u, '');

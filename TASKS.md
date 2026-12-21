@@ -75,6 +75,15 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 | A23 | P2 | Codex: hiệu ứng vật phẩm trên quân (5 quầng trạng thái, `vfx.hit_cleanse`, `vfx.hit_shield_break`, `vfx.trail_speed`); prompt `docs/assets/CODEX_PROMPT_VFX_V2.md` | A22 | DONE |
 | T522 | P2 | Ghép asset A23 theo trạng thái và loại hiệu ứng (data-driven) | A23 | DONE |
 
+## Lời bình khi đá quân
+| ID | P | Task | Phụ thuộc | Status |
+|---|---|---|---|---|
+| T523 | P1 | Combo Announcer: phát hiện ở engine, hàng đợi, băng, hiệu ứng, âm thanh, bảng thử, test | — | DONE |
+| A27 | P2 | Codex: băng, huy hiệu, hạt, giọng đọc, tiếng hiệu ứng (`docs/assets/CODEX_PROMPT_ANNOUNCER.md`) | T523 | DONE |
+| T525 | P1 | Renderer băng nhiều lớp A27 v2 | — | DONE (chờ A28 để hiện ở bản chính thức) |
+| A28 | P1 | Codex: đóng gói `ui.announcer_layers_*` (15 atlas) từ `assets/source/A27/v2` | T525 | TODO |
+| T524 | P2 | e2e `welcome.spec.ts` thiếu fixture `assets/source/welcome_farm/manifest.proposal.json` (lỗi có từ trước) | — | TODO |
+
 ## Phân công
 
 **Claude Code** viết code (`apps/**`, `packages/**`, `scripts/**`, `ASSET_REQUESTS.json`). **Codex** làm asset (`assets/**`, `ASSET_MANIFEST.json`). **Project Owner** duyệt. Quy tắc ghi file: `docs/assets/ASSET_CONTRACT.md` §1. Claude cập nhật trạng thái ở đây; trạng thái asset của Codex lấy từ manifest.

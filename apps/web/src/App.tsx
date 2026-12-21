@@ -1,5 +1,5 @@
 import { Friends, InviteBanner } from './Friends';
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { startLoading, useLoading } from './preload';
 import { Loading } from './screens/Loading';
 import { assetsReady, useImage } from './assets';
@@ -15,6 +15,9 @@ import { preloadCommon, setMusic, setSoundEnabled } from './sound';
 import { useGame } from './store';
 import { THEME } from './theme';
 import { Tour } from './Tour';
+
+// bảng thử lời bình chỉ có trong bản phát triển: bản build không chứa mã này
+const AnnouncerDebug = import.meta.env.DEV ? lazy(() => import('./announcer/DebugPanel')) : null;
 
 export default function App() {
   const { booted, profile, room, match, connected, toast, ui, localSeats, localSetup } = useGame();
@@ -50,6 +53,7 @@ export default function App() {
       {/* càng gần bàn chơi (thiết lập, phòng chờ) cảnh càng mờ */}
       <div className={`backdrop ${meadow ? 'farm' : ''} ${localSetup || localSeats || room ? 'calm' : ''}`} style={meadow || bg ? { ['--bg-image' as any]: `url(${meadow ?? bg})` } : undefined} aria-hidden />
       {screen}
+      {AnnouncerDebug && <Suspense fallback={null}><AnnouncerDebug inMatch={inMatch} /></Suspense>}
       {profile && !connected && !match && !localSetup && <div className="offline">Đang kết nối máy chủ…</div>}
       {profile && ui.profileOpen && <Profile />}
       <RecoveryModal />

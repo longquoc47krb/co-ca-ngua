@@ -209,7 +209,6 @@ export class MatchController {
       traps: view.traps.map(({ tile, owner }) => ({ tile, owner })),
       barriers: this.state.barriers.map(({ tile, owner, expires }) => ({ tile, owner, expires })),
       zones: this.state.zones.map(({ tiles, owner, turns }) => ({ tiles: [...tiles], owner, turns })),
-      finalPhase: !!this.state.finalPhase,
       fate: t.fate ? t.fate.map((f) => [...f]) : null,
       items: viewer === 'spectator' ? [] : [...view.inventory[viewer]],
       itemCounts: Object.fromEntries(Object.entries(this.state.inventory).map(([seat, bag]) => [seat, bag.length])),

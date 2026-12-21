@@ -298,7 +298,6 @@ label input, label select, label .row { margin-top: .25rem; }
 .dice-choice .die { min-width: 64px; font-size: 1.15rem; }
 .banner { position: absolute; top: 24%; left: 50%; z-index: 6; transform: translateX(-50%); max-width: 96%; width: max-content; padding: 10px 22px; border-radius: var(--r); text-align: center; font-size: 1.25rem; font-weight: 800; background: var(--green); color: var(--on-green); border: 3px solid var(--gold); animation: banner 1.5s ease-out forwards; pointer-events: none; }
 .banner.good { border-color: #6fdc8c; } .banner.bad { border-color: #ff8a80; }
-.banner.streak { font-size: clamp(1.8rem, 5vw, 3rem); color: #fff6c2; background: linear-gradient(180deg, #c2341f, #7a1710); border: 4px solid var(--gold); text-shadow: 0 3px 0 #4a0d08, 0 0 16px #ffb000; box-shadow: 0 0 28px 6px rgba(255, 176, 0, .6); }
 @keyframes banner { 0% { transform: translateX(-50%) scale(.6); opacity: 0; } 12% { transform: translateX(-50%) scale(1.08); opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateX(-50%) translateY(-18px); } }
 .offline { position: fixed; top: 0; left: 0; right: 0; background: #7a2a24; color: #fff; text-align: center; padding: 8px; z-index: 60; font-size: .9rem; }
 .lowq { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 96%; font-size: .74rem; background: rgba(7, 63, 50, .85); padding: 3px 10px; border-radius: 99px; pointer-events: none; }
@@ -660,11 +659,6 @@ html[data-motion="reduce"] .item-float .glow { display: none; } html[data-motion
 .skill-art { display: inline-block; width: 1.9em; height: 1.9em; object-fit: contain; vertical-align: middle; margin: -.3em .1em -.3em 0; filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); pointer-events: none; }
 .btn.skill.cooling .skill-art { filter: grayscale(.8) brightness(.75); }
 
-/* biểu ngữ combo dùng dải băng của Codex (ui.combo_banner); có dải thì bỏ nền CSS */
-.banner.streak { position: absolute; }
-.banner.streak .combo-ribbon { position: absolute; inset: -34% -22%; background-repeat: no-repeat; z-index: -1; filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); }
-.banner.streak:has(.combo-ribbon) { background: none; border: 0; box-shadow: none; padding: 18px 54px; isolation: isolate; }
-.banner.streak span { position: relative; }
 .confetti i.art { width: var(--s, 28px); height: var(--s, 28px); border-radius: 0; background-color: transparent; background-repeat: no-repeat; }
 
 /* chạm vào quân trên bàn: thẻ hiệu ứng đang dính */
@@ -1104,3 +1098,112 @@ html[data-motion="reduce"] .loading * { animation: none !important; transition: 
   .draft-notes li + li { margin-top: 5px; }
   .draft-notes b { margin-right: 4px; }
 }
+
+/* lời bình trận: phía trên bàn cờ, không nhận chuột */
+.announcer { position: fixed; top: calc(var(--safe-t) + 15%); left: 50%; z-index: 55; transform: translateX(-50%); width: min(560px, 92vw); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+.announcer canvas { position: absolute; left: 50%; top: 40px; transform: translate(-50%, -50%); width: min(760px, 100vw); height: 340px; }
+.ann-card { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; padding: 8px 34px 10px; border-radius: 14px; border: 3px solid var(--c); background: linear-gradient(180deg, rgba(20, 28, 44, .93), rgba(8, 12, 22, .93)); box-shadow: 0 0 22px 2px color-mix(in srgb, var(--c) 65%, transparent); max-width: 100%; }
+.ann-card b { font-size: clamp(1.7rem, 5.5vw, 3rem); line-height: 1.05; letter-spacing: .04em; font-style: italic; color: var(--c); text-shadow: 0 2px 0 #05070d, 0 0 14px color-mix(in srgb, var(--c) 70%, transparent); white-space: nowrap; }
+.ann-card small { color: #fff; font-weight: 800; font-size: .85rem; }
+.ann-card.art { border: 0; background: none; box-shadow: none; padding: 20px 56px; }
+.ann-plate { position: absolute; inset: 0; z-index: -1; background-repeat: no-repeat; }
+.ann-emblem { width: 56px; height: 56px; margin-bottom: -4px; background-repeat: no-repeat; }
+.ann-subs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.ann-subs span { padding: 2px 10px; border-radius: 99px; background: rgba(8, 12, 22, .88); border: 2px solid var(--c); color: var(--c); font-weight: 800; font-size: .85rem; }
+.ann-card.punch { animation: ann-punch .32s ease-out both; }
+.ann-card.slam { animation: ann-slam .4s cubic-bezier(.2, 1.4, .4, 1) both; }
+.ann-card.cinematic { animation: ann-cinematic .55s ease-out both; }
+.ann-card.upgraded { animation: ann-upgrade .25s ease-out both; }
+@keyframes ann-punch { from { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } to { transform: scale(1); } }
+@keyframes ann-slam { from { transform: scale(2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes ann-cinematic { from { transform: scaleX(.1) scaleY(1.4); opacity: 0; } 60% { transform: scaleX(1.08) scaleY(.96); opacity: 1; } to { transform: none; } }
+@keyframes ann-upgrade { from { transform: scale(1.16); } to { transform: scale(1); } }
+@keyframes ann-fade { from { opacity: 0; } }
+/* băng nhiều lớp (A27): khung 2:1, mọi lớp đặt theo phần trăm của hệ 1536×768 */
+.announcer.layered { top: var(--safe-t); width: min(560px, 68vh, 92vw); gap: 4px; }
+.announcer.layered canvas { top: 50%; }
+.ann-stack { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; }
+.ann-stage { position: relative; width: 100%; aspect-ratio: 2; }
+.ann-stage .ly { position: absolute; display: block; background-repeat: no-repeat; }
+.ann-fx { position: absolute; inset: 0; isolation: isolate; }
+.ann-fx .ly { mix-blend-mode: plus-lighter; }
+.ann-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ann-stage text { font-family: Georgia, 'Noto Serif', 'Times New Roman', serif; font-weight: 700; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: #3a2008; stroke-width: 12px; stroke-linejoin: round; filter: drop-shadow(0 6px 4px rgba(0, 0, 0, .6)) drop-shadow(0 0 10px rgba(255, 236, 180, .35)); }
+.ann-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ann-name { position: relative; max-width: 92%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 1px 14px; border-radius: 99px; background: rgba(8, 12, 22, .82); color: #fff; font-weight: 800; font-size: .85rem; }
+/* ── Màn diễn: tụ năng lượng → cánh → huy hiệu → chữ → bùng nổ → giữ → thoát ── */
+.announcer { --expo: cubic-bezier(.16, 1, .3, 1); }
+/* thoát: thu nhỏ nhẹ, trôi lên và tan */
+.ann-stack { animation: ann-exit var(--t-exit) ease-in calc(var(--t-ms) - var(--t-exit)) forwards; }
+.ann-subs { animation: ann-name-in .3s ease-out var(--t-burst) backwards, ann-exit var(--t-exit) ease-in calc(var(--t-ms) - var(--t-exit)) forwards; }
+.ann-name { animation: ann-name-in .3s ease-out var(--t-burst) both; }
+@keyframes ann-name-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes ann-exit { to { opacity: 0; transform: translateY(-12px) scale(.96); } }
+.ann-stage .ly, .ann-stage svg, .ann-glow, .ann-gather { will-change: transform, opacity; }
+.ann-gather, .ann-glow { position: absolute; left: 50%; aspect-ratio: 1; border-radius: 50%; opacity: 0; transform: translate(-50%, -50%); }
+.ann-gather { top: 52%; width: 52%; border: 3px solid var(--c); box-shadow: 0 0 24px var(--c), inset 0 0 30px var(--c); }
+.ann-glow { top: 36%; width: 46%; background: radial-gradient(closest-side, rgba(255, 255, 255, .55), color-mix(in srgb, var(--c) 55%, transparent) 45%, transparent); }
+.ann-stage.enter .ann-gather { animation: ann-gather var(--t-text) ease-in both; }
+.ann-stage .ann-glow { animation: ann-glow calc(.9s * var(--t-k)) ease-out var(--t-emblem) both; }
+.ann-stage.enter .ly-aura { animation: ann-aura var(--t-burst) ease-in both; }
+.ann-stage .ly-particles { animation: ann-drift calc(var(--t-ms) - var(--t-burst)) ease-out var(--t-burst) both; }
+.ann-stage.enter .ly-wingLeft { animation: ann-wing-l calc(.46s * var(--t-k)) var(--expo) var(--t-wings) both; }
+.ann-stage.enter .ly-wingRight { animation: ann-wing-r calc(.46s * var(--t-k)) var(--expo) var(--t-wings) both; }
+.ann-stage.enter .ly-backplate { animation: ann-plate calc(.38s * var(--t-k)) var(--expo) var(--t-wings) both; }
+.ann-stage.enter .ly-emblem { animation: ann-emblem calc(.46s * var(--t-k)) ease-out var(--t-emblem) both; }
+.ann-stage.enter .ly-gemstone { animation: ann-gem-in var(--t-text) ease-in both, ann-gem-pulse 1s ease-in-out calc(var(--t-text) + .25s) infinite; }
+.ann-stage.upgraded .ly-gemstone { animation: ann-gem-pulse 1s ease-in-out infinite; }
+.ann-stage.enter svg { animation: ann-text calc(.34s * var(--t-k)) ease-out var(--t-text) both; }
+/* nâng cấp combo: giữ nguyên chỗ, cánh vỗ mạnh, huy hiệu và chữ đập lại */
+.ann-stage.upgraded .ly-wingLeft, .ann-stage.upgraded .ly-wingRight { animation: ann-flare calc(.32s * var(--t-k)) ease-out both; }
+.ann-stage.upgraded .ly-emblem { animation: ann-flare calc(.32s * var(--t-k)) ease-out var(--t-emblem) both; }
+.ann-stage.upgraded svg { animation: ann-text-up calc(.3s * var(--t-k)) ease-out both; }
+.ann-sweep { position: absolute; overflow: hidden; mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat; }
+.ann-sweep i { position: absolute; top: -10%; bottom: -10%; left: 0; width: 22%; transform: translateX(-160%) skewX(-18deg); background: linear-gradient(90deg, transparent, rgba(255, 246, 214, .65), transparent); mix-blend-mode: plus-lighter; animation: ann-sweep calc(.7s * var(--t-k)) ease-in-out calc(var(--t-burst) + .2s) both; }
+@keyframes ann-gather { from { transform: translate(-50%, -50%) scale(1.8); opacity: 0; } 70% { opacity: .85; } to { transform: translate(-50%, -50%) scale(.1); opacity: 0; } }
+@keyframes ann-glow { from { transform: translate(-50%, -50%) scale(.4); opacity: 0; } 25% { transform: translate(-50%, -50%) scale(1.25); opacity: 1; } to { transform: translate(-50%, -50%) scale(1); opacity: .35; } }
+@keyframes ann-aura { from { opacity: 0; transform: scale(.55); } }
+@keyframes ann-wing-l { from { transform: translateX(34%) scaleX(.4); opacity: 0; } }
+@keyframes ann-wing-r { from { transform: translateX(-34%) scaleX(.4); opacity: 0; } }
+@keyframes ann-plate { from { transform: scaleX(.3); opacity: 0; } }
+@keyframes ann-emblem { from { transform: scale(.5); opacity: 0; } 65% { transform: scale(1.15); opacity: 1; } }
+@keyframes ann-gem-in { from { transform: scale(.3); opacity: 0; } to { transform: scale(1.5); filter: brightness(2); opacity: 1; } }
+@keyframes ann-gem-pulse { 50% { transform: scale(1.14); filter: brightness(1.6); } }
+@keyframes ann-text { from { transform: scale(.75); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } }
+@keyframes ann-text-up { from { transform: scale(1.22); opacity: .3; } }
+@keyframes ann-flare { 40% { transform: scale(1.09); } }
+@keyframes ann-sweep { from { transform: translateX(-160%) skewX(-18deg); } to { transform: translateX(560%) skewX(-18deg); } }
+@keyframes ann-drift { from { transform: scale(.85); opacity: 0; } 15% { opacity: 1; } 75% { opacity: 1; } to { transform: scale(1.08) translateY(-3%); opacity: 0; } }
+/* màn riêng của danh hiệu đặc biệt */
+.ann-stage.enter.fx-metallic_impact .ly-backplate { animation: ann-slam-down calc(.34s * var(--t-k)) cubic-bezier(.3, 1.5, .5, 1) var(--t-wings) both; }
+.ann-stage.enter.fx-cross_slash .ly-wingLeft { animation-name: ann-cross-l; }
+.ann-stage.enter.fx-cross_slash .ly-wingRight { animation-name: ann-cross-r; }
+.ann-stage.enter.fx-crown_shatter .ly-emblem { animation-name: ann-drop; }
+.ann-stage.enter.fx-void_explosion .ly-emblem { animation-name: ann-implode; }
+.ann-stage.enter.fx-flag_shatter .ly-emblem { animation-name: ann-rattle; }
+.ann-stage.enter.fx-shield_expansion .ly-emblem { animation-name: ann-expand; }
+.ann-stage.enter.fx-speed_trail .ly-emblem { animation: ann-dash calc(.46s * var(--t-k)) var(--expo) var(--t-emblem) both; }
+.ann-stage.enter.fx-royal_reveal .ly-emblem { animation: ann-rise calc(.8s * var(--t-k)) var(--expo) var(--t-emblem) both; }
+@keyframes ann-slam-down { from { transform: translateY(-40%) scale(1.3); opacity: 0; } }
+@keyframes ann-cross-l { from { transform: translateX(70%) rotate(32deg); opacity: 0; } }
+@keyframes ann-cross-r { from { transform: translateX(-70%) rotate(-32deg); opacity: 0; } }
+@keyframes ann-drop { from { transform: translateY(-55%) rotate(-24deg); opacity: 0; } 60% { transform: translateY(6%) rotate(6deg); opacity: 1; } }
+@keyframes ann-implode { from { transform: scale(2); opacity: 0; } 60% { transform: scale(.8); opacity: 1; } }
+@keyframes ann-rattle { from { transform: scale(.5); opacity: 0; } 45% { transform: scale(1.15) rotate(-9deg); opacity: 1; } 65% { transform: rotate(7deg); } 82% { transform: rotate(-3deg); } }
+@keyframes ann-expand { from { transform: scale(.2); opacity: 0; } 55% { transform: scale(1.3); opacity: 1; } }
+@keyframes ann-dash { from { transform: translateX(-140%) skewX(20deg); opacity: 0; } }
+@keyframes ann-rise { from { transform: translateY(45%) scale(.7); opacity: 0; } 60% { transform: translateY(-5%) scale(1.12); opacity: 1; } }
+/* điện thoại dọc: nằm dưới hàng nút công cụ */
+@media (orientation: portrait) and (max-width: 600px) { .announcer { top: calc(var(--safe-t) + 17.5%); } .ann-card { padding: 5px 24px 7px; } .ann-card.art { padding: 10px 40px 14px; } .ann-card b { font-size: 1.6rem; } .ann-emblem { width: 34px; height: 34px; } .announcer.layered { top: calc(var(--safe-t) + 14%); width: min(80vw, 36vh); } .ann-name { font-size: .75rem; } }
+@media (orientation: landscape) and (max-height: 520px) { .announcer.layered { width: min(270px, 32vw); } .ann-name { font-size: .72rem; } }
+:root[data-motion='reduce'] .ann-card { animation: ann-fade .2s ease-out both; }
+:root[data-motion='reduce'] .ann-stack { animation: ann-fade .2s ease-out both, ann-gone .2s ease-in calc(var(--t-ms) - .2s) forwards; }
+:root[data-motion='reduce'] .ann-stage *, :root[data-motion='reduce'] .ann-sweep i { animation: none !important; }
+:root[data-motion='reduce'] :is(.ann-gather, .ann-glow, .ann-sweep) { display: none; }
+@keyframes ann-gone { to { opacity: 0; } }
+/* thẻ thông báo của ván đấu nhường chỗ cho băng lời bình (nội dung vẫn có trong nhật ký) */
+:root:has(.announcer) .banner { visibility: hidden; }
+@media (orientation: landscape) { .announcer { top: calc(var(--safe-t) + 6%); } }
+@media (orientation: landscape) and (max-height: 520px) { .ann-card b { font-size: 1.4rem; } .ann-card { padding: 4px 18px; } .ann-emblem { display: none; } }
+.ann-debug { position: fixed; left: 8px; top: 8px; z-index: 80; display: flex; flex-direction: column; gap: 3px; max-height: calc(100% - 16px); overflow: auto; padding: 8px; border-radius: 10px; background: rgba(8, 12, 22, .92); color: #fff; font-size: .75rem; }
+.ann-debug button { color: #fff; background: #1b2638; border: 2px solid #567; border-radius: 6px; padding: 2px 8px; cursor: pointer; }

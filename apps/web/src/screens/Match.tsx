@@ -14,8 +14,10 @@ import { installHudSkin } from '../hud';
 import { THEME, SEAT_CSS } from '../theme';
 import { Board3D } from '../three/Board3D';
 import { applyGfx, getGfx, onGfxChange } from '../quality';
-import { AudioPanel, GfxPanel, MotionPanel, ComboRibbon, EMOTES, Emote, Glyph, Icon, ItemIcon, Modal, Portrait, SeatBadge, SkillIcon, SoundButton, TeamBadge, useNow, CinematicSettings, PHRASES } from '../ui';
+import { AudioPanel, GfxPanel, MotionPanel, EMOTES, Emote, Glyph, Icon, ItemIcon, Modal, Portrait, SeatBadge, SkillIcon, SoundButton, TeamBadge, useNow, CinematicSettings, PHRASES } from '../ui';
 import { Result } from './Result';
+import { Announcer } from '../announcer/Announcer';
+import { preloadAnnouncer } from '../announcer/manager';
 import { TurnCard } from './TurnCard';
 import { SandboxPanel } from './Sandbox';
 import { Guide } from '../Guide';
@@ -789,7 +791,7 @@ export function Match() {
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, []);
-  useEffect(() => { void preloadTheme(); void installHudSkin().then(setHud); }, []);
+  useEffect(() => { void preloadTheme(); void preloadAnnouncer(); void installHudSkin().then(setHud); }, []);
   // tư thế tung chiêu: chỉ tải cho nhân vật có trong trận
   const poses = (match?.seats ?? []).flatMap((s) => (s.character ? [CHARACTERS[s.character].assets.cutinPose] : [])).join(',');
   useEffect(() => { if (poses) void assetsReady().then(() => assets.preload(poses.split(','))); }, [poses]);
@@ -816,7 +818,7 @@ export function Match() {
         <BoardCanvas key={`${match.matchId}:${gfx}`} mySeat={mySeat} />
         {!result && <TurnClock mySeat={mySeat} />}
         {levelUp && <div key={levelUp.id} className="levelup" role="status" aria-label={`${levelName(levelUp.seat)} lên cấp ${levelUp.level}`}><i className="lu-rays" /><i className="lu-ring" />{badge && <span className="lu-badge" style={{ backgroundImage: `url(${badge.url})`, backgroundPosition: `${-(levelUp.level - 1) * 100 / 3}% 0`, backgroundSize: '400% 100%' }} />}<b>LÊN CẤP {levelUp.level}</b><small>Trần năng lượng {levelUp.cap}</small></div>}
-        {banner && <div key={banner.id} className={`banner ${banner.kind}${banner.tier ? ` t${banner.tier}` : ''}`}>{banner.tier && <ComboRibbon tier={banner.tier} />}<span>{banner.text}</span></div>}
+        {banner && <div key={banner.id} className={`banner ${banner.kind}`}><span>{banner.text}</span></div>}
         {low && <div className="lowq">Đã giảm chất lượng đồ họa để mượt hơn</div>}
       </div>
 
@@ -857,6 +859,7 @@ export function Match() {
       )}
       {detail !== null && <PlayerDetails seat={detail} onClose={() => setDetail(null)} />}
       {result && <Result mySeat={mySeat} />}
+      <Announcer />
       {!local && room?.status === 'CLOSED' && !result && <div className="hint-pill endhint">Trận đã kết thúc…</div>}
     </div>
     </Looks.Provider>

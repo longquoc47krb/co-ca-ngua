@@ -1,3 +1,4 @@
+import { announce, cloneAnnounceMemory, emptyAnnounceMemory } from './announce';
 import { BALANCE, CHARACTERS, DEFAULT_MAP_ID, ENERGY, ITEMS, ITEM_CONFIG, SKILLS, type AbilityDef } from '@ccn/content';
 import { RARITIES, lootInt, rarityRank, claimTile, draftChoices, draftPickAllowed, emptyPity, endPersonalTurn, initialItemTiles, maybePityDraft, noteCaptured, resolveDraft, respawnTiles } from './items';
 import { getMap, tileIndex } from './map';
@@ -55,6 +56,7 @@ export function createMatch(opts: CreateMatchOptions): MatchState {
     energy: { 0: ENERGY.start, 1: ENERGY.start, 2: ENERGY.start, 3: ENERGY.start },
     effects: [],
     ccDr: {},
+    announce: emptyAnnounceMemory(),
     round: 1,
     turnCount: 1,
     moveCount: 0,
@@ -127,36 +129,24 @@ export function targetFor(state: MatchState, piece: Piece, roll: Roll, die?: num
     const back = p - d;
     return p >= 0 && p < L && back >= 0 && canStop(state, piece, back) ? back : null;
   }
-  // Giai đoạn cuối (đã có quân lên bậc cao nhất): bỏ luật đúng số, số dư thì dừng ở bậc trống cao nhất
-  const relaxed = cfg.exactHome && !!state.finalPhase;
-  const exact = cfg.exactHome && !relaxed;
   let t: number;
 
   if (p === -1) {
     if (!canSpawn(state, roll, die)) return null;
     t = 0;
-  } else if (p < GATE) {
+  } else if (p <= GATE) {
+    // từ đường đua đi thẳng qua cửa: điểm dư sau cửa thành số bậc; quá bậc cao nhất thì không đi
     t = p + d;
-    if (exact ? t > GATE : !relaxed && t > last) return null;
-  } else if (p === GATE) {
-    t = p + d;
-    if (!relaxed && t > last) return null;
+    if (t > last) return null;
   } else {
     const step = p - GATE; // 1..6
-    if (exact) {
+    if (cfg.exactHome) {
       if (d !== step + 1 || step >= homeSteps) return null;
       t = p + 1;
     } else {
       t = p + d;
-      if (!relaxed && t > last) return null;
+      if (t > last) return null;
     }
-  }
-  if (relaxed && t >= L) {
-    const taken = new Set(state.pieces.filter((x) => x.id !== piece.id && x.seat === piece.seat).map((x) => x.prog));
-    let top = last;
-    while (top >= L && taken.has(top)) top--;
-    t = Math.min(t, top);
-    if (t <= p || t < L) return null;
   }
   // xúc xắc đã chỉnh chỉ dùng cho quân trên đường chạy: không lên chuồng, không đi trong chuồng
   if (roll.adjusted && p >= 0 && t >= L) return null;
@@ -336,6 +326,7 @@ function clone(state: MatchState): MatchState {
     ccDr: Object.fromEntries(Object.entries(state.ccDr ?? {}).map(([k, v]) => [k, { ...v }])),
     inventory: Object.fromEntries(Object.entries(state.inventory).map(([k, v]) => [k, [...v]])),
     itemTiles: state.itemTiles.map((t) => ({ ...t })),
+    announce: cloneAnnounceMemory(state.announce),
     draft: state.draft && { ...state.draft, choices: [...state.draft.choices], resume: state.draft.resume && { ...state.draft.resume } },
     pity: Object.fromEntries(Object.entries(state.pity).map(([k, v]) => [k, { ...v }])),
     progressHistory: Object.fromEntries(Object.entries(state.progressHistory).map(([k, v]) => [k, [...v]])),
@@ -943,10 +934,6 @@ function enterHome(s: MatchState, seat: Seat, piece: Piece, from: number, events
     s.stats[seat].score = (s.stats[seat].score ?? 0) + homePoints(s.homeCount);
   }
   dropPieceStatuses(s, piece.id);
-  if (s.config.exactHome && !s.finalPhase && to === L - 1 + getMap(s.mapId).players[piece.seat].home.length) {
-    s.finalPhase = true; // áp dụng từ nước sau, cho mọi người tới hết trận
-    events.push({ type: 'final_phase', seat });
-  }
   events.push({ type: 'entered_home', seat, pieceId: piece.id, step: to - (L - 1) });
   // lên tới bậc chuồng cao nhất còn trống (các bậc cao hơn đã có quân nhà) thì được thêm lượt
   // (thắng trận được xét trước: người thắng không cần thêm lượt)
@@ -1020,7 +1007,7 @@ function resolveVictims(s: MatchState, seat: Seat, attacker: Piece, from: number
       return true;
     }
     // khiên thường: vỡ thay cho cú đá, hai quân đứng chung ô
-    if (isShielded(s, victim.id)) { breakShield(s, victim.id, events); continue; }
+    if (isShielded(s, victim.id)) { breakShield(s, victim.id, events); events.push({ type: 'kick_blocked', seat: victim.seat, attacker: seat, pieceId: victim.id }); continue; }
     if (hasStatus(s, victim.id, 'revive') && s.pieces.filter((p) => p.seat === victim.seat && p.id !== victim.id && p.prog === 0).length < 3) {
       // Lông Phượng: về ô xuất phát thay vì về chuồng
       const old = victim.prog;
@@ -1104,7 +1091,7 @@ function dashLeg(s: MatchState, seat: Seat, piece: Piece, to: number, events: Ga
   s.stats[seat].distance += to - from;
   s.moveCount += 1;
   events.push({ type: 'moved', seat, pieceId: piece.id, from, to, path, kind: 'dash' });
-  for (const v of swept) breakShield(s, v.id, events);
+  for (const v of swept) { breakShield(s, v.id, events); events.push({ type: 'kick_blocked', seat: v.seat, attacker: seat, pieceId: v.id }); }
   for (const { prog, ids } of passed) {
     piece.prog = prog;
     resolveVictims(s, seat, piece, from, prog, events, ids);
@@ -1115,7 +1102,7 @@ function dashLeg(s: MatchState, seat: Seat, piece: Piece, to: number, events: Ga
 
 /**
  * Phần điểm còn lại sau khi Hỏa Long đá được quân: đi tiếp tối đa `spare` ô như nước đi thường
- * (luật chặn, chướng ngại, đúng số vào chuồng, bẫy đều áp dụng); không đi hết thì đi được bao nhiêu hay bấy nhiêu.
+ * (luật chặn, chướng ngại, số bậc chuồng, bẫy đều áp dụng); không đi hết thì đi được bao nhiêu hay bấy nhiêu.
  * Trả về true nếu đã đi và xử lý xong điểm dừng.
  */
 function dashOn(s: MatchState, seat: Seat, piece: Piece, spare: number, events: GameEvent[]): boolean {
@@ -1321,9 +1308,10 @@ export function apply(state: MatchState, action: Action): ApplyResult {
     throw new IllegalActionError('ILLEGAL_ACTION');
   }
 
+  const all = announce(s, state.turn.seat, events);
   s.version += 1;
-  s.eventSeq += events.length;
-  return { state: s, events };
+  s.eventSeq += all.length;
+  return { state: s, events: all };
 }
 
 /** Kiểm tra hành động của một ghế có đang được phép không (server dùng trước khi apply) */

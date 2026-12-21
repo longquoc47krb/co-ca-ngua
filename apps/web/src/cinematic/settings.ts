@@ -9,7 +9,8 @@ interface Settings {
   skillVolume: number;
   /** chuyển động: theo hệ điều hành, luôn giảm, hoặc luôn đầy đủ (bỏ qua cài đặt hệ điều hành) */
   motion: Motion;
-  set: (p: Partial<Pick<Settings, 'mode' | 'skillSfx' | 'skillVolume' | 'motion'>>) => void;
+  screenShake: boolean;
+  set: (p: Partial<Pick<Settings, 'mode' | 'skillSfx' | 'skillVolume' | 'motion' | 'screenShake'>>) => void;
 }
 const KEY = 'ccn.cinematic.v1';
 const read = (): Partial<Settings> => { try { return JSON.parse(localStorage.getItem(KEY) ?? '{}'); } catch { return {}; } };
@@ -21,10 +22,11 @@ export const useCinematicSettings = create<Settings>((set, get) => ({
   skillSfx: saved.skillSfx ?? true,
   skillVolume: saved.skillVolume ?? 0.8,
   motion: saved.motion === 'reduce' || saved.motion === 'full' ? saved.motion : 'auto',
+  screenShake: saved.screenShake ?? true,
   set: (p) => {
     set(p);
-    const { mode, skillSfx, skillVolume, motion } = get();
-    try { localStorage.setItem(KEY, JSON.stringify({ mode, skillSfx, skillVolume, motion })); } catch { /* chế độ riêng tư */ }
+    const { mode, skillSfx, skillVolume, motion, screenShake } = get();
+    try { localStorage.setItem(KEY, JSON.stringify({ mode, skillSfx, skillVolume, motion, screenShake })); } catch { /* chế độ riêng tư */ }
     applyMotion();
   },
 }));

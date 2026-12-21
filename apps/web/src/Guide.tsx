@@ -22,7 +22,7 @@ export function Guide({ onClose }: { onClose: () => void }) {
       {(Object.keys(PRESET_LABEL) as (keyof typeof PRESET_LABEL)[]).flatMap((preset) => ([1, 2] as const).map((dice) => (
         <p key={preset + dice}><b>{PRESET_LABEL[preset]} · {DICE_LABEL[dice]}:</b> {PRESET_HELP[preset][dice]}.</p>
       )))}
-      <p><b>Giai đoạn cuối</b> (Cổ điển, Siêu cấp): khi có quân đầu tiên lên bậc 6, mọi người bỏ luật đúng số: đi thẳng qua cửa vào chuồng, leo bậc tự do, số dư thì dừng ở bậc trống cao nhất.</p>
+      <p><b>Vào chuồng</b> (Cổ điển, Siêu cấp): không cần dừng ở cửa, điểm dư sau cửa leo thẳng lên bậc tương ứng; vượt quá bậc 6 thì không đi được. Đã ở trong chuồng thì mỗi lần leo một bậc và phải tung đúng số của bậc kế tiếp.</p>
       <p><TeamBadge seat={0} /> <TeamBadge seat={1} /> <b>Đồng đội 2v2:</b> {TEAM_HELP} Kỹ năng và vật phẩm bỏ qua đồng đội; bình năng lượng chọn được người nhận.</p>
       <p className="guide-modes">{(['co-dien', 'toc-chien', 'sieu-cap'] as const).map((m) => <span key={m}><Art from={THEME.assets.modeIcons} frame={m.replace('-', '_')} className="choice-art" /> {MODE_LABEL[m]}</span>)}</p>
       <p><b>Siêu cấp:</b> luật Cổ điển thêm vật phẩm và nhân vật với kỹ năng riêng. Cổ điển không có hai thứ này; Tốc chiến bật tắt tùy ý.</p>

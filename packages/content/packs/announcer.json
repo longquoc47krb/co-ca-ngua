@@ -1,0 +1,163 @@
+{
+  "rules": {
+    "shutdownStreak": 3,
+    "revengeTurns": 2,
+    "dreamDistance": 6
+  },
+  "assets": {
+    "layers": "ui.announcer_layers_",
+    "banners": "ui.announcer_banners",
+    "emblems": "ui.announcer_emblems",
+    "particles": "vfx.announcer_particles",
+    "voice": "audio.announcer_voice",
+    "sfx": "audio.announcer_sfx"
+  },
+  "events": {
+    "first_kick": {
+      "fx": "metallic_impact",
+      "title": "FIRST KICK",
+      "color": "#34D399",
+      "priority": 15,
+      "durationMs": 1300,
+      "particle": "burst",
+      "shake": 0,
+      "animation": "punch"
+    },
+    "double_kick": {
+      "title": "DOUBLE KICK",
+      "color": "#38BDF8",
+      "priority": 20,
+      "durationMs": 1400,
+      "particle": "blue_energy_burst",
+      "shake": 0,
+      "animation": "punch"
+    },
+    "triple_kick": {
+      "title": "TRIPLE KICK",
+      "color": "#A78BFA",
+      "priority": 30,
+      "durationMs": 1500,
+      "particle": "purple_lightning",
+      "shake": 0.4,
+      "animation": "slam"
+    },
+    "quadra_kick": {
+      "title": "QUADRA KICK",
+      "color": "#FB923C",
+      "priority": 40,
+      "durationMs": 1600,
+      "particle": "orange_shockwave",
+      "shake": 0.6,
+      "animation": "slam"
+    },
+    "penta_kick": {
+      "title": "PENTA KICK",
+      "color": "#EF4444",
+      "priority": 50,
+      "durationMs": 1800,
+      "particle": "red_explosion",
+      "shake": 0.8,
+      "animation": "cinematic"
+    },
+    "hexa_kick": {
+      "title": "HEXA KICK",
+      "color": "#EAB308",
+      "priority": 60,
+      "durationMs": 2000,
+      "particle": "gold_lightning",
+      "shake": 0.9,
+      "animation": "cinematic",
+      "confetti": true
+    },
+    "godlike": {
+      "title": "GODLIKE",
+      "color": "#FBBF24",
+      "priority": 70,
+      "durationMs": 2200,
+      "particle": "divine_rays",
+      "shake": 0.9,
+      "animation": "cinematic"
+    },
+    "legendary": {
+      "title": "LEGENDARY",
+      "color": "#FCD34D",
+      "priority": 80,
+      "durationMs": 2500,
+      "particle": "legendary_burst",
+      "shake": 1,
+      "animation": "cinematic",
+      "confetti": true
+    },
+    "revenge": {
+      "fx": "cross_slash",
+      "title": "REVENGE",
+      "color": "#F43F5E",
+      "priority": 18,
+      "durationMs": 1400,
+      "particle": "burst",
+      "shake": 0,
+      "animation": "punch"
+    },
+    "shutdown": {
+      "fx": "crown_shatter",
+      "title": "SHUTDOWN",
+      "color": "#94A3B8",
+      "priority": 25,
+      "durationMs": 1500,
+      "particle": "burst",
+      "shake": 0.3,
+      "animation": "slam"
+    },
+    "wipeout": {
+      "fx": "void_explosion",
+      "title": "WIPEOUT",
+      "color": "#F97316",
+      "priority": 35,
+      "durationMs": 1600,
+      "particle": "orange_shockwave",
+      "shake": 0.5,
+      "animation": "slam"
+    },
+    "dream_crusher": {
+      "fx": "flag_shatter",
+      "title": "DREAM CRUSHER",
+      "color": "#C084FC",
+      "priority": 28,
+      "durationMs": 1600,
+      "particle": "purple_lightning",
+      "shake": 0.3,
+      "animation": "slam"
+    },
+    "not_today": {
+      "fx": "shield_expansion",
+      "title": "NOT TODAY",
+      "color": "#2DD4BF",
+      "priority": 14,
+      "durationMs": 1200,
+      "particle": "burst",
+      "shake": 0,
+      "animation": "punch"
+    },
+    "first_finish": {
+      "fx": "speed_trail",
+      "title": "FIRST FINISH",
+      "color": "#4ADE80",
+      "priority": 22,
+      "durationMs": 1600,
+      "particle": "divine_rays",
+      "shake": 0,
+      "animation": "punch"
+    },
+    "victory": {
+      "fx": "royal_reveal",
+      "title": "VICTORY",
+      "color": "#FFD700",
+      "priority": 100,
+      "durationMs": 3000,
+      "particle": "legendary_burst",
+      "shake": 0.5,
+      "animation": "cinematic",
+      "confetti": true
+    }
+  }
+}

@@ -139,6 +139,26 @@ export type SkillOp =
   | { op: 'energy_restore'; amount: number }; // hồi năng lượng cho người dùng // xóa hiệu ứng có lợi trên quân đối thủ
 
 /** Kỹ năng chủ động: nhiều nhất một lần mỗi lượt, hồi theo số lượt của chính mình. */
+/** Event ID dùng chung với asset của Codex (tên frame trong atlas, tên clip trong gói âm thanh). */
+export const ANNOUNCE_IDS = ['first_kick', 'double_kick', 'triple_kick', 'quadra_kick', 'penta_kick', 'hexa_kick', 'godlike', 'legendary',
+  'revenge', 'shutdown', 'wipeout', 'dream_crusher', 'not_today', 'first_finish', 'victory'] as const;
+export type AnnounceId = (typeof ANNOUNCE_IDS)[number];
+const COMBO_IDS: AnnounceId[] = ['double_kick', 'triple_kick', 'quadra_kick', 'penta_kick', 'hexa_kick', 'godlike', 'legendary'];
+/** Tên combo theo số quân đã đá trong lượt (từ 2; từ 8 trở đi giữ `legendary`). */
+export const comboId = (streak: number): AnnounceId | null => (streak < 2 ? null : COMBO_IDS[Math.min(streak - 2, COMBO_IDS.length - 1)]);
+export interface AnnouncerEventDef {
+  /** màn diễn riêng của danh hiệu đặc biệt; combo không có */ fx?: AnnounceFx;
+  title: string; color: string; priority: number; durationMs: number;
+  particle: string; /** 0..1 */ shake: number; animation: 'punch' | 'slam' | 'cinematic'; confetti?: boolean;
+}
+export const ANNOUNCE_FX = ['metallic_impact', 'cross_slash', 'crown_shatter', 'void_explosion', 'flag_shatter', 'shield_expansion', 'speed_trail', 'royal_reveal'] as const;
+export type AnnounceFx = (typeof ANNOUNCE_FX)[number];
+export interface AnnouncerConfig {
+  rules: { shutdownStreak: number; revengeTurns: number; dreamDistance: number };
+  assets: { /** tiền tố ID gói lớp của từng danh hiệu: tiền tố + event id */ layers: string; banners: string; emblems: string; particles: string; voice: string; sfx: string };
+  events: Record<AnnounceId, AnnouncerEventDef>;
+}
+
 export interface SkillDef extends AbilityDef {
   activation: { phase: 'pre_roll' | 'post_roll'; cooldownTurns: number; energyCost: number; /** không dùng được trong lượt tung thưởng */ mainTurnOnly?: boolean };
 }

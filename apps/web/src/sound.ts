@@ -5,13 +5,14 @@ import { useAudioSettings } from './audioSettings';
 
 let ctx: AudioContext | null = null;
 let enabled = true;
-let master: GainNode, musicBus: GainNode, sfxBus: GainNode, duckBus: GainNode;
+let master: GainNode, musicBus: GainNode, sfxBus: GainNode, duckBus: GainNode, voiceBus: GainNode;
 
 function context(): AudioContext | null {
   if (ctx) return ctx;
   try {
     ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
-    master = ctx.createGain(); musicBus = ctx.createGain(); sfxBus = ctx.createGain(); duckBus = ctx.createGain();
+    master = ctx.createGain(); musicBus = ctx.createGain(); sfxBus = ctx.createGain(); duckBus = ctx.createGain(); voiceBus = ctx.createGain();
+    voiceBus.connect(master);
     duckBus.connect(musicBus); musicBus.connect(master); sfxBus.connect(master); master.connect(ctx.destination);
     applyVolumes();
     return ctx;
@@ -23,6 +24,7 @@ function applyVolumes() {
   master.gain.setTargetAtTime(enabled ? a.master : 0, t, 0.03);
   musicBus.gain.setTargetAtTime(a.musicOn ? a.music : 0, t, 0.03);
   sfxBus.gain.setTargetAtTime(a.sfxOn ? a.sfx : 0, t, 0.03);
+  voiceBus.gain.setTargetAtTime(a.voiceOn ? a.voice : 0, t, 0.03);
 }
 useAudioSettings.subscribe(applyVolumes);
 
@@ -70,7 +72,9 @@ function noise(dur: number, vol = 0.1) {
 }
 
 // ── Clip ────────────────────────────────────────────────────────────────────────
-export type Pack = 'sfx_board' | 'sfx_ui' | 'sfx_skills';
+export type Pack = 'sfx_board' | 'sfx_ui' | 'sfx_skills' | 'announcer_sfx' | 'announcer_voice';
+/** asset đã có trong manifest chưa (gói tùy chọn thì hỏi trước để khỏi cảnh báo) */
+export const hasAsset = (id: string) => !!assets.get(id);
 const buffers = new Map<string, AudioBuffer>();
 const loading = new Map<string, Promise<AudioBuffer | null>>();
 const failed = new Set<string>();
@@ -146,6 +150,31 @@ export function playClip(pack: Pack, name: string, o: { volume?: number; rate?: 
   } catch { return false; }
 }
 export const clipReady = (pack: Pack, name: string) => buffers.has(`audio.${pack}/${name}`);
+
+// ── Giọng thông báo ─────────────────────────────────────────────────────────────
+let voicing: { src: AudioBufferSourceNode; priority: number } | null = null;
+let voiceWanted = 0;
+export function stopVoice() {
+  voiceWanted++;
+  const v = voicing; voicing = null;
+  if (v) try { v.src.stop(); } catch { /* đã dừng */ }
+}
+/** Chỉ một giọng tại một thời điểm: câu ưu tiên cao hơn hoặc bằng thì ngắt câu đang đọc, thấp hơn thì thôi. Thiếu tệp thì im lặng. */
+export function playVoice(assetId: string, name: string, priority: number) {
+  if (!useAudioSettings.getState().voiceOn || !hasAsset(assetId) || (voicing && voicing.priority > priority)) return;
+  const wanted = ++voiceWanted;
+  void loadBuffer(assetId, name).then((buf) => {
+    const c = ac();
+    if (!buf || !c || wanted !== voiceWanted) return;
+    if (voicing) try { voicing.src.stop(); } catch { /* đã dừng */ }
+    const src = c.createBufferSource();
+    src.buffer = buf; src.connect(voiceBus);
+    const me = { src, priority };
+    voicing = me;
+    src.onended = () => { if (voicing === me) voicing = null; src.disconnect(); };
+    src.start();
+  });
+}
 
 const last = new Map<string, string>();
 /** Chọn ngẫu nhiên một biến thể, không lặp lại biến thể vừa dùng. */

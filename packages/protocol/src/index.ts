@@ -155,8 +155,6 @@ export interface TurnInfo {
   zones: { tiles: number[]; owner: Seat; turns: number }[];
   /** Tường chắn công khai (vật phẩm Tường Đá, Hàng Rào Gai) */
   barriers: { tile: number; owner: Seat; expires: number }[];
-  /** giai đoạn cuối: đã bỏ luật lên chuồng đúng số */
-  finalPhase: boolean;
   /** Song Mệnh đang chờ chọn một trong hai kết quả */
   fate: number[][] | null;
   /** bẫy của chính người xem */
