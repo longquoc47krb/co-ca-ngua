@@ -34,8 +34,8 @@ const use = (s: MatchState, target?: number, target2?: number) => apply(s, { typ
 
 describe('V3: bảng thông số', () => {
   it('hồi chiêu, giờ dùng và chi phí đúng cấu hình', () => {
-    const cd: Record<string, number> = { c01: 5, c02: 5, c03: 6, c04: 5, c05: 5, c06: 4, c07: 4, c08: 6 };
-    const cost: Record<string, number> = { c01: 40, c02: 40, c03: 40, c04: 35, c05: 40, c06: 30, c07: 40, c08: 60 };
+    const cd: Record<string, number> = { c01: 5, c02: 5, c03: 8, c04: 4, c05: 4, c06: 3, c07: 4, c08: 6 };
+    const cost: Record<string, number> = { c01: 40, c02: 40, c03: 50, c04: 30, c05: 35, c06: 25, c07: 40, c08: 60 };
     for (const [id, n] of Object.entries(cd)) {
       const skill = SKILLS[CHARACTERS[id].skill];
       expect(skill.activation.cooldownTurns, id).toBe(n);
@@ -136,12 +136,12 @@ describe('V3: Lôi — Lôi Điện Liên Hoàn', () => {
     extra?.(s);
     return s;
   };
-  it('mục tiêu đầu lùi 3, sét lan sang hai quân gần nhất, mỗi quân lùi 2', () => {
+  it('mục tiêu đầu lùi 5, sét lan sang hai quân gần nhất lùi 4 và 3', () => {
     const s = chain();
     const before = [4, 5, 6].map((i) => s.pieces[i].prog);
     const r = use(s, 0, 4);
     expect(r.events.find((e) => e.type === 'lightning_chain')).toMatchObject({ source: 0, targets: [4, 5, 6] });
-    expect([4, 5, 6].map((i) => before[i - 4] - r.state.pieces[i].prog)).toEqual([3, 3, 3]);
+    expect([4, 5, 6].map((i) => before[i - 4] - r.state.pieces[i].prog)).toEqual([5, 4, 3]);
     expect(types(r.events)).not.toContain('captured');
   });
   it('chủ các quân trúng sét bị Câm lặng 1 vòng (mỗi người một lần), người tung thì không', () => {
@@ -160,7 +160,7 @@ describe('V3: Lôi — Lôi Điện Liên Hoàn', () => {
     const s = chain((x) => x.effects.push({ kind: 'shield', pieceId: 5, turns: 1 }));
     const before = [4, 5, 6].map((i) => s.pieces[i].prog);
     const r = use(s, 0, 4);
-    expect([4, 5, 6].map((i) => before[i - 4] - r.state.pieces[i].prog)).toEqual([3, 0, 0]);
+    expect([4, 5, 6].map((i) => before[i - 4] - r.state.pieces[i].prog)).toEqual([5, 0, 0]);
     expect(r.state.effects.some((e) => e.kind === 'shield')).toBe(false);
   });
   it('chỉ nhắm quân trong tầm 6 ô', () => {
@@ -178,11 +178,11 @@ describe('V4: Mộc — Vạn Mộc Cấm Địa', () => {
     s.pieces[0].prog = 40;
     return s;
   };
-  it('tạo vùng 4 ô, 2 vòng, hồi 5', () => {
+  it('tạo vùng 4 ô, 2 vòng, hồi 4', () => {
     const s = zone();
     expect(s.zones[0]).toMatchObject({ owner: 0, cost: 2, turns: 2 });
     expect(s.zones[0].tiles).toHaveLength(4);
-    expect(s.cooldowns[0]).toBe(5);
+    expect(s.cooldowns[0]).toBe(4);
   });
   it('mỗi ô rễ tốn 2 điểm của đối thủ, hết điểm thì dừng; vùng không mất', () => {
     const s = zone();
@@ -267,7 +267,7 @@ describe('V4: Thủy — Nộ Hải / Thủy Ảnh', () => {
 describe('V4: Vân — Thiên Mệnh', () => {
   it('chỉnh một viên ±1 trong 1–6; số mới được xuất chuồng nhưng không thêm lượt', () => {
     const s = give(setup('c03', {}), 0, 5);
-    s.energy[0] = 40;
+    s.energy[0] = 50;
     expect(skillOption(s)!.targets).toContain(1);
     const used = use(s, 1).state;
     expect(used.turn.dice).toEqual([6]);

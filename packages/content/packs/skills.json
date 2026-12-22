@@ -316,11 +316,11 @@
   "skill.chain_lightning": {
     "id": "skill.chain_lightning",
     "name": "Lôi Chấn",
-    "description": "Đánh sét vào một quân đối thủ trong phạm vi 6 ô, đẩy lùi 4 ô. Sét lan sang tối đa 2 quân gần đó (trong 3 ô), mỗi quân lùi 3 ô. Chủ của các quân trúng sét bị Câm lặng 1 vòng, không dùng được kỹ năng. Chủ của các quân trúng sét mất 10 năng lượng. Khiên có thể ngắt chuỗi.",
+    "description": "Đánh sét vào một quân đối thủ trong phạm vi 6 ô, đẩy lùi 5 ô. Sét lan sang tối đa 2 quân gần đó (trong 3 ô), lùi lần lượt 4 ô và 3 ô. Chủ của các quân trúng sét bị Câm lặng 1 vòng, không dùng được kỹ năng. Chủ của các quân trúng sét mất 10 năng lượng. Khiên có thể ngắt chuỗi.",
     "activation": {
       "phase": "pre_roll",
-      "cooldownTurns": 5,
-      "energyCost": 35,
+      "cooldownTurns": 4,
+      "energyCost": 30,
       "mainTurnOnly": true
     },
     "target": "chain",
@@ -330,8 +330,8 @@
         "range": 6,
         "chainRange": 3,
         "knockback": [
+          5,
           4,
-          3,
           3
         ],
         "silenceTurns": 1,
@@ -353,8 +353,8 @@
     "description": "Vạn Mộc Cấm Địa: triệu hồi rễ cổ thụ phủ 4 ô liên tiếp trong 2 vòng. Đối thủ tốn 2 điểm di chuyển cho mỗi ô rễ và phải dừng ở ô hợp lệ cuối cùng nếu hết điểm. Mỗi lần quân đối thủ mắc kẹt (dừng trong vùng rễ), Mộc hút 5 năng lượng. Quân của Mộc đi qua bình thường.",
     "activation": {
       "phase": "pre_roll",
-      "cooldownTurns": 5,
-      "energyCost": 40,
+      "cooldownTurns": 4,
+      "energyCost": 35,
       "mainTurnOnly": true
     },
     "target": "zone",
@@ -365,7 +365,8 @@
         "range": 4,
         "turns": 2,
         "cost": 2,
-        "maxActive": 1, "drain": 5
+        "maxActive": 1,
+        "drain": 5
       }
     ],
     "ai": {
@@ -434,10 +435,10 @@
   "skill.frost_domain": {
     "id": "skill.frost_domain",
     "name": "Băng Vực",
-    "description": "Luồng băng lan 18 ô trước một quân của bạn. Đối thủ trong vùng bị giảm mọi nước đi của quân đó trong 2 lượt của họ: cách 1–6 ô giảm 90%, 7–12 ô giảm 60%, 13–18 ô giảm 30% (làm tròn xuống, tối thiểu đi 1 ô). Hút năng lượng của chủ mỗi quân bị làm chậm: 6 / 4 / 2 theo khoảng cách. Không ảnh hưởng quân có khiên, đứng cặp hoặc ở ô an toàn.",
+    "description": "Luồng băng lan 18 ô trước một quân của bạn. Đối thủ trong vùng bị giảm mọi nước đi của quân đó trong 2 lượt của họ: cách 1–6 ô giảm 90%, 7–12 ô giảm 60%, 13–18 ô giảm 30% (làm tròn xuống, tối thiểu đi 1 ô). Hút năng lượng của chủ mỗi quân bị làm chậm: 8 / 6 / 3 theo khoảng cách. Không ảnh hưởng quân có khiên, đứng cặp hoặc ở ô an toàn.",
     "activation": {
       "phase": "pre_roll",
-      "cooldownTurns": 4,
+      "cooldownTurns": 3,
       "energyCost": 30,
       "mainTurnOnly": true
     },
@@ -448,15 +449,18 @@
         "bands": [
           {
             "within": 6,
-            "percent": 90, "drain": 6
+            "percent": 90,
+            "drain": 8
           },
           {
             "within": 12,
-            "percent": 60, "drain": 4
+            "percent": 60,
+            "drain": 6
           },
           {
             "within": 18,
-            "percent": 30, "drain": 2
+            "percent": 30,
+            "drain": 3
           }
         ],
         "turns": 2
@@ -496,7 +500,8 @@
       "min": 6
     },
     "presentation": {
-      "fx": "water_dragon", "fxAlly": "wave",
+      "fx": "water_dragon",
+      "fxAlly": "wave",
       "icon": "wave",
       "fallback": "",
       "art": "water_phantom"
@@ -505,18 +510,18 @@
   "skill.fate_tune": {
     "id": "skill.fate_tune",
     "name": "Thiên Mệnh",
-    "description": "Sau khi tung, tăng hoặc giảm một viên xúc xắc tối đa 1 điểm (kết quả trong 1–6). Số mới dùng như số tung: được xuất chuồng, đá quân, nhặt vật phẩm, về đích; không tạo thêm lượt.",
+    "description": "Sau khi tung, tăng hoặc giảm một viên xúc xắc tối đa 2 điểm (kết quả trong 1–6). Số mới dùng như số tung: được xuất chuồng, đá quân, nhặt vật phẩm, về đích; không tạo thêm lượt.",
     "activation": {
       "phase": "post_roll",
-      "cooldownTurns": 6,
-      "energyCost": 40,
+      "cooldownTurns": 8,
+      "energyCost": 50,
       "mainTurnOnly": true
     },
     "target": "delta",
     "effects": [
       {
         "op": "tune_die",
-        "max": 1
+        "max": 2
       }
     ],
     "ai": {

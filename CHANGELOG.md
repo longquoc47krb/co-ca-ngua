@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — cân bằng V26
+
+- Vân: hồi chiêu 6→8, năng lượng 40→50 (thắng 4 người 32,4% → 25,4%). Lôi: hồi chiêu 5→4, năng lượng 35→30, lùi 5/4/3 (17,2% → 22,3%). Băng: hồi chiêu 3, năng lượng 25, hút 8/6/3 (16,8% → 17,7%). Mộc: hồi chiêu 4, năng lượng 35 (18,4% → 20,3%). Báo cáo: `docs/balance/BALANCE_V26.md`; bot "vừa", có vật phẩm, 3000 trận.
+
+## Unreleased — sửa lỗi nền bị che khi máy chọn vật phẩm
+
+- Dòng "… đang chọn vật phẩm…" thiếu `position`, nên giãn kín khu bàn cờ và che nền; nay là nhãn nhỏ ở trên bàn cờ.
+
 ## Unreleased — băng dùng vật phẩm
 
 - Dùng vật phẩm hiện băng cùng kiểu với băng combo: cánh và hào quang theo màu độ hiếm, ảnh vật phẩm trong huy hiệu, tên chữ vàng, người dùng và tác dụng ở dưới. Vật phẩm đặt bẫy vẫn giấu. Thời lượng và luật không đổi.

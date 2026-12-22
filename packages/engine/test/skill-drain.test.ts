@@ -19,8 +19,8 @@ describe('kỹ năng rút năng lượng', () => {
     s.pieces[4].prog = at(1, 15); // cách 5
     s.pieces[5].prog = at(1, 20); // cách 10
     const r = apply(s, { type: 'use_skill', target: 0 }).state;
-    expect(r.energy[1]).toBe(50 - 6 - 4);
-    expect(r.energy[0]).toBe(50 - 30 + 6 + 4);
+    expect(r.energy[1]).toBe(50 - 8 - 6);
+    expect(r.energy[0]).toBe(50 - 25 + 8 + 6);
   });
   it('Mộc hút khi quân đối thủ dừng trong vùng rễ', () => {
     const s = setup('c05');

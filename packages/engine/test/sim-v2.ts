@@ -13,6 +13,8 @@ const out = process.argv[7];
 const ids = Object.keys(CHARACTERS);
 // thử đề xuất không sửa dữ liệu: `COOLDOWN=skill.thuc_ngua=5,skill.x=3` chỉ đổi hồi chiêu trong tiến trình mô phỏng
 for (const pair of (process.env.COOLDOWN ?? '').split(',').filter(Boolean)) { const [id, n] = pair.split('='); SKILLS[id].activation.cooldownTurns = Number(n); }
+// tương tự cho năng lượng: `ENERGY=skill.flame_dragon_rush=75`
+for (const pair of (process.env.ENERGY ?? '').split(',').filter(Boolean)) { const [id, n] = pair.split('='); SKILLS[id].activation.energyCost = Number(n); }
 
 
 const rng = makeRng(20240601);
@@ -113,7 +115,7 @@ const wilson = (w: number, n: number): [number, number] => {
   return [(c - m) / d, (c + m) / d];
 };
 const result = {
-  config: { games, players, dice, level, items, cooldownOverride: process.env.COOLDOWN ?? null, played, stuck, seconds: Math.round((Date.now() - t0) / 1000) },
+  config: { games, players, dice, level, items, cooldownOverride: process.env.COOLDOWN ?? null, energyOverride: process.env.ENERGY ?? null, played, stuck, seconds: Math.round((Date.now() - t0) / 1000) },
   ideal: 1 / players,
   avgTurns: turns / Math.max(1, played),
   startSeatWinRate: startWins / Math.max(1, played),

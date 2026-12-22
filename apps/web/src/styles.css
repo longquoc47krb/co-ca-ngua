@@ -493,7 +493,8 @@ html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-mo
 .draft-notes { display: none; }
 .draft-replace { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center; }
 .draft-replace p { width: 100%; text-align: center; margin: 0; }
-.draft-wait { top: 18%; }
+/* không có position thì top vô hiệu và pill giãn kín cả khu bàn cờ, che nền */
+.draft-wait { position: absolute; top: 18%; left: 50%; transform: translateX(-50%); width: max-content; max-width: 92vw; z-index: 20; pointer-events: none; }
 .help-open { white-space: nowrap; }
 .btn.resume, .wf-btn.resume { flex: none; width: 100%; }
 .wf-btn.resume { font-size: .95rem; }
