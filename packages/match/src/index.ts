@@ -1,7 +1,7 @@
 // Điều phối một trận: lượt, bot, timeout, reconnect. Thuần TypeScript (không Node, không DOM):
 // server dùng cho PvP online, trình duyệt dùng cho PvE/hot-seat offline.
 import {
-  ruleConfig, apply, levelOf, chooseAction, chooseMove, createMatch, filterEvents, itemOptions, makeRng, redactFor, skillOption, skillWhy, validateAction, viewFor,
+  ruleConfig, apply, isLeader, leaderScore, levelOf, chooseAction, chooseMove, createMatch, filterEvents, itemOptions, makeRng, redactFor, skillOption, skillWhy, validateAction, viewFor,
   IllegalActionError, type Action, type BotLevel, type GameEvent, type MatchState, type Rng, type Seat,
   type StampedEvent, type RulePreset, type RuleConfig, arenaId
 } from '@ccn/engine';
@@ -203,6 +203,8 @@ export class MatchController {
       msLeft: this.deadline === null ? null : Math.max(0, this.deadline - Date.now()),
       skill: option && { targets: option.targets, targets2: option.targets2 }, skillWhy: this.ended ? null : skillWhy(this.state), cooldowns: { ...this.state.cooldowns }, energy: { ...this.state.energy }, levels: Object.fromEntries(this.state.seats.map((s) => [s.seat, levelOf(this.state, s.seat)])),
       stats: Object.fromEntries(this.state.seats.map((s) => [s.seat, { ...this.state.stats[s.seat] }])),
+      standings: Object.fromEntries(this.state.seats.map((s) => [s.seat, leaderScore(this.state, s.seat)])),
+      leader: this.state.seats.find((s) => isLeader(this.state, s.seat))?.seat ?? null,
       shields: this.state.effects.filter((e) => e.kind === 'shield').map(({ pieceId, turns }) => ({ pieceId, turns })),
       statuses: this.state.effects.filter((e) => e.kind !== 'shield' && e.kind !== 'sleep').map(({ kind, pieceId, turns, amount }) => ({ pieceId, status: kind, turns, ...(amount !== undefined ? { amount } : {}) })),
       sleeping: this.state.effects.filter((e) => e.kind === 'sleep').map((e) => e.pieceId), reverse: t.reverse,
@@ -215,6 +217,7 @@ export class MatchController {
       zones: this.state.zones.map(({ tiles, owner, turns }) => ({ tiles: [...tiles], owner, turns })),
       fate: t.fate ? t.fate.map((f) => [...f]) : null,
       items: viewer === 'spectator' ? [] : [...view.inventory[viewer]],
+      buys: t.buys ?? 0,
       itemCounts: Object.fromEntries(Object.entries(this.state.inventory).map(([seat, bag]) => [seat, bag.length])),
       itemOptions: this.ended || viewer !== t.seat ? [] : itemOptions(this.state).map(({ slot, targets, targets2 }) => ({ slot, targets, targets2 })),
     };

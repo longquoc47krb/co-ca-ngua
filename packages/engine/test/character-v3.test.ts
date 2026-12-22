@@ -1,7 +1,7 @@
 // Character Rework V3: tám kỹ năng mới (Phong Hành, Phản Chấn, Song Mệnh, Lôi Điện Liên Hoàn, Vùng Cấm, Hàn Ấn, Thủy Ảnh, Hỏa Long Xung Kích).
 import { describe, expect, it } from 'vitest';
 import { CHARACTERS, SKILLS } from '@ccn/content';
-import { apply, createMatch, legalActions, movesFor, RULE_PRESETS, skillOption, targetProg, type GameEvent, type MatchState, type Seat } from '../src';
+import { apply, createMatch, ENERGY, legalActions, movesFor, RULE_PRESETS, skillOption, targetProg, type GameEvent, type MatchState, type Seat } from '../src';
 
 const L = 48;
 const SP = [7, 19, 31, 43];
@@ -331,9 +331,11 @@ describe('V3: Hỏa — Hỏa Long Xung Kích', () => {
   it('năng lượng thưởng tăng theo số quân đá liên tiếp trong lượt, từ quân thứ 3 giữ nguyên', () => {
     const s = give(setup('c08', { 0: 10, 4: sameTile(1, 11), 5: sameTile(1, 13), 6: sameTile(1, 14), 7: sameTile(1, 15) }), 0, 6);
     s.energy[0] = 70; // đủ trả chi phí kỹ năng, còn chỗ dưới trần cho năng lượng thưởng
+    s.pieces[1].prog = 60; // ghế đá đang dẫn đầu nên không có thưởng đá người dẫn đầu
     const r = use(s, 0, 7);
     const gains = r.events.flatMap((e) => (e.type === 'energy' && e.reason === 'capture' ? [e.amount] : []));
-    expect(gains).toEqual([15, 25, 35, 35]); // lên cấp 1 ở quân thứ 2 và cấp 2 ở quân thứ 4 nên trần nâng lên, quân thứ 4 nhận đủ 35
+    const g = ENERGY.gain.capture;
+    expect(gains).toEqual([g[0], g[1], g[2], g[2]]); // quân thứ 4 giữ mức cuối; trần nâng lên theo cấp nên nhận đủ
     expect(r.events.flatMap((e) => (e.type === 'captured' ? [e.streak] : []))).toEqual([1, 2, 3, 4]);
   });
   it('2 xúc xắc: tầm là viên lớn (hoặc đúng tổng hai viên), đá mọi quân trên đường tới đích', () => {

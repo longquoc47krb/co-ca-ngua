@@ -1,6 +1,6 @@
 {
   "contractVersion": "1.2",
-  "updatedAt": "2026-12-21",
+  "updatedAt": "2026-12-22",
   "requests": [
     {
       "id": "ui.app_icon",
@@ -3219,9 +3219,9 @@
     {
       "id": "audio.music",
       "category": "audio",
-      "description": "Nhạc nền: menu (60–90 s lặp), match (90–120 s lặp, không át hiệu ứng), victory (jingle 6–10 s). Nhạc cụ dân gian Việt hiện đại, vui tươi.",
-      "visualReference": "docs/assets/CODEX_PROMPT_AUDIO.md (A24): tạo hoặc tìm âm thanh gốc / CC0 / giấy phép thương mại, ghi nguồn trong notes; phong cách gỗ, sứ, chuông đồng, sáo trúc.",
-      "format": "ogg + mp3 (mỗi âm một cặp tệp cùng tên; role main = ogg, fallback = mp3)",
+      "description": "VERSION 5. Thay nhạc nền sảnh và trong trận bằng hai đoạn loop khác nhau của bài \"Hyperfun\" (Kevin MacLeod, incompetech.com, ISRC USUAN1400038, 200 BPM, Creative Commons Attribution 4.0). Nguồn: https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1400038. menu: đoạn vui tươi, bắt tai, chào đón, 60-90 s lặp. match: đoạn sôi động, tiết tấu đều, hợp không khí chơi cờ vui nhộn, 90-120 s lặp. victory: giữ nguyên file v4 (chép sang v5). Dùng bản nhạc chính thức, không tự sáng tác hay mô phỏng; cắt đúng ranh giới ô nhịp, điểm cuối nối tự nhiên với điểm đầu, crossfade ngắn nếu cần; không đổi tốc độ hay cao độ gốc; không khoảng lặng, click hay hụt nhịp khi lặp; không chói tai; không át tiếng xúc xắc, ngựa hí, hiệu ứng kỹ năng và lời bình.",
+      "visualReference": "https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1400038 (Hyperfun, Kevin MacLeod); docs/assets/CODEX_PROMPT_AUDIO.md (A24)",
+      "format": "ogg Vorbis (role main) + mp3 (fallback), stereo 44.1 kHz",
       "resolution": "44.1 kHz, stereo",
       "aspectRatio": "không áp dụng",
       "cameraAngle": "không áp dụng",
@@ -3231,14 +3231,16 @@
       "budget": {
         "maxBytes": 6291456
       },
-      "priority": "P2",
+      "priority": "P1",
       "acceptanceCriteria": [
-        "menu và match lặp không nghe điểm nối",
-        "meta.loopStart và meta.loopEnd (giây) cho mỗi bản lặp",
-        "Mức khoảng −16 LUFS",
-        "Chuẩn hóa mức nghe, không clip, không tiếng click ở đầu/cuối",
-        "Ghi nguồn và giấy phép từng tệp trong notes và assets/source/A24/SOURCES.md",
-        "Không giọng nói, không lời hát, không nhái thương hiệu khác"
+        "Runtime assets/runtime/audio/music/v5/{menu,match,victory}.{ogg,mp3}; giữ nguyên toàn bộ file v4; tổng dung lượng audio.music tối đa 6291456 byte.",
+        "menu và match là hai đoạn khác nhau của Hyperfun, lặp không nghe điểm nối: đúng ranh giới ô nhịp, không khoảng lặng, click hay hụt nhịp.",
+        "meta.loopStart và meta.loopEnd (giây) ghi chính xác cho từng bản lặp.",
+        "Mức khoảng −16 LUFS, không clip; không đổi tốc độ và cao độ gốc; không chói tai; không át xúc xắc, ngựa hí, hiệu ứng kỹ năng, lời bình.",
+        "Nguồn và đoạn cắt lưu trong assets/source/; cập nhật assets/source/A24/SOURCES.md; manifest lên v5; chạy pnpm assets:validate trước khi đặt READY.",
+        "Ghi công trong notes và SOURCES.md đúng nguyên văn: \"Hyperfun\" — Kevin MacLeod (incompetech.com). Licensed under Creative Commons: Attribution 4.0 https://creativecommons.org/licenses/by/4.0/ Edited and looped for Cờ Cá Ngựa.",
+        "Kèm bản nghe thử mỗi đoạn loop lặp liên tiếp để Owner kiểm tra điểm nối.",
+        "Không giọng nói, không lời hát."
       ],
       "milestone": "M5",
       "status": "INTEGRATED"
@@ -5200,8 +5202,8 @@
     {
       "id": "background.pho_viet_far",
       "category": "background",
-      "description": "Phố Việt, vẽ lại (v2): bàn cờ giữ nguyên vị trí nên tháp Rùa, mặt hồ và cầu Long Biên phải nằm gọn trong dải phía trên bàn. Tọa độ trên tranh 2560x1440: tháp Rùa tâm x=1180, đỉnh y>=265, chân y=370 (cao ~105 px); bờ xa và chân trời y=360; mặt hồ từ y=370 đến ít nhất y=600; cầu Long Biên x=1400..1900, đỉnh y>=270, mặt cầu y~360; vỉa gạch từ y~600 xuống đáy.",
-      "visualReference": "assets/source/pho-viet.png",
+      "description": "VERSION 3 (chỉnh từ v2). Mặt hồ đang kéo xuống quá thấp nên phần trên bàn cờ trông như nằm trên nước. Đưa đường tiếp giáp mặt hồ và sân gạch lên y=430 (ngang mép trên bàn cờ, đúng đường đỏ trong ảnh chụp màn hình của Owner). Trên ảnh 2560x1440: giữ nguyên bầu trời, ánh sáng, màu sắc, phong cách v2; giữ nguyên vị trí và kích thước tháp Rùa, cầu Long Biên, hàng cây, đường chân trời; mặt hồ từ y~370 đến y=430; sân gạch bắt đầu ngay y=430 và kéo xuống đáy ảnh, vẽ nối tự nhiên đúng phối cảnh, không kéo giãn hay méo texture gạch; tuyệt đối không để mặt nước kéo xuống hai bên thân bàn cờ. Thêm hàng rào thấp ven hồ chạy ngang tại y=430, phong cách lan can hồ Hoàn Kiếm hài hòa phố cổ: trụ đá cổ màu kem xám phong hóa, thanh kim loại tối màu hoặc xích sắt võng nhẹ giữa các trụ; cao khoảng 20-28 px trên ảnh nguồn; chân sát mép sân gạch; bóng tiếp xúc nhẹ, ánh sáng đồng nhất; có thể điểm vài bụi cỏ nhỏ sát chân trụ hai bên. Không che tháp Rùa, cầu Long Biên hay phần phản chiếu chính; không quá cao, dày hay nổi bật; không tạo cảm giác hàng rào nằm trên mặt nước. Giữ nguyên: tên bản đồ Phố Việt và theme pho-viet, vị trí và kích thước bàn cờ, camera, background.pho_viet_mid và pho_viet_fore, mọi model GLB, quân cờ, giao diện, lift=22 và liftPortrait=0. Không sửa asset v1 hay v2 tại chỗ.",
+      "visualReference": "assets/source/pho_viet/far.png; assets/runtime/background/pho_viet_far/v2/far.webp; ảnh chụp màn hình có đường đỏ do Owner cung cấp",
       "format": "webp",
       "resolution": "2560x1440",
       "aspectRatio": "16:9",
@@ -5215,11 +5217,14 @@
       "priority": "P1",
       "milestone": "M6",
       "acceptanceCriteria": [
-        "Phố Việt, vẽ lại (v2): bàn cờ giữ nguyên vị trí nên tháp Rùa, mặt hồ và cầu Long Biên phải nằm gọn trong dải phía trên bàn. Tọa độ trên tranh 2560x1440: tháp Rùa tâm x=1180, đỉnh y>=265, chân y=370 (cao ~105 px); bờ xa và chân trời y=360; mặt hồ từ y=370 đến ít nhất y=600; cầu Long Biên x=1400..1900, đỉnh y>=270, mặt cầu y~360; vỉa gạch từ y~600 xuống đáy.",
-        "Không đặt chi tiết quan trọng ngoài x=560..1900 (HUD và nhà hai bên che) hoặc trên y=260 (ngoài màn hình).",
-        "Điện thoại dọc chỉ thấy x=950..1610: tháp và đầu cầu phải nằm trong khoảng này.",
-        "Vùng y>430, x=690..1700 bị bàn che: vẽ tiếp bình thường, không đặt chi tiết.",
-        "2560x1440, cùng phong cách Phố Việt, không chữ, UI hay logo."
+        "Ảnh đặc, không alpha, WebP 2560x1440, tối đa 460800 byte.",
+        "Đường tiếp giáp mặt hồ và sân gạch đúng y=430; sân gạch từ y=430 đến đáy; không có mặt nước ở hai bên thân bàn cờ.",
+        "Có hàng rào ven hồ tại y=430 (trụ đá kem xám + thanh/xích sắt tối màu, cao ~20-28 px, chân sát mép sân gạch, bóng tiếp xúc nhẹ), không nằm trên mặt nước, không che tháp Rùa, cầu Long Biên, phản chiếu chính.",
+        "Tháp Rùa, cầu Long Biên, hàng cây, chân trời, bầu trời và màu sắc giữ nguyên so với v2; texture gạch không bị kéo giãn.",
+        "Điện thoại dọc chỉ thấy x=950..1610: tháp và đầu cầu vẫn nằm trong khoảng này; không đặt chi tiết quan trọng ngoài x=560..1900 hoặc trên y=260.",
+        "Không chữ, logo, UI, người hay đường đỏ tham chiếu.",
+        "Source assets/source/pho_viet/v3/far.png; runtime assets/runtime/background/pho_viet_far/v3/far.webp; manifest lên v3; chạy pnpm assets:validate trước khi đặt READY.",
+        "Kèm preview toàn cảnh và preview có đường kiểm tra y=430."
       ],
       "status": "INTEGRATED"
     },

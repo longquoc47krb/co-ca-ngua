@@ -1,5 +1,33 @@
 # Changelog
 
+## Unreleased — cửa hàng vật phẩm trong trận
+
+- Nút **Cửa hàng** (giỏ hàng, phím B) nằm ngay cạnh nút Thống kê. Mua vật phẩm bằng **năng lượng**, danh mục cố định gồm mọi vật phẩm, giá theo độ hiếm: thường 15 · khá 25 · hiếm 40 · sử thi 60 · huyền thoại 90 (`item_balance_config.json` → `shop`).
+- Luật: chỉ ở lượt của mình, tối đa 1 món mỗi lượt (giữ qua các lượt thêm), túi đầy 6 ô thì không mua; vẫn theo giới hạn trùng (2) và huyền thoại (1) của túi. Hành động mới `buy_item`, sự kiện `item_bought` và `energy` lý do `shop`; máy chủ kiểm tra lại hoàn toàn. ENGINE_VERSION 30.
+- Bot chưa biết mua (ngoài phạm vi).
+
+## Unreleased — hút năng lượng theo %, trần năng lượng mới
+
+- Hút và tiêu hao năng lượng tính theo **% năng lượng hiện có** của người bị hút (làm tròn, tối thiểu 1): Lôi 20%, Mộc 10%, Băng 16% / 12% / 6% theo khoảng cách, Bình Hút Khí 50%, Trận Hút Linh 30% mỗi đối thủ. Người nhiều năng lượng bị hút nhiều, người cạn thì ít bị hút. Khóa dữ liệu đổi thành `drainPercent` và `percent`.
+- Trần năng lượng cơ bản 100 → 150, mỗi cấp +50 (tối đa 350 ở cấp 4, trước đây 200). Hồi đầu lượt 4 → 5. Thưởng đá 15/25/35 → 20/35/50. Thưởng về đích 10 → 25. Người đá nhiều giàu hơn rõ rệt. Chưa mô phỏng lại cân bằng; chi phí kỹ năng và vật phẩm giữ nguyên nên tương đối rẻ hơn. `ENGINE_VERSION` 29.
+
+## Unreleased — bảng xếp hạng trong bảng thống kê
+
+- Bảng "Thống kê trận" thêm cột Hạng và Điểm: hàng sắp theo điểm dẫn đầu (cùng cách tính với thưởng đá người dẫn đầu), người dẫn đầu rõ ràng có vương miện, chú thích cách tính điểm ngay dưới bảng. Dữ liệu lượt thêm `standings` và `leader` (công khai).
+
+## Unreleased — nhạc nền "Hyperfun"
+
+- Nhạc sảnh và trận đổi sang hai đoạn loop của "Hyperfun" (Kevin MacLeod, CC BY 4.0), `audio.music` v5; nhạc chiến thắng giữ nguyên. Cài đặt có mục "Bản quyền nhạc nền" ghi công đúng yêu cầu giấy phép. Vẫn một bài tại một thời điểm, chuyển bài mờ dần, theo âm lượng và công tắc nhạc.
+
+## Unreleased — nền Phố Việt v3
+
+- Ghép `background.pho_viet_far` v3 (Codex): bờ hồ nâng lên ngang mép trên bàn cờ, sân gạch kéo xuống đáy, thêm hàng rào trụ đá và xích ven hồ. Bàn nằm hoàn toàn trên sân gạch; tháp Rùa và cầu Long Biên vẫn thấy rõ ở desktop và điện thoại dọc. Không đổi code, vị trí bàn hay camera.
+
+## Unreleased — nhặt vật phẩm không giới hạn theo lượt, thưởng đá người dẫn đầu
+
+- Bỏ giới hạn "một vật phẩm mỗi lượt": quân dừng bằng xúc xắc trên ô vật phẩm luôn nhặt được, kể cả ở lượt thưởng hoặc viên xúc xắc thứ hai. Đo trên 300 trận bot: trước đây 4,4% lần dừng trên ô vật phẩm bị bỏ lỡ vì giới hạn này. Khóa `maxPickupsPerTurn` bị xóa khỏi cấu hình.
+- Đá quân của người đang dẫn đầu được thưởng thêm 15 năng lượng (`energy.gain.leaderCapture`), ngoài thưởng đá thường. Người dẫn đầu tính theo điểm: +40 mỗi quân về đích, +1 mỗi ô đã đi, +5 mỗi quân đã đá, −3 mỗi lần bị đá (`energy.leader`), và phải hơn người nhì ít nhất 10 điểm. Tự đá hoặc đá đồng đội không được thưởng thêm. `ENGINE_VERSION` 28.
+
 ## Unreleased — cân bằng V26
 
 - Vân: hồi chiêu 6→8, năng lượng 40→50 (thắng 4 người 32,4% → 25,4%). Lôi: hồi chiêu 5→4, năng lượng 35→30, lùi 5/4/3 (17,2% → 22,3%). Băng: hồi chiêu 3, năng lượng 25, hút 8/6/3 (16,8% → 17,7%). Mộc: hồi chiêu 4, năng lượng 35 (18,4% → 20,3%). Báo cáo: `docs/balance/BALANCE_V26.md`; bot "vừa", có vật phẩm, 3000 trận.

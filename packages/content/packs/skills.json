@@ -316,7 +316,7 @@
   "skill.chain_lightning": {
     "id": "skill.chain_lightning",
     "name": "Lôi Chấn",
-    "description": "Đánh sét vào một quân đối thủ trong phạm vi 6 ô, đẩy lùi 5 ô. Sét lan sang tối đa 2 quân gần đó (trong 3 ô), lùi lần lượt 4 ô và 3 ô. Chủ của các quân trúng sét bị Câm lặng 1 vòng, không dùng được kỹ năng. Chủ của các quân trúng sét mất 10 năng lượng. Khiên có thể ngắt chuỗi.",
+    "description": "Đánh sét vào một quân đối thủ trong phạm vi 6 ô, đẩy lùi 5 ô. Sét lan sang tối đa 2 quân gần đó (trong 3 ô), lùi lần lượt 4 ô và 3 ô. Chủ của các quân trúng sét bị Câm lặng 1 vòng, không dùng được kỹ năng. Chủ của các quân trúng sét mất 20% năng lượng hiện có. Khiên có thể ngắt chuỗi.",
     "activation": {
       "phase": "pre_roll",
       "cooldownTurns": 4,
@@ -335,7 +335,7 @@
           3
         ],
         "silenceTurns": 1,
-        "drain": 10
+        "drainPercent": 20
       }
     ],
     "ai": {
@@ -350,7 +350,7 @@
   "skill.root_zone": {
     "id": "skill.root_zone",
     "name": "Cấm Địa",
-    "description": "Vạn Mộc Cấm Địa: triệu hồi rễ cổ thụ phủ 4 ô liên tiếp trong 2 vòng. Đối thủ tốn 2 điểm di chuyển cho mỗi ô rễ và phải dừng ở ô hợp lệ cuối cùng nếu hết điểm. Mỗi lần quân đối thủ mắc kẹt (dừng trong vùng rễ), Mộc hút 5 năng lượng. Quân của Mộc đi qua bình thường.",
+    "description": "Vạn Mộc Cấm Địa: triệu hồi rễ cổ thụ phủ 4 ô liên tiếp trong 2 vòng. Đối thủ tốn 2 điểm di chuyển cho mỗi ô rễ và phải dừng ở ô hợp lệ cuối cùng nếu hết điểm. Mỗi lần quân đối thủ mắc kẹt (dừng trong vùng rễ), Mộc hút 10% năng lượng hiện có của quân đó. Quân của Mộc đi qua bình thường.",
     "activation": {
       "phase": "pre_roll",
       "cooldownTurns": 4,
@@ -366,7 +366,7 @@
         "turns": 2,
         "cost": 2,
         "maxActive": 1,
-        "drain": 5
+        "drainPercent": 10
       }
     ],
     "ai": {
@@ -435,7 +435,7 @@
   "skill.frost_domain": {
     "id": "skill.frost_domain",
     "name": "Băng Vực",
-    "description": "Luồng băng lan 18 ô trước một quân của bạn. Đối thủ trong vùng bị giảm mọi nước đi của quân đó trong 2 lượt của họ: cách 1–6 ô giảm 90%, 7–12 ô giảm 60%, 13–18 ô giảm 30% (làm tròn xuống, tối thiểu đi 1 ô). Hút năng lượng của chủ mỗi quân bị làm chậm: 8 / 6 / 3 theo khoảng cách. Không ảnh hưởng quân có khiên, đứng cặp hoặc ở ô an toàn.",
+    "description": "Luồng băng lan 18 ô trước một quân của bạn. Đối thủ trong vùng bị giảm mọi nước đi của quân đó trong 2 lượt của họ: cách 1–6 ô giảm 90%, 7–12 ô giảm 60%, 13–18 ô giảm 30% (làm tròn xuống, tối thiểu đi 1 ô). Hút năng lượng của chủ mỗi quân bị làm chậm: 16% / 12% / 6% năng lượng hiện có của họ theo khoảng cách. Không ảnh hưởng quân có khiên, đứng cặp hoặc ở ô an toàn.",
     "activation": {
       "phase": "pre_roll",
       "cooldownTurns": 3,
@@ -450,17 +450,17 @@
           {
             "within": 6,
             "percent": 90,
-            "drain": 8
+            "drainPercent": 16
           },
           {
             "within": 12,
             "percent": 60,
-            "drain": 6
+            "drainPercent": 12
           },
           {
             "within": 18,
             "percent": 30,
-            "drain": 3
+            "drainPercent": 6
           }
         ],
         "turns": 2

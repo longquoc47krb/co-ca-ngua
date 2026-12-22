@@ -25,6 +25,7 @@ const action = z.union([
     target: z.number().int().min(0).max(15).optional(), target2: z.number().int().min(0).max(15).optional(),
   }),
   z.object({ type: z.literal('pass') }),
+  z.object({ type: z.literal('buy_item'), itemId: z.string().max(48) }),
   z.object({ type: z.literal('discard_item'), slot: z.number().int().min(0).max(5) }),
   z.object({ type: z.literal('pick_fate'), index: z.number().int().min(0).max(1) }),
   z.object({ type: z.literal('draft_pick'), draftId: z.string().max(32), itemId: z.string().max(48).nullable(), replaceSlot: z.number().int().min(0).max(5).optional() }),
@@ -140,6 +141,9 @@ export interface TurnInfo {
   energy: Record<number, number>;
   /** cấp độ từng ghế (theo số quân đã đá); trần năng lượng = 100 + 25 mỗi cấp */
   levels: Record<number, number>;
+  /** điểm xếp hạng hiện tại từng ghế (công khai; cách tính ở ENERGY.leader) và ghế đang dẫn đầu rõ ràng, null nếu chưa ai hơn đủ cách biệt */
+  standings?: Record<number, number>;
+  leader?: number | null;
   /** thống kê trận từng ghế (công khai) */
   stats: Record<number, { captures: number; captured: number; sixes: number; distance: number; score?: number }>;
   shields: { pieceId: number; turns: number }[];
@@ -168,6 +172,8 @@ export interface TurnInfo {
   /** túi đồ của người xem (ID vật phẩm) */
   items: string[];
   itemCounts: Record<number, number>;
+  /** số món đã mua ở cửa hàng trong lượt cá nhân hiện tại */
+  buys?: number;
   /** vật phẩm người xem dùng được lúc này (chỉ khi đến lượt họ) */
   itemOptions: { slot: number; targets: number[] | null; targets2?: Record<number, number[]> }[];
 }

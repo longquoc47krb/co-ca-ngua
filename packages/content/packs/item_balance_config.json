@@ -15,11 +15,15 @@
       "allowDuplicates": false,
       "allowReroll": false
     },
+    "shop": {
+      "enabled": true,
+      "maxBuysPerTurn": 1,
+      "price": { "common": 15, "uncommon": 25, "rare": 40, "epic": 60, "legendary": 90 }
+    },
     "inventory": {
       "maxSlots": 6,
       "maxDuplicateItems": 2,
       "maxLegendaryItems": 1,
-      "maxPickupsPerTurn": 1,
       "maxActiveUsesPerTurn": 4,
       "maxReactiveUsesPerOpponentTurn": 1
     },

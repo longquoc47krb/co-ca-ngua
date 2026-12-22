@@ -36,6 +36,17 @@ describe('MatchController', () => {
     expect(make([seat(0, 'human'), seat(2, 'human')]).m.turnInfo().gates).toEqual([]);
   });
 
+  it('dữ liệu lượt có điểm xếp hạng và người dẫn đầu (công khai cho mọi người xem)', () => {
+    const { m } = make([seat(0, 'human'), seat(2, 'human')], { sandbox: true });
+    for (const viewer of [0, 2, 'spectator'] as const) expect(m.turnInfo(viewer).leader).toBeNull(); // chưa ai hơn đủ cách biệt
+    m.sandboxEdit((st) => { st.pieces[0].prog = 30; st.stats[0].captures = 2; });
+    for (const viewer of [0, 2, 'spectator'] as const) {
+      const t = m.turnInfo(viewer);
+      expect(t.leader).toBe(0);
+      expect(t.standings![0]).toBeGreaterThan(t.standings![2]);
+    }
+  });
+
   it('trận toàn bot tự chạy đến hết và phát lại được', async () => {
     const { m, result } = make([seat(0, 'bot'), seat(2, 'bot')]);
     m.start();

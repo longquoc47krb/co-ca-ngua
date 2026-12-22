@@ -1,6 +1,6 @@
 import { announce, cloneAnnounceMemory, emptyAnnounceMemory } from './announce';
 import { BALANCE, CHARACTERS, DEFAULT_MAP_ID, ENERGY, ITEMS, ITEM_CONFIG, SKILLS, type AbilityDef } from '@ccn/content';
-import { RARITIES, lootInt, rarityRank, claimTile, draftChoices, draftPickAllowed, emptyPity, endPersonalTurn, initialItemTiles, maybePityDraft, noteCaptured, resolveDraft, respawnTiles } from './items';
+import { RARITIES, canBuy, shopPrice, lootInt, rarityRank, claimTile, draftChoices, draftPickAllowed, emptyPity, endPersonalTurn, initialItemTiles, maybePityDraft, noteCaptured, resolveDraft, respawnTiles } from './items';
 import { getMap, tileIndex } from './map';
 import { TEAM_POINTS, allied, bodyOf, hasWon, homePoints, teamOf, teamScore } from './teams';
 import { deriveState, randomInt, rollDie, seedState } from './rng';
@@ -82,7 +82,7 @@ export function createMatch(opts: CreateMatchOptions): MatchState {
 }
 
 const freshTurn = (seat: Seat): MatchState['turn'] =>
-  ({ seat, phase: 'ROLL', dice: null, chain: 0, moves: [], legal: [], natural: null, priorChain: 0, retries: 0, bonus: false, reverse: false, skillUsed: false, main: true, adjusted: false, used: [], pickups: 0, captures: 0 });
+  ({ seat, phase: 'ROLL', dice: null, chain: 0, moves: [], legal: [], natural: null, priorChain: 0, retries: 0, bonus: false, reverse: false, skillUsed: false, main: true, adjusted: false, used: [], pickups: 0, captures: 0, buys: 0 });
 
 const gateProg = (loop: number) => loop - 1;
 const hasMove = (s: MatchState, pieceId: number, die?: number) => s.turn.moves.some((m) => m.pieceId === pieceId && m.die === die);
@@ -297,16 +297,22 @@ function levelCheck(s: MatchState, seat: Seat, events: GameEvent[]) {
 }
 
 /** Cộng năng lượng (không vượt mức tối đa); không phát sự kiện nếu không đổi. */
-/** Kỹ năng rút năng lượng của `victim`; có `to` thì chuyển cho ghế đó (hút), không thì mất luôn (tiêu hao). */
-function drainEnergy(s: MatchState, victim: Seat, amount: number, pieceId: number, events: GameEvent[], to?: Seat) {
-  const take = Math.min(amount, s.energy?.[victim] ?? 0);
+/** Số năng lượng bị rút khi hút `percent`% năng lượng hiện có: làm tròn, tối thiểu 1 nếu còn năng lượng. */
+export function drainAmount(energy: number, percent: number): number {
+  if (energy <= 0) return 0;
+  return Math.min(energy, Math.max(1, Math.round((energy * percent) / 100)));
+}
+
+/** Kỹ năng rút `percent`% năng lượng hiện có của `victim`; có `to` thì chuyển cho ghế đó (hút), không thì mất luôn (tiêu hao). */
+function drainEnergy(s: MatchState, victim: Seat, percent: number, pieceId: number, events: GameEvent[], to?: Seat) {
+  const take = drainAmount(s.energy?.[victim] ?? 0, percent);
   if (take <= 0) return;
   s.energy[victim] -= take;
   events.push({ type: 'energy', seat: victim, amount: -take, total: s.energy[victim], reason: 'stolen', drainPiece: pieceId });
   if (to !== undefined) gainEnergy(s, to, take, 'steal', events);
 }
 
-function gainEnergy(s: MatchState, seat: Seat, amount: number, reason: 'turn' | 'spawn' | 'capture' | 'captured' | 'goal' | 'item' | 'level' | 'steal' | 'bounty', events: GameEvent[]) {
+function gainEnergy(s: MatchState, seat: Seat, amount: number, reason: 'turn' | 'spawn' | 'capture' | 'captured' | 'goal' | 'item' | 'level' | 'steal' | 'bounty' | 'leader', events: GameEvent[]) {
   const total = Math.min(energyCap(s, seat), (s.energy[seat] ?? 0) + amount);
   const gained = total - (s.energy[seat] ?? 0);
   s.energy[seat] = total;
@@ -412,6 +418,27 @@ export function progressScore(state: MatchState, seat: Seat): number {
     if (p.prog >= 0) dist += p.prog + 1;
   }
   return home * 1000 + dist;
+}
+
+/** Điểm dẫn đầu: quân về đích và quãng đường các quân đã đi, cộng quân đã đá, trừ số lần bị đá (trọng số ở `ENERGY.leader`). */
+export function leaderScore(state: MatchState, seat: Seat): number {
+  const L = getMap(state.mapId).loopLength;
+  const w = ENERGY.leader;
+  let home = 0, dist = 0;
+  for (const p of state.pieces) {
+    if (p.seat !== seat || p.prog < 0) continue;
+    dist += p.prog + 1;
+    if (p.prog >= L) home += 1;
+  }
+  const st = state.stats[seat];
+  return home * w.home + dist * w.distance + (st?.captures ?? 0) * w.capture - (st?.captured ?? 0) * w.captured;
+}
+
+/** Người dẫn đầu: điểm cao hơn mọi người còn chơi ít nhất `margin` điểm (hơn sát nút thì chưa ai là người dẫn đầu). */
+export function isLeader(state: MatchState, seat: Seat): boolean {
+  const mine = leaderScore(state, seat);
+  const others = state.seats.filter((x) => x.seat !== seat && !state.ranking.includes(x.seat) && !state.left.includes(x.seat)).map((x) => leaderScore(state, x.seat));
+  return others.length > 0 && others.every((v) => mine - v >= ENERGY.leader.margin);
 }
 
 function finishMatch(state: MatchState, reason: NonNullable<MatchState['endReason']>, events: GameEvent[], winner?: 0 | 1) {
@@ -556,6 +583,19 @@ function applyPendingDelta(s: MatchState, seat: Seat, values: number[], delta: n
   }
 }
 
+function buyItem(s: MatchState, itemId: string, events: GameEvent[]) {
+  const seat = s.turn.seat;
+  const check = canBuy(s, seat, itemId);
+  if (!check.ok) throw new IllegalActionError('ILLEGAL_ACTION', check.reason);
+  const price = shopPrice(ITEMS[itemId]);
+  s.energy[seat] -= price;
+  events.push({ type: 'energy', seat, amount: -price, total: s.energy[seat], reason: 'shop' });
+  s.inventory[seat].push(itemId);
+  s.turn.buys = (s.turn.buys ?? 0) + 1;
+  events.push({ type: 'item_bought', seat, itemId, price });
+  events.push({ type: 'item_gained', seat, itemId, tile: -1 });
+}
+
 /** Xử lý sau khi biết mặt xúc xắc (tung lần đầu hoặc tung lại). */
 function resolveRoll(s: MatchState, seat: Seat, values: number[], events: GameEvent[]) {
   const chain = isExtra(s.config, values) ? s.turn.priorChain + 1 : 0;
@@ -575,8 +615,8 @@ function resolveRoll(s: MatchState, seat: Seat, values: number[], events: GameEv
     // ra mặt đặc biệt mà không đi được: được tung lại; ra liên tiếp tới MAX_SPECIAL_RETRIES lần mới mất lượt
     const retries = s.turn.retries + 1;
     if (isSpecial(s.config, values) && retries < MAX_SPECIAL_RETRIES) {
-      const { chain: c, skillUsed, pickups, captures, used, main } = s.turn;
-      s.turn = { ...freshTurn(seat), chain: c, skillUsed, pickups, captures, used, main, retries };
+      const { chain: c, skillUsed, pickups, captures, used, main, buys } = s.turn;
+      s.turn = { ...freshTurn(seat), chain: c, skillUsed, pickups, captures, used, main, retries, buys };
       s.turnCount += 1;
       events.push({ type: 'extra_turn', seat });
       events.push({ type: 'turn', seat, phase: 'ROLL', round: s.round });
@@ -590,10 +630,10 @@ function resolveRoll(s: MatchState, seat: Seat, values: number[], events: GameEv
 
 /** Đã xong lần tung: tung tiếp nếu được thêm lượt, không thì sang người sau. */
 function endRoll(s: MatchState, events: GameEvent[], finished: boolean) {
-  const { seat, chain, bonus, skillUsed, pickups, captures, used } = s.turn;
+  const { seat, chain, bonus, skillUsed, pickups, captures, used, buys } = s.turn;
   if ((chain > 0 || bonus) && !finished) {
     // lượt thêm vẫn là lượt này: chuỗi thêm lượt và việc đã dùng kỹ năng được giữ nguyên
-    s.turn = { ...freshTurn(seat), chain, skillUsed, pickups, captures, used, main: false };
+    s.turn = { ...freshTurn(seat), chain, skillUsed, pickups, captures, used, main: false, buys };
     s.turnCount += 1;
     events.push({ type: 'extra_turn', seat });
     events.push({ type: 'turn', seat, phase: 'ROLL', round: s.round });
@@ -698,7 +738,7 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
       });
       if (blockedBy !== undefined) breakShield(s, blockedBy, events);
       // tiêu hao năng lượng của chủ các quân trúng sét, mỗi người một lần
-      if (effect.drain) for (const owner of new Set(targets.map((id) => s.pieces[id].seat))) if (owner !== seat) drainEnergy(s, owner, effect.drain, targets.find((id) => s.pieces[id].seat === owner)!, events);
+      if (effect.drainPercent) for (const owner of new Set(targets.map((id) => s.pieces[id].seat))) if (owner !== seat) drainEnergy(s, owner, effect.drainPercent, targets.find((id) => s.pieces[id].seat === owner)!, events);
       // Câm lặng chủ của mọi quân trúng sét (mỗi người một lần); trúng khiên hoặc miễn khống chế thì không dính
       if (effect.silenceTurns) {
         const silenced = new Set<number>();
@@ -711,7 +751,7 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
       }
     } else if (effect.op === 'root_zone') {
       const tiles = zoneTiles(s, s.pieces[target!], target2! - effect.range, effect.size);
-      s.zones.push({ tiles, owner: seat, cost: effect.cost, turns: effect.turns, drain: effect.drain });
+      s.zones.push({ tiles, owner: seat, cost: effect.cost, turns: effect.turns, drainPercent: effect.drainPercent });
       events.push({ type: 'zone_placed', seat, tiles, turns: effect.turns });
     } else if (effect.op === 'quake') {
       const own = s.pieces[target!];
@@ -722,7 +762,7 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
       for (const v of frostVictims(s, s.pieces[target!], effect.bands)) {
         applyStatus(s, v.id, 'frost_mark', effect.turns, v.percent, events);
         // hút năng lượng từ quân thật sự bị làm chậm (khiên chặn thì không), càng xa càng ít
-        if (v.drain && hasStatus(s, v.id, 'frost_mark')) drainEnergy(s, s.pieces[v.id].seat, v.drain, v.id, events, seat);
+        if (v.drainPercent && hasStatus(s, v.id, 'frost_mark')) drainEnergy(s, s.pieces[v.id].seat, v.drainPercent, v.id, events, seat);
       }
     } else if (effect.op === 'tide') {
       const piece = s.pieces[target!];
@@ -775,7 +815,7 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
       resolveRoll(s, seat, sum(fresh) > sum(old) ? fresh : old, events);
     } else if (effect.op === 'energy_steal') {
       for (const v of effect.all ? rivalSeats(s, seat) : [s.pieces[target!].seat]) {
-        const take = Math.min(effect.amount, s.energy[v] ?? 0);
+        const take = drainAmount(s.energy[v] ?? 0, effect.percent);
         if (take <= 0) continue;
         s.energy[v] -= take;
         events.push({ type: 'energy', seat: v, amount: -take, total: s.energy[v], reason: 'stolen' });
@@ -1041,6 +1081,8 @@ function resolveVictims(s: MatchState, seat: Seat, attacker: Piece, from: number
       s.effects = s.effects.filter((e) => e !== reward);
       events.push({ type: 'status_ended', pieceId: attacker.id, status: 'bounty' });
     }
+    // đá quân của người đang dẫn đầu (tiến độ cao nhất, không hòa) thì được thưởng thêm
+    if (isLeader(s, victim.seat) && !allied(s, victim.seat, seat)) gainEnergy(s, seat, ENERGY.gain.leaderCapture, 'leader', events);
     victim.prog = -1;
     dropPieceStatuses(s, victim.id);
     s.stats[seat].captures += 1;
@@ -1231,6 +1273,8 @@ export function apply(state: MatchState, action: Action): ApplyResult {
     applySkill(s, action.target, action.target2, events);
   } else if (action.type === 'use_item') {
     applyItem(s, action.slot, action.target, action.target2, events);
+  } else if (action.type === 'buy_item') {
+    buyItem(s, action.itemId, events);
   } else if (action.type === 'discard_item') {
     const seat = s.turn.seat;
     const id = s.inventory[seat]?.[action.slot];
@@ -1280,7 +1324,7 @@ export function apply(state: MatchState, action: Action): ApplyResult {
     if (to >= 0 && to < rootMap.loopLength) {
       const tile = tileIndex(rootMap, piece.seat, to);
       const zone = (s.zones ?? []).find((z) => !allied(s, z.owner, piece.seat) && z.tiles.includes(tile));
-      if (zone?.drain) drainEnergy(s, seat, zone.drain, piece.id, events, zone.owner);
+      if (zone?.drainPercent) drainEnergy(s, seat, zone.drainPercent, piece.id, events, zone.owner);
     }
     // Hàn Ấn làm chậm mọi nước đi của quân bị đánh dấu cho tới khi hết thời gian
     const stride = s.turn.stride;
@@ -1354,6 +1398,10 @@ export function validateAction(state: MatchState, seat: Seat, action: Action): v
   }
   if (action.type === 'use_skill' && !allows(skillOption(state), action.target, action.target2)) throw new IllegalActionError('ILLEGAL_ACTION');
   if (action.type === 'use_item' && !allows(itemOptions(state).find((o) => o.slot === action.slot), action.target, action.target2)) throw new IllegalActionError('ILLEGAL_ACTION');
+  if (action.type === 'buy_item') {
+    const check = canBuy(state, seat, action.itemId);
+    if (!check.ok) throw new IllegalActionError('ILLEGAL_ACTION', check.reason);
+  }
   if (action.type === 'discard_item' && !state.inventory?.[seat]?.[action.slot]) throw new IllegalActionError('ILLEGAL_ACTION');
   if (action.type === 'pass' && (state.turn.phase !== 'MOVE' || state.turn.moves.length > 0)) throw new IllegalActionError('ILLEGAL_ACTION');
 }

@@ -171,6 +171,7 @@ export const pass = () => act({ type: 'pass' });
 export const pickFate = (index: number) => act({ type: 'pick_fate', index });
 export const castSkill = (target?: number, target2?: number) => { set({ targeting: null, firstTarget: null }); return act({ type: 'use_skill', target, target2 }); };
 export const playItem = (slot: number, target?: number, target2?: number) => { set({ targeting: null, firstTarget: null }); return act({ type: 'use_item', slot, target, target2 }); };
+export const buyItem = (itemId: string) => act({ type: 'buy_item', itemId });
 export const discardItem = (slot: number) => { set({ targeting: null, firstTarget: null }); return act({ type: 'discard_item', slot }); };
 /** Chọn một quân hoặc một mặt xúc xắc cho kỹ năng / vật phẩm đang ngắm. */
 export function chooseTarget(value: number) {

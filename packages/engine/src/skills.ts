@@ -128,13 +128,13 @@ export const quakeVictims = (state: MatchState, own: Piece, range: number): Piec
   state.pieces.filter((p) => hittable(state, own.seat, p) && ringDistance(state, ringTile(state, own), ringTile(state, p)) <= range);
 
 /** Đối thủ trong luồng băng trước quân `own`, kèm phần trăm chậm theo khoảng cách. */
-export function frostVictims(state: MatchState, own: Piece, bands: { within: number; percent: number; drain?: number }[]): { id: number; percent: number; drain?: number }[] {
+export function frostVictims(state: MatchState, own: Piece, bands: { within: number; percent: number; drainPercent?: number }[]): { id: number; percent: number; drainPercent?: number }[] {
   const L = loopOf(state);
   return state.pieces.flatMap((p) => {
     if (!hittable(state, own.seat, p) || hasStatus(state, p.id, 'frost_mark') || (!isShielded(state, p.id) && blockReason(state, p.id, 'frost_mark'))) return [];
     const d = (ringTile(state, p) - ringTile(state, own) + L) % L;
     const band = d >= 1 ? bands.find((b) => d <= b.within) : undefined;
-    return band ? [{ id: p.id, percent: band.percent, drain: band.drain }] : [];
+    return band ? [{ id: p.id, percent: band.percent, drainPercent: band.drainPercent }] : [];
   });
 }
 

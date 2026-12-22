@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { CHARACTERS, ENERGY, ITEM_CONFIG, ITEMS, SKILLS, STATUSES, getMap, itemEnergyCost, pieceSources, seatLooks, tileIndex, type Seat } from '@ccn/engine';
+import { rankRows } from '../standings';
 import { trapPick, trapTiles } from '../trapAim';
 import { emit } from '../net';
 import { setBoard } from '../playback';
@@ -23,6 +24,7 @@ import { preloadAnnouncer } from '../announcer/manager';
 import { TurnCard } from './TurnCard';
 import { SandboxPanel } from './Sandbox';
 import { Guide } from '../Guide';
+import { ShopPanel } from './Shop';
 import { CinematicOverlay } from '../cinematic/CinematicOverlay';
 
 
@@ -731,8 +733,10 @@ function StatsPanel({ onClose }: { onClose: () => void }) {
   const L = getMap(match.mapId).loopLength;
   const rows = match.seats.map((info) => {
     const st = turn?.stats?.[info.seat] ?? { captures: 0, captured: 0, sixes: 0, distance: 0 };
-    return { info, ...st, home: pieces.filter((p) => p.seat === info.seat && p.prog >= L).length, level: turn?.levels?.[info.seat] ?? 0, energy: turn?.energy[info.seat] ?? 0 };
+    return { info, ...st, home: pieces.filter((p) => p.seat === info.seat && p.prog >= L).length, level: turn?.levels?.[info.seat] ?? 0, energy: turn?.energy[info.seat] ?? 0, points: turn?.standings?.[info.seat] ?? 0 };
   });
+  // bảng xếp hạng hiện tại: hàng sắp theo điểm dẫn đầu, người dẫn đầu rõ ràng có vương miện
+  const ranked = rankRows(rows, (r) => r.points);
   const best = (key: 'captures' | 'captured' | 'sixes' | 'distance') => Math.max(...rows.map((r) => r[key]));
   const cols: { key: 'captures' | 'captured' | 'sixes' | 'distance'; label: string }[] = [
     { key: 'captures', label: 'Đá quân' }, { key: 'captured', label: 'Bị đá' }, { key: 'sixes', label: 'Tung 6' }, { key: 'distance', label: 'Quãng đường' },
@@ -741,11 +745,13 @@ function StatsPanel({ onClose }: { onClose: () => void }) {
     <Modal title="Thống kê trận" onClose={onClose} wide>
       <div className="stats-table-wrap">
         <table className="stats-table">
-          <thead><tr><th scope="col">Người chơi</th>{cols.map((c) => <th key={c.key} scope="col">{c.label}</th>)}<th scope="col">Về đích</th><th scope="col">Cấp</th>{match.ruleConfig.teams && <th scope="col">Đội · Điểm</th>}</tr></thead>
+          <thead><tr><th scope="col">Hạng</th><th scope="col">Người chơi</th><th scope="col">Điểm</th>{cols.map((c) => <th key={c.key} scope="col">{c.label}</th>)}<th scope="col">Về đích</th><th scope="col">Cấp</th>{match.ruleConfig.teams && <th scope="col">Đội · Điểm</th>}</tr></thead>
           <tbody>
-            {rows.map((r) => (
+            {ranked.map(({ row: r, rank }) => (
               <tr key={r.info.seat} className={r.info.seat === mySeat ? 'me' : ''}>
+                <td className="rank">{turn?.leader === r.info.seat ? <span className="rank-crown" title="Đang dẫn đầu: đá quân của người này được thưởng thêm năng lượng"><Glyph name="crown" /></span> : null}{rank}</td>
                 <th scope="row"><SeatBadge seat={r.info.seat} size={18} /> {r.info.name}{r.info.character ? <small> · {CHARACTERS[r.info.character].name}</small> : null}</th>
+                <td className={turn?.leader === r.info.seat ? 'top' : ''}>{r.points}</td>
                 {cols.map((c) => <td key={c.key} className={r[c.key] > 0 && r[c.key] === best(c.key) ? 'top' : ''}>{r[c.key]}</td>)}
                 <td>{r.home}/4</td><td>{r.level}</td>
                 {match.ruleConfig.teams && <td><TeamBadge seat={r.info.seat} size={18} /> {r.score ?? 0}</td>}
@@ -754,6 +760,7 @@ function StatsPanel({ onClose }: { onClose: () => void }) {
           </tbody>
         </table>
       </div>
+      <p className="hint">Hạng theo điểm: +{ENERGY.leader.home} mỗi quân về đích, +{ENERGY.leader.distance} mỗi ô đã đi, +{ENERGY.leader.capture} mỗi quân đã đá, −{ENERGY.leader.captured} mỗi lần bị đá. Hơn người nhì từ {ENERGY.leader.margin} điểm là người dẫn đầu; đá quân của họ được thưởng thêm {ENERGY.gain.leaderCapture} năng lượng.</p>
       <p className="hint">Phím tắt: T mở hoặc đóng bảng này · Esc đóng.</p>
     </Modal>
   );
@@ -806,6 +813,8 @@ export function Match() {
   const looks = useMemo(() => seatLooks(THEME, match?.seats ?? []), [match]);
   const [hud, setHud] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
+  const [shopOpen, setShopOpen] = useState(false);
+  const shopOn = !!match?.items;
   const sandbox = useGame((s) => s.sandbox);
   const [sandboxOpen, setSandboxOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
@@ -816,7 +825,7 @@ export function Match() {
     return () => window.removeEventListener('keydown', k);
   }, [sandbox]);
   useEffect(() => {
-    const k = (e: KeyboardEvent) => { if (e.code === 'KeyT' && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e)) setStatsOpen((v) => !v); };
+    const k = (e: KeyboardEvent) => { if (e.code === 'KeyT' && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e)) setStatsOpen((v) => !v); if (e.code === 'KeyB' && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e)) setShopOpen((v) => !v); };
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, []);
@@ -838,6 +847,7 @@ export function Match() {
     <div className={`match ${hud ? 'hud' : ''}`}>
       <div className="self"><PlayerCard seat={self} mySeat={mySeat} onOpen={() => setDetail(self)} />
         <button type="button" className={`stats-btn ${statsOpen ? 'on' : ''}`} aria-label="Thống kê trận (T)" aria-pressed={statsOpen} title="Thống kê trận (T)" aria-keyshortcuts="T" onClick={() => setStatsOpen((v) => !v)}><Glyph name="stats" /></button>
+        {shopOn && <button type="button" className={`stats-btn shop-btn ${shopOpen ? 'on' : ''}`} aria-label="Cửa hàng (B)" aria-pressed={shopOpen} title="Cửa hàng (B)" aria-keyshortcuts="B" onClick={() => setShopOpen((v) => !v)}><Glyph name="shop" /></button>}
       </div>
       <div className="players">{order.filter((s) => s !== self).map((s) => <PlayerCard key={s} seat={s} mySeat={mySeat} onOpen={() => setDetail(s)} />)}</div>
 
@@ -864,7 +874,7 @@ export function Match() {
         <button className="icon-btn" aria-label="Menu" title="Menu" onClick={() => useGame.getState().setUi({ menuOpen: true })}><Icon name="menu" fallback="Menu" /></button>
       </div>
 
-      <TurnCard mySeat={mySeat} statsOpen={statsOpen} onStats={() => setStatsOpen((v) => !v)} />
+      <TurnCard mySeat={mySeat} statsOpen={statsOpen} onStats={() => setStatsOpen((v) => !v)} shopOpen={shopOpen} onShop={shopOn ? () => setShopOpen((v) => !v) : undefined} />
       <CutIn />
       <CinematicOverlay />
       <DraftPicker />
@@ -876,6 +886,7 @@ export function Match() {
       {sandbox && sandboxOpen && <SandboxPanel onClose={() => setSandboxOpen(false)} />}
       {guideOpen && <Guide onClose={() => setGuideOpen(false)} />}
       {statsOpen && <StatsPanel onClose={() => setStatsOpen(false)} />}
+      {shopOpen && shopOn && <ShopPanel onClose={() => setShopOpen(false)} />}
       {ui.menuOpen && (
         <Modal title="Tạm dừng" onClose={() => useGame.getState().setUi({ menuOpen: false })}>
           <AudioPanel />

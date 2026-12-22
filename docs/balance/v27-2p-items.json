@@ -1,0 +1,384 @@
+{
+  "config": {
+    "games": 2000,
+    "players": 2,
+    "dice": 1,
+    "level": "medium",
+    "items": true,
+    "cooldownOverride": null,
+    "energyOverride": null,
+    "played": 2000,
+    "stuck": 0,
+    "seconds": 171
+  },
+  "ideal": 0.5,
+  "avgTurns": 207.872,
+  "startSeatWinRate": 0.5165,
+  "events": {
+    "traps": 962,
+    "trapHits": 714,
+    "slept": 1117,
+    "blocked": 319,
+    "shields": 5100,
+    "shieldEnded": 4998,
+    "swaps": 689,
+    "pushes": 13676,
+    "rerolls": 0
+  },
+  "characters": {
+    "c01": {
+      "name": "Phong",
+      "games": 500,
+      "winRate": 0.532,
+      "ci95": [
+        0.48818530469160204,
+        0.5753267197224202
+      ],
+      "avgPlace": 1.468,
+      "skillUsesPerGame": 4.706,
+      "captures": 5.35,
+      "captured": 4.386,
+      "windows": {
+        "skill": {
+          "n": 2348,
+          "capt": 1255,
+          "advSum": 172699,
+          "advBefore": 160588
+        },
+        "base": {
+          "n": 3387,
+          "capt": 610,
+          "advSum": 65865,
+          "advBefore": 216141
+        }
+      },
+      "cc": {
+        "applied": 0,
+        "taken": 801,
+        "events": 801,
+        "appliedPerGame": 0,
+        "takenPerGame": 1.602
+      },
+      "firstSeatWinRate": 0.5038759689922481
+    },
+    "c02": {
+      "name": "Thạch",
+      "games": 500,
+      "winRate": 0.472,
+      "ci95": [
+        0.4286219475993197,
+        0.5158050310384108
+      ],
+      "avgPlace": 1.528,
+      "skillUsesPerGame": 6.932,
+      "captures": 3.716,
+      "captured": 4.358,
+      "windows": {
+        "skill": {
+          "n": 3457,
+          "capt": 492,
+          "advSum": 99417,
+          "advBefore": -234052
+        },
+        "base": {
+          "n": 3472,
+          "capt": 417,
+          "advSum": 90908,
+          "advBefore": -59550
+        }
+      },
+      "cc": {
+        "applied": 0,
+        "taken": 939,
+        "events": 939,
+        "appliedPerGame": 0,
+        "takenPerGame": 1.878
+      },
+      "firstSeatWinRate": 0.5325670498084292
+    },
+    "c03": {
+      "name": "Vân",
+      "games": 500,
+      "winRate": 0.592,
+      "ci95": [
+        0.5483787038455701,
+        0.6342183663447436
+      ],
+      "avgPlace": 1.408,
+      "skillUsesPerGame": 6.45,
+      "captures": 4.598,
+      "captured": 4.51,
+      "windows": {
+        "skill": {
+          "n": 3029,
+          "capt": 803,
+          "advSum": 202714,
+          "advBefore": -26370
+        },
+        "base": {
+          "n": 3312,
+          "capt": 504,
+          "advSum": 58303,
+          "advBefore": -91362
+        }
+      },
+      "cc": {
+        "applied": 0,
+        "taken": 749,
+        "events": 749,
+        "appliedPerGame": 0,
+        "takenPerGame": 1.498
+      },
+      "firstSeatWinRate": 0.5897435897435898
+    },
+    "c04": {
+      "name": "Lôi",
+      "games": 500,
+      "winRate": 0.478,
+      "ci95": [
+        0.4345501711273811,
+        0.5217853120879786
+      ],
+      "avgPlace": 1.522,
+      "skillUsesPerGame": 8.924,
+      "captures": 4.002,
+      "captured": 4.83,
+      "windows": {
+        "skill": {
+          "n": 4450,
+          "capt": 754,
+          "advSum": 116939,
+          "advBefore": -329594
+        },
+        "base": {
+          "n": 3555,
+          "capt": 451,
+          "advSum": -11400,
+          "advBefore": -161789
+        }
+      },
+      "cc": {
+        "applied": 4290,
+        "taken": 246,
+        "events": 246,
+        "appliedPerGame": 8.58,
+        "takenPerGame": 0.492
+      },
+      "firstSeatWinRate": 0.5019607843137255
+    },
+    "c05": {
+      "name": "Mộc",
+      "games": 500,
+      "winRate": 0.46,
+      "ci95": [
+        0.4167843200086199,
+        0.5038256494738523
+      ],
+      "avgPlace": 1.54,
+      "skillUsesPerGame": 10.178,
+      "captures": 3.892,
+      "captured": 4.138,
+      "windows": {
+        "skill": {
+          "n": 5080,
+          "capt": 730,
+          "advSum": 75839,
+          "advBefore": -455327
+        },
+        "base": {
+          "n": 3329,
+          "capt": 420,
+          "advSum": 9606,
+          "advBefore": -231894
+        }
+      },
+      "cc": {
+        "applied": 0,
+        "taken": 864,
+        "events": 864,
+        "appliedPerGame": 0,
+        "takenPerGame": 1.728
+      },
+      "firstSeatWinRate": 0.468
+    },
+    "c06": {
+      "name": "Băng",
+      "games": 500,
+      "winRate": 0.448,
+      "ci95": [
+        0.40497189195901473,
+        0.4918210683681993
+      ],
+      "avgPlace": 1.552,
+      "skillUsesPerGame": 5.08,
+      "captures": 4.268,
+      "captured": 4.584,
+      "windows": {
+        "skill": {
+          "n": 2527,
+          "capt": 742,
+          "advSum": 5387,
+          "advBefore": -375841
+        },
+        "base": {
+          "n": 3338,
+          "capt": 442,
+          "advSum": 46812,
+          "advBefore": -511783
+        }
+      },
+      "cc": {
+        "applied": 0,
+        "taken": 825,
+        "events": 825,
+        "appliedPerGame": 0,
+        "takenPerGame": 1.65
+      },
+      "firstSeatWinRate": 0.47368421052631576
+    },
+    "c07": {
+      "name": "Thủy",
+      "games": 500,
+      "winRate": 0.442,
+      "ci95": [
+        0.39907517838464235,
+        0.48580927736494245
+      ],
+      "avgPlace": 1.558,
+      "skillUsesPerGame": 7.77,
+      "captures": 4.138,
+      "captured": 4.63,
+      "windows": {
+        "skill": {
+          "n": 3872,
+          "capt": 884,
+          "advSum": 122156,
+          "advBefore": -516653
+        },
+        "base": {
+          "n": 3265,
+          "capt": 434,
+          "advSum": 39012,
+          "advBefore": -321770
+        }
+      },
+      "cc": {
+        "applied": 0,
+        "taken": 784,
+        "events": 784,
+        "appliedPerGame": 0,
+        "takenPerGame": 1.568
+      },
+      "firstSeatWinRate": 0.45161290322580644
+    },
+    "c08": {
+      "name": "Hỏa",
+      "games": 500,
+      "winRate": 0.576,
+      "ci95": [
+        0.5322644098109272,
+        0.6185766481723755
+      ],
+      "avgPlace": 1.424,
+      "skillUsesPerGame": 2.418,
+      "captures": 5.794,
+      "captured": 4.322,
+      "windows": {
+        "skill": {
+          "n": 1205,
+          "capt": 1203,
+          "advSum": 130602,
+          "advBefore": 51156
+        },
+        "base": {
+          "n": 3410,
+          "capt": 611,
+          "advSum": 88229,
+          "advBefore": 490979
+        }
+      },
+      "cc": {
+        "applied": 0,
+        "taken": 840,
+        "events": 840,
+        "appliedPerGame": 0,
+        "takenPerGame": 1.68
+      },
+      "firstSeatWinRate": 0.6153846153846154
+    }
+  },
+  "matchup": {
+    "c01": {
+      "c02": 0.5671641791044776,
+      "c03": 0.43243243243243246,
+      "c04": 0.4927536231884058,
+      "c05": 0.5970149253731343,
+      "c06": 0.5507246376811594,
+      "c07": 0.5970149253731343,
+      "c08": 0.5057471264367817
+    },
+    "c02": {
+      "c01": 0.43283582089552236,
+      "c03": 0.4126984126984127,
+      "c04": 0.5789473684210527,
+      "c05": 0.37142857142857144,
+      "c06": 0.4819277108433735,
+      "c07": 0.5833333333333334,
+      "c08": 0.42028985507246375
+    },
+    "c03": {
+      "c01": 0.5675675675675675,
+      "c02": 0.5873015873015873,
+      "c04": 0.5757575757575758,
+      "c05": 0.6133333333333333,
+      "c06": 0.6883116883116883,
+      "c07": 0.6417910447761194,
+      "c08": 0.47435897435897434
+    },
+    "c04": {
+      "c01": 0.5072463768115942,
+      "c02": 0.42105263157894735,
+      "c03": 0.42424242424242425,
+      "c05": 0.6081081081081081,
+      "c06": 0.5,
+      "c07": 0.4782608695652174,
+      "c08": 0.40540540540540543
+    },
+    "c05": {
+      "c01": 0.40298507462686567,
+      "c02": 0.6285714285714286,
+      "c03": 0.38666666666666666,
+      "c04": 0.3918918918918919,
+      "c06": 0.559322033898305,
+      "c07": 0.4536082474226804,
+      "c08": 0.41379310344827586
+    },
+    "c06": {
+      "c01": 0.4492753623188406,
+      "c02": 0.5180722891566265,
+      "c03": 0.3116883116883117,
+      "c04": 0.5,
+      "c05": 0.4406779661016949,
+      "c07": 0.5223880597014925,
+      "c08": 0.3972602739726027
+    },
+    "c07": {
+      "c01": 0.40298507462686567,
+      "c02": 0.4166666666666667,
+      "c03": 0.3582089552238806,
+      "c04": 0.5217391304347826,
+      "c05": 0.5463917525773195,
+      "c06": 0.47761194029850745,
+      "c08": 0.3114754098360656
+    },
+    "c08": {
+      "c01": 0.4942528735632184,
+      "c02": 0.5797101449275363,
+      "c03": 0.5256410256410257,
+      "c04": 0.5945945945945946,
+      "c05": 0.5862068965517241,
+      "c06": 0.6027397260273972,
+      "c07": 0.6885245901639344
+    }
+  }
+}

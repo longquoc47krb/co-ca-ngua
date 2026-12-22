@@ -984,7 +984,7 @@
     "item.spirit_leech": {
       "id": "item.spirit_leech",
       "name": "Bình Hút Khí",
-      "description": "Trước khi tung: hút 35 năng lượng của chủ một quân đối thủ.",
+      "description": "Trước khi tung: hút 50% năng lượng hiện có của chủ một quân đối thủ.",
       "activation": {
         "phase": "pre_roll"
       },
@@ -992,7 +992,7 @@
       "effects": [
         {
           "op": "energy_steal",
-          "amount": 35
+          "percent": 50
         }
       ],
       "ai": {
@@ -1009,7 +1009,7 @@
     "item.soul_siphon": {
       "id": "item.soul_siphon",
       "name": "Trận Hút Linh",
-      "description": "Trước khi tung: hút 20 năng lượng của mỗi đối thủ.",
+      "description": "Trước khi tung: hút 30% năng lượng hiện có của mỗi đối thủ.",
       "activation": {
         "phase": "pre_roll"
       },
@@ -1017,7 +1017,7 @@
       "effects": [
         {
           "op": "energy_steal",
-          "amount": 20,
+          "percent": 30,
           "all": true
         }
       ],

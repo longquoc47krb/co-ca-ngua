@@ -93,13 +93,14 @@ describe('ô vật phẩm cố định', () => {
     expect(spawnedAtRound).toBeGreaterThanOrEqual(3);
   });
 
-  it('chỉ nhận một vật phẩm mỗi lượt cá nhân', () => {
+  it('đã nhặt một vật phẩm trong lượt này thì nước đi xúc xắc sau vẫn nhặt được', () => {
     const s = setup({ 0: 3, 1: 4 }, 2);
     s.itemTiles = [{ tile: tileIndex(MAP, 0, 5), status: 'AVAILABLE' }, { tile: tileIndex(MAP, 0, 6), status: 'AVAILABLE' }];
-    s.turn.pickups = ITEM_CONFIG.inventory.maxPickupsPerTurn;
+    s.turn.pickups = 1;
     const r = apply(s, { type: 'move', pieceId: 0 });
-    expect(r.state.draft).toBeNull();
-    expect(r.state.itemTiles[0].status).toBe('AVAILABLE');
+    expect(r.state.draft).not.toBeNull();
+    expect(r.state.itemTiles[0].status).toBe('CLAIMED');
+    expect(r.state.turn.pickups).toBe(2);
   });
 });
 

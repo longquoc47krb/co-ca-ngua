@@ -138,17 +138,17 @@ export type SkillOp =
   | { op: 'dispel' }
   | { op: 'stride'; extra: number[]; capture?: boolean } // sau nước đi thường, quân được chọn tiến thêm; `capture`: ô đích đá được một quân nếu nước thường chưa đá
   | { op: 'dual_roll' } // tung hai kết quả độc lập, chọn một
-  | { op: 'chain_lightning'; range: number; chainRange: number; knockback: number[]; /** chủ các quân trúng sét bị Câm lặng chừng này lượt */ silenceTurns?: number; /** năng lượng chủ quân trúng sét mất */ drain?: number } // sét lan: mục tiêu đầu trong `range`, các mục tiêu sau trong `chainRange`
-  | { op: 'root_zone'; size: number; range: number; turns: number; cost: number; maxActive: number; /** hút từ quân đối thủ dừng trong vùng */ drain?: number } // vùng rễ: đối thủ tốn `cost` điểm di chuyển cho mỗi ô
+  | { op: 'chain_lightning'; range: number; chainRange: number; knockback: number[]; /** chủ các quân trúng sét bị Câm lặng chừng này lượt */ silenceTurns?: number; /** % năng lượng hiện có của chủ quân trúng sét bị tiêu hao */ drainPercent?: number } // sét lan: mục tiêu đầu trong `range`, các mục tiêu sau trong `chainRange`
+  | { op: 'root_zone'; size: number; range: number; turns: number; cost: number; maxActive: number; /** hút % năng lượng hiện có của quân đối thủ dừng trong vùng */ drainPercent?: number } // vùng rễ: đối thủ tốn `cost` điểm di chuyển cho mỗi ô
   | { op: 'quake'; range: number; knockback: number; shieldTurns: number } // đẩy lùi mọi đối thủ quanh quân mình, quân mình nhận khiên
-  | { op: 'frost_field'; bands: { within: number; percent: number; drain?: number }[]; turns: number } // chậm theo phần trăm, tùy khoảng cách phía trước
+  | { op: 'frost_field'; bands: { within: number; percent: number; drainPercent?: number }[]; turns: number } // chậm theo phần trăm, tùy khoảng cách phía trước
   | { op: 'tide'; range: number; knockback: number; turns: number; reach: number } // chọn đối thủ: đẩy lùi; chọn quân mình: Thủy Ảnh
   | { op: 'tune_die'; max: number } // chỉnh một viên ±1..max, dùng như số tung
   | { op: 'dragon_dash' } // lao tới đá một quân đối thủ trong phạm vi điểm xúc xắc gốc
   | { op: 'cooldown_reduce'; amount: number } // giảm hồi chiêu kỹ năng của người dùng
   | { op: 'extra_turn' } // được thêm một lượt tung sau lượt này
   | { op: 'status_area'; status: string; turns: number; amount?: number; radius: number } // gắn trạng thái lên quân được chọn và mọi quân đối thủ cách nó tối đa `radius` ô
-  | { op: 'energy_steal'; amount: number; /** hút từ mọi đối thủ thay vì một người */ all?: boolean }
+  | { op: 'energy_steal'; /** % năng lượng hiện có của mục tiêu bị hút */ percent: number; /** hút từ mọi đối thủ thay vì một người */ all?: boolean }
   | { op: 'item_steal'; pick: 'random' | 'best' } // cướp một vật phẩm của chủ quân được chọn
   | { op: 'item_lock'; turns: number; all?: boolean } // khóa dùng vật phẩm trong `turns` lượt của đối thủ
   | { op: 'item_upgrade'; tiers: number; all?: boolean } // nâng độ hiếm vật phẩm trong túi
@@ -228,7 +228,8 @@ export interface EnergyConfig {
   max: number;
   start: number;
   perTurn: number; // hồi đầu mỗi lượt của chính mình
-  gain: { spawn: number; capture: number[]; captured: number; goal: number }; // thưởng khi xuất chuồng, đá quân (quân thứ 1, 2, 3… trong cùng lượt; hết bảng thì giữ mức cuối), đưa quân về đích
+  gain: { spawn: number; capture: number[]; captured: number; leaderCapture: number; goal: number }; // thưởng khi xuất chuồng, đá quân (quân thứ 1, 2, 3… trong cùng lượt; hết bảng thì giữ mức cuối), đưa quân về đích; `leaderCapture` là thưởng thêm khi đá quân của người đang dẫn đầu
+  leader: { home: number; distance: number; capture: number; captured: number; margin: number }; // điểm xác định người dẫn đầu (xem schema)
   itemCost: Record<string, number>; // năng lượng tiêu khi dùng vật phẩm, theo độ hiếm
   levels: { captures: number[]; capPerLevel: number }; // mốc tổng số quân đã đá để lên cấp 1, 2, 3…; mỗi cấp nâng trần `capPerLevel`
 }
@@ -272,7 +273,8 @@ export interface ItemBalanceConfig {
   enabled: boolean;
   spawn: { tileCount: number; symmetric: boolean; respawnRounds: number; pickupOnPass: boolean; pickupOnSkillMovement: boolean; pickupOnItemMovement: boolean };
   draft: { choiceCount: number; timeoutSeconds: number; allowDuplicates: boolean; allowReroll: boolean };
-  inventory: { maxSlots: number; maxDuplicateItems: number; maxLegendaryItems: number; maxPickupsPerTurn: number; maxActiveUsesPerTurn: number; maxReactiveUsesPerOpponentTurn: number };
+  shop: { enabled: boolean; maxBuysPerTurn: number; price: Record<string, number> };
+  inventory: { maxSlots: number; maxDuplicateItems: number; maxLegendaryItems: number; maxActiveUsesPerTurn: number; maxReactiveUsesPerOpponentTurn: number };
   rarityWeights: Record<'rank1' | 'rank2' | 'rank3' | 'rank4', number[]>;
   weighting: { earlyStageProgress: number; earlyHighRarityMultiplier: number; heldValueThreshold: number; heldValueDampPerPoint: number; heldValueFloor: number; diversityMultiplier: number; supportMultiplierCap: number };
   catchUp: { enabled: boolean; lowGap: number; mediumGap: number; highGap: number; raritySlide: number[]; categoryBoost: number[]; boostedCategories: ItemCategory[] };

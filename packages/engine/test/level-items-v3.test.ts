@@ -22,34 +22,35 @@ function move(s: MatchState, seat: Seat, dice: number) {
 }
 
 describe('cấp độ theo số quân đá', () => {
-  it('mốc 2/4/7/10 quân; mỗi cấp nâng trần 25', () => {
+  it('mốc 2/4/7/10 quân; mỗi cấp nâng trần thêm `capPerLevel`', () => {
     expect([0, 1, 2, 3, 4, 6, 7, 9, 10, 40].map(levelForCaptures)).toEqual([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]);
     const s = base();
     s.stats[0].captures = 7;
     expect(levelOf(s, 0)).toBe(3);
-    expect(energyCap(s, 0)).toBe(ENERGY.max + 75);
+    expect(energyCap(s, 0)).toBe(ENERGY.max + 3 * ENERGY.levels.capPerLevel);
   });
 
-  it('đá quân thứ 2 thì lên cấp 1, trần 125 và được hồi đúng 25 năng lượng', () => {
+  it('đá quân thứ 2 thì lên cấp 1, nâng trần và được hồi đúng phần trần mới', () => {
     const s = base();
     s.stats[0].captures = 1;
     s.energy[0] = 50;
     s.pieces[0].prog = 5;
+    s.pieces[1].prog = 60; // ghế đá đang dẫn đầu nên không có thưởng đá người dẫn đầu
     s.pieces[4].prog = sameTile(1, 9);
     move(s, 0, 4);
     const r = apply(s, { type: 'move', pieceId: 0 });
-    expect(r.events).toContainEqual({ type: 'level_up', seat: 0, level: 1, cap: 125 });
-    expect(r.state.energy[0]).toBe(50 + 15 + 25);
+    expect(r.events).toContainEqual({ type: 'level_up', seat: 0, level: 1, cap: ENERGY.max + ENERGY.levels.capPerLevel });
+    expect(r.state.energy[0]).toBe(50 + ENERGY.gain.capture[0] + ENERGY.levels.capPerLevel);
   });
 
-  it('trần năng lượng tăng theo cấp: vượt 100 được, không vượt trần mới', () => {
+  it('trần năng lượng tăng theo cấp: vượt trần cơ bản được, không vượt trần mới', () => {
     const s = base();
     s.stats[0].captures = 2;
-    s.energy[0] = 120;
+    s.energy[0] = ENERGY.max + ENERGY.levels.capPerLevel - 5;
     s.pieces[4].prog = sameTile(1, 9);
     move(s, 0, 4);
     const r = apply(s, { type: 'move', pieceId: 0 });
-    expect(r.state.energy[0]).toBe(125);
+    expect(r.state.energy[0]).toBe(ENERGY.max + ENERGY.levels.capPerLevel);
   });
 });
 

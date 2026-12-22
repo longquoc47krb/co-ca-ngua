@@ -149,6 +149,22 @@ export function eligibleItems(s: MatchState, seat: Seat, rarities?: ItemRarity[]
 /** Vật phẩm dùng được ở luật của trận này (chưa có vật phẩm nào bị loại; chỗ này để chặn khi luật đổi). */
 const usableInRules = (_it: ItemDef, _s: MatchState) => true;
 
+/** Cửa hàng: mua bằng năng lượng, chỉ ở lượt của mình, giá theo độ hiếm. */
+export const shopPrice = (it: ItemDef) => CFG.shop.price[it.rarity] ?? 0;
+export const shopCatalog = (): ItemDef[] => Object.values(ITEMS).sort((a, b) => shopPrice(a) - shopPrice(b) || a.id.localeCompare(b.id));
+export function canBuy(s: MatchState, seat: Seat, itemId: string): { ok: boolean; reason?: string } {
+  const it = ITEMS[itemId];
+  if (!it) return { ok: false, reason: 'Vật phẩm không có' };
+  if (!s.itemsOn || !CFG.shop.enabled) return { ok: false, reason: 'Trận không có cửa hàng' };
+  if (s.draft) return { ok: false, reason: 'Đang chọn vật phẩm' };
+  if (s.turn.seat !== seat) return { ok: false, reason: 'Chưa tới lượt' };
+  if ((s.turn.buys ?? 0) >= CFG.shop.maxBuysPerTurn) return { ok: false, reason: 'Đã mua ở lượt này' };
+  if (inventoryFull(s, seat)) return { ok: false, reason: 'Túi đã đầy' };
+  if (!eligibleItems(s, seat).some((x) => x.id === itemId)) return { ok: false, reason: 'Túi đã đạt giới hạn món này' };
+  if ((s.energy[seat] ?? 0) < shopPrice(it)) return { ok: false, reason: 'Không đủ năng lượng' };
+  return { ok: true };
+}
+
 interface Context { st: Standing; pity: PityState; bag: string[] }
 
 /** Xác suất cuối cùng của từng độ hiếm sau khi áp catch-up, anti-snowball, giai đoạn và giá trị túi. Tổng = 1. */
@@ -258,11 +274,11 @@ export function maybePityDraft(s: MatchState, seat: Seat, events: GameEvent[]) {
 }
 
 // ---------- ô, draft, túi đồ ----------
-/** Quân của `seat` vừa dừng bằng xúc xắc ở `tile`: nhận ô nếu còn sẵn và chưa chạm giới hạn nhận mỗi lượt. */
+/** Quân của `seat` vừa dừng bằng xúc xắc ở `tile`: nhận ô nếu còn sẵn. Không giới hạn số lần nhận mỗi lượt (lượt thưởng, viên xúc xắc thứ hai vẫn nhặt được). */
 export function claimTile(s: MatchState, seat: Seat, tile: number, resume: { die?: number } | null, events: GameEvent[]): boolean {
   if (!s.itemsOn || s.draft) return false;
   const t = s.itemTiles.find((x) => x.tile === tile);
-  if (!t || t.status !== 'AVAILABLE' || s.turn.pickups >= CFG.inventory.maxPickupsPerTurn) return false;
+  if (!t || t.status !== 'AVAILABLE') return false;
   t.status = 'CLAIMED';
   s.turn.pickups += 1;
   events.push({ type: 'item_tile_claimed', seat, tile });

@@ -900,6 +900,30 @@ html[data-gfx="low"] .wf-spark { display: none; }
 .bag-cell { position: relative; }
 .bag-cell > .bag-tip { overflow: visible; }
 .stats-btn .glyph { width: 18px; height: 18px; }
+/* nút cửa hàng nằm ngay bên trái nút thống kê (màn dọc: hai nút xếp hàng trong thẻ của mình) */
+.stats-btn.shop-btn { right: 29px; }
+.stats-btn.in-panel.shop-btn { right: 42px; }
+.stats-btn.shop-btn.on { background: var(--gold); color: #4a2600; }
+.shop-wallet { margin: 0 0 8px; padding: 6px 10px; border-radius: 10px; background: var(--cream-2, #f6ecd2); font-size: .92rem; }
+.shop-group h3 { margin: 10px 0 4px; font-size: .95rem; }
+.shop-group h3 small { font-weight: 600; opacity: .7; }
+.shop-group.r-uncommon h3 { color: #2e7d32; } .shop-group.r-rare h3 { color: #1565c0; } .shop-group.r-epic h3 { color: #7b1fa2; } .shop-group.r-legendary h3 { color: #b26a00; }
+.shop-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.shop-item { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 12px; background: var(--cream-2, #f6ecd2); }
+.shop-item .guide-icon { flex: none; }
+.shop-info { flex: 1; min-width: 0; font-size: .86rem; line-height: 1.25; }
+.shop-buy { flex: none; display: grid; place-items: center; min-width: 74px; min-height: var(--touch, 44px); line-height: 1.1; }
+.shop-buy small { font-size: .66rem; font-weight: 700; }
+.shop-buy:disabled { opacity: .55; }
+/* máy tính: lưới thẻ dọc, mỗi thẻ gồm tranh, tên, mô tả và nút mua */
+@media (min-width: 900px) and (pointer: fine) {
+  .modal.shop { width: min(1040px, 100%); }
+  .shop-list { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+  .shop-item { flex-direction: column; align-items: stretch; text-align: center; padding: 10px; gap: 6px; }
+  .shop-item .guide-icon { align-self: center; width: 72px; height: 72px; }
+  .shop-info { flex: 1; font-size: .82rem; }
+  .shop-buy { width: 100%; min-height: 40px; grid-auto-flow: column; gap: 8px; }
+}
 .reveal-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
 .reveal-list li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 12px; background: var(--cream-2, #f6ecd2); }
 .reveal-list .reveal-art { flex: none; width: 48px; height: 48px; display: grid; place-items: center; }
@@ -1279,3 +1303,9 @@ html[data-motion="reduce"] .loading * { animation: none !important; transition: 
 .item-banner .ly-gemstone.ph { background: linear-gradient(135deg, #fff, var(--c) 55%, #0b1222); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
 /* giảm chuyển động: đặt sau các luật reduce của băng lời bình */
 :root[data-motion='reduce'] .item-banner :is(.item-socket, .item-note) { animation: none; }
+
+.credits p { margin: 0; font-size: .85rem; line-height: 1.5; overflow-wrap: anywhere; }
+.credits a { color: inherit; text-decoration: underline; min-height: 24px; }
+.stats-table td.rank { font-weight: 900; white-space: nowrap; }
+.rank-crown { display: inline-grid; vertical-align: middle; margin-right: 4px; color: #d99a00; }
+.rank-crown .glyph, .rank-crown svg { width: 16px; height: 16px; }

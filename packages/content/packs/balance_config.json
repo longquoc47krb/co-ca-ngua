@@ -1,17 +1,25 @@
 {
   "energy": {
-    "max": 100,
+    "max": 150,
     "start": 20,
-    "perTurn": 4,
+    "perTurn": 5,
     "gain": {
       "spawn": 5,
       "capture": [
-        15,
-        25,
-        35
+        20,
+        35,
+        50
       ],
       "captured": 10,
-      "goal": 10
+      "leaderCapture": 15,
+      "goal": 25
+    },
+    "leader": {
+      "home": 40,
+      "distance": 1,
+      "capture": 5,
+      "captured": 3,
+      "margin": 10
     },
     "itemCost": {
       "common": 10,
@@ -27,7 +35,7 @@
         7,
         10
       ],
-      "capPerLevel": 25
+      "capPerLevel": 50
     }
   },
   "skills": {
