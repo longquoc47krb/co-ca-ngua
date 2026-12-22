@@ -13,7 +13,7 @@ import { THEME } from '../theme';
 import { useGame } from '../store';
 import { Art, DICE_LABEL, Glyph, Modal, MODE_LABEL, modeHelp, modeSettings, PRESET_LABEL, RuleSettings, type GameMode, Setting, SoundButton, Toggle } from '../ui';
 import { Wardrobe } from '../Wardrobe';
-import { FarmStage, Stage, useFarm, Wordmark } from './Welcome';
+import { FarmLobby, Stage, useFarm, WfButton, WfTile, Wordmark } from './Welcome';
 
 type Preset = 'chuan-viet' | 'nhanh';
 // chơi nhanh: người ở ghế 0, ba máy ở các ghế còn lại
@@ -82,64 +82,9 @@ export function Home() {
   };
   const openProfile = () => useGame.getState().setUi({ profileOpen: true });
   const wardrobeSeat = typeof sheet === 'object' && sheet ? (sheet.wardrobe as Seat) : null;
-  const StageView = farm ? FarmStage : Stage;
 
-  return (
-    <Looks.Provider value={looks}>
-    <div className={`lobby home ${farm ? 'farm' : ''}`}>
-      <header className="lobby-head">
-        <button className="player-chip" onClick={openProfile} aria-label="Hồ sơ" title={`Hồ sơ ${profile.publicId}`}>
-          <span className="avatar" style={{ ['--c' as any]: looks[0].color }}><HorseArt value={outfit} /></span>
-          <span><b>{profile.displayName}</b><small>{profile.stats.wins} trận thắng</small></span>
-        </button>
-        <span className="grow" />
-        <FriendsButton />
-        <SoundButton />
-        <button className="icon-btn" aria-label="Cài đặt tài khoản" title="Cài đặt tài khoản" onClick={openProfile}><Glyph name="profile" /></button>
-      </header>
-
-      <div className="lobby-show">
-        <Wordmark />
-        <StageView outfit={outfit}>
-          <button className="stage-arrow prev icon-btn" aria-label="Áo trước" onClick={() => cycle(-1)}><Glyph name="back" /></button>
-          <button className="stage-arrow next icon-btn" aria-label="Áo sau" onClick={() => cycle(1)}><Glyph name="next" /></button>
-        </StageView>
-        <button className="btn pill" onClick={() => setSheet({ wardrobe: 0 })}><Glyph name="shirt" /> Đổi áo</button>
-      </div>
-
-      <div className="lobby-actions">
-        {!profile.recoveryConfirmed && (
-          <button className="notice" onClick={openProfile}>Bạn chưa xác nhận đã lưu mã khôi phục. <u>Tạo mã mới và lưu ngay</u></button>
-        )}
-        {!connected && <p className="notice" role="status">Chưa kết nối được máy chủ. Chơi chung máy vẫn dùng được.</p>}
-        <ResumeButton />
-        <div className="home-sign">
-        {farm && <Art from={THEME.assets.welcomeArt} frame="sign" className="home-sign-art" />}
-        <div className="home-sign-slots">
-        <button className="btn primary huge quick" disabled={busy} onClick={quickPlay}>
-          <Art from={THEME.assets.lobbyArt} frame="dice" className="btn-art"><Glyph name="dice" /></Art>
-          {busy ? 'Đang vào trận…' : 'Chơi nhanh'}
-        </button>
-        <button className="btn xl local" onClick={() => useGame.getState().set({ localSetup: true })}><Glyph name="users" /> Chơi chung máy</button>
-        <button className="btn link tune" onClick={() => setSheet('quick')}>Tùy chỉnh chơi nhanh: {MODE_LABEL[mode]} · {DICE_LABEL[dice]}{teams ? ' · 2v2' : ''}</button>
-        </div>
-        </div>
-        <div className="tiles">
-          <button className="tile" onClick={() => setSheet('create')}>
-            <Art from={THEME.assets.lobbyArt} frame="create_room" className="tile-art"><span className="tile-art glyph-art"><Glyph name="plus" /></span></Art>
-            Tạo phòng
-          </button>
-          <button className="tile" onClick={() => setSheet('join')}>
-            <Art from={THEME.assets.lobbyArt} frame="join_room" className="tile-art"><span className="tile-art glyph-art"><Glyph name="exit" /></span></Art>
-            Vào phòng
-          </button>
-        </div>
-        <div className="pair">
-          <button className="btn" onClick={() => setSheet('characters')}><Glyph name="profile" /> Nhân vật</button>
-          <button className="btn" onClick={() => setSheet('guide')}><Glyph name="rules" /> Hướng dẫn</button>
-        </div>
-      </div>
-
+  const sheets = (
+    <>
       {sheet === 'guide' && <Guide onClose={() => setSheet(null)} />}
       {sheet === 'characters' && <CharacterPicker value="" onClose={() => setSheet(null)} />}
       {sheet === 'quick' && (
@@ -181,13 +126,112 @@ export function Home() {
           <button className="btn primary big" disabled={busy} onClick={() => guard(async () => { await gateMatch(); return emit('room:create', { ...config, dice, isPrivate, maxPlayers: teams ? 4 : maxPlayers }); })}>{busy ? 'Đang tạo…' : 'Tạo phòng với bạn bè'}</button>
         </Modal>
       )}
-      {sheet === 'join' && <Join busy={busy} onJoin={(payload) => void guard(async () => { await gateMatch(); return emit('room:join', payload); })} onClose={() => setSheet(null)} />}
+      {sheet === 'join' && <Join busy={busy} onCreate={() => setSheet('create')} onJoin={(payload) => void guard(async () => { await gateMatch(); return emit('room:join', payload); })} onClose={() => setSheet(null)} />}
+    </>
+  );
+
+  const notices = (
+    <>
+      {!profile.recoveryConfirmed && (
+        <button className="notice" onClick={openProfile}>Bạn chưa xác nhận đã lưu mã khôi phục. <u>Tạo mã mới và lưu ngay</u></button>
+      )}
+      {!connected && <p className="notice" role="status">Chưa kết nối được máy chủ. Chơi chung máy vẫn dùng được.</p>}
+    </>
+  );
+
+  if (farm) {
+    return (
+      <Looks.Provider value={looks}>
+        <FarmLobby meadow={farm} className="lobby home farm" outfit={outfit}
+          chip={
+            <button className="player-chip" onClick={openProfile} aria-label="Hồ sơ" title={`Hồ sơ ${profile.publicId}`}>
+              <span className="avatar" style={{ ['--c' as any]: looks[0].color }}><HorseArt value={outfit} /></span>
+              <span><b>{profile.displayName}</b><small>{profile.stats.wins} trận thắng</small></span>
+            </button>
+          }
+          tools={<><FriendsButton /><SoundButton /><button className="icon-btn" aria-label="Cài đặt tài khoản" title="Cài đặt tài khoản" onClick={openProfile}><Glyph name="profile" /></button></>}
+          under={<button className="btn pill wf-outfit" onClick={() => setSheet({ wardrobe: 0 })}><Glyph name="shirt" /> Đổi áo</button>}
+          above={<>{notices}<ResumeButton /></>}
+          menu={
+            <>
+              <WfButton tone="gold" className="quick" disabled={busy} onClick={quickPlay} icon={<Art from={THEME.assets.lobbyArt} frame="dice" className="wf-pic"><Glyph name="dice" /></Art>}>{busy ? 'Đang vào trận…' : 'Chơi nhanh'}</WfButton>
+              <WfButton tone="blue" onClick={() => useGame.getState().set({ localSetup: true })} icon={<Glyph name="users" />}>Chơi chung máy</WfButton>
+              <WfButton tone="violet" ribbon="Multiplayer" onClick={() => setSheet('join')} icon={<Art from={THEME.assets.welcomeArt} frame="online" className="wf-pic white" />}>Chơi online</WfButton>
+              <button className="wf-tune" onClick={() => setSheet('quick')}>Tùy chỉnh chơi nhanh: {MODE_LABEL[mode]} · {DICE_LABEL[dice]}{teams ? ' · 2v2' : ''}</button>
+            </>
+          }
+          tiles={
+            <>
+              <WfTile frame="tile_create" label="Tạo phòng" onClick={() => setSheet('create')}><Art from={THEME.assets.lobbyArt} frame="create_room" className="wf-tile-pic"><Glyph name="plus" /></Art></WfTile>
+              <WfTile frame="tile_characters" label="Nhân vật" onClick={() => setSheet('characters')}><Glyph name="profile" /></WfTile>
+              <WfTile frame="tile_join" label="Vào phòng" onClick={() => setSheet('join')}><Art from={THEME.assets.lobbyArt} frame="join_room" className="wf-tile-pic"><Glyph name="exit" /></Art></WfTile>
+              <WfTile frame="tile_guide" label="Hướng dẫn" onClick={() => setSheet('guide')}><Glyph name="rules" /></WfTile>
+            </>
+          }>
+          {sheets}
+        </FarmLobby>
+      </Looks.Provider>
+    );
+  }
+
+  return (
+    <Looks.Provider value={looks}>
+    <div className="lobby home">
+      <header className="lobby-head">
+        <button className="player-chip" onClick={openProfile} aria-label="Hồ sơ" title={`Hồ sơ ${profile.publicId}`}>
+          <span className="avatar" style={{ ['--c' as any]: looks[0].color }}><HorseArt value={outfit} /></span>
+          <span><b>{profile.displayName}</b><small>{profile.stats.wins} trận thắng</small></span>
+        </button>
+        <span className="grow" />
+        <FriendsButton />
+        <SoundButton />
+        <button className="icon-btn" aria-label="Cài đặt tài khoản" title="Cài đặt tài khoản" onClick={openProfile}><Glyph name="profile" /></button>
+      </header>
+
+      <div className="lobby-show">
+        <Wordmark />
+        <Stage outfit={outfit}>
+          <button className="stage-arrow prev icon-btn" aria-label="Áo trước" onClick={() => cycle(-1)}><Glyph name="back" /></button>
+          <button className="stage-arrow next icon-btn" aria-label="Áo sau" onClick={() => cycle(1)}><Glyph name="next" /></button>
+        </Stage>
+        <button className="btn pill" onClick={() => setSheet({ wardrobe: 0 })}><Glyph name="shirt" /> Đổi áo</button>
+      </div>
+
+      <div className="lobby-actions">
+        {!profile.recoveryConfirmed && (
+          <button className="notice" onClick={openProfile}>Bạn chưa xác nhận đã lưu mã khôi phục. <u>Tạo mã mới và lưu ngay</u></button>
+        )}
+        {!connected && <p className="notice" role="status">Chưa kết nối được máy chủ. Chơi chung máy vẫn dùng được.</p>}
+        <ResumeButton />
+        <button className="btn primary huge quick" disabled={busy} onClick={quickPlay}>
+          <Art from={THEME.assets.lobbyArt} frame="dice" className="btn-art"><Glyph name="dice" /></Art>
+          {busy ? 'Đang vào trận…' : 'Chơi nhanh'}
+        </button>
+        <button className="btn xl local" onClick={() => useGame.getState().set({ localSetup: true })}><Glyph name="users" /> Chơi chung máy</button>
+        <button className="btn link tune" onClick={() => setSheet('quick')}>Tùy chỉnh chơi nhanh: {MODE_LABEL[mode]} · {DICE_LABEL[dice]}{teams ? ' · 2v2' : ''}</button>
+        <div className="tiles">
+          <button className="tile" onClick={() => setSheet('create')}>
+            <Art from={THEME.assets.lobbyArt} frame="create_room" className="tile-art"><span className="tile-art glyph-art"><Glyph name="plus" /></span></Art>
+            Tạo phòng
+          </button>
+          <button className="tile" onClick={() => setSheet('join')}>
+            <Art from={THEME.assets.lobbyArt} frame="join_room" className="tile-art"><span className="tile-art glyph-art"><Glyph name="exit" /></span></Art>
+            Vào phòng
+          </button>
+        </div>
+        <div className="pair">
+          <button className="btn" onClick={() => setSheet('characters')}><Glyph name="profile" /> Nhân vật</button>
+          <button className="btn" onClick={() => setSheet('guide')}><Glyph name="rules" /> Hướng dẫn</button>
+        </div>
+      </div>
+
+      {sheets}
     </div>
     </Looks.Provider>
   );
 }
 
-function Join({ busy, onJoin, onClose }: { busy: boolean; onJoin: (payload: object) => void; onClose: () => void }) {
+function Join({ busy, onJoin, onCreate, onClose }: { busy: boolean; onJoin: (payload: object) => void; onCreate: () => void; onClose: () => void }) {
   const [code, setCode] = useState('');
   const [rooms, setRooms] = useState<RoomRow[] | null>(null);
   const load = useCallback(async () => {
@@ -216,6 +260,7 @@ function Join({ busy, onJoin, onClose }: { busy: boolean; onJoin: (payload: obje
           </li>
         ))}
       </ul>
+      <button className="btn primary big" onClick={onCreate}><Glyph name="plus" /> Tạo phòng mới</button>
     </Modal>
   );
 }

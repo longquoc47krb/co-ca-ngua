@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { CHARACTERS, ENERGY, ITEM_CONFIG, ITEMS, SKILLS, STATUSES, getMap, itemEnergyCost, pieceSources, seatLooks, tileIndex, type Seat } from '@ccn/engine';
+import { trapPick, trapTiles } from '../trapAim';
 import { emit } from '../net';
 import { setBoard } from '../playback';
 import { pauseLocal, rematchLocal } from '../local';
@@ -58,7 +59,6 @@ function choiceButtons(turn: NonNullable<ReturnType<typeof useGame.getState>['tu
   if (def.target === 'delta') {
     return targetsOf(turn, targeting, first).map((v) => ({ value: v, label: first === null ? (v > 0 ? `+${v}` : `−${-v}`) : twoDice ? `Viên ${v + 1}` : String(v) }));
   }
-  if (def.target === 'trap_spot' && first !== null) return targetsOf(turn, targeting, first).map((k) => ({ value: k, label: k === 0 ? 'Tại ô quân' : `Lùi ${k} ô` }));
   if (def.target === 'stride' && first !== null) return targetsOf(turn, targeting, first).map((e) => ({ value: e, label: `Thêm ${e} ô` }));
   if (def.target === 'zone' && first !== null) {
     return targetsOf(turn, targeting, first).map((v) => {
@@ -86,6 +86,19 @@ const skillOfTurn = (turn: NonNullable<ReturnType<typeof useGame.getState>['turn
   const id = st.match?.seats.find((x) => x.seat === turn.seat)?.character;
   return id ? SKILLS[CHARACTERS[id].skill] : null;
 };
+/** đang ngắm đặt bẫy (kỹ năng hay vật phẩm): chọn thẳng ô trên bàn, không chọn quân */
+const aimsTrap = (turn: NonNullable<ReturnType<typeof useGame.getState>['turn']>, targeting: 'skill' | number | null) =>
+  (targeting === 'skill' ? skillOfTurn(turn)?.target : targeting === null ? undefined : ITEMS[turn.items[targeting]]?.target) === 'trap_spot';
+function trapChoices(turn: NonNullable<ReturnType<typeof useGame.getState>['turn']>, targeting: 'skill' | number) {
+  const st = useGame.getState();
+  const option = targeting === 'skill' ? turn.skill : turn.itemOptions.find((o) => o.slot === targeting);
+  if (!st.match || !option?.targets2) return null;
+  const map = getMap(st.match.mapId);
+  return trapTiles(option.targets2, (id, back) => {
+    const p = st.pieces.find((x) => x.id === id)!;
+    return tileIndex(map, p.seat, p.prog - back);
+  });
+}
 const typing = (e: KeyboardEvent) => e.target instanceof HTMLInputElement;
 
 function BoardCanvas({ mySeat }: { mySeat: Seat }) {
@@ -117,7 +130,14 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
       pieceSources: Object.fromEntries(match.seats.map((s) => [s.seat, pieceSources(THEME, looks[s.seat])])),
       items: match.items,
       onPick: (id) => pickPiece(boardRef.current!, id),
-      onTileChoice: (v) => chooseTarget(v),
+      onTileChoice: (v) => {
+        const { turn: now, targeting: aim } = useGame.getState();
+        if (!now || !aimsTrap(now, aim)) { chooseTarget(v); return; }
+        const { piece, back } = trapPick(v);
+        useGame.setState({ firstTarget: null });
+        chooseTarget(piece);
+        chooseTarget(back);
+      },
       onInspect: (id, x, y) => useGame.setState({ inspect: id, inspectAt: id === null ? null : { x, y } }),
       onQuality: (low) => { useGame.setState({ lowQuality: low }); if (low) applyGfx(true); },
     });
@@ -172,15 +192,15 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
     const b = boardRef.current; if (!b) return;
     b.setActiveSeat(turn?.seat ?? null);
     const mine = !busy && turn && canAct(useGame.getState(), turn.seat);
-    const ids = !mine ? [] : targeting !== null ? (choiceButtons(turn!, targeting, firstTarget, false).length ? [] : targetsOf(turn!, targeting, firstTarget)) : turn!.phase === 'MOVE' ? movableNow(turn!, dieChoice) : [];
+    const ids = !mine || aimsTrap(turn!, targeting) ? [] : targeting !== null ? (choiceButtons(turn!, targeting, firstTarget, false).length ? [] : targetsOf(turn!, targeting, firstTarget)) : turn!.phase === 'MOVE' ? movableNow(turn!, dieChoice) : [];
     b.setLegal(ids);
     if (targeting !== null || ids.length === 0) b.clearSelection();
   }, [turn, busy, mySeat, targeting, firstTarget]);
   // vùng cấm: chọn vị trí bằng cách chạm ô trên bàn thay vì một hàng nút
   useEffect(() => {
     const b = boardRef.current; if (!b) return;
-    const zone = !busy && turn && targeting === 'skill' && firstTarget !== null && canAct(useGame.getState(), turn.seat) ? zoneChoices(turn, firstTarget) : null;
-    b.setTileChoices(zone);
+    const mine = !busy && turn && canAct(useGame.getState(), turn.seat);
+    b.setTileChoices(!mine || targeting === null ? null : aimsTrap(turn, targeting) ? trapChoices(turn, targeting) : targeting === 'skill' && firstTarget !== null ? zoneChoices(turn, firstTarget) : null);
   }, [turn, busy, targeting, firstTarget]);
   // đổi viên đang chọn thì quân đi được và vòng đích đổi theo
   useEffect(() => {
@@ -196,7 +216,7 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
       const st = useGame.getState();
       const t = st.turn;
       if (typing(e) || st.busy || !t || !canAct(st, t.seat)) return;
-      const list = st.targeting !== null ? (choiceButtons(t, st.targeting, st.firstTarget, false).length ? [] : targetsOf(t, st.targeting, st.firstTarget)) : t.phase === 'MOVE' ? movableNow(t, st.dieChoice) : [];
+      const list = aimsTrap(t, st.targeting) ? [] : st.targeting !== null ? (choiceButtons(t, st.targeting, st.firstTarget, false).length ? [] : targetsOf(t, st.targeting, st.firstTarget)) : t.phase === 'MOVE' ? movableNow(t, st.dieChoice) : [];
       const id = list[Number(e.key) - 1];
       if (id !== undefined && boardRef.current) pickPiece(boardRef.current, id);
     };
@@ -382,10 +402,10 @@ function ActionBar() {
   const choiceList = turn && mine && !busy ? choiceButtons(turn, targeting, firstTarget, match.ruleConfig.dice === 2) : [];
   const prompt = facing
     ? values.length === 0 && match.ruleConfig.dice === 2 ? `Chọn số cho viên thứ ${firstTarget === null ? 'nhất' : 'hai'}` : 'Chọn số muốn tung'
-    : choiceList.length > 0 ? (trapAim ? 'Chọn ô đặt bẫy' : skill && targeting === 'skill' && skill.target === 'stride' ? 'Chọn số ô tiến thêm' : skill && targeting === 'skill' && skill.target === 'zone' ? 'Chạm ô trên bàn để xem vùng cấm, chạm lại để đặt' : 'Chọn cách chỉnh')
+    : choiceList.length > 0 ? (skill && targeting === 'skill' && skill.target === 'stride' ? 'Chọn số ô tiến thêm' : skill && targeting === 'skill' && skill.target === 'zone' ? 'Chạm ô trên bàn để xem vùng cấm, chạm lại để đặt' : 'Chọn cách chỉnh')
     : (targeting === 'skill' ? skill?.target : ITEMS[turn && typeof targeting === 'number' ? turn.items[targeting] : '']?.target) === 'swap'
       ? firstTarget === null ? 'Chạm quân của bạn muốn đổi chỗ' : 'Chạm quân đối thủ muốn đổi chỗ'
-      : trapAim ? 'Chạm quân của bạn để đặt bẫy tại hoặc sau nó'
+      : trapAim ? 'Chạm ô sáng trên bàn, chạm lại để đặt bẫy'
       : skill && targeting === 'skill' && skill.target === 'delta' ? 'Chọn mức chỉnh xúc xắc'
       : skill && targeting === 'skill' && skill.target === 'any_piece' ? 'Chạm quân địch để đẩy lùi, hoặc quân mình để bảo vệ'
       : skill && targeting === 'skill' && (skill.target === 'own_piece' || skill.target === 'stride' || skill.target === 'zone') ? 'Chạm quân của bạn'

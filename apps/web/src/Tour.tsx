@@ -13,7 +13,7 @@ const TOURS: { id: string; screen: string; steps: Step[] }[] = [
   ] },
   { id: 'home', screen: '.lobby.home', steps: [
     { target: '.home .quick', title: 'Chơi nhanh', text: 'Vào ngay một trận với ba máy. Đổi chế độ ở dòng "Tùy chỉnh chơi nhanh".' },
-    { target: '.home .tiles', title: 'Chơi với bạn bè', text: 'Tạo phòng rồi gửi mã, hoặc nhập mã để vào phòng của bạn mình.' },
+    { target: '.home .tiles', title: 'Chơi với bạn bè', text: 'Tạo phòng rồi gửi mã, hoặc nhập mã để vào phòng của bạn mình. Nhân vật và hướng dẫn cũng ở đây.' },
     { target: '.home .lobby-show', title: 'Ngựa của bạn', text: 'Bấm "Đổi áo" để chọn bờm, màu lông, màu áo và kiểu áo.' },
   ] },
   { id: 'welcome', screen: '.wf, .lobby.welcome', steps: [

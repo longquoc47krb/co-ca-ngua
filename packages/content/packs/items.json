@@ -532,7 +532,7 @@
     "item.cool_water": {
       "id": "item.cool_water",
       "name": "Nước Thần Kỳ",
-      "description": "Sau khi tung: nhận ngẫu nhiên hồi 20 năng lượng, giảm 1 hồi chiêu hoặc cộng 1 điểm xúc xắc.",
+      "description": "Sau khi tung: nhận ngẫu nhiên hồi 35 năng lượng, giảm 1 hồi chiêu hoặc cộng 1 điểm xúc xắc.",
       "activation": {
         "phase": "post_roll"
       },
@@ -543,7 +543,7 @@
           "choices": [
             {
               "op": "energy_restore",
-              "amount": 20
+              "amount": 35
             },
             {
               "op": "cooldown_reduce",
@@ -984,7 +984,7 @@
     "item.spirit_leech": {
       "id": "item.spirit_leech",
       "name": "Bình Hút Khí",
-      "description": "Trước khi tung: hút 20 năng lượng của chủ một quân đối thủ.",
+      "description": "Trước khi tung: hút 35 năng lượng của chủ một quân đối thủ.",
       "activation": {
         "phase": "pre_roll"
       },
@@ -1009,7 +1009,7 @@
     "item.soul_siphon": {
       "id": "item.soul_siphon",
       "name": "Trận Hút Linh",
-      "description": "Trước khi tung: hút 10 năng lượng của mỗi đối thủ.",
+      "description": "Trước khi tung: hút 20 năng lượng của mỗi đối thủ.",
       "activation": {
         "phase": "pre_roll"
       },
@@ -1017,7 +1017,7 @@
       "effects": [
         {
           "op": "energy_steal",
-          "amount": 10,
+          "amount": 20,
           "all": true
         }
       ],
@@ -1343,7 +1343,7 @@
     "item.hunt_mark": {
       "id": "item.hunt_mark",
       "name": "Dấu Săn",
-      "description": "Trước khi tung: đánh dấu một quân đối thủ 3 lượt; ai đá được nó nhận thêm 20 năng lượng.",
+      "description": "Trước khi tung: đánh dấu một quân đối thủ 3 lượt; ai đá được nó nhận thêm 30 năng lượng.",
       "activation": {
         "phase": "pre_roll"
       },
@@ -1352,7 +1352,7 @@
         {
           "op": "mark_target",
           "turns": 3,
-          "bounty": 20
+          "bounty": 30
         }
       ],
       "ai": {
@@ -1369,7 +1369,7 @@
     "item.war_spoils": {
       "id": "item.war_spoils",
       "name": "Chiến Lợi Phẩm",
-      "description": "Trước khi tung: lần đá kế tiếp của một quân của bạn (trong 3 lượt) nhận thêm 25 năng lượng.",
+      "description": "Trước khi tung: lần đá kế tiếp của một quân của bạn (trong 3 lượt) nhận thêm 35 năng lượng.",
       "activation": {
         "phase": "pre_roll"
       },
@@ -1378,7 +1378,7 @@
         {
           "op": "on_capture_reward",
           "turns": 3,
-          "energy": 25
+          "energy": 35
         }
       ],
       "ai": {

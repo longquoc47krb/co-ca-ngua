@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { CharacterPicker } from '../CharacterPicker';
 import { createGuest, recoverWithCode, recoverWithPassword } from '../session';
 import { useAtlas, useImage } from '../assets';
 import { HorseArt } from '../HorseArt';
@@ -140,54 +141,101 @@ function ClassicWelcome() {
   );
 }
 
+/** Nút lớn trên bảng gỗ: icon, chữ ở giữa, mũi tên; `ribbon` là dải nhãn ở góc. */
+export function WfButton({ tone, icon, ribbon, className = '', children, ...rest }: { tone: 'gold' | 'blue' | 'violet'; icon: ReactNode; ribbon?: string } & ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button type="button" className={`wf-btn ${tone} ${className}`} {...rest}>
+      <span className="wf-ico" aria-hidden>{icon}</span>
+      <span className="wf-label">{children}</span>
+      <span className="wf-chev" aria-hidden>›</span>
+      {ribbon && <span className="wf-ribbon" aria-hidden>{ribbon}</span>}
+    </button>
+  );
+}
+
+/** Ô chức năng nhỏ dưới bảng. Tranh `tile_*` chưa có thì dùng `children`. */
+export function WfTile({ frame, label, className = '', onClick, children }: { frame: string; label: string; className?: string; onClick: () => void; children: ReactNode }) {
+  return (
+    <button type="button" className={`wf-tile ${className}`} onClick={onClick}>
+      <span className="wf-tile-art" aria-hidden><Art from={THEME.assets.welcomeArt} frame={frame} className="wf-tile-pic">{children}</Art></span>
+      {label}
+    </button>
+  );
+}
+
+/** Khung chung của màn chào và màn chính: thanh trên, logo và ngựa bên trái, bảng gỗ và hàng ô bên phải. */
+export function FarmLobby({ meadow, className = '', chip, tools, outfit, under, above, menu, error, tiles, children }: {
+  meadow: string; className?: string; chip?: ReactNode; tools: ReactNode; outfit: string; under?: ReactNode; above?: ReactNode; menu: ReactNode; error?: string; tiles: ReactNode; children?: ReactNode;
+}) {
+  return (
+    <div className={`wf ${className}`} style={{ ['--wf-meadow' as any]: `url(${meadow})` }}>
+      <span className="wf-spark a" aria-hidden /><span className="wf-spark b" aria-hidden /><span className="wf-spark c" aria-hidden />
+      <header className="wf-top">
+        {chip}
+        <nav className="wf-tools" aria-label="Tiện ích">{tools}</nav>
+      </header>
+      <div className="wf-grid">
+        <section className="wf-left lobby-show">
+          <div className="wf-logo"><Wordmark /></div>
+          <FarmStage outfit={outfit} full />
+          {under}
+        </section>
+        <section className="wf-right">
+          {above}
+          <div className="wf-menu">
+            <Art from={THEME.assets.welcomeArt} frame="sign" className="wf-sign" />
+            <Art from={THEME.assets.welcomeArt} frame="sparrow" className="wf-sparrow" />
+            <div className="wf-actions">{menu}</div>
+            {error && <p className="wf-err" role="alert">{error}</p>}
+          </div>
+          <div className="wf-tiles tiles">{tiles}</div>
+        </section>
+      </div>
+      {children}
+    </div>
+  );
+}
+
 function FarmWelcome({ meadow }: { meadow: string }) {
   const w = useWelcomeActions();
   const { busy, err, setErr, recover, setRecover, guest } = w;
   const sound = useGame((st) => st.ui.sound);
   const [settings, setSettings] = useState(false);
+  const [sheet, setSheet] = useState<'guide' | 'characters' | null>(null);
   const outfit = savedOutfit(0);
+  const tools = (
+    <>
+      <button type="button" className={`wf-tool ${sound ? '' : 'muted'}`} aria-pressed={!sound} aria-label={sound ? 'Tắt âm thanh' : 'Bật âm thanh'} title={sound ? 'Tắt âm thanh' : 'Bật âm thanh'}
+        onClick={() => useGame.getState().setUi({ sound: !sound })} onContextMenu={(e) => { e.preventDefault(); setSettings(true); }}>
+        <Art from={THEME.assets.welcomeArt} frame="sound" className="wf-tool-art"><span aria-hidden>{sound ? '♪' : '✕'}</span></Art>
+        {!sound && <i className="wf-mute" aria-hidden />}
+      </button>
+      <button type="button" className="wf-tool" aria-label="Chỉnh âm lượng và chuyển động" title="Chỉnh âm lượng và chuyển động" onClick={() => setSettings(true)}>
+        <Art from={THEME.assets.welcomeArt} frame="settings" className="wf-tool-art"><span aria-hidden>⚙</span></Art>
+      </button>
+    </>
+  );
   return (
-    <div className="wf" style={{ ['--wf-meadow' as any]: `url(${meadow})` }}>
-      <span className="wf-spark a" aria-hidden /><span className="wf-spark b" aria-hidden /><span className="wf-spark c" aria-hidden />
-      <nav className="wf-tools" aria-label="Âm thanh và cài đặt">
-        <HelpButton />
-        <button type="button" className={`wf-tool ${sound ? '' : 'muted'}`} aria-pressed={!sound} aria-label={sound ? 'Tắt âm thanh' : 'Bật âm thanh'} title={sound ? 'Tắt âm thanh' : 'Bật âm thanh'}
-          onClick={() => useGame.getState().setUi({ sound: !sound })} onContextMenu={(e) => { e.preventDefault(); setSettings(true); }}>
-          <Art from={THEME.assets.welcomeArt} frame="sound" className="wf-tool-art"><span aria-hidden>{sound ? '♪' : '✕'}</span></Art>
-          {!sound && <i className="wf-mute" aria-hidden />}
-        </button>
-        <button type="button" className="wf-tool" aria-label="Chỉnh âm lượng và chuyển động" title="Chỉnh âm lượng và chuyển động" onClick={() => setSettings(true)}>
-          <Art from={THEME.assets.welcomeArt} frame="settings" className="wf-tool-art"><span aria-hidden>⚙</span></Art>
-        </button>
-      </nav>
-      <div className="wf-grid">
-        <section className="wf-left">
-          <div className="wf-logo"><Wordmark /></div>
-          <FarmStage outfit={outfit} full />
-        </section>
-        <section className="wf-right">
-          <div className="wf-menu">
-            <Art from={THEME.assets.welcomeArt} frame="sign" className="wf-sign" />
-            <Art from={THEME.assets.welcomeArt} frame="sparrow" className="wf-sparrow" />
-            <div className="wf-actions">
-              <button type="button" className="wf-btn primary" onClick={guest} disabled={busy}>
-                <Art from={THEME.assets.welcomeArt} frame="online" className="wf-ico" />{busy ? 'Đang tạo hồ sơ…' : 'Chơi online'}
-              </button>
-              <ResumeButton className="wf-btn cream" />
-              <button type="button" className="wf-btn cream" onClick={() => useGame.getState().set({ localSetup: true })}>
-                <Art from={THEME.assets.welcomeArt} frame="offline" className="wf-ico" />Chơi với máy
-              </button>
-              <button type="button" className="wf-btn wood" onClick={() => { setRecover(true); setErr(''); }}>
-                <Art from={THEME.assets.welcomeArt} frame="recover" className="wf-ico" />Khôi phục hồ sơ
-              </button>
-              <small className="wf-caption">Không cần đăng ký. Chơi offline không cần mạng.</small>
-            </div>
-            {err && !recover && <p className="wf-err" role="alert">{err}</p>}
-          </div>
-        </section>
-      </div>
+    <FarmLobby meadow={meadow} outfit={outfit} tools={tools} error={recover ? '' : err}
+      menu={
+        <>
+          <WfButton tone="gold" onClick={guest} disabled={busy} icon={<Art from={THEME.assets.welcomeArt} frame="online" className="wf-pic" />}>{busy ? 'Đang tạo hồ sơ…' : 'Chơi online'}</WfButton>
+          <ResumeButton className="wf-btn gold resume-row" />
+          <WfButton tone="blue" onClick={() => useGame.getState().set({ localSetup: true })} icon={<Art from={THEME.assets.welcomeArt} frame="offline" className="wf-pic white" />}>Chơi với máy</WfButton>
+          <WfButton tone="violet" onClick={() => { setRecover(true); setErr(''); }} icon={<Art from={THEME.assets.welcomeArt} frame="recover" className="wf-pic" />}>Khôi phục hồ sơ</WfButton>
+          <small className="wf-caption">Không cần đăng ký. Chơi offline không cần mạng.</small>
+        </>
+      }
+      tiles={
+        <>
+          <WfTile frame="tile_characters" label="Nhân vật" onClick={() => setSheet('characters')}><Glyph name="profile" /></WfTile>
+          <WfTile frame="tile_guide" label="Hướng dẫn" className="help-open" onClick={() => setSheet('guide')}><Glyph name="rules" /></WfTile>
+        </>
+      }>
       <RecoverModal w={w} />
       {settings && <SettingsModal onClose={() => setSettings(false)} />}
-    </div>
+      {sheet === 'guide' && <Guide onClose={() => setSheet(null)} />}
+      {sheet === 'characters' && <CharacterPicker value="" onClose={() => setSheet(null)} />}
+    </FarmLobby>
   );
 }

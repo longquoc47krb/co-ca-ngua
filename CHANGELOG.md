@@ -8,6 +8,11 @@
 
 - Dòng "… đang chọn vật phẩm…" thiếu `position`, nên giãn kín khu bàn cờ và che nền; nay là nhãn nhỏ ở trên bàn cờ.
 
+## Unreleased — màn chào và màn chính theo ảnh mẫu mới
+
+- Bố cục chung: logo và ngựa bên trái; bảng gỗ với ba nút vàng, xanh, tím và hàng ô chức năng bên phải; thẻ người chơi và các nút tiện ích ở trên cùng.
+- Màn chính: "Chơi online" mở danh sách phòng, trong đó có nút tạo phòng mới. Bỏ hai mũi tên đổi nhanh màu áo, còn nút "Đổi áo".
+
 ## Unreleased — băng dùng vật phẩm
 
 - Dùng vật phẩm hiện băng cùng kiểu với băng combo: cánh và hào quang theo màu độ hiếm, ảnh vật phẩm trong huy hiệu, tên chữ vàng, người dùng và tác dụng ở dưới. Vật phẩm đặt bẫy vẫn giấu. Thời lượng và luật không đổi.
@@ -46,6 +51,8 @@
 - Thảo Nguyên Huyền Thoại chuyển sang đêm trăng (nền, hoa lá, ánh sáng, đom đóm). Nền Phố Việt vẽ lại để thấy Tháp Rùa, hồ và cầu Long Biên.
 - Bốn đuốc góc bàn Thảo Nguyên: lửa bập bùng lệch pha, quầng sáng, ánh hắt cục bộ, tàn lửa (theo mức đồ họa).
 - Ngựa hí khi ra quân, lên chuồng, đá đối thủ, lên cấp và dùng kỹ năng nhân vật.
+- Vật phẩm năng lượng lời hơn: Nước Thần Kỳ 20→35, Trận Hút Linh 10→20 mỗi đối thủ, Dấu Săn 20→30, Chiến Lợi Phẩm 25→35. Sửa mô tả Bình Hút Khí (hút 35).
+- Bẫy Rễ và Bùa Bẫy Rễ: chạm thẳng ô trên bàn để đặt (chạm lại để xác nhận).
 - **Cổng chuồng:** mỗi người phải đưa một quân dừng đúng ô trước cổng để mở đường vào chuồng (mở một lần, giữ đến hết trận). Ảnh hưởng chủ yếu tới Tốc chiến và giai đoạn cuối. Cổng 3D `prop.home_gate` có animation mở, tia sáng, âm thanh và thông báo; bot biết ưu tiên mở cổng.
 - **Tường thành 3D:** ô bị Tường Đá / Hàng Rào Gai chắn nay hiện thành đá `prop.barrier_wall` (rỗng giữa, cờ và khiên màu chủ tường) thay ảnh phẳng.
 - **Hỏa Long:** đá được quân thì quân đó đi tiếp phần điểm còn lại (tầm lao trừ khoảng cách; 2 xúc xắc tính theo viên lớn) như nước đi thường: đá thêm quân gặp trên đường, theo luật chặn, chướng ngại, bẫy và đúng số vào chuồng; không đi hết thì đi được bao nhiêu hay bấy nhiêu. Lao không đá được ai thì dừng tại chỗ. Vẫn được tung tiếp khi đá.
