@@ -255,7 +255,7 @@ const probe = (state: MatchState) => {
     targetOf: (piece: Piece, die?: number) => targetProg(state, piece, die),
     movable: (amount: number, die?: number, adjusted?: boolean) => movesWith((roll) => ({ ...roll, adjusted: adjusted || roll.adjusted, dice: roll.dice.map((d, i) => (die === undefined || i === die ? d + amount : d)) })),
     tunable: (amount: number, die: number) => movesWith(({ dice }) => { const next = dice.map((d, i) => (i === die ? d + amount : d)); return { dice: next, natural: next }; }),
-    reversible: () => movesWith((roll) => ({ ...roll, reverse: true })),
+    reversible: (max?: number) => movesWith((roll) => ({ ...roll, reverse: true, dice: max ? roll.dice.map((d) => Math.min(d, max)) : roll.dice })),
   };
 };
 
@@ -334,6 +334,7 @@ function clone(state: MatchState): MatchState {
     ccDr: Object.fromEntries(Object.entries(state.ccDr ?? {}).map(([k, v]) => [k, { ...v }])),
     inventory: Object.fromEntries(Object.entries(state.inventory).map(([k, v]) => [k, [...v]])),
     itemTiles: state.itemTiles.map((t) => ({ ...t })),
+    itemUses: state.itemUses && Object.fromEntries(Object.entries(state.itemUses).map(([k, v]) => [k, { ...v }])),
     announce: cloneAnnounceMemory(state.announce),
     draft: state.draft && { ...state.draft, choices: [...state.draft.choices], resume: state.draft.resume && { ...state.draft.resume } },
     pity: Object.fromEntries(Object.entries(state.pity).map(([k, v]) => [k, { ...v }])),
@@ -630,10 +631,10 @@ function resolveRoll(s: MatchState, seat: Seat, values: number[], events: GameEv
 
 /** Đã xong lần tung: tung tiếp nếu được thêm lượt, không thì sang người sau. */
 function endRoll(s: MatchState, events: GameEvent[], finished: boolean) {
-  const { seat, chain, bonus, skillUsed, pickups, captures, used, buys } = s.turn;
+  const { seat, chain, bonus, skillUsed, pickups, captures, used, buys, itemsUsed } = s.turn;
   if ((chain > 0 || bonus) && !finished) {
     // lượt thêm vẫn là lượt này: chuỗi thêm lượt và việc đã dùng kỹ năng được giữ nguyên
-    s.turn = { ...freshTurn(seat), chain, skillUsed, pickups, captures, used, main: false, buys };
+    s.turn = { ...freshTurn(seat), chain, skillUsed, pickups, captures, used, main: false, buys, itemsUsed };
     s.turnCount += 1;
     events.push({ type: 'extra_turn', seat });
     events.push({ type: 'turn', seat, phase: 'ROLL', round: s.round });
@@ -677,6 +678,9 @@ function applyItem(s: MatchState, slot: number, target: number | undefined, targ
   }
   markUsed(s, option.item);
   // mặt xúc xắc tự chọn hiện ra ở sự kiện `rolled`
+  s.turn.itemsUsed = [...(s.turn.itemsUsed ?? []), option.item.id];
+  const uses = ((s.itemUses ??= {})[seat] ??= {});
+  uses[option.item.id] = (uses[option.item.id] ?? 0) + 1;
   events.push({ type: 'item_used', seat, itemId: option.item.id, target: option.item.target === 'face' || option.item.effects[0].op === 'energy_restore' ? undefined : target });
   applyEffects(s, option.item, target, events, target2);
 }
@@ -802,7 +806,8 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
       resolveRoll(s, seat, s.config.dice === 2 ? [target!, target2!] : [target!], events);
     } else if (effect.op === 'reverse') {
       s.turn.reverse = true;
-      setDice(s, seat, s.turn.dice as number[]);
+      // `max`: lùi tối đa bấy nhiêu ô dù tung ra số lớn hơn
+      setDice(s, seat, (s.turn.dice as number[]).map((d) => (effect.max ? Math.min(d, effect.max) : d)));
     } else if (effect.op === 'modify_die') {
       const from = s.turn.dice as number[];
       const to = from.map((d) => d + effect.amount);
@@ -849,7 +854,9 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
     } else if (effect.op === 'item_duplicate') {
       const bag = s.inventory[seat];
       const limit = rarityRank(effect.maxRarity);
-      const order = [...bag].filter((id) => ITEMS[id] && rarityRank(ITEMS[id].rarity) <= limit)
+      // không nhân bản chính món nhân bản (tránh vòng lặp vô hạn), mỗi loại một lần, tôn trọng giới hạn trùng
+      const count = (id: string) => bag.filter((x) => x === id).length;
+      const order = [...new Set(bag)].filter((id) => ITEMS[id] && rarityRank(ITEMS[id].rarity) <= limit && !ITEMS[id].effects.some((e) => e.op === 'item_duplicate') && count(id) < ITEM_CONFIG.inventory.maxDuplicateItems)
         .sort((a, b) => rarityRank(ITEMS[b].rarity) - rarityRank(ITEMS[a].rarity));
       for (const id of effect.all ? order : order.slice(0, 1)) {
         if (bag.length >= ITEM_CONFIG.inventory.maxSlots) break;
@@ -1284,7 +1291,8 @@ export function apply(state: MatchState, action: Action): ApplyResult {
   } else if (action.type === 'pass') {
     if (s.turn.phase !== 'MOVE' || s.turn.moves.length > 0) throw new IllegalActionError('ILLEGAL_ACTION', 'Vẫn còn nước đi');
     events.push({ type: 'no_moves', seat: s.turn.seat, values: s.turn.natural as number[] });
-    advanceTurn(s, events);
+    // đã nhận lượt thưởng (vd. Sen Thời Gian) thì vẫn được tung tiếp dù lần này không đi được
+    if (s.turn.bonus) endRoll(s, events, false); else advanceTurn(s, events);
   } else if (action.type === 'move') {
     if (s.turn.phase !== 'MOVE') throw new IllegalActionError('WRONG_PHASE');
     if (!hasMove(s, action.pieceId, action.die)) throw new IllegalActionError('ILLEGAL_ACTION', 'Quân không đi được');

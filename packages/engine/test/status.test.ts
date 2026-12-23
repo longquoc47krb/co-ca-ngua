@@ -23,7 +23,7 @@ function setMove(s: MatchState, seat: 0 | 1, d: number) {
   s.turn = { ...s.turn, seat, phase: 'MOVE', ...roll, moves, legal: [...new Set(moves.map((m) => m.pieceId))] };
 }
 const def = (id: string, target: ItemDef['target'], effect: ItemDef['effects'][number]): ItemDef => ({
-  id, name: id, description: 'thử', category: 'utility', rarity: 'common', activation: { phase: 'pre_roll' }, target, effects: [effect], ai: { min: 99 }, presentation: { fx: 'bell', icon: 'x', fallback: '' },
+  id, name: id, description: 'thử', category: 'utility', rarity: 'common', tags: ['buff'], activation: { phase: 'pre_roll' }, target, effects: [effect], ai: { min: 99 }, presentation: { fx: 'bell', icon: 'x', fallback: '' },
 });
 
 describe('trạng thái hiệu ứng', () => {

@@ -65,10 +65,10 @@ describe('vật phẩm theo nhóm và độ hiếm', () => {
     expect(hasStatus(r.state, 0, 'slow')).toBe(false);
   });
 
-  it('Sóng Thần đẩy lùi 8 ô', () => {
+  it('Sóng Thần đẩy lùi 7 ô', () => {
     const s = setup('item.song_than');
     s.pieces[4].prog = 30;
-    expect(use(s, 4).state.pieces[4].prog).toBe(22);
+    expect(use(s, 4).state.pieces[4].prog).toBe(23);
   });
 
   it('dùng liên tiếp nhiều vật phẩm trong cùng một lượt', () => {

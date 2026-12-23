@@ -1,7 +1,7 @@
 import { getMap, tileIndex } from './map';
-import { ITEMS, ITEM_CONFIG, STATUSES, type AbilityDef } from '@ccn/content';
-import { abilityChoices, apply, itemOptions, movesFor, skillOption, targetFor, targetProg, victimsAt } from './rules';
-import { forcedBack, frostVictims, isShielded, phantomSpot } from './skills';
+import { ITEMS, ITEM_CONFIG, STATUSES, type AbilityDef, type AiWhen } from '@ccn/content';
+import { abilityChoices, apply, itemOptions, movesFor, skillOption, targetFor, targetProg, validateAction, victimsAt } from './rules';
+import { forcedBack, frostVictims, isShielded, itemEnergyCost, phantomSpot } from './skills';
 import type { Action, MatchState, MoveOption, Seat } from './types';
 import type { Rng } from './rng';
 import { allied, bodyOf } from './teams';
@@ -178,12 +178,48 @@ function chooseAbility(state: MatchState, level: BotLevel, rng: Rng): Action | n
     }] : []),
     ...itemOptions(state).map((o) => ({ def: o.item as AbilityDef, choices: abilityChoices(o), make: (c: Choice): Action => ({ type: 'use_item', slot: o.slot, ...c }) })),
   ];
+  // ưu tiên cao xét trước (sort ổn định nên cùng mức giữ thứ tự cũ: kỹ năng trước vật phẩm)
+  candidates.sort((a, b) => (b.def.ai.priority ?? 50) - (a.def.ai.priority ?? 50));
   for (const c of candidates) {
     if (level === 'easy' && rng() < 0.5) continue;
+    // bản thứ hai của cùng vật phẩm trong một lượt gần như luôn phí (thêm lượt, khiên… không cộng dồn)
+    if (state.turn.itemsUsed?.includes(c.def.id) && c.def.id.startsWith('item.')) continue;
+    // giữ năng lượng cho món ưu tiên cao hơn trong túi: món phụ không được tiêu lẹm vào phần đó
+    if (level !== 'easy' && c.def.id.startsWith('item.') && !keepsReserve(state, c.def)) continue;
+    if (level !== 'easy' && c.def.ai.when && !c.def.ai.when.some((w) => situation(state, w))) continue;
     const action = judge(state, level, c.def, c.choices, c.make);
     if (action) return action;
   }
   return null;
+}
+
+/** Dùng `def` xong còn đủ năng lượng cho món ưu tiên cao hơn đang nằm trong túi không. */
+function keepsReserve(state: MatchState, def: AbilityDef): boolean {
+  const seat = state.turn.seat;
+  const item = ITEMS[def.id];
+  if (!item) return true;
+  const mine = item.ai.priority ?? 50;
+  const cost = itemEnergyCost(item);
+  if (cost === 0) return true;
+  const reserve = Math.max(0, ...(state.inventory[seat] ?? []).filter((id) => id !== def.id && ITEMS[id] && (ITEMS[id].ai.priority ?? 50) > mine).map((id) => itemEnergyCost(ITEMS[id])));
+  return (state.energy[seat] ?? 0) - cost >= reserve;
+}
+
+/** Tình huống khai báo trong `ai.when` của content. */
+export function situation(state: MatchState, when: AiWhen): boolean {
+  const seat = state.turn.seat;
+  const L = getMap(state.mapId).loopLength;
+  const progOf = (v: Seat) => state.pieces.filter((p) => p.seat === v).reduce((t, p) => t + Math.max(0, Math.min(p.prog + 1, L)), 0);
+  const foes = state.seats.filter((s) => s.active && !allied(state, s.seat, seat) && !state.left.includes(s.seat) && !state.ranking.includes(s.seat)).map((s) => s.seat);
+  const mine = progOf(seat), best = Math.max(0, ...foes.map(progOf));
+  switch (when) {
+    case 'behind': return best - mine >= 6;
+    case 'leading': return mine - best >= 6;
+    case 'enemy_near_goal': return state.pieces.some((p) => foes.includes(p.seat) && p.prog >= L * 0.6 && p.prog < L);
+    case 'own_threatened': return state.pieces.some((p) => p.seat === seat && p.prog >= 0 && p.prog < L && opponentThreats(state, seat, p.prog) > 0);
+    case 'early': return state.pieces.filter((p) => p.seat === seat && p.prog >= 0).length <= 1;
+    case 'late': return state.pieces.some((p) => p.seat === seat && p.prog >= L * 0.6);
+  }
 }
 
 /** Giá trị gần đúng của một mặt xúc xắc cho `seat` (nước tốt nhất theo luật hiện hành), không cần RNG. */
@@ -221,6 +257,76 @@ function zoneValue(state: MatchState, seat: Seat, _choice: Choice): number {
 }
 
 const NEW_OPS = new Set<string>(['energy_steal', 'item_steal', 'item_lock', 'item_upgrade', 'item_duplicate', 'displacement_immunity', 'place_barrier', 'rewind_position', 'cooldown_increase', 'stasis', 'mark_target', 'on_capture_reward', 'force_deploy', 'split_move', 'reveal_inventory', 'reveal_traps', 'ignore_obstacles', 'random_effect']);
+
+/** Định giá các vật phẩm cơ chế mới bằng luật đơn giản (ngưỡng thận trọng: thà không dùng còn hơn phí vật phẩm). */
+function judgeNew(state: MatchState, _level: BotLevel, def: AbilityDef, choices: Choice[], make: (choice: Choice) => Action): Action | null {
+  const seat = state.turn.seat;
+  const effect = def.effects[0];
+  if (!choices.length) return null;
+  const L = getMap(state.mapId).loopLength;
+  const bag = state.inventory[seat] ?? [];
+  const onBoard = (p: { prog: number }) => p.prog >= 0 && p.prog < L;
+  const foes = state.seats.filter((s) => s.active && !allied(state, s.seat, seat) && !state.left.includes(s.seat) && !state.ranking.includes(s.seat)).map((s) => s.seat);
+  const bagOf = (v: Seat) => (state.inventory[v] ?? []).length;
+  const seatOf = (c: Choice) => state.pieces[c.target as number]?.seat as Seat;
+  const best = (score: (c: Choice) => number, min: number): Action | null => {
+    let pick: Choice | null = null, top = min;
+    for (const c of choices) { const v = score(c); if (v >= top) { top = v; pick = c; } }
+    return pick ? make(pick) : null;
+  };
+  const all = (effect as { all?: boolean }).all === true;
+  const chance = () => captureChance(state, seat);
+
+  switch (effect.op) {
+    case 'energy_steal':
+      if (all) return foes.reduce<number>((t, v) => t + (state.energy[v] ?? 0), 0) >= 60 ? make(choices[0]) : null;
+      return best((c) => state.energy[seatOf(c)] ?? 0, 30);
+    case 'item_steal':
+      return bag.length >= ITEM_CONFIG.inventory.maxSlots ? null : best((c) => bagOf(seatOf(c)), 1);
+    case 'item_lock':
+      if (all) return foes.reduce<number>((t, v) => t + bagOf(v), 0) >= 3 ? make(choices[0]) : null;
+      return best((c) => bagOf(seatOf(c)), 2);
+    case 'item_upgrade': return bag.length >= 2 ? make(choices[0]) : null;
+    case 'item_duplicate': return bag.length >= 2 && bag.length < ITEM_CONFIG.inventory.maxSlots ? make(choices[0]) : null;
+    case 'displacement_immunity':
+    case 'stasis': {
+      // che quân của mình đang bị đuổi sát và đã đi được một đoạn
+      const risk = (p: { prog: number; id: number }) => (onBoard(p) && p.prog >= L / 4 && !isShielded(state, p.id) ? opponentThreats(state, seat, p.prog) * p.prog : 0);
+      if (def.target === 'self') return state.pieces.some((p) => p.seat === seat && risk(p) > 0) ? make(choices[0]) : null;
+      return best((c) => risk(state.pieces[c.target as number]), 1);
+    }
+    case 'place_barrier':
+      return best((c) => { const p = state.pieces[c.target as number]; return p && onBoard(p) && p.prog >= 4 ? opponentThreats(state, seat, p.prog) : 0; }, 1);
+    case 'cooldown_increase': {
+      const ready = (v: Seat) => !!state.characters[v] && (state.cooldowns[v] ?? 0) === 0;
+      if (all) return foes.some(ready) ? make(choices[0]) : null;
+      return best((c) => (ready(seatOf(c)) ? 1 : 0), 1);
+    }
+    case 'mark_target': {
+      const ch = chance();
+      if (all) return [...ch.values()].some((x) => x >= 0.2) ? make(choices[0]) : null;
+      return best((c) => ch.get(c.target as number) ?? 0, 0.2);
+    }
+    case 'on_capture_reward':
+      return Math.max(0, ...chance().values()) >= 0.25 ? make(choices[0]) : null;
+    case 'force_deploy': {
+      const count = (effect as { count?: number }).count ?? 1;
+      const mine = state.pieces.filter((p) => p.seat === seat);
+      return mine.filter((p) => p.prog === -1).length >= count && mine.filter(onBoard).length <= 1 ? make(choices[0]) : null;
+    }
+    case 'split_move': {
+      const after = apply(state, make(choices[0])).state;
+      const now = state.turn.moves.length ? bestScore(state, seat, roughLoss) : -2;
+      return bestScore(after, seat, roughLoss) - now >= 2 ? make(choices[0]) : null;
+    }
+    case 'reveal_traps':
+      return (effect as { disarm?: boolean }).disarm && state.traps.some((t) => !allied(state, t.owner, seat)) ? make(choices[0]) : null;
+    case 'ignore_obstacles':
+      return state.barriers.length > 0 ? make(choices[0]) : null;
+    case 'random_effect': return make(choices[0]);
+    default: return null; // rewind_position, reveal_inventory: chưa có cách định giá
+  }
+}
 
 function judge(state: MatchState, level: BotLevel, def: AbilityDef, choices: Choice[], make: (choice: Choice) => Action): Action | null {
   const seat = state.turn.seat;
@@ -283,7 +389,12 @@ function judge(state: MatchState, level: BotLevel, def: AbilityDef, choices: Cho
   }
 
   // cơ chế vật phẩm mới: máy chưa biết định giá nên bỏ qua (người chơi mới dùng)
-  if (NEW_OPS.has(effect.op)) return null;
+  if (NEW_OPS.has(effect.op)) {
+    const action = judgeNew(state, level, def, choices, make);
+    // chốt chặn: máy không bao giờ gửi hành động mà luật từ chối
+    try { if (action) validateAction(state, seat, action); } catch { return null; }
+    return action;
+  }
   if (effect.op === 'cooldown_reduce') return (state.cooldowns[seat] ?? 0) > 0 ? make({}) : null;
   if (effect.op === 'extra_turn') return make({});
   if (effect.op === 'energy_restore') {

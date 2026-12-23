@@ -36,7 +36,7 @@ export function Guide({ onClose }: { onClose: () => void }) {
         <li>Đá quân trong cùng một lượt: +{ENERGY.gain.capture.join(', +')} (quân sau cùng mức được giữ nguyên cho các quân tiếp theo).</li>
         <li>Bị đá: +{ENERGY.gain.captured}.</li>
         <li>Lên cấp khi đã đá tổng cộng {ENERGY.levels.captures.join(', ')} quân: mỗi cấp tăng trần thêm {ENERGY.levels.capPerLevel}.</li>
-        <li>Dùng vật phẩm tốn: {(Object.keys(RARITY) as (keyof typeof RARITY)[]).map((r) => `${RARITY[r]} ${ENERGY.itemCost[r]}`).join(' · ')}.</li>
+        <li>Dùng vật phẩm tốn: {(Object.keys(RARITY) as (keyof typeof RARITY)[]).map((r) => `${RARITY[r]} ${ENERGY.itemCost[r]}`).join(' · ')}; một số món mạnh hoặc yếu có giá riêng, ghi trong cửa hàng.</li>
       </ul>
       <h3>Nhân vật và kỹ năng</h3>
       <p>Mỗi người chọn một nhân vật và có một kỹ năng riêng. Dùng bằng nút kỹ năng ở khung hành động, một lần mỗi lượt, sau đó phải chờ vài lượt mới dùng lại (số lượt chờ hiện trên nút). Kỹ năng "trước khi tung" bấm trước khi tung xúc xắc, kỹ năng "sau khi tung" bấm sau khi có kết quả. Khi dùng, một băng giới thiệu hiện ra, ghi rõ quân nào bị ảnh hưởng và chịu tác động gì; quân có khiên hoặc đang ngủ có huy hiệu trên đầu.</p>

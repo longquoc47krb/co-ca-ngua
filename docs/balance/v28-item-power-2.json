@@ -1,0 +1,82 @@
+{
+ "item.phu_khien_men": {
+  "games": 1000,
+  "winA": 513,
+  "uses": 2000
+ },
+ "item.phu_dong_bang": {
+  "games": 1000,
+  "winA": 513,
+  "uses": 2000
+ },
+ "item.gong_nang": {
+  "games": 1000,
+  "winA": 526,
+  "uses": 2000
+ },
+ "item.bua_pha_khien": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 0
+ },
+ "item.firecracker_rat": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 0
+ },
+ "item.fishing_net": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 0
+ },
+ "item.hook_rope": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 0
+ },
+ "item.compass": {
+  "games": 1000,
+  "winA": 543,
+  "uses": 2000
+ },
+ "item.phoenix_feather": {
+  "games": 1000,
+  "winA": 491,
+  "uses": 2000
+ },
+ "item.spirit_leech": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 0
+ },
+ "item.whetstone": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 0
+ },
+ "item.stone_wall": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 0
+ },
+ "item.amber_crystal": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 0
+ },
+ "item.hunter_medal": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 0
+ },
+ "item.spy_glass": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 0
+ },
+ "item.flying_carpet": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 0
+ }
+}

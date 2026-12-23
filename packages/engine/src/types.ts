@@ -118,12 +118,16 @@ export interface MatchState {
     captures: number;
     /** số vật phẩm đã mua ở cửa hàng trong lượt cá nhân này */
     buys?: number;
+    /** id vật phẩm đã dùng trong lượt cá nhân này (giữ qua các lượt thêm) */
+    itemsUsed?: string[];
   };
   /** trận có vật phẩm */
   itemsOn: boolean;
   inventory: Record<number, string[]>;
   /** các ô vật phẩm cố định đối xứng và trạng thái của chúng */
   itemTiles: ItemTile[];
+  /** số lần mỗi ghế đã dùng từng vật phẩm trong trận (cho `usesPerMatch`) */
+  itemUses?: Record<number, Record<string, number>>;
   /** lựa chọn đang chờ; trận dừng ở đây cho tới khi chọn xong hoặc hết giờ */
   draft: Draft | null;
   draftSeq: number;

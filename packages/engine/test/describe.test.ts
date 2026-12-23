@@ -24,7 +24,7 @@ describe('describeEffect', () => {
   });
   it('không có sự kiện riêng thì dùng mô tả chung, bỏ tiền tố pha', () => {
     const r = describeEffect(ITEMS['item.phu_song_nguoc'], [], label);
-    expect(r.text).toMatch(/^Nước này đi lùi đúng số vừa tung, đá được quân phía sau/);
+    expect(r.text).toMatch(/^Nước này đi lùi \(tối đa 3 ô/);
     expect(r.pieceIds).toEqual([]);
   });
   it('vật phẩm bí mật (không biết là gì)', () => {

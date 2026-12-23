@@ -1,0 +1,82 @@
+{
+ "item.phu_thuc_ngua": {
+  "games": 1000,
+  "winA": 538,
+  "uses": 2000
+ },
+ "item.phu_re_cuon": {
+  "games": 1000,
+  "winA": 549,
+  "uses": 2000
+ },
+ "item.giay_than_toc": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 0
+ },
+ "item.bua_thanh_tay": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 0
+ },
+ "item.binh_nang_luong": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 0
+ },
+ "item.cool_water": {
+  "games": 1000,
+  "winA": 469,
+  "uses": 2000
+ },
+ "item.lucky_coin": {
+  "games": 1000,
+  "winA": 510,
+  "uses": 2000
+ },
+ "item.hourglass": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 1000
+ },
+ "item.storm_flag": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 1137
+ },
+ "item.heaven_seal": {
+  "games": 1000,
+  "winA": 550,
+  "uses": 2000
+ },
+ "item.chain_seal": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 2000
+ },
+ "item.twin_box": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 1000
+ },
+ "item.time_shackle": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 0
+ },
+ "item.war_spoils": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 1471
+ },
+ "item.twin_swords": {
+  "games": 1000,
+  "winA": 521,
+  "uses": 2000
+ },
+ "item.dowsing_rod": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 0
+ }
+}

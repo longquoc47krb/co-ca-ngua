@@ -97,16 +97,16 @@ describe('cổng chuồng', () => {
     const s = fresh();
     s.itemsOn = true;
     s.pieces[0].prog = GATE - 5;
-    s.inventory[0] = ['item.compass']; // +3
+    s.inventory[0] = ['item.compass']; // +2
     s.energy[0] = 100;
-    const used = apply(roll(s, 0, 2), { type: 'use_item', slot: 0 }).state;
+    const used = apply(roll(s, 0, 3), { type: 'use_item', slot: 0 }).state;
     expect(used.turn.dice).toEqual([5]);
     expect(opened(move(used, 0).events)).toHaveLength(1);
     const near = fresh();
     near.pieces[0].prog = GATE - 1;
     near.inventory[0] = ['item.compass'];
     near.energy[0] = 100;
-    // +3 chỉ làm quân vượt cổng: vật phẩm không còn nước đi nào nên không dùng được
+    // +2 chỉ làm quân vượt cổng: vật phẩm không còn nước đi nào nên không dùng được
     expect(() => apply(roll(near, 0, 1), { type: 'use_item', slot: 0 })).toThrow();
   });
   it('quân đã ở trong chuồng vẫn leo bậc dù cổng chưa ghi nhận (bàn thử nghiệm)', () => {
@@ -128,9 +128,9 @@ describe('cổng chuồng', () => {
     const s = fresh();
     s.itemsOn = true;
     s.pieces[0].prog = GATE - 5;
-    s.inventory[0] = ['item.compass']; // +3
+    s.inventory[0] = ['item.compass']; // +2
     s.energy[0] = 100;
-    const used = apply(roll(s, 0, 2), { type: 'use_item', slot: 0 }).state;
+    const used = apply(roll(s, 0, 3), { type: 'use_item', slot: 0 }).state;
     expect(used.turn.dice).toEqual([5]);
     expect(opened(move(used, 0).events)).toHaveLength(1);
     const near = fresh();
@@ -138,7 +138,7 @@ describe('cổng chuồng', () => {
     near.pieces[0].prog = GATE - 1;
     near.inventory[0] = ['item.compass'];
     near.energy[0] = 100;
-    // +3 chỉ làm quân vượt cổng khóa: không còn nước đi nên vật phẩm không dùng được
+    // +2 chỉ làm quân vượt cổng khóa: không còn nước đi nên vật phẩm không dùng được
     expect(() => apply(roll(near, 0, 1), { type: 'use_item', slot: 0 })).toThrow();
   });
   it('quân đã ở trong chuồng vẫn leo bậc dù cổng chưa ghi nhận (bàn thử nghiệm)', () => {

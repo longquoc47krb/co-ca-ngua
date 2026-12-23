@@ -130,7 +130,7 @@ export type SkillOp =
   | { op: 'move_by'; steps: number; range?: number } // `range`: chỉ nhắm quân cách một quân của mình tối đa chừng này ô
   | { op: 'place_trap'; back: number; onPass?: boolean; lifetimeRounds?: number; behind?: number; maxActive?: number } // `behind`: được đặt tại ô quân hoặc tối đa chừng này ô phía sau
   | { op: 'swap'; range: number } // chỉ đổi với quân đối thủ phía trước, cách tối đa `range` ô
-  | { op: 'reverse' }
+  | { op: 'reverse'; /** lùi tối đa bấy nhiêu ô */ max?: number }
   | { op: 'sleep'; turns: number; repeatLock?: boolean } // `repeatLock`: không chọn lại đúng quân vừa bị chọn lần dùng trước
   | { op: 'choose_die' }
   | { op: 'status'; status: string; turns: number; amount?: number; /** nhắm được quân có khiên: khiên chặn hiệu ứng và mất */ breakShield?: boolean } // gắn trạng thái theo status_effects.json
@@ -198,7 +198,9 @@ export interface SkillDef extends AbilityDef {
 /** Vật phẩm dùng một lần, nhiều nhất một cái mỗi lượt. */
 export type ItemCategory = 'attack' | 'defense' | 'mobility' | 'control' | 'utility' | 'special';
 export type ItemRarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
-export interface ItemDef extends AbilityDef { category: ItemCategory; rarity: ItemRarity }
+export type ItemTag = 'dice' | 'move' | 'displacement' | 'cc' | 'debuff' | 'buff' | 'shield' | 'immunity' | 'aoe' | 'global' | 'trap' | 'barrier' | 'steal' | 'energy' | 'cooldown' | 'info' | 'inventory' | 'deploy' | 'capture_reward' | 'extra_turn' | 'random';
+export type AiWhen = 'behind' | 'leading' | 'enemy_near_goal' | 'own_threatened' | 'early' | 'late';
+export interface ItemDef extends AbilityDef { category: ItemCategory; rarity: ItemRarity; tags: ItemTag[]; /** năng lượng khi dùng; bỏ trống = theo độ hiếm (`energy.itemCost`) */ energyCost?: number; /** số lần tối đa mỗi người dùng món này trong một trận */ usesPerMatch?: number }
 
 
 /** Phần chung của kỹ năng và vật phẩm. */
@@ -211,7 +213,13 @@ export interface AbilityDef {
   target: 'self' | 'own_piece' | 'enemy_piece' | 'swap' | 'face' | 'delta' | 'trap_spot' | 'stride' | 'chain' | 'zone' | 'dash' | 'any_piece';
   effects: SkillOp[];
   /** ngưỡng lợi ích để bot quyết định dùng */
-  ai: { min: number };
+  ai: {
+    min: number;
+    /** 0–100, mặc định 50: bot cân nhắc vật phẩm có ưu tiên cao trước */
+    priority?: number;
+    /** chỉ dùng khi thỏa ít nhất một tình huống; bỏ trống = mọi lúc */
+    when?: AiWhen[];
+  };
   presentation: { fx: string; /** hiệu ứng khi mục tiêu là quân mình */ fxAlly?: string; icon: string; fallback: string; /** khóa art `ui.skill_art` nếu khác phần sau `skill.` của id */ art?: string };
 }
 

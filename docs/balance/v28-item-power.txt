@@ -1,0 +1,65 @@
+control seat-A win % 47.5
+item.swap_jade           legendary Δwin + 22.8 ±4.2 uses 1.89 Δ/use  12.1 cost 40
+item.wind_sandal         common    Δwin + 13.0 ±4.3 uses 1.97 Δ/use   6.6 cost 10
+item.tui_than_tai        legendary Δwin + 11.1 ±4.3 uses 2.00 Δ/use   5.5 cost 40
+item.phu_song_nguoc      rare      Δwin + 11.1 ±4.3 uses 1.78 Δ/use   6.2 cost 20
+item.song_than           epic      Δwin +  9.9 ±4.4 uses 2.00 Δ/use   4.9 cost 30
+item.phu_hat_lui         uncommon  Δwin +  7.9 ±4.4 uses 2.00 Δ/use   4.0 cost 15
+item.heaven_seal         legendary Δwin +  7.5 ±4.4 uses 2.00 Δ/use   3.8 cost 40
+item.phu_re_cuon         uncommon  Δwin +  7.4 ±4.4 uses 2.00 Δ/use   3.7 cost 15
+item.compass             rare      Δwin +  6.8 ±4.4 uses 2.00 Δ/use   3.4 cost 20
+item.phu_thuc_ngua       common    Δwin +  6.3 ±4.4 uses 2.00 Δ/use   3.2 cost 10
+item.phu_ao_lua          rare      Δwin +  6.1 ±4.4 uses 0.87 Δ/use   7.0 cost 20
+item.gong_nang           uncommon  Δwin +  5.1 ±4.4 uses 2.00 Δ/use   2.6 cost 15
+item.phu_gieo_lai        uncommon  Δwin +  4.8 ±4.4 uses 2.00 Δ/use   2.4 cost 15
+item.straw_hat           uncommon  Δwin +  4.7 ±4.4 uses 1.99 Δ/use   2.4 cost 15
+item.phu_khien_men       common    Δwin +  3.8 ±4.4 uses 2.00 Δ/use   1.9 cost 10
+item.phu_dong_bang       rare      Δwin +  3.8 ±4.4 uses 2.00 Δ/use   1.9 cost 20
+item.lucky_coin          uncommon  Δwin +  3.5 ±4.4 uses 2.00 Δ/use   1.8 cost 15
+item.phoenix_feather     epic      Δwin +  1.6 ±4.4 uses 2.00 Δ/use   0.8 cost 30
+item.ao_giap_vang        rare      Δwin +  0.0 ±4.4 uses 2.00 Δ/use   0.0 cost 20
+item.thorn_clamp         uncommon  Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 15
+item.incense             uncommon  Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 15
+item.thunder_drum        rare      Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 20
+item.dragon_scale        epic      Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 30
+item.thief_hand          legendary Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 40
+item.twin_mirror         rare      Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 20
+item.time_thread         epic      Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 30
+item.hunt_mark           common    Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 10
+item.trap_detector       common    Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 10
+item.giay_than_toc       rare      Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 20
+item.bua_thanh_tay       uncommon  Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 15
+item.binh_nang_luong     common    Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 10
+item.hourglass           rare      Δwin +  0.0 ±4.4 uses 1.00 Δ/use   0.0 cost 20
+item.storm_flag          uncommon  Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 15
+item.chain_seal          rare      Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 20
+item.twin_box            epic      Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 30
+item.time_shackle        rare      Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 20
+item.war_spoils          uncommon  Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 15
+item.dowsing_rod         uncommon  Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 15
+item.bua_pha_khien       rare      Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 20
+item.firecracker_rat     uncommon  Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 15
+item.fishing_net         uncommon  Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 15
+item.hook_rope           rare      Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 20
+item.spirit_leech        uncommon  Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 15
+item.whetstone           uncommon  Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 15
+item.stone_wall          rare      Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 20
+item.amber_crystal       rare      Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 20
+item.hunter_medal        rare      Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 20
+item.spy_glass           common    Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 10
+item.flying_carpet       epic      Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 30
+item.khoa_mieng          rare      Δwin +  0.0 ±4.4 uses 2.00 Δ/use   0.0 cost 20
+item.khien_day           rare      Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 20
+item.mirror              rare      Δwin +  0.0 ±4.4 uses 2.00 Δ/use   0.0 cost 20
+item.smoke_bomb          rare      Δwin +  0.0 ±4.4 uses 2.00 Δ/use   0.0 cost 20
+item.time_lotus          legendary Δwin +  0.0 ±4.4 uses 2.00 Δ/use   0.0 cost 40
+item.soul_siphon         epic      Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 30
+item.alchemy_furnace     epic      Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 30
+item.reverse_clock       rare      Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 20
+item.eternal_amber       epic      Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 30
+item.portal_gate         rare      Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 20
+item.oracle_eye          uncommon  Δwin +  0.0 ±4.4 uses 0.00 Δ/use   n/a cost 15
+item.split_blade         uncommon  Δwin  -3.6 ±4.4 uses 0.00 Δ/use   n/a cost 15
+item.twin_swords         rare      Δwin  -3.6 ±4.4 uses 0.00 Δ/use   n/a cost 20
+item.cool_water          uncommon  Δwin  -7.2 ±4.3 uses 0.00 Δ/use   n/a cost 15
+item.fate_dice           epic      Δwin  -7.2 ±4.3 uses 0.00 Δ/use   n/a cost 30

@@ -250,7 +250,7 @@ export interface ItemOption {
 }
 
 /** `movable(amount)`: cộng thêm vào xúc xắc thì có đi được không; rules cung cấp để tránh phụ thuộc vòng. */
-export interface Probe { targetOf?: (piece: Piece, die?: number) => number | null; movable: (amount: number, die?: number, adjusted?: boolean) => boolean; tunable: (amount: number, die: number) => boolean; reversible: () => boolean }
+export interface Probe { targetOf?: (piece: Piece, die?: number) => number | null; movable: (amount: number, die?: number, adjusted?: boolean) => boolean; tunable: (amount: number, die: number) => boolean; reversible: (max?: number) => boolean }
 
 type Usable = { targets: number[] | null; targets2?: Record<number, number[]> };
 const FACES = [1, 2, 3, 4, 5, 6];
@@ -476,7 +476,7 @@ function usable(state: MatchState, def: AbilityDef, probe: Probe, slot?: number)
   }
   if (candidates) return candidates.length ? { targets: candidates.map((p) => p.id) } : undefined;
   if (effect.op === 'modify_die' && !probe.movable(effect.amount)) return undefined;
-  if (effect.op === 'reverse' && !probe.reversible()) return undefined;
+  if (effect.op === 'reverse' && !probe.reversible(effect.max)) return undefined;
   if (effect.op === 'energy_restore') {
     const hungry = (s: Seat) => (state.energy?.[s] ?? 0) < energyCap(state, s);
     if (!state.config.teams) return hungry(seat) ? { targets: null } : undefined;
@@ -548,8 +548,9 @@ export const levelOf = (s: Pick<MatchState, "stats">, seat: Seat): number => lev
 /** Trần năng lượng của một ghế: 100 cộng thêm theo cấp. */
 export const energyCap = (s: Pick<MatchState, "stats">, seat: Seat): number => ENERGY.max + levelOf(s, seat) * ENERGY.levels.capPerLevel;
 
-/** Năng lượng phải trả khi dùng vật phẩm (theo độ hiếm; vật phẩm hồi năng lượng thì miễn). */
-export function itemEnergyCost(item: { rarity: string; effects: { op: string }[] }): number {
+/** Năng lượng phải trả khi dùng vật phẩm: `energyCost` riêng nếu có, không thì theo độ hiếm (vật phẩm hồi năng lượng thì miễn). */
+export function itemEnergyCost(item: { rarity: string; effects: { op: string }[]; energyCost?: number }): number {
+  if (item.energyCost !== undefined) return item.energyCost;
   if (item.effects.some((e) => e.op === 'energy_restore')) return 0;
   return ENERGY.itemCost[item.rarity] ?? 0;
 }
@@ -563,6 +564,7 @@ export function itemOptionsFor(state: MatchState, probe: Probe): ItemOption[] {
     const item = ITEMS[id];
     if (!item) return []; // vật phẩm bị che trong góc nhìn của người khác
     if ((state.energy?.[seat] ?? 0) < itemEnergyCost(item)) return [];
+    if (item.usesPerMatch !== undefined && (state.itemUses?.[seat]?.[id] ?? 0) >= item.usesPerMatch) return [];
     const found = usable(state, item, probe, slot);
     return found ? [{ slot, item, ...found }] : [];
   });

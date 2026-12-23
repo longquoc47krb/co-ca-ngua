@@ -1,0 +1,82 @@
+{
+ "item.phu_gieo_lai": {
+  "games": 1000,
+  "winA": 523,
+  "uses": 2000
+ },
+ "item.phu_song_nguoc": {
+  "games": 1000,
+  "winA": 586,
+  "uses": 1781
+ },
+ "item.khoa_mieng": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 2000
+ },
+ "item.khien_day": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 0
+ },
+ "item.wind_sandal": {
+  "games": 1000,
+  "winA": 605,
+  "uses": 1966
+ },
+ "item.straw_hat": {
+  "games": 1000,
+  "winA": 522,
+  "uses": 1990
+ },
+ "item.mirror": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 2000
+ },
+ "item.smoke_bomb": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 2000
+ },
+ "item.time_lotus": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 2000
+ },
+ "item.soul_siphon": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 0
+ },
+ "item.alchemy_furnace": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 0
+ },
+ "item.reverse_clock": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 0
+ },
+ "item.eternal_amber": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 0
+ },
+ "item.portal_gate": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 0
+ },
+ "item.oracle_eye": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 0
+ },
+ "item.fate_dice": {
+  "games": 1000,
+  "winA": 403,
+  "uses": 0
+ }
+}

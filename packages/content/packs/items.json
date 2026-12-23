@@ -14,7 +14,8 @@
         }
       ],
       "ai": {
-        "min": 45
+        "min": 45,
+        "priority": 80
       },
       "presentation": {
         "fx": "fortune",
@@ -22,7 +23,11 @@
         "fallback": ""
       },
       "category": "special",
-      "rarity": "legendary"
+      "rarity": "legendary",
+      "tags": [
+        "dice"
+      ],
+      "energyCost": 50
     },
     "item.phu_thuc_ngua": {
       "id": "item.phu_thuc_ngua",
@@ -39,7 +44,8 @@
         }
       ],
       "ai": {
-        "min": 20
+        "min": 20,
+        "priority": 55
       },
       "presentation": {
         "fx": "wind",
@@ -47,12 +53,16 @@
         "fallback": "📜"
       },
       "category": "utility",
-      "rarity": "common"
+      "rarity": "common",
+      "tags": [
+        "dice"
+      ],
+      "energyCost": 20
     },
     "item.phu_khien_men": {
       "id": "item.phu_khien_men",
       "name": "Bùa Khiên Đá",
-      "description": "Trước khi tung: một quân của bạn không bị đá trong 1 vòng; đối thủ dừng đúng ô đó thì khiên vỡ, hai quân đứng chung. (sao chép kỹ năng Khiên Đá)",
+      "description": "Trước khi tung: một quân của bạn không bị đá trong 2 vòng; đối thủ dừng đúng ô đó thì khiên vỡ, hai quân đứng chung. (sao chép kỹ năng Khiên Đá)",
       "activation": {
         "phase": "pre_roll"
       },
@@ -60,11 +70,15 @@
       "effects": [
         {
           "op": "shield",
-          "turns": 1
+          "turns": 2
         }
       ],
       "ai": {
-        "min": 3
+        "min": 3,
+        "priority": 45,
+        "when": [
+          "own_threatened"
+        ]
       },
       "presentation": {
         "fx": "stone",
@@ -72,7 +86,12 @@
         "fallback": "📜"
       },
       "category": "defense",
-      "rarity": "common"
+      "rarity": "common",
+      "tags": [
+        "shield",
+        "buff"
+      ],
+      "energyCost": 10
     },
     "item.phu_gieo_lai": {
       "id": "item.phu_gieo_lai",
@@ -88,7 +107,8 @@
         }
       ],
       "ai": {
-        "min": 10
+        "min": 10,
+        "priority": 50
       },
       "presentation": {
         "fx": "cloud",
@@ -96,7 +116,11 @@
         "fallback": "📜"
       },
       "category": "utility",
-      "rarity": "uncommon"
+      "rarity": "uncommon",
+      "tags": [
+        "dice"
+      ],
+      "energyCost": 10
     },
     "item.phu_hat_lui": {
       "id": "item.phu_hat_lui",
@@ -114,7 +138,8 @@
         }
       ],
       "ai": {
-        "min": 12
+        "min": 12,
+        "priority": 60
       },
       "presentation": {
         "fx": "lightning",
@@ -122,7 +147,12 @@
         "fallback": "📜"
       },
       "category": "attack",
-      "rarity": "uncommon"
+      "rarity": "uncommon",
+      "tags": [
+        "displacement",
+        "debuff"
+      ],
+      "energyCost": 20
     },
     "item.phu_re_cuon": {
       "id": "item.phu_re_cuon",
@@ -143,7 +173,8 @@
         }
       ],
       "ai": {
-        "min": 1
+        "min": 1,
+        "priority": 50
       },
       "presentation": {
         "fx": "roots",
@@ -151,7 +182,10 @@
         "fallback": "📜"
       },
       "category": "attack",
-      "rarity": "uncommon"
+      "rarity": "uncommon",
+      "tags": [
+        "trap"
+      ]
     },
     "item.phu_dong_bang": {
       "id": "item.phu_dong_bang",
@@ -168,7 +202,12 @@
         }
       ],
       "ai": {
-        "min": 10
+        "min": 10,
+        "priority": 55,
+        "when": [
+          "enemy_near_goal",
+          "own_threatened"
+        ]
       },
       "presentation": {
         "fx": "ice",
@@ -176,23 +215,30 @@
         "fallback": "📜"
       },
       "category": "control",
-      "rarity": "rare"
+      "rarity": "rare",
+      "tags": [
+        "cc",
+        "debuff"
+      ],
+      "energyCost": 10
     },
     "item.phu_song_nguoc": {
       "id": "item.phu_song_nguoc",
       "name": "Bùa Đi Ngược",
-      "description": "Sau khi tung: nước này đi lùi đúng số vừa tung, đá được quân phía sau. (sao chép kỹ năng Đi Ngược)",
+      "description": "Sau khi tung: nước này đi lùi (tối đa 3 ô, không quá số vừa tung), đá được quân phía sau. Mỗi trận dùng 1 lần.",
       "activation": {
         "phase": "post_roll"
       },
       "target": "self",
       "effects": [
         {
-          "op": "reverse"
+          "op": "reverse",
+          "max": 3
         }
       ],
       "ai": {
-        "min": 15
+        "min": 15,
+        "priority": 60
       },
       "presentation": {
         "fx": "wave",
@@ -200,7 +246,13 @@
         "fallback": "📜"
       },
       "category": "mobility",
-      "rarity": "rare"
+      "rarity": "rare",
+      "tags": [
+        "move",
+        "dice"
+      ],
+      "energyCost": 28,
+      "usesPerMatch": 1
     },
     "item.phu_ao_lua": {
       "id": "item.phu_ao_lua",
@@ -217,7 +269,8 @@
         }
       ],
       "ai": {
-        "min": 20
+        "min": 20,
+        "priority": 65
       },
       "presentation": {
         "fx": "fire",
@@ -225,7 +278,12 @@
         "fallback": "📜"
       },
       "category": "mobility",
-      "rarity": "rare"
+      "rarity": "rare",
+      "tags": [
+        "move",
+        "displacement"
+      ],
+      "energyCost": 15
     },
     "item.giay_than_toc": {
       "id": "item.giay_than_toc",
@@ -241,7 +299,8 @@
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 40
       },
       "presentation": {
         "fx": "wind",
@@ -249,7 +308,11 @@
         "fallback": "🎁"
       },
       "category": "mobility",
-      "rarity": "rare"
+      "rarity": "rare",
+      "tags": [
+        "move",
+        "barrier"
+      ]
     },
     "item.gong_nang": {
       "id": "item.gong_nang",
@@ -270,13 +333,23 @@
         }
       ],
       "ai": {
-        "min": 8
+        "min": 8,
+        "priority": 50,
+        "when": [
+          "enemy_near_goal",
+          "own_threatened"
+        ]
       },
       "presentation": {
         "fx": "stone",
         "icon": "shackle",
         "fallback": "⛓️"
-      }
+      },
+      "tags": [
+        "cc",
+        "debuff"
+      ],
+      "energyCost": 10
     },
     "item.khoa_mieng": {
       "id": "item.khoa_mieng",
@@ -296,13 +369,19 @@
         }
       ],
       "ai": {
-        "min": 7
+        "min": 7,
+        "priority": 45
       },
       "presentation": {
         "fx": "bell",
         "icon": "padlock",
         "fallback": "🔒"
-      }
+      },
+      "tags": [
+        "cc",
+        "debuff",
+        "cooldown"
+      ]
     },
     "item.ao_giap_vang": {
       "id": "item.ao_giap_vang",
@@ -322,13 +401,22 @@
         }
       ],
       "ai": {
-        "min": 4
+        "min": 4,
+        "priority": 35,
+        "when": [
+          "own_threatened",
+          "leading"
+        ]
       },
       "presentation": {
         "fx": "talisman",
         "icon": "gold_armor",
         "fallback": "🛡️"
-      }
+      },
+      "tags": [
+        "immunity",
+        "buff"
+      ]
     },
     "item.bua_thanh_tay": {
       "id": "item.bua_thanh_tay",
@@ -346,13 +434,18 @@
         }
       ],
       "ai": {
-        "min": 5
+        "min": 5,
+        "priority": 40
       },
       "presentation": {
         "fx": "grass",
         "icon": "purify",
         "fallback": "✨"
-      }
+      },
+      "tags": [
+        "buff"
+      ],
+      "energyCost": 10
     },
     "item.bua_pha_khien": {
       "id": "item.bua_pha_khien",
@@ -370,18 +463,24 @@
         }
       ],
       "ai": {
-        "min": 6
+        "min": 6,
+        "priority": 50
       },
       "presentation": {
         "fx": "lightning",
         "icon": "hammer",
         "fallback": "🔨"
-      }
+      },
+      "tags": [
+        "debuff",
+        "shield"
+      ],
+      "energyCost": 15
     },
     "item.khien_day": {
       "id": "item.khien_day",
       "name": "Khiên Neo",
-      "description": "Trước khi tung: một quân của bạn không bị đẩy lùi, kéo hay đổi chỗ trong 3 lượt.",
+      "description": "Trước khi tung: một quân của bạn không bị đẩy lùi, kéo hay đổi chỗ trong 4 lượt.",
       "activation": {
         "phase": "pre_roll"
       },
@@ -389,11 +488,16 @@
       "effects": [
         {
           "op": "displacement_immunity",
-          "turns": 3
+          "turns": 4
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 40,
+        "when": [
+          "own_threatened",
+          "leading"
+        ]
       },
       "presentation": {
         "fx": "stone",
@@ -401,12 +505,18 @@
         "fallback": "🎁"
       },
       "category": "defense",
-      "rarity": "rare"
+      "rarity": "rare",
+      "tags": [
+        "immunity",
+        "displacement",
+        "buff"
+      ],
+      "energyCost": 10
     },
     "item.song_than": {
       "id": "item.song_than",
       "name": "Sóng Thần",
-      "description": "Trước khi tung: đẩy một quân đối thủ lùi 8 ô.",
+      "description": "Trước khi tung: đẩy một quân đối thủ trong tầm 16 ô lùi 7 ô.",
       "category": "attack",
       "rarity": "epic",
       "activation": {
@@ -416,17 +526,28 @@
       "effects": [
         {
           "op": "move_by",
-          "steps": -8
+          "steps": -7,
+          "range": 16
         }
       ],
       "ai": {
-        "min": 14
+        "min": 14,
+        "priority": 70,
+        "when": [
+          "enemy_near_goal",
+          "behind"
+        ]
       },
       "presentation": {
         "fx": "wave",
         "icon": "tsunami",
         "fallback": "🌊"
-      }
+      },
+      "tags": [
+        "displacement",
+        "debuff"
+      ],
+      "energyCost": 38
     },
     "item.binh_nang_luong": {
       "id": "item.binh_nang_luong",
@@ -445,13 +566,17 @@
         }
       ],
       "ai": {
-        "min": 5
+        "min": 5,
+        "priority": 30
       },
       "presentation": {
         "fx": "fortune",
         "icon": "flask",
         "fallback": "🧪"
-      }
+      },
+      "tags": [
+        "energy"
+      ]
     },
     "item.firecracker_rat": {
       "id": "item.firecracker_rat",
@@ -468,7 +593,12 @@
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 55,
+        "when": [
+          "early",
+          "behind"
+        ]
       },
       "presentation": {
         "fx": "firecracker",
@@ -476,14 +606,18 @@
         "fallback": "🎁"
       },
       "category": "mobility",
-      "rarity": "uncommon"
+      "rarity": "uncommon",
+      "tags": [
+        "deploy"
+      ],
+      "energyCost": 20
     },
     "item.wind_sandal": {
       "id": "item.wind_sandal",
       "name": "Dép Gió",
-      "description": "Sau khi tung: tăng hoặc giảm 1 điểm một viên xúc xắc.",
+      "description": "Trước khi tung: chọn cộng hoặc trừ 1 điểm cho lần tung tới (chọn trước khi biết kết quả).",
       "activation": {
-        "phase": "post_roll"
+        "phase": "pre_roll"
       },
       "target": "delta",
       "effects": [
@@ -493,7 +627,8 @@
         }
       ],
       "ai": {
-        "min": 10
+        "min": 10,
+        "priority": 55
       },
       "presentation": {
         "fx": "wind",
@@ -501,12 +636,16 @@
         "fallback": "🎁"
       },
       "category": "mobility",
-      "rarity": "common"
+      "rarity": "common",
+      "tags": [
+        "dice"
+      ],
+      "energyCost": 20
     },
     "item.thorn_clamp": {
       "id": "item.thorn_clamp",
       "name": "Hàng Rào Gai",
-      "description": "Trước khi tung: dựng chướng ngại 1 ô tại chỗ quân của bạn trong 3 vòng; đối thủ không đi qua hay dừng ở đó được.",
+      "description": "Trước khi tung: dựng chướng ngại 1 ô tại chỗ quân của bạn trong 2 vòng; đối thủ không đi qua hay dừng ở đó được.",
       "activation": {
         "phase": "pre_roll"
       },
@@ -515,11 +654,15 @@
         {
           "op": "place_barrier",
           "width": 1,
-          "lifetimeRounds": 3
+          "lifetimeRounds": 2
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 40,
+        "when": [
+          "own_threatened"
+        ]
       },
       "presentation": {
         "fx": "spikes",
@@ -527,7 +670,11 @@
         "fallback": "🎁"
       },
       "category": "control",
-      "rarity": "uncommon"
+      "rarity": "uncommon",
+      "tags": [
+        "barrier"
+      ],
+      "energyCost": 20
     },
     "item.cool_water": {
       "id": "item.cool_water",
@@ -557,7 +704,8 @@
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 45
       },
       "presentation": {
         "fx": "wave",
@@ -565,7 +713,13 @@
         "fallback": "🎁"
       },
       "category": "special",
-      "rarity": "uncommon"
+      "rarity": "uncommon",
+      "tags": [
+        "random",
+        "energy",
+        "cooldown",
+        "dice"
+      ]
     },
     "item.fishing_net": {
       "id": "item.fishing_net",
@@ -582,7 +736,8 @@
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 35
       },
       "presentation": {
         "fx": "rope",
@@ -590,7 +745,11 @@
         "fallback": "🎁"
       },
       "category": "control",
-      "rarity": "uncommon"
+      "rarity": "uncommon",
+      "tags": [
+        "inventory",
+        "debuff"
+      ]
     },
     "item.straw_hat": {
       "id": "item.straw_hat",
@@ -608,7 +767,11 @@
         }
       ],
       "ai": {
-        "min": 4
+        "min": 4,
+        "priority": 45,
+        "when": [
+          "own_threatened"
+        ]
       },
       "presentation": {
         "fx": "grass",
@@ -616,7 +779,11 @@
         "fallback": "🎁"
       },
       "category": "defense",
-      "rarity": "uncommon"
+      "rarity": "uncommon",
+      "tags": [
+        "shield",
+        "buff"
+      ]
     },
     "item.incense": {
       "id": "item.incense",
@@ -633,7 +800,8 @@
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 35
       },
       "presentation": {
         "fx": "bell",
@@ -641,7 +809,11 @@
         "fallback": "🎁"
       },
       "category": "control",
-      "rarity": "uncommon"
+      "rarity": "uncommon",
+      "tags": [
+        "cooldown",
+        "debuff"
+      ]
     },
     "item.lucky_coin": {
       "id": "item.lucky_coin",
@@ -658,7 +830,8 @@
         }
       ],
       "ai": {
-        "min": 10
+        "min": 10,
+        "priority": 50
       },
       "presentation": {
         "fx": "fortune",
@@ -666,7 +839,10 @@
         "fallback": "🎁"
       },
       "category": "utility",
-      "rarity": "uncommon"
+      "rarity": "uncommon",
+      "tags": [
+        "dice"
+      ]
     },
     "item.hook_rope": {
       "id": "item.hook_rope",
@@ -683,7 +859,8 @@
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 45
       },
       "presentation": {
         "fx": "rope",
@@ -691,7 +868,11 @@
         "fallback": "🎁"
       },
       "category": "attack",
-      "rarity": "rare"
+      "rarity": "rare",
+      "tags": [
+        "steal",
+        "inventory"
+      ]
     },
     "item.mirror": {
       "id": "item.mirror",
@@ -709,7 +890,12 @@
         }
       ],
       "ai": {
-        "min": 4
+        "min": 4,
+        "priority": 40,
+        "when": [
+          "own_threatened",
+          "leading"
+        ]
       },
       "presentation": {
         "fx": "talisman",
@@ -717,7 +903,11 @@
         "fallback": "🎁"
       },
       "category": "defense",
-      "rarity": "rare"
+      "rarity": "rare",
+      "tags": [
+        "buff"
+      ],
+      "energyCost": 15
     },
     "item.thunder_drum": {
       "id": "item.thunder_drum",
@@ -736,7 +926,12 @@
         }
       ],
       "ai": {
-        "min": 8
+        "min": 8,
+        "priority": 50,
+        "when": [
+          "enemy_near_goal",
+          "own_threatened"
+        ]
       },
       "presentation": {
         "fx": "lightning",
@@ -744,7 +939,12 @@
         "fallback": "🎁"
       },
       "category": "control",
-      "rarity": "rare"
+      "rarity": "rare",
+      "tags": [
+        "cc",
+        "debuff",
+        "aoe"
+      ]
     },
     "item.hourglass": {
       "id": "item.hourglass",
@@ -761,7 +961,8 @@
         }
       ],
       "ai": {
-        "min": 2
+        "min": 2,
+        "priority": 45
       },
       "presentation": {
         "fx": "bell",
@@ -769,12 +970,15 @@
         "fallback": "🎁"
       },
       "category": "utility",
-      "rarity": "rare"
+      "rarity": "rare",
+      "tags": [
+        "cooldown"
+      ]
     },
     "item.compass": {
       "id": "item.compass",
       "name": "La Bàn",
-      "description": "Sau khi tung: cộng 3 vào xúc xắc.",
+      "description": "Sau khi tung: cộng 2 vào xúc xắc.",
       "activation": {
         "phase": "post_roll"
       },
@@ -782,11 +986,12 @@
       "effects": [
         {
           "op": "modify_die",
-          "amount": 3
+          "amount": 2
         }
       ],
       "ai": {
-        "min": 22
+        "min": 22,
+        "priority": 60
       },
       "presentation": {
         "fx": "wind",
@@ -794,12 +999,16 @@
         "fallback": "🎁"
       },
       "category": "mobility",
-      "rarity": "rare"
+      "rarity": "rare",
+      "tags": [
+        "dice"
+      ],
+      "energyCost": 20
     },
     "item.smoke_bomb": {
       "id": "item.smoke_bomb",
       "name": "Bom Khói",
-      "description": "Trước khi tung: một quân của bạn ẩn mình 2 lượt, không bị chọn làm mục tiêu nhắm đơn.",
+      "description": "Trước khi tung: một quân của bạn ẩn mình 3 lượt, không bị chọn làm mục tiêu nhắm đơn.",
       "activation": {
         "phase": "pre_roll"
       },
@@ -808,11 +1017,16 @@
         {
           "op": "status",
           "status": "stealth",
-          "turns": 2
+          "turns": 3
         }
       ],
       "ai": {
-        "min": 4
+        "min": 4,
+        "priority": 40,
+        "when": [
+          "own_threatened",
+          "leading"
+        ]
       },
       "presentation": {
         "fx": "cloud",
@@ -820,12 +1034,16 @@
         "fallback": "🎁"
       },
       "category": "defense",
-      "rarity": "rare"
+      "rarity": "rare",
+      "tags": [
+        "buff"
+      ],
+      "energyCost": 15
     },
     "item.dragon_scale": {
       "id": "item.dragon_scale",
       "name": "Vảy Rồng Bất Động",
-      "description": "Trước khi tung: mọi quân của bạn không bị đẩy lùi, kéo hay đổi chỗ trong 2 lượt.",
+      "description": "Trước khi tung: mọi quân của bạn không bị đẩy lùi, kéo hay đổi chỗ trong 3 lượt.",
       "activation": {
         "phase": "pre_roll"
       },
@@ -833,12 +1051,17 @@
       "effects": [
         {
           "op": "displacement_immunity",
-          "turns": 2,
+          "turns": 3,
           "all": true
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 45,
+        "when": [
+          "leading",
+          "own_threatened"
+        ]
       },
       "presentation": {
         "fx": "stone",
@@ -846,12 +1069,19 @@
         "fallback": "🎁"
       },
       "category": "defense",
-      "rarity": "epic"
+      "rarity": "epic",
+      "tags": [
+        "immunity",
+        "displacement",
+        "global",
+        "buff"
+      ],
+      "energyCost": 20
     },
     "item.storm_flag": {
       "id": "item.storm_flag",
       "name": "Cờ Săn Lùng",
-      "description": "Trước khi tung: đánh dấu mọi quân của một đối thủ 3 lượt; mỗi quân bị đá nhận thêm 20 năng lượng.",
+      "description": "Trước khi tung: đánh dấu mọi quân của một đối thủ 3 lượt; mỗi quân bị đá nhận thêm 30 năng lượng.",
       "activation": {
         "phase": "pre_roll"
       },
@@ -860,12 +1090,13 @@
         {
           "op": "mark_target",
           "turns": 3,
-          "bounty": 20,
+          "bounty": 30,
           "all": true
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 40
       },
       "presentation": {
         "fx": "lightning",
@@ -873,12 +1104,18 @@
         "fallback": "🎁"
       },
       "category": "attack",
-      "rarity": "uncommon"
+      "rarity": "uncommon",
+      "tags": [
+        "capture_reward",
+        "energy",
+        "global"
+      ],
+      "energyCost": 10
     },
     "item.phoenix_feather": {
       "id": "item.phoenix_feather",
       "name": "Lông Phượng",
-      "description": "Trước khi tung: một quân của bạn hồi sinh về ô xuất phát nếu bị đá trong 3 lượt tới.",
+      "description": "Trước khi tung: một quân của bạn hồi sinh về ô xuất phát nếu bị đá trong 4 lượt tới.",
       "activation": {
         "phase": "pre_roll"
       },
@@ -887,11 +1124,15 @@
         {
           "op": "status",
           "status": "revive",
-          "turns": 3
+          "turns": 4
         }
       ],
       "ai": {
-        "min": 4
+        "min": 4,
+        "priority": 40,
+        "when": [
+          "own_threatened"
+        ]
       },
       "presentation": {
         "fx": "fire",
@@ -899,7 +1140,11 @@
         "fallback": "🎁"
       },
       "category": "defense",
-      "rarity": "epic"
+      "rarity": "epic",
+      "tags": [
+        "buff"
+      ],
+      "energyCost": 20
     },
     "item.time_lotus": {
       "id": "item.time_lotus",
@@ -915,7 +1160,8 @@
         }
       ],
       "ai": {
-        "min": 20
+        "min": 20,
+        "priority": 85
       },
       "presentation": {
         "fx": "fortune",
@@ -923,12 +1169,16 @@
         "fallback": "🎁"
       },
       "category": "special",
-      "rarity": "legendary"
+      "rarity": "legendary",
+      "tags": [
+        "extra_turn"
+      ],
+      "energyCost": 30
     },
     "item.swap_jade": {
       "id": "item.swap_jade",
       "name": "Ngọc Hoán Vị",
-      "description": "Trước khi tung: đổi chỗ một quân của bạn với quân đối thủ phía trước trong 24 ô.",
+      "description": "Trước khi tung: đổi chỗ một quân của bạn với quân đối thủ phía trước trong 16 ô. Mỗi trận dùng 1 lần.",
       "activation": {
         "phase": "pre_roll"
       },
@@ -936,11 +1186,12 @@
       "effects": [
         {
           "op": "swap",
-          "range": 24
+          "range": 16
         }
       ],
       "ai": {
-        "min": 22
+        "min": 22,
+        "priority": 75
       },
       "presentation": {
         "fx": "fire",
@@ -948,7 +1199,13 @@
         "fallback": "🎁"
       },
       "category": "mobility",
-      "rarity": "legendary"
+      "rarity": "legendary",
+      "tags": [
+        "move",
+        "displacement"
+      ],
+      "energyCost": 55,
+      "usesPerMatch": 1
     },
     "item.heaven_seal": {
       "id": "item.heaven_seal",
@@ -971,7 +1228,12 @@
         }
       ],
       "ai": {
-        "min": 14
+        "min": 14,
+        "priority": 70,
+        "when": [
+          "enemy_near_goal",
+          "behind"
+        ]
       },
       "presentation": {
         "fx": "ice",
@@ -979,7 +1241,12 @@
         "fallback": "🎁"
       },
       "category": "control",
-      "rarity": "legendary"
+      "rarity": "legendary",
+      "tags": [
+        "cc",
+        "debuff"
+      ],
+      "energyCost": 30
     },
     "item.spirit_leech": {
       "id": "item.spirit_leech",
@@ -996,7 +1263,8 @@
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 40
       },
       "presentation": {
         "fx": "bell",
@@ -1004,12 +1272,17 @@
         "fallback": "🎁"
       },
       "category": "attack",
-      "rarity": "uncommon"
+      "rarity": "uncommon",
+      "tags": [
+        "energy",
+        "steal"
+      ],
+      "energyCost": 20
     },
     "item.soul_siphon": {
       "id": "item.soul_siphon",
       "name": "Trận Hút Linh",
-      "description": "Trước khi tung: hút 30% năng lượng hiện có của mỗi đối thủ.",
+      "description": "Trước khi tung: hút 40% năng lượng hiện có của mỗi đối thủ.",
       "activation": {
         "phase": "pre_roll"
       },
@@ -1017,12 +1290,13 @@
       "effects": [
         {
           "op": "energy_steal",
-          "percent": 30,
+          "percent": 40,
           "all": true
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 50
       },
       "presentation": {
         "fx": "cloud",
@@ -1030,7 +1304,13 @@
         "fallback": "🎁"
       },
       "category": "attack",
-      "rarity": "epic"
+      "rarity": "epic",
+      "tags": [
+        "energy",
+        "steal",
+        "global"
+      ],
+      "energyCost": 25
     },
     "item.thief_hand": {
       "id": "item.thief_hand",
@@ -1047,7 +1327,8 @@
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 60
       },
       "presentation": {
         "fx": "fortune",
@@ -1055,7 +1336,12 @@
         "fallback": "🎁"
       },
       "category": "attack",
-      "rarity": "legendary"
+      "rarity": "legendary",
+      "tags": [
+        "steal",
+        "inventory"
+      ],
+      "energyCost": 25
     },
     "item.chain_seal": {
       "id": "item.chain_seal",
@@ -1073,7 +1359,8 @@
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 45
       },
       "presentation": {
         "fx": "ice",
@@ -1081,7 +1368,12 @@
         "fallback": "🎁"
       },
       "category": "control",
-      "rarity": "rare"
+      "rarity": "rare",
+      "tags": [
+        "inventory",
+        "debuff",
+        "global"
+      ]
     },
     "item.whetstone": {
       "id": "item.whetstone",
@@ -1098,7 +1390,8 @@
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 35
       },
       "presentation": {
         "fx": "stone",
@@ -1106,7 +1399,11 @@
         "fallback": "🎁"
       },
       "category": "utility",
-      "rarity": "uncommon"
+      "rarity": "uncommon",
+      "tags": [
+        "inventory"
+      ],
+      "energyCost": 5
     },
     "item.alchemy_furnace": {
       "id": "item.alchemy_furnace",
@@ -1124,7 +1421,8 @@
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 60
       },
       "presentation": {
         "fx": "fire",
@@ -1132,12 +1430,15 @@
         "fallback": "🎁"
       },
       "category": "utility",
-      "rarity": "epic"
+      "rarity": "epic",
+      "tags": [
+        "inventory"
+      ]
     },
     "item.twin_mirror": {
       "id": "item.twin_mirror",
       "name": "Gương Nhân Bản",
-      "description": "Trước khi tung: sao chép vật phẩm hiếm nhất còn lại trong túi (tối đa hiếm ít gặp).",
+      "description": "Trước khi tung: sao chép vật phẩm hiếm nhất còn lại trong túi (tối đa hiếm).",
       "activation": {
         "phase": "pre_roll"
       },
@@ -1145,11 +1446,12 @@
       "effects": [
         {
           "op": "item_duplicate",
-          "maxRarity": "uncommon"
+          "maxRarity": "rare"
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 50
       },
       "presentation": {
         "fx": "talisman",
@@ -1157,12 +1459,16 @@
         "fallback": "🎁"
       },
       "category": "utility",
-      "rarity": "rare"
+      "rarity": "rare",
+      "tags": [
+        "inventory"
+      ],
+      "energyCost": 15
     },
     "item.twin_box": {
       "id": "item.twin_box",
       "name": "Hộp Song Sinh",
-      "description": "Trước khi tung: sao chép mọi vật phẩm còn lại trong túi (tối đa hiếm sử thi) cho tới khi đầy túi.",
+      "description": "Trước khi tung: sao chép mỗi loại vật phẩm còn lại trong túi một bản (tối đa hiếm sử thi, trừ món sao chép) cho tới khi đầy túi.",
       "activation": {
         "phase": "pre_roll"
       },
@@ -1175,7 +1481,8 @@
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 65
       },
       "presentation": {
         "fx": "fortune",
@@ -1183,12 +1490,16 @@
         "fallback": "🎁"
       },
       "category": "utility",
-      "rarity": "epic"
+      "rarity": "epic",
+      "tags": [
+        "inventory"
+      ],
+      "energyCost": 40
     },
     "item.stone_wall": {
       "id": "item.stone_wall",
       "name": "Tường Đá",
-      "description": "Trước khi tung: dựng chướng ngại 3 ô liền nhau phía sau quân của bạn trong 3 vòng.",
+      "description": "Trước khi tung: dựng chướng ngại 3 ô liền nhau phía sau quân của bạn trong 4 vòng.",
       "activation": {
         "phase": "pre_roll"
       },
@@ -1197,11 +1508,15 @@
         {
           "op": "place_barrier",
           "width": 3,
-          "lifetimeRounds": 3
+          "lifetimeRounds": 4
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 45,
+        "when": [
+          "own_threatened"
+        ]
       },
       "presentation": {
         "fx": "stone",
@@ -1209,7 +1524,11 @@
         "fallback": "🎁"
       },
       "category": "control",
-      "rarity": "rare"
+      "rarity": "rare",
+      "tags": [
+        "barrier"
+      ],
+      "energyCost": 15
     },
     "item.reverse_clock": {
       "id": "item.reverse_clock",
@@ -1226,7 +1545,8 @@
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 30
       },
       "presentation": {
         "fx": "bell",
@@ -1234,7 +1554,10 @@
         "fallback": "🎁"
       },
       "category": "mobility",
-      "rarity": "rare"
+      "rarity": "rare",
+      "tags": [
+        "move"
+      ]
     },
     "item.time_thread": {
       "id": "item.time_thread",
@@ -1252,7 +1575,8 @@
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 30
       },
       "presentation": {
         "fx": "bell",
@@ -1260,7 +1584,11 @@
         "fallback": "🎁"
       },
       "category": "mobility",
-      "rarity": "epic"
+      "rarity": "epic",
+      "tags": [
+        "move",
+        "global"
+      ]
     },
     "item.time_shackle": {
       "id": "item.time_shackle",
@@ -1278,7 +1606,8 @@
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 50
       },
       "presentation": {
         "fx": "ice",
@@ -1286,7 +1615,12 @@
         "fallback": "🎁"
       },
       "category": "control",
-      "rarity": "rare"
+      "rarity": "rare",
+      "tags": [
+        "cooldown",
+        "debuff",
+        "global"
+      ]
     },
     "item.amber_crystal": {
       "id": "item.amber_crystal",
@@ -1304,7 +1638,11 @@
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 40,
+        "when": [
+          "own_threatened"
+        ]
       },
       "presentation": {
         "fx": "ice",
@@ -1312,7 +1650,12 @@
         "fallback": "🎁"
       },
       "category": "defense",
-      "rarity": "rare"
+      "rarity": "rare",
+      "tags": [
+        "immunity",
+        "shield",
+        "buff"
+      ]
     },
     "item.eternal_amber": {
       "id": "item.eternal_amber",
@@ -1330,7 +1673,11 @@
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 45,
+        "when": [
+          "own_threatened"
+        ]
       },
       "presentation": {
         "fx": "ice",
@@ -1338,7 +1685,13 @@
         "fallback": "🎁"
       },
       "category": "defense",
-      "rarity": "epic"
+      "rarity": "epic",
+      "tags": [
+        "immunity",
+        "shield",
+        "buff",
+        "aoe"
+      ]
     },
     "item.hunt_mark": {
       "id": "item.hunt_mark",
@@ -1356,7 +1709,8 @@
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 35
       },
       "presentation": {
         "fx": "lightning",
@@ -1364,12 +1718,17 @@
         "fallback": "🎁"
       },
       "category": "attack",
-      "rarity": "common"
+      "rarity": "common",
+      "tags": [
+        "capture_reward",
+        "energy"
+      ],
+      "energyCost": 5
     },
     "item.war_spoils": {
       "id": "item.war_spoils",
       "name": "Chiến Lợi Phẩm",
-      "description": "Trước khi tung: lần đá kế tiếp của một quân của bạn (trong 3 lượt) nhận thêm 35 năng lượng.",
+      "description": "Trước khi tung: lần đá kế tiếp của một quân của bạn (trong 3 lượt) nhận thêm 45 năng lượng.",
       "activation": {
         "phase": "pre_roll"
       },
@@ -1378,11 +1737,12 @@
         {
           "op": "on_capture_reward",
           "turns": 3,
-          "energy": 35
+          "energy": 45
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 35
       },
       "presentation": {
         "fx": "fire",
@@ -1390,12 +1750,17 @@
         "fallback": "🎁"
       },
       "category": "attack",
-      "rarity": "uncommon"
+      "rarity": "uncommon",
+      "tags": [
+        "capture_reward",
+        "energy"
+      ],
+      "energyCost": 10
     },
     "item.hunter_medal": {
       "id": "item.hunter_medal",
       "name": "Huy Chương Săn Thủ",
-      "description": "Trước khi tung: lần đá kế tiếp của mỗi quân của bạn (trong 3 lượt) nhận thêm 25 năng lượng.",
+      "description": "Trước khi tung: lần đá kế tiếp của mỗi quân của bạn (trong 3 lượt) nhận thêm 35 năng lượng.",
       "activation": {
         "phase": "pre_roll"
       },
@@ -1404,12 +1769,13 @@
         {
           "op": "on_capture_reward",
           "turns": 3,
-          "energy": 25,
+          "energy": 35,
           "all": true
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 40
       },
       "presentation": {
         "fx": "fire",
@@ -1417,7 +1783,13 @@
         "fallback": "🎁"
       },
       "category": "attack",
-      "rarity": "rare"
+      "rarity": "rare",
+      "tags": [
+        "capture_reward",
+        "energy",
+        "global"
+      ],
+      "energyCost": 10
     },
     "item.portal_gate": {
       "id": "item.portal_gate",
@@ -1435,7 +1807,12 @@
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 60,
+        "when": [
+          "early",
+          "behind"
+        ]
       },
       "presentation": {
         "fx": "wind",
@@ -1443,7 +1820,12 @@
         "fallback": "🎁"
       },
       "category": "mobility",
-      "rarity": "rare"
+      "rarity": "rare",
+      "tags": [
+        "deploy",
+        "shield"
+      ],
+      "energyCost": 25
     },
     "item.split_blade": {
       "id": "item.split_blade",
@@ -1460,7 +1842,8 @@
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 45
       },
       "presentation": {
         "fx": "wind",
@@ -1468,7 +1851,11 @@
         "fallback": "🎁"
       },
       "category": "mobility",
-      "rarity": "uncommon"
+      "rarity": "uncommon",
+      "tags": [
+        "move",
+        "dice"
+      ]
     },
     "item.twin_swords": {
       "id": "item.twin_swords",
@@ -1485,7 +1872,8 @@
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 50
       },
       "presentation": {
         "fx": "wind",
@@ -1493,7 +1881,12 @@
         "fallback": "🎁"
       },
       "category": "mobility",
-      "rarity": "rare"
+      "rarity": "rare",
+      "tags": [
+        "move",
+        "dice"
+      ],
+      "energyCost": 15
     },
     "item.spy_glass": {
       "id": "item.spy_glass",
@@ -1509,7 +1902,8 @@
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 10
       },
       "presentation": {
         "fx": "cloud",
@@ -1517,7 +1911,11 @@
         "fallback": "🎁"
       },
       "category": "utility",
-      "rarity": "common"
+      "rarity": "common",
+      "tags": [
+        "info"
+      ],
+      "energyCost": 5
     },
     "item.oracle_eye": {
       "id": "item.oracle_eye",
@@ -1534,7 +1932,8 @@
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 10
       },
       "presentation": {
         "fx": "cloud",
@@ -1542,7 +1941,12 @@
         "fallback": "🎁"
       },
       "category": "utility",
-      "rarity": "uncommon"
+      "rarity": "uncommon",
+      "tags": [
+        "info",
+        "global"
+      ],
+      "energyCost": 10
     },
     "item.trap_detector": {
       "id": "item.trap_detector",
@@ -1559,7 +1963,8 @@
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 15
       },
       "presentation": {
         "fx": "bell",
@@ -1567,7 +1972,12 @@
         "fallback": "🎁"
       },
       "category": "utility",
-      "rarity": "common"
+      "rarity": "common",
+      "tags": [
+        "info",
+        "trap"
+      ],
+      "energyCost": 5
     },
     "item.dowsing_rod": {
       "id": "item.dowsing_rod",
@@ -1584,7 +1994,8 @@
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 40
       },
       "presentation": {
         "fx": "grass",
@@ -1592,7 +2003,10 @@
         "fallback": "🎁"
       },
       "category": "utility",
-      "rarity": "uncommon"
+      "rarity": "uncommon",
+      "tags": [
+        "trap"
+      ]
     },
     "item.flying_carpet": {
       "id": "item.flying_carpet",
@@ -1609,7 +2023,8 @@
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 45
       },
       "presentation": {
         "fx": "cloud",
@@ -1617,7 +2032,12 @@
         "fallback": "🎁"
       },
       "category": "mobility",
-      "rarity": "epic"
+      "rarity": "epic",
+      "tags": [
+        "move",
+        "barrier",
+        "global"
+      ]
     },
     "item.fate_dice": {
       "id": "item.fate_dice",
@@ -1650,7 +2070,8 @@
         }
       ],
       "ai": {
-        "min": 0
+        "min": 0,
+        "priority": 55
       },
       "presentation": {
         "fx": "fortune",
@@ -1658,7 +2079,14 @@
         "fallback": "🎁"
       },
       "category": "special",
-      "rarity": "epic"
+      "rarity": "epic",
+      "tags": [
+        "random",
+        "energy",
+        "cooldown",
+        "dice",
+        "extra_turn"
+      ]
     }
   }
 }

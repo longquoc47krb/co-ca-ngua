@@ -3,7 +3,7 @@ import { apply, createMatch } from './rules';
 import type { Action, MatchState, RuleConfig, Seat } from './types';
 
 /** Tăng khi cùng một bản ghi có thể cho kết quả khác (đổi luật, RNG, bản đồ). */
-export const ENGINE_VERSION = 30;
+export const ENGINE_VERSION = 36;
 
 export interface ReplayRecord {
   engineVersion: number;

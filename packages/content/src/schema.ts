@@ -102,6 +102,11 @@ export const arenaSchema = z.strictObject({
   }).optional(),
 });
 
+/** Nhãn cơ chế của vật phẩm: để luật/AI/UI nhận diện loại tác dụng thay vì dò theo `op`. */
+export const ITEM_TAGS = ['dice', 'move', 'displacement', 'cc', 'debuff', 'buff', 'shield', 'immunity', 'aoe', 'global', 'trap', 'barrier', 'steal', 'energy', 'cooldown', 'info', 'inventory', 'deploy', 'capture_reward', 'extra_turn', 'random'] as const;
+/** Tình huống bot nên dùng; có nhiều thì thỏa một là đủ. */
+export const AI_WHEN = ['behind', 'leading', 'enemy_near_goal', 'own_threatened', 'early', 'late'] as const;
+
 export const skillSchema = z.strictObject({
   id: z.string().regex(/^skill\.[a-z0-9_]+$/),
   name: z.string(),
@@ -116,7 +121,7 @@ export const skillSchema = z.strictObject({
     z.strictObject({ op: z.literal('move_by'), steps: z.number().int().max(-1), range: z.number().int().min(1).optional() }),
     z.strictObject({ op: z.literal('place_trap'), back: z.number().int().min(1), onPass: z.boolean().optional(), lifetimeRounds: z.number().int().min(1).optional(), behind: z.number().int().min(0).max(6).optional(), maxActive: z.number().int().min(1).optional() }),
     z.strictObject({ op: z.literal('swap'), range: z.number().int().min(1) }),
-    z.strictObject({ op: z.literal('reverse') }),
+    z.strictObject({ op: z.literal('reverse'), max: z.number().int().min(1).max(6).optional() }),
     z.strictObject({ op: z.literal('sleep'), turns: z.number().int().min(1), repeatLock: z.boolean().optional() }),
     z.strictObject({ op: z.literal('choose_die') }),
     z.strictObject({ op: z.literal('status'), status: z.string(), turns: z.number().int().min(1), amount: z.number().int().min(1).optional(), breakShield: z.boolean().optional() }),
@@ -154,11 +159,18 @@ export const skillSchema = z.strictObject({
     z.strictObject({ op: z.literal('random_effect'), choices: z.array(z.strictObject({ op: z.enum(['energy_restore', 'cooldown_reduce', 'modify_die', 'extra_turn']), amount: z.number().int().min(1).max(100).optional() })).min(2) }),
     z.strictObject({ op: z.literal('energy_restore'), amount: z.number().int().min(1).max(100) }),
   ])).min(1),
-  ai: z.strictObject({ min: z.number() }),
+  ai: z.strictObject({
+    min: z.number(),
+    priority: z.number().int().min(0).max(100).optional(),
+    when: z.array(z.enum(AI_WHEN)).min(1).optional(),
+  }),
   presentation: z.strictObject({ fx: z.string(), fxAlly: z.string().optional(), icon: z.string(), fallback: z.string(), art: z.string().optional() }),
 });
 
 export const itemSchema = skillSchema.extend({
+  tags: z.array(z.enum(ITEM_TAGS)).min(1),
+  energyCost: z.number().int().min(0).max(100).optional(),
+  usesPerMatch: z.number().int().min(1).max(10).optional(),
   category: z.enum(['attack', 'defense', 'mobility', 'control', 'utility', 'special']),
   rarity: z.enum(['common', 'uncommon', 'rare', 'epic', 'legendary']),
   id: z.string().regex(/^item\.[a-z0-9_]+$/),

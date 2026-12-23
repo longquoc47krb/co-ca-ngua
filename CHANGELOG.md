@@ -1,5 +1,39 @@
 # Changelog
 
+## Unreleased — Balance V30: giá và phạm vi vật phẩm
+
+- Giảm: Sóng Thần lùi 6 ô trong tầm 12 (trước: 8 ô, không giới hạn tầm); La Bàn +2 (trước +3), giá 20; Hàng Rào Gai 2 vòng, giá 20; Cổng Dịch Chuyển 30; Túi Thần Tài 50; Thêm Một Điểm 20; Pháo Hiệu Triệu Quân 20.
+- Tăng: Lông Phượng 4 lượt, giá 20; Vảy Rồng 3 lượt, giá 20; Khiên Đá 2 vòng; Bom Khói 3 lượt, giá 15; Tường Đá 4 vòng, giá 15; Khiên Neo 4 lượt, giá 10; Trận Hút Linh 40%, giá 25; Cờ Săn Lùng thưởng 30, Chiến Lợi Phẩm 45, Huy Chương 35 (cả ba giá 10); Gương Nhân Bản sao chép tới hiếm, giá 15.
+- Chỉ giảm giá: Sen Thời Gian 30, Bàn Tay Thần Trộm 25, Đá Mài 5, Thanh Tẩy 10, Đóng Băng 10, Tung Lại 10, Phá Khiên 15, Đổi Chỗ 15, Song Kiếm 15.
+- ENGINE_VERSION 35.
+- Nới lại: Sóng Thần lùi 7 ô trong tầm 16; Cổng Dịch Chuyển giá 25. ENGINE_VERSION 36.
+- Bot (mức vừa, khó) giữ đủ năng lượng cho vật phẩm ưu tiên cao hơn trong túi, không tiêu vào món phụ như Tung Lại, Đồng Xu.
+
+## Unreleased — giá năng lượng riêng cho vật phẩm (Balance V29)
+
+- Trường tùy chọn `energyCost` trên vật phẩm ghi đè giá theo độ hiếm. ENGINE_VERSION 32.
+- Tăng: Ngọc Hoán Vị 55, Túi Thần Tài 45, Sóng Thần 38, Hộp Song Sinh 40, Đi Ngược 28, La Bàn 25, Dép Gió 20, Đẩy Lùi 20, Bình Hút Khí 20, Thêm Một Điểm 15.
+- Giảm: Thiên Ấn 30, Vảy Rồng 25, Đóng Băng 15, Gương 15, Khiên Neo 15, Huy Chương 15, Gông Nặng 10, Đá Mài 10, Mắt Tiên Tri 10, Ống Nhòm 5, Máy Dò Bẫy 5, Dấu Săn 5.
+- Cửa hàng ghi giá dùng của từng món.
+- Trường tùy chọn `usesPerMatch` (số lần mỗi người dùng một món trong trận; trạng thái `itemUses`). ENGINE_VERSION 33.
+- Ngọc Hoán Vị: tầm 24 → 16 ô, 1 lần mỗi trận. Đi Ngược: 1 lần mỗi trận. Dép Gió: chuyển sang dùng trước khi tung (chọn ±1 khi chưa biết kết quả).
+- Cơ chế `reverse` có tham số tùy chọn `max`; Đi Ngược lùi tối đa 3 ô. ENGINE_VERSION 34.
+- Sửa lỗi Hộp Song Sinh tự nhân bản chính nó (dùng tới ~19 lần mỗi trận): nay không nhân bản món sao chép, mỗi loại thêm một bản và tôn trọng giới hạn trùng.
+
+## Unreleased — nhãn vật phẩm và ưu tiên AI
+
+- Vật phẩm có trường bắt buộc `tags` (dice, move, displacement, cc, debuff, buff, shield, immunity, aoe, global, trap, barrier, steal, energy, cooldown, info, inventory, deploy, capture_reward, extra_turn, random), đã gán cho đủ 64 món.
+- `ai.priority` (0–100, mặc định 50): bot xét kỹ năng và vật phẩm ưu tiên cao trước. `ai.when` (behind, leading, enemy_near_goal, own_threatened, early, late): bot mức vừa và khó chỉ dùng khi thỏa ít nhất một tình huống, để dành vật phẩm khống chế hay phòng thủ cho đúng lúc. Hàm `situation()` trong bot.ts. Test mới `item-ai-meta.test.ts`.
+- Chưa đổi luật: engine vẫn nhận diện tác dụng theo `op`; chuyển sang dùng `tags` là bước sau.
+- Sửa lỗi: dùng Sen Thời Gian (hoặc kết quả thêm lượt của Xúc Xắc Định Mệnh) rồi bỏ lượt vì không có nước đi thì trước đây mất luôn lượt thưởng; nay vẫn được tung tiếp. ENGINE_VERSION 31.
+- Lượt có thêm `itemsUsed` (id vật phẩm đã dùng trong lượt cá nhân); bot không dùng bản thứ hai của cùng vật phẩm trong một lượt.
+- Phép đo `item-power`: hai ghế (và cả đối chứng) có cùng túi nền gồm Đẩy Lùi, Đóng Băng, Gông Nặng, để vật phẩm phòng thủ, chống khống chế, khóa túi, cướp có thứ để tác động. Mặc định hai ghế có nhân vật xoay vòng theo trận (tham số `nochars` để tắt), để vật phẩm hồi chiêu và câm lặng có tác dụng. Tham số `cost` giữ chi phí năng lượng thật và năng lượng khởi đầu như trận thật, để đo được vật phẩm năng lượng.
+
+## Unreleased — bot dùng vật phẩm cơ chế mới, đo sức mạnh vật phẩm
+
+- Bot (`judgeNew` trong bot.ts) biết dùng hầu hết vật phẩm cơ chế mới (hút năng lượng, cướp/khóa/nâng cấp/nhân đôi, hổ phách, rào chắn, đánh dấu, thưởng đá, xuất quân, tách nước đi, phá bẫy…); số vật phẩm bot dùng được trong phép đo từ 26 lên 49/64. Test mới `bot-items.test.ts`.
+- Phép đo sức mạnh vật phẩm: `packages/engine/test/item-power.ts`, báo cáo `docs/balance/ITEM_POWER_V28.md` (có đề xuất chi phí; chưa áp dụng).
+
 ## Unreleased — cửa hàng vật phẩm trong trận
 
 - Nút **Cửa hàng** (giỏ hàng, phím B) nằm ngay cạnh nút Thống kê. Mua vật phẩm bằng **năng lượng**, danh mục cố định gồm mọi vật phẩm, giá theo độ hiếm: thường 15 · khá 25 · hiếm 40 · sử thi 60 · huyền thoại 90 (`item_balance_config.json` → `shop`).

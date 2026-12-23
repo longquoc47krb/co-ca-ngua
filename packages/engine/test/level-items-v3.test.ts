@@ -82,9 +82,9 @@ describe('vật phẩm mới (A25) còn giữ lại', () => {
     expect(use(s).state.turn.bonus).toBe(true);
   });
 
-  it('La Bàn +3 điểm xúc xắc', () => {
+  it('La Bàn +2 điểm xúc xắc', () => {
     const b = base('item.compass'); move(b, 0, 3);
-    expect(use(b).state.turn.dice).toEqual([6]);
+    expect(use(b).state.turn.dice).toEqual([5]);
   });
 
   it('Trống Sấm làm Chậm quân được chọn và quân đối thủ quanh nó, không đụng quân mình', () => {

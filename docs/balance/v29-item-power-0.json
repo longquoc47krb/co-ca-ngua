@@ -1,0 +1,87 @@
+{
+ "__control": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 0
+ },
+ "item.tui_than_tai": {
+  "games": 1000,
+  "winA": 586,
+  "uses": 2000
+ },
+ "item.phu_hat_lui": {
+  "games": 1000,
+  "winA": 554,
+  "uses": 2000
+ },
+ "item.phu_ao_lua": {
+  "games": 1000,
+  "winA": 536,
+  "uses": 871
+ },
+ "item.ao_giap_vang": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 2000
+ },
+ "item.song_than": {
+  "games": 1000,
+  "winA": 574,
+  "uses": 2000
+ },
+ "item.thorn_clamp": {
+  "games": 1000,
+  "winA": 522,
+  "uses": 1997
+ },
+ "item.incense": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 0
+ },
+ "item.thunder_drum": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 0
+ },
+ "item.dragon_scale": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 1969
+ },
+ "item.swap_jade": {
+  "games": 1000,
+  "winA": 703,
+  "uses": 1892
+ },
+ "item.thief_hand": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 2000
+ },
+ "item.twin_mirror": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 2000
+ },
+ "item.time_thread": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 0
+ },
+ "item.hunt_mark": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 0
+ },
+ "item.split_blade": {
+  "games": 1000,
+  "winA": 514,
+  "uses": 2000
+ },
+ "item.trap_detector": {
+  "games": 1000,
+  "winA": 475,
+  "uses": 0
+ }
+}
