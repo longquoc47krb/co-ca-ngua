@@ -961,7 +961,11 @@ html[data-gfx="low"] .wf-spark { display: none; }
 /* điện thoại xoay ngang (thấp): thẻ người đang đi bị nén nên nút thống kê quay về thẻ của mình */
 @media (orientation: landscape) and (max-height: 520px) {
   .stats-btn.in-panel { display: none; }
-  .self .stats-btn { display: grid; }
+  /* hai nút (thống kê, cửa hàng) xếp dọc ngay ngoài mép phải thẻ của mình: không đè lên thẻ hay mép màn hình */
+  .self .stats-btn, .self .stats-btn.shop-btn { display: grid; position: absolute; left: calc(100% + 4px); right: auto; top: 0; width: 28px; height: 28px; }
+  .self { z-index: 5; overflow: visible; }
+  .self .stats-btn.shop-btn { top: 34px; }
+  .self .stats-btn::after { inset: -3px; }
   .match { padding-left: max(6px, env(safe-area-inset-left)); padding-right: max(6px, env(safe-area-inset-right)); }
   .actionbar .roll { max-width: 100%; box-sizing: border-box; }
 }
