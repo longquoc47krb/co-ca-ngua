@@ -1313,3 +1313,23 @@ html[data-motion="reduce"] .loading * { animation: none !important; transition: 
 .stats-table td.rank { font-weight: 900; white-space: nowrap; }
 .rank-crown { display: inline-grid; vertical-align: middle; margin-right: 4px; color: #d99a00; }
 .rank-crown .glyph, .rank-crown svg { width: 16px; height: 16px; }
+
+/* điện thoại xoay ngang (thấp): thu nhỏ chữ và các nút để không chen nhau */
+@media (orientation: landscape) and (max-height: 520px) {
+  :root { --touch: 38px; }
+  html { font-size: 14px; }
+  .tools { gap: 4px; margin: 4px; }
+  .tools .icon-btn { width: 36px; height: 36px; border-radius: 11px; }
+  .tools .icon-btn svg, .tools .icon-btn .atlas-mask, .tools .icon-btn img { width: 19px; height: 19px; }
+  .modal-head { padding: 6px 10px; }
+  .shop-item .guide-icon { width: 34px; }
+  .shop-buy { min-width: 62px; min-height: 36px; }
+  /* cột phải gọn lại để khung người đang đi, thanh năng lượng, túi và nút tung không đè lên nhau */
+  .turnpanel .turn-skill, .turnpanel .turn-stats, .turnpanel .turn-effects { display: none; }
+  .bag-grid { gap: 4px; }
+  .bag-cell, .bag-grid > .bag-slot.empty { aspect-ratio: auto; height: 40px; }
+  .bag-slot { padding: 2px; }
+  .bag-slot .item-art, .bag-slot .icon { max-height: 26px; }
+  .actionbar { row-gap: 6px; }
+  .actionbar .btn.skill, .actionbar .energy { margin-bottom: 2px; }
+}
