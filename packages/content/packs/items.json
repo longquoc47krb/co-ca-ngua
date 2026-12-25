@@ -27,7 +27,8 @@
       "tags": [
         "dice"
       ],
-      "energyCost": 50
+      "energyCost": 50,
+      "shopPrice": 110
     },
     "item.phu_thuc_ngua": {
       "id": "item.phu_thuc_ngua",
@@ -57,7 +58,8 @@
       "tags": [
         "dice"
       ],
-      "energyCost": 20
+      "energyCost": 20,
+      "shopPrice": 25
     },
     "item.phu_khien_men": {
       "id": "item.phu_khien_men",
@@ -120,7 +122,7 @@
       "tags": [
         "dice"
       ],
-      "energyCost": 10
+      "energyCost": 15
     },
     "item.phu_hat_lui": {
       "id": "item.phu_hat_lui",
@@ -152,7 +154,8 @@
         "displacement",
         "debuff"
       ],
-      "energyCost": 20
+      "energyCost": 20,
+      "shopPrice": 35
     },
     "item.phu_re_cuon": {
       "id": "item.phu_re_cuon",
@@ -185,7 +188,9 @@
       "rarity": "uncommon",
       "tags": [
         "trap"
-      ]
+      ],
+      "energyCost": 20,
+      "shopPrice": 35
     },
     "item.phu_dong_bang": {
       "id": "item.phu_dong_bang",
@@ -220,7 +225,7 @@
         "cc",
         "debuff"
       ],
-      "energyCost": 10
+      "energyCost": 15
     },
     "item.phu_song_nguoc": {
       "id": "item.phu_song_nguoc",
@@ -251,8 +256,9 @@
         "move",
         "dice"
       ],
-      "energyCost": 28,
-      "usesPerMatch": 1
+      "energyCost": 30,
+      "usesPerMatch": 1,
+      "shopPrice": 60
     },
     "item.phu_ao_lua": {
       "id": "item.phu_ao_lua",
@@ -283,7 +289,8 @@
         "move",
         "displacement"
       ],
-      "energyCost": 15
+      "energyCost": 25,
+      "shopPrice": 50
     },
     "item.giay_than_toc": {
       "id": "item.giay_than_toc",
@@ -349,7 +356,7 @@
         "cc",
         "debuff"
       ],
-      "energyCost": 10
+      "energyCost": 15
     },
     "item.khoa_mieng": {
       "id": "item.khoa_mieng",
@@ -381,7 +388,8 @@
         "cc",
         "debuff",
         "cooldown"
-      ]
+      ],
+      "energyCost": 15
     },
     "item.ao_giap_vang": {
       "id": "item.ao_giap_vang",
@@ -416,7 +424,8 @@
       "tags": [
         "immunity",
         "buff"
-      ]
+      ],
+      "energyCost": 15
     },
     "item.bua_thanh_tay": {
       "id": "item.bua_thanh_tay",
@@ -547,7 +556,8 @@
         "displacement",
         "debuff"
       ],
-      "energyCost": 38
+      "energyCost": 38,
+      "shopPrice": 80
     },
     "item.binh_nang_luong": {
       "id": "item.binh_nang_luong",
@@ -640,7 +650,8 @@
       "tags": [
         "dice"
       ],
-      "energyCost": 20
+      "energyCost": 20,
+      "shopPrice": 35
     },
     "item.thorn_clamp": {
       "id": "item.thorn_clamp",
@@ -719,7 +730,8 @@
         "energy",
         "cooldown",
         "dice"
-      ]
+      ],
+      "shopPrice": 20
     },
     "item.fishing_net": {
       "id": "item.fishing_net",
@@ -842,7 +854,8 @@
       "rarity": "uncommon",
       "tags": [
         "dice"
-      ]
+      ],
+      "energyCost": 12
     },
     "item.hook_rope": {
       "id": "item.hook_rope",
@@ -1003,7 +1016,8 @@
       "tags": [
         "dice"
       ],
-      "energyCost": 20
+      "energyCost": 20,
+      "shopPrice": 50
     },
     "item.smoke_bomb": {
       "id": "item.smoke_bomb",
@@ -1144,7 +1158,8 @@
       "tags": [
         "buff"
       ],
-      "energyCost": 20
+      "energyCost": 20,
+      "shopPrice": 45
     },
     "item.time_lotus": {
       "id": "item.time_lotus",
@@ -1173,7 +1188,8 @@
       "tags": [
         "extra_turn"
       ],
-      "energyCost": 30
+      "energyCost": 30,
+      "shopPrice": 70
     },
     "item.swap_jade": {
       "id": "item.swap_jade",
@@ -1204,8 +1220,9 @@
         "move",
         "displacement"
       ],
-      "energyCost": 55,
-      "usesPerMatch": 1
+      "energyCost": 60,
+      "usesPerMatch": 1,
+      "shopPrice": 120
     },
     "item.heaven_seal": {
       "id": "item.heaven_seal",
@@ -1246,7 +1263,8 @@
         "cc",
         "debuff"
       ],
-      "energyCost": 30
+      "energyCost": 30,
+      "shopPrice": 100
     },
     "item.spirit_leech": {
       "id": "item.spirit_leech",
@@ -1433,7 +1451,9 @@
       "rarity": "epic",
       "tags": [
         "inventory"
-      ]
+      ],
+      "energyCost": 40,
+      "shopPrice": 75
     },
     "item.twin_mirror": {
       "id": "item.twin_mirror",
@@ -1691,7 +1711,9 @@
         "shield",
         "buff",
         "aoe"
-      ]
+      ],
+      "energyCost": 25,
+      "shopPrice": 50
     },
     "item.hunt_mark": {
       "id": "item.hunt_mark",
@@ -2086,7 +2108,9 @@
         "cooldown",
         "dice",
         "extra_turn"
-      ]
+      ],
+      "energyCost": 20,
+      "shopPrice": 45
     }
   }
 }

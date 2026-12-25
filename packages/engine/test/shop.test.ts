@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apply, canBuy, createMatch, ITEM_CONFIG, ITEMS, IllegalActionError, RULE_PRESETS, shopCatalog, shopPrice, validateAction, type MatchState } from '../src';
+import { apply, canBuy, createMatch, ITEM_CONFIG, ITEMS, IllegalActionError, RULE_PRESETS, shopCatalog, shopPrice, shopPriceFor, shopWait, validateAction, type MatchState } from '../src';
 
 function setup(energy = 200): MatchState {
   const s = createMatch({ seats: [0, 1], config: RULE_PRESETS['chuan-viet'], seed: 1, items: true });
@@ -15,7 +15,7 @@ const find = (rarity: string) => shopCatalog().find((i) => i.rarity === rarity)!
 describe('cửa hàng vật phẩm', () => {
   it('danh mục gồm mọi vật phẩm, giá theo độ hiếm từ dữ liệu', () => {
     expect(shopCatalog()).toHaveLength(Object.keys(ITEMS).length);
-    for (const it of shopCatalog()) expect(shopPrice(it)).toBe(ITEM_CONFIG.shop.price[it.rarity]);
+    for (const it of shopCatalog()) expect(shopPrice(it)).toBe(it.shopPrice ?? ITEM_CONFIG.shop.price[it.rarity]);
   });
 
   it('mua trừ năng lượng, thêm vào túi, ghi sự kiện', () => {
@@ -23,7 +23,7 @@ describe('cửa hàng vật phẩm', () => {
     const id = find('common');
     const before = s.energy[0];
     const { events } = buy(s, id);
-    expect(s.energy[0]).toBe(before - ITEM_CONFIG.shop.price.common);
+    expect(s.energy[0]).toBe(before - shopPrice(ITEMS[id]));
     expect(s.inventory[0]).toEqual([id]);
     expect(events.some((e) => e.type === 'item_bought' && e.itemId === id)).toBe(true);
     expect(events.some((e) => e.type === 'energy' && e.reason === 'shop' && e.amount < 0)).toBe(true);
@@ -47,6 +47,32 @@ describe('cửa hàng vật phẩm', () => {
     const drafting = setup();
     drafting.draft = { id: 'd1', seat: 0, source: 'tile', tile: null, choices: [find('common')], autoPick: find('common'), seconds: 10, resume: { kind: 'advance' } } as never;
     expect(canBuy(drafting, 0, find('common')).ok).toBe(false);
+  });
+
+  it('mua xong phải chờ vài vòng, và mỗi món đã mua làm giá tăng thêm', () => {
+    const s = setup(500);
+    const id = find('common');
+    const base = shopPrice(ITEMS[id]);
+    expect(shopPriceFor(s, 0, ITEMS[id])).toBe(base);
+    const before = s.energy[0];
+    buy(s, id);
+    expect(s.energy[0]).toBe(before - base);
+    expect(shopWait(s, 0)).toBe(ITEM_CONFIG.shop.cooldownRounds);
+    expect(shopPriceFor(s, 0, ITEMS[id])).toBe(Math.round(base * (1 + ITEM_CONFIG.shop.priceStep)));
+    // sang lượt mới cùng vòng: vẫn bị chặn vì hồi chờ, kể cả khi đã sang lượt cá nhân khác
+    s.turn.buys = 0;
+    expect(canBuy(s, 0, id).ok).toBe(false);
+    expect(canBuy(s, 0, id).reason).toMatch(/Chờ/);
+    // đủ số vòng thì mua tiếp được, người khác không bị ảnh hưởng
+    expect(canBuy(setup(500), 0, id).ok).toBe(true);
+    s.round += ITEM_CONFIG.shop.cooldownRounds;
+    expect(shopWait(s, 0)).toBe(0);
+    expect(canBuy(s, 0, id).ok).toBe(true);
+    const second = s.energy[0];
+    buy(s, id);
+    expect(s.energy[0]).toBe(second - Math.round(base * (1 + ITEM_CONFIG.shop.priceStep)));
+    expect(shopPriceFor(s, 0, ITEMS[id])).toBe(Math.round(base * (1 + 2 * ITEM_CONFIG.shop.priceStep)));
+    expect(shopPriceFor(s, 1, ITEMS[id])).toBe(base);
   });
 
   it('theo giới hạn trùng và huyền thoại của túi', () => {

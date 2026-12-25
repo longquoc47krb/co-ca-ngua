@@ -6,10 +6,32 @@ import { blockReason, hasRemovable, hasStatus, seatHasStatus } from './status';
 import { rarityRank } from './items';
 import type { MatchState, Piece, Seat } from './types';
 
+const scaled = new Map<string, SkillDef>();
+/** Kỹ năng sau khi áp các bậc nâng tới `level` (bậc nào cũng dồn lên bậc trước). Cấp 0 hoặc không có bảng bậc: giữ nguyên. */
+export function skillAtLevel(def: SkillDef, level: number): SkillDef {
+  const n = Math.min(level, def.levels?.length ?? 0);
+  if (n <= 0) return def;
+  const key = `${def.id}:${n}`;
+  let out = scaled.get(key);
+  if (!out) {
+    const activation = { ...def.activation };
+    const effects = def.effects.map((e) => ({ ...e }));
+    for (const step of def.levels!.slice(0, n)) {
+      if (step.cooldownTurns !== undefined) activation.cooldownTurns = step.cooldownTurns;
+      if (step.energyCost !== undefined) activation.energyCost = step.energyCost;
+      if (step.set) Object.assign(effects[0], step.set);
+    }
+    out = { ...def, activation, effects };
+    scaled.set(key, out);
+  }
+  return out;
+}
+
+/** Kỹ năng nhân vật của ghế, đã tính cấp hiện tại. */
 export const skillOf = (state: MatchState, seat: Seat): SkillDef | null => {
   const id = state.characters?.[seat];
   const over = state.skillOverrides?.[seat];
-  return id ? SKILLS[over ?? CHARACTERS[id].skill] : null;
+  return id ? skillAtLevel(SKILLS[over ?? CHARACTERS[id].skill], levelOf(state, seat)) : null;
 };
 
 export const isShielded = (state: Pick<MatchState, 'effects'>, pieceId: number): boolean =>

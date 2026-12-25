@@ -38,7 +38,7 @@ interface GameStore {
   /** 2 xúc xắc: người chơi đang chọn đi bằng viên nào */
   dieChoice: DieChoice | null;
   /** hiệu ứng lên cấp đang chiếu */
-  levelUp: { id: number; seat: number; level: number; cap: number } | null;
+  levelUp: { id: number; seat: number; level: number; cap: number; gain?: string[] } | null;
   /** kết quả vật phẩm "xem": túi của đối thủ, hiện ở một bảng nhỏ cho tới khi người chơi đóng */
   reveal: { id: number; target: number; items: string[] } | null;
   /** thông báo cổng chuồng vừa mở */

@@ -165,11 +165,13 @@ export const skillSchema = z.strictObject({
     when: z.array(z.enum(AI_WHEN)).min(1).optional(),
   }),
   presentation: z.strictObject({ fx: z.string(), fxAlly: z.string().optional(), icon: z.string(), fallback: z.string(), art: z.string().optional() }),
+  levels: z.array(z.strictObject({ text: z.string().min(1), set: z.record(z.string(), z.unknown()).optional(), cooldownTurns: z.number().int().min(1).optional(), energyCost: z.number().int().min(0).max(100).optional() })).min(1).max(4).optional(),
 });
 
 export const itemSchema = skillSchema.extend({
   tags: z.array(z.enum(ITEM_TAGS)).min(1),
   energyCost: z.number().int().min(0).max(100).optional(),
+  shopPrice: z.number().int().min(1).max(300).optional(),
   usesPerMatch: z.number().int().min(1).max(10).optional(),
   category: z.enum(['attack', 'defense', 'mobility', 'control', 'utility', 'special']),
   rarity: z.enum(['common', 'uncommon', 'rare', 'epic', 'legendary']),
@@ -229,7 +231,7 @@ export const itemBalanceSchema = z.strictObject({
     enabled: z.boolean(),
     spawn: z.strictObject({ tileCount: z.number().int().min(4).max(16), symmetric: z.boolean(), respawnRounds: z.number().int().min(1), pickupOnPass: z.boolean(), pickupOnSkillMovement: z.boolean(), pickupOnItemMovement: z.boolean() }),
     draft: z.strictObject({ choiceCount: z.number().int().min(1).max(5), timeoutSeconds: z.number().int().min(3), allowDuplicates: z.boolean(), allowReroll: z.boolean() }),
-    shop: z.strictObject({ enabled: z.boolean(), maxBuysPerTurn: z.number().int().min(1), price: z.record(z.string(), z.number().int().min(1).max(300)) }),
+    shop: z.strictObject({ enabled: z.boolean(), maxBuysPerTurn: z.number().int().min(1), cooldownRounds: z.number().int().min(1).max(10), priceStep: z.number().min(0).max(2), price: z.record(z.string(), z.number().int().min(1).max(300)) }),
     inventory: z.strictObject({ maxSlots: z.number().int().min(1).max(6), maxDuplicateItems: z.number().int().min(1), maxLegendaryItems: z.number().int().min(0), maxActiveUsesPerTurn: z.number().int().min(1), maxReactiveUsesPerOpponentTurn: z.number().int().min(0) }),
     rarityWeights: z.strictObject({ rank1: n5, rank2: n5, rank3: n5, rank4: n5 }),
     weighting: z.strictObject({ earlyStageProgress: z.number().min(0).max(100), earlyHighRarityMultiplier: z.number().min(0).max(1), heldValueThreshold: z.number().min(0), heldValueDampPerPoint: z.number().min(0).max(1), heldValueFloor: z.number().min(0).max(1), diversityMultiplier: z.number().min(0).max(1), supportMultiplierCap: z.number().min(1) }),

@@ -166,6 +166,8 @@ export interface MatchState {
   left: Seat[]; // ghế đã rời trận / bị loại
   rng: RngState;
   stats: Record<number, { captures: number; captured: number; sixes: number; distance: number; /** điểm đội (2v2) */ score?: number }>;
+  /** cửa hàng: số món mỗi ghế đã mua và vòng của lần mua gần nhất (giá tăng dần, có hồi chờ) */
+  shop?: Record<number, { count: number; last: number }>;
 }
 
 export interface AnnounceMemory {
@@ -239,7 +241,7 @@ export type GameEvent =
   | { type: 'trap_triggered'; seat: Seat; owner: Seat; pieceId: number; from: number; to: number; path: number[] }
   | { type: 'item_bought'; seat: Seat; itemId: string; price: number }
   | { type: 'energy'; seat: Seat; amount: number; total: number; reason: 'turn' | 'spawn' | 'capture' | 'captured' | 'goal' | 'skill' | 'item' | 'item_cost' | 'level' | 'steal' | 'stolen' | 'bounty' | 'leader' | 'shop'; /** Băng/Mộc/Lôi rút năng lượng: quân bị rút, để phát hiệu ứng */ drainPiece?: number }
-  | { type: 'level_up'; seat: Seat; level: number; cap: number }
+  | { type: 'level_up'; seat: Seat; level: number; cap: number; /** các dòng nâng kỹ năng vừa nhận (có nhân vật) */ gain?: string[] }
   | { type: 'status_applied'; seat: Seat; pieceId: number; status: string; turns: number; amount?: number }
   | { type: 'status_ended'; pieceId: number; status: string }
   | { type: 'status_blocked'; pieceId: number; status: string; reason: 'immune' | 'dr' | 'cap' }

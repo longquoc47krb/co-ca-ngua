@@ -259,7 +259,31 @@
       "fx": "wind",
       "icon": "boost",
       "fallback": ""
-    }
+    },
+    "levels": [
+      {
+        "text": "Tốn 36 năng lượng",
+        "energyCost": 36
+      },
+      {
+        "text": "Bước thêm được 1, 2 hoặc 3 ô",
+        "set": {
+          "extra": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      {
+        "text": "Tốn 32 năng lượng",
+        "energyCost": 32
+      },
+      {
+        "text": "Hồi chiêu còn 4 lượt",
+        "cooldownTurns": 4
+      }
+    ]
   },
   "skill.stone_retribution": {
     "id": "skill.stone_retribution",
@@ -345,7 +369,43 @@
       "fx": "lightning",
       "icon": "push",
       "fallback": ""
-    }
+    },
+    "levels": [
+      {
+        "text": "Đẩy lùi 6, 5, 4 ô",
+        "set": {
+          "knockback": [
+            6,
+            5,
+            4
+          ]
+        }
+      },
+      {
+        "text": "Tầm 7 ô",
+        "set": {
+          "range": 7
+        }
+      },
+      {
+        "text": "Hút 25% năng lượng, lan 4 ô",
+        "set": {
+          "drainPercent": 25,
+          "chainRange": 4
+        }
+      },
+      {
+        "text": "Đẩy lùi 6, 6, 5 ô, tốn 27 năng lượng",
+        "set": {
+          "knockback": [
+            6,
+            6,
+            5
+          ]
+        },
+        "energyCost": 27
+      }
+    ]
   },
   "skill.root_zone": {
     "id": "skill.root_zone",
@@ -376,7 +436,34 @@
       "fx": "roots",
       "icon": "roots",
       "fallback": ""
-    }
+    },
+    "levels": [
+      {
+        "text": "Tầm 5 ô",
+        "set": {
+          "range": 5
+        }
+      },
+      {
+        "text": "Hút 13% năng lượng",
+        "set": {
+          "drainPercent": 13
+        }
+      },
+      {
+        "text": "Vùng rộng 5 ô",
+        "set": {
+          "size": 5
+        }
+      },
+      {
+        "text": "Kéo dài 3 lượt, tốn 32 năng lượng",
+        "set": {
+          "turns": 3
+        },
+        "energyCost": 32
+      }
+    ]
   },
   "skill.flame_dragon_rush": {
     "id": "skill.flame_dragon_rush",
@@ -401,7 +488,26 @@
       "fx": "fire",
       "icon": "mirage",
       "fallback": ""
-    }
+    },
+    "levels": [
+      {
+        "text": "Tốn 56 năng lượng",
+        "energyCost": 56
+      },
+      {
+        "text": "Hồi chiêu còn 5 lượt, tốn 54 năng lượng",
+        "cooldownTurns": 5,
+        "energyCost": 54
+      },
+      {
+        "text": "Tốn 52 năng lượng",
+        "energyCost": 52
+      },
+      {
+        "text": "Tốn 50 năng lượng",
+        "energyCost": 50
+      }
+    ]
   },
   "skill.earthquake": {
     "id": "skill.earthquake",
@@ -430,7 +536,32 @@
       "icon": "shield",
       "fallback": "",
       "art": "stone_retribution"
-    }
+    },
+    "levels": [
+      {
+        "text": "Đẩy lùi 7 ô",
+        "set": {
+          "knockback": 7
+        }
+      },
+      {
+        "text": "Tầm 4 ô",
+        "set": {
+          "range": 4
+        }
+      },
+      {
+        "text": "Đẩy lùi 8 ô, tốn 36 năng lượng",
+        "set": {
+          "knockback": 8
+        },
+        "energyCost": 36
+      },
+      {
+        "text": "Hồi chiêu còn 4 lượt",
+        "cooldownTurns": 4
+      }
+    ]
   },
   "skill.frost_domain": {
     "id": "skill.frost_domain",
@@ -474,7 +605,80 @@
       "icon": "freeze",
       "fallback": "",
       "art": "frost_mark"
-    }
+    },
+    "levels": [
+      {
+        "text": "Hút 18% / 14% / 8% năng lượng theo vùng",
+        "set": {
+          "bands": [
+            {
+              "within": 6,
+              "percent": 90,
+              "drainPercent": 18
+            },
+            {
+              "within": 12,
+              "percent": 60,
+              "drainPercent": 14
+            },
+            {
+              "within": 18,
+              "percent": 30,
+              "drainPercent": 8
+            }
+          ]
+        }
+      },
+      {
+        "text": "Vùng lạnh rộng 7 / 14 / 20 ô",
+        "set": {
+          "bands": [
+            {
+              "within": 7,
+              "percent": 90,
+              "drainPercent": 18
+            },
+            {
+              "within": 14,
+              "percent": 60,
+              "drainPercent": 14
+            },
+            {
+              "within": 20,
+              "percent": 30,
+              "drainPercent": 8
+            }
+          ]
+        }
+      },
+      {
+        "text": "Tốn 22 năng lượng",
+        "energyCost": 22
+      },
+      {
+        "text": "Hút 20% / 16% / 10%, kéo dài 3 lượt",
+        "set": {
+          "turns": 3,
+          "bands": [
+            {
+              "within": 7,
+              "percent": 90,
+              "drainPercent": 20
+            },
+            {
+              "within": 14,
+              "percent": 60,
+              "drainPercent": 16
+            },
+            {
+              "within": 20,
+              "percent": 30,
+              "drainPercent": 10
+            }
+          ]
+        }
+      }
+    ]
   },
   "skill.tide": {
     "id": "skill.tide",
@@ -505,7 +709,31 @@
       "icon": "wave",
       "fallback": "",
       "art": "water_phantom"
-    }
+    },
+    "levels": [
+      {
+        "text": "Đẩy lùi 6 ô",
+        "set": {
+          "knockback": 6
+        }
+      },
+      {
+        "text": "Tầm 9 ô",
+        "set": {
+          "range": 9
+        }
+      },
+      {
+        "text": "Vươn 4 ô",
+        "set": {
+          "reach": 4
+        }
+      },
+      {
+        "text": "Tốn 34 năng lượng",
+        "energyCost": 34
+      }
+    ]
   },
   "skill.fate_tune": {
     "id": "skill.fate_tune",
@@ -532,6 +760,27 @@
       "icon": "reroll",
       "fallback": "",
       "art": "dual_fate"
-    }
+    },
+    "levels": [
+      {
+        "text": "Tốn 45 năng lượng",
+        "energyCost": 45
+      },
+      {
+        "text": "Hồi chiêu còn 7 lượt",
+        "cooldownTurns": 7
+      },
+      {
+        "text": "Chỉnh xúc xắc tối đa 3",
+        "set": {
+          "max": 3
+        }
+      },
+      {
+        "text": "Hồi chiêu còn 6 lượt, tốn 40 năng lượng",
+        "cooldownTurns": 6,
+        "energyCost": 40
+      }
+    ]
   }
 }

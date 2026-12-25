@@ -149,8 +149,14 @@ export function eligibleItems(s: MatchState, seat: Seat, rarities?: ItemRarity[]
 /** Vật phẩm dùng được ở luật của trận này (chưa có vật phẩm nào bị loại; chỗ này để chặn khi luật đổi). */
 const usableInRules = (_it: ItemDef, _s: MatchState) => true;
 
-/** Cửa hàng: mua bằng năng lượng, chỉ ở lượt của mình, giá theo độ hiếm. */
-export const shopPrice = (it: ItemDef) => CFG.shop.price[it.rarity] ?? 0;
+/** Cửa hàng: mua bằng năng lượng, chỉ ở lượt của mình, giá riêng của món hoặc theo độ hiếm. */
+export const shopPrice = (it: ItemDef) => it.shopPrice ?? CFG.shop.price[it.rarity] ?? 0;
+/** Số món ghế này đã mua ở cửa hàng trong trận. */
+export const shopCount = (s: Pick<MatchState, "shop">, seat: Seat) => s.shop?.[seat]?.count ?? 0;
+/** Số vòng còn phải chờ trước khi được mua tiếp (0 = mua được). */
+export const shopWait = (s: Pick<MatchState, "shop" | "round">, seat: Seat) => { const l = s.shop?.[seat]; return l ? Math.max(0, l.last + CFG.shop.cooldownRounds - s.round) : 0; };
+/** Giá thật ghế này phải trả: giá niêm yết tăng `priceStep` cho mỗi món đã mua. */
+export const shopPriceFor = (s: Pick<MatchState, "shop">, seat: Seat, it: ItemDef) => Math.round(shopPrice(it) * (1 + CFG.shop.priceStep * shopCount(s, seat)));
 export const shopCatalog = (): ItemDef[] => Object.values(ITEMS).sort((a, b) => shopPrice(a) - shopPrice(b) || a.id.localeCompare(b.id));
 export function canBuy(s: MatchState, seat: Seat, itemId: string): { ok: boolean; reason?: string } {
   const it = ITEMS[itemId];
@@ -159,9 +165,10 @@ export function canBuy(s: MatchState, seat: Seat, itemId: string): { ok: boolean
   if (s.draft) return { ok: false, reason: 'Đang chọn vật phẩm' };
   if (s.turn.seat !== seat) return { ok: false, reason: 'Chưa tới lượt' };
   if ((s.turn.buys ?? 0) >= CFG.shop.maxBuysPerTurn) return { ok: false, reason: 'Đã mua ở lượt này' };
+  if (shopWait(s, seat) > 0) return { ok: false, reason: `Chờ ${shopWait(s, seat)} vòng nữa` };
   if (inventoryFull(s, seat)) return { ok: false, reason: 'Túi đã đầy' };
   if (!eligibleItems(s, seat).some((x) => x.id === itemId)) return { ok: false, reason: 'Túi đã đạt giới hạn món này' };
-  if ((s.energy[seat] ?? 0) < shopPrice(it)) return { ok: false, reason: 'Không đủ năng lượng' };
+  if ((s.energy[seat] ?? 0) < shopPriceFor(s, seat, it)) return { ok: false, reason: 'Không đủ năng lượng' };
   return { ok: true };
 }
 

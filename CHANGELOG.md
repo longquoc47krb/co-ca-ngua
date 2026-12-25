@@ -2,6 +2,10 @@
 
 ## Unreleased — Balance V30: giá và phạm vi vật phẩm
 
+- Hạn chế lạm dụng cửa hàng: sau mỗi lần mua phải chờ 2 vòng (`shop.cooldownRounds`) mới mua tiếp, và mỗi món đã mua trong trận làm giá của người đó tăng thêm 20% (`shop.priceStep`, giá = niêm yết × (1 + 0,2 × số món đã mua)). Vẫn tối đa 1 món mỗi lượt, không phân biệt người dẫn đầu, không hạn chế danh mục. Máy chủ báo `shopCount`, `shopWait` cho người xem; cửa hàng hiện giá thật và số vòng phải chờ.
+- Sửa lỗi: màn dọc trên điện thoại, nút Thống kê không bấm được vì vùng chạm của nút Cửa hàng phủ cả hàng (nút để position: static nên vùng chạm bám theo thẻ cha); nay mỗi nút có vùng chạm riêng.
+- Giá cửa hàng riêng từng món: vật phẩm có thêm trường tùy chọn `shopPrice` (bỏ trống = giá theo độ hiếm). Món mạnh đắt hơn: Ngọc Hoán Đổi 120, Túi Thần Tài 110, Thiên Ấn 100, Sóng Thần 80, Lò Luyện Đan 75, Sóng Ngược 60, Áo Lửa 50, La Bàn 50, Lùi Bước 35, Rễ Cuốn 35, Giày Gió 35, Thêm Một Điểm 25; món yếu rẻ hơn: Sen Thời Gian 70, Hổ Phách Vĩnh Cửu 50, Xúc Xắc Định Mệnh 45, Lông Phượng 45, Nước Mát 20. Tiêu đề nhóm trong cửa hàng ghi giá thấp nhất.
+- Chi phí dùng riêng từng món (`energyCost` trong `items.json`, theo phép đo `item-power`): Ngọc Hoán Đổi 60 (trước 55), Bùa Sóng Ngược 30, Bùa Áo Lửa 25 (trước 15), Bùa Đóng Băng 15, Gông Nặng 15, Bùa Tung Lại 15, Bùa Rễ Cuốn 20, Đồng Xu May Mắn 12, Lò Luyện Đan 40, Hổ Phách Vĩnh Cửu 25, Xúc Xắc Định Mệnh 20, Áo Giáp Vàng 15, Khóa Miệng 15. Chi tiết ở `docs/balance/ITEM_POWER_V28.md`; chưa mô phỏng lại.
 - Giảm: Sóng Thần lùi 6 ô trong tầm 12 (trước: 8 ô, không giới hạn tầm); La Bàn +2 (trước +3), giá 20; Hàng Rào Gai 2 vòng, giá 20; Cổng Dịch Chuyển 30; Túi Thần Tài 50; Thêm Một Điểm 20; Pháo Hiệu Triệu Quân 20.
 - Tăng: Lông Phượng 4 lượt, giá 20; Vảy Rồng 3 lượt, giá 20; Khiên Đá 2 vòng; Bom Khói 3 lượt, giá 15; Tường Đá 4 vòng, giá 15; Khiên Neo 4 lượt, giá 10; Trận Hút Linh 40%, giá 25; Cờ Săn Lùng thưởng 30, Chiến Lợi Phẩm 45, Huy Chương 35 (cả ba giá 10); Gương Nhân Bản sao chép tới hiếm, giá 15.
 - Chỉ giảm giá: Sen Thời Gian 30, Bàn Tay Thần Trộm 25, Đá Mài 5, Thanh Tẩy 10, Đóng Băng 10, Tung Lại 10, Phá Khiên 15, Đổi Chỗ 15, Song Kiếm 15.
@@ -27,7 +31,7 @@
 - Chưa đổi luật: engine vẫn nhận diện tác dụng theo `op`; chuyển sang dùng `tags` là bước sau.
 - Sửa lỗi: dùng Sen Thời Gian (hoặc kết quả thêm lượt của Xúc Xắc Định Mệnh) rồi bỏ lượt vì không có nước đi thì trước đây mất luôn lượt thưởng; nay vẫn được tung tiếp. ENGINE_VERSION 31.
 - Lượt có thêm `itemsUsed` (id vật phẩm đã dùng trong lượt cá nhân); bot không dùng bản thứ hai của cùng vật phẩm trong một lượt.
-- Phép đo `item-power`: hai ghế (và cả đối chứng) có cùng túi nền gồm Đẩy Lùi, Đóng Băng, Gông Nặng, để vật phẩm phòng thủ, chống khống chế, khóa túi, cướp có thứ để tác động. Mặc định hai ghế có nhân vật xoay vòng theo trận (tham số `nochars` để tắt), để vật phẩm hồi chiêu và câm lặng có tác dụng. Tham số `cost` giữ chi phí năng lượng thật và năng lượng khởi đầu như trận thật, để đo được vật phẩm năng lượng.
+- Phép đo `item-power`: hai ghế (và cả đối chứng) có cùng túi nền gồm Đẩy Lùi, Đóng Băng, Bẫy Rễ, Hàng Rào Gai (trước: Gông Nặng, Ống Nhòm), để vật phẩm phòng thủ, chống khống chế, khóa túi, cướp có thứ để tác động. Mặc định hai ghế có nhân vật xoay vòng theo trận (tham số `nochars` để tắt), để vật phẩm hồi chiêu và câm lặng có tác dụng. Tham số `cost` giữ chi phí năng lượng thật và năng lượng khởi đầu như trận thật, để đo được vật phẩm năng lượng.
 
 ## Unreleased — bot dùng vật phẩm cơ chế mới, đo sức mạnh vật phẩm
 

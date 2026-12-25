@@ -18,6 +18,8 @@
     "shop": {
       "enabled": true,
       "maxBuysPerTurn": 1,
+      "cooldownRounds": 2,
+      "priceStep": 0.2,
       "price": { "common": 15, "uncommon": 25, "rare": 40, "epic": 60, "legendary": 90 }
     },
     "inventory": {

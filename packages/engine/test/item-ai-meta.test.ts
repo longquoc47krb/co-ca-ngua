@@ -74,7 +74,7 @@ describe('energyCost riêng', () => {
     const { itemEnergyCost } = await import('../src');
     expect(itemEnergyCost({ rarity: 'common', effects: [{ op: 'modify_die' }], energyCost: 25 })).toBe(25);
     expect(itemEnergyCost({ rarity: 'common', effects: [{ op: 'energy_restore' }] })).toBe(0);
-    expect(itemEnergyCost(ITEMS['item.swap_jade'])).toBe(55);
+    expect(itemEnergyCost(ITEMS['item.swap_jade'])).toBe(60);
   });
 });
 
@@ -144,5 +144,28 @@ describe('bot giữ năng lượng cho món ưu tiên cao', () => {
       if (a.type === 'use_item') expect(st.inventory[seat][a.slot]).not.toBe('item.phu_gieo_lai');
       st = apply(st, a).state;
     }
+  });
+});
+
+describe('bot dùng các món trước đây bỏ qua', () => {
+  it('có bẫy đối thủ trên bàn thì dùng Cần Dò Mạch', () => {
+    const s = createMatch({ seats: [0, 1], config: ruleConfig('chuan-viet', 1), seed: 1, items: true });
+    s.itemTiles = [];
+    const seat = s.turn.seat;
+    s.energy[seat] = 100;
+    s.inventory[seat] = ['item.dowsing_rod'];
+    s.pieces.find((p) => p.seat === seat)!.prog = 3;
+    const foe = (1 - seat) as 0 | 1;
+    s.traps.push({ tile: 30, owner: foe } as never);
+    const a = chooseAction(s, 'medium', makeRng(1));
+    expect(a.type).toBe('use_item');
+  });
+  it('không có bẫy thì không phí Cần Dò Mạch', () => {
+    const s = createMatch({ seats: [0, 1], config: ruleConfig('chuan-viet', 1), seed: 1, items: true });
+    s.itemTiles = [];
+    const seat = s.turn.seat;
+    s.energy[seat] = 100;
+    s.inventory[seat] = ['item.dowsing_rod'];
+    expect(chooseAction(s, 'medium', makeRng(1)).type).not.toBe('use_item');
   });
 });

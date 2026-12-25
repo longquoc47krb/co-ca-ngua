@@ -1,6 +1,6 @@
 export * from './types';
 export { CINEMATICS, contentHash, DEFAULT_MAP_ID, findOutfit, formatOutfit, outfitColorId, parseOutfit, MAPS, pieceSources, ruleConfig, seatLooks, THEMES, ARENAS, DEFAULT_ARENA_ID, arenaId, type ArenaDef, type CinematicDef, type FaceFit, type OutfitParts, type PieceSource, type SeatLook, type OutfitDef, type ThemeDef } from '@ccn/content';
-export { energyCap, isAsleep, isShielded, levelForCaptures, levelOf, itemEnergyCost, pushTarget, skillOf, type ItemOption, type SkillOption } from './skills';
+export { skillAtLevel, energyCap, isAsleep, isShielded, levelForCaptures, levelOf, itemEnergyCost, pushTarget, skillOf, type ItemOption, type SkillOption } from './skills';
 export * from './rng';
 export * from './map';
 export * from './rules';

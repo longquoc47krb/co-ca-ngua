@@ -1,7 +1,7 @@
 // Điều phối một trận: lượt, bot, timeout, reconnect. Thuần TypeScript (không Node, không DOM):
 // server dùng cho PvP online, trình duyệt dùng cho PvE/hot-seat offline.
 import {
-  ruleConfig, apply, isLeader, leaderScore, levelOf, chooseAction, chooseMove, createMatch, filterEvents, itemOptions, makeRng, redactFor, skillOption, skillWhy, validateAction, viewFor,
+  ruleConfig, apply, isLeader, shopCount, shopWait, leaderScore, levelOf, chooseAction, chooseMove, createMatch, filterEvents, itemOptions, makeRng, redactFor, skillOption, skillWhy, validateAction, viewFor,
   IllegalActionError, type Action, type BotLevel, type GameEvent, type MatchState, type Rng, type Seat,
   type StampedEvent, type RulePreset, type RuleConfig, arenaId
 } from '@ccn/engine';
@@ -218,6 +218,7 @@ export class MatchController {
       fate: t.fate ? t.fate.map((f) => [...f]) : null,
       items: viewer === 'spectator' ? [] : [...view.inventory[viewer]],
       buys: t.buys ?? 0,
+      ...(viewer === 'spectator' ? {} : { shopCount: shopCount(this.state, viewer), shopWait: shopWait(this.state, viewer) }),
       itemCounts: Object.fromEntries(Object.entries(this.state.inventory).map(([seat, bag]) => [seat, bag.length])),
       itemOptions: this.ended || viewer !== t.seat ? [] : itemOptions(this.state).map(({ slot, targets, targets2 }) => ({ slot, targets, targets2 })),
     };

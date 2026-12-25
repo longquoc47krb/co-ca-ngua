@@ -174,6 +174,10 @@ export interface TurnInfo {
   itemCounts: Record<number, number>;
   /** số món đã mua ở cửa hàng trong lượt cá nhân hiện tại */
   buys?: number;
+  /** số món người xem đã mua cả trận (tăng giá theo số này) */
+  shopCount?: number;
+  /** số vòng người xem còn phải chờ để mua tiếp */
+  shopWait?: number;
   /** vật phẩm người xem dùng được lúc này (chỉ khi đến lượt họ) */
   itemOptions: { slot: number; targets: number[] | null; targets2?: Record<number, number[]> }[];
 }

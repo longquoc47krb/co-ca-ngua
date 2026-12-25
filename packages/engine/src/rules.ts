@@ -1,6 +1,6 @@
 import { announce, cloneAnnounceMemory, emptyAnnounceMemory } from './announce';
 import { BALANCE, CHARACTERS, DEFAULT_MAP_ID, ENERGY, ITEMS, ITEM_CONFIG, SKILLS, type AbilityDef } from '@ccn/content';
-import { RARITIES, canBuy, shopPrice, lootInt, rarityRank, claimTile, draftChoices, draftPickAllowed, emptyPity, endPersonalTurn, initialItemTiles, maybePityDraft, noteCaptured, resolveDraft, respawnTiles } from './items';
+import { RARITIES, canBuy, shopCount, shopPriceFor, lootInt, rarityRank, claimTile, draftChoices, draftPickAllowed, emptyPity, endPersonalTurn, initialItemTiles, maybePityDraft, noteCaptured, resolveDraft, respawnTiles } from './items';
 import { getMap, tileIndex } from './map';
 import { TEAM_POINTS, allied, bodyOf, hasWon, homePoints, teamOf, teamScore } from './teams';
 import { deriveState, randomInt, rollDie, seedState } from './rng';
@@ -292,7 +292,9 @@ function levelCheck(s: MatchState, seat: Seat, events: GameEvent[]) {
   const now = levelOf(s, seat);
   const before = levelForCaptures(s.stats[seat].captures - 1);
   if (now <= before) return;
-  events.push({ type: 'level_up', seat, level: now, cap: energyCap(s, seat) });
+  const base = s.characters?.[seat] ? SKILLS[s.skillOverrides?.[seat] ?? CHARACTERS[s.characters[seat]].skill] : null;
+  const gain = (base?.levels ?? []).slice(before, now).map((l) => l.text);
+  events.push({ type: 'level_up', seat, level: now, cap: energyCap(s, seat), ...(gain.length ? { gain } : {}) });
   gainEnergy(s, seat, (now - before) * ENERGY.levels.capPerLevel, 'level', events);
 }
 
@@ -588,7 +590,8 @@ function buyItem(s: MatchState, itemId: string, events: GameEvent[]) {
   const seat = s.turn.seat;
   const check = canBuy(s, seat, itemId);
   if (!check.ok) throw new IllegalActionError('ILLEGAL_ACTION', check.reason);
-  const price = shopPrice(ITEMS[itemId]);
+  const price = shopPriceFor(s, seat, ITEMS[itemId]);
+  s.shop = { ...(s.shop ?? {}), [seat]: { count: shopCount(s, seat) + 1, last: s.round } };
   s.energy[seat] -= price;
   events.push({ type: 'energy', seat, amount: -price, total: s.energy[seat], reason: 'shop' });
   s.inventory[seat].push(itemId);

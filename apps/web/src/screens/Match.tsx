@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { CHARACTERS, ENERGY, ITEM_CONFIG, ITEMS, SKILLS, STATUSES, getMap, itemEnergyCost, pieceSources, seatLooks, tileIndex, type Seat } from '@ccn/engine';
+import { CHARACTERS, ENERGY, ITEM_CONFIG, ITEMS, SKILLS, STATUSES, getMap, itemEnergyCost, pieceSources, skillAtLevel, seatLooks, tileIndex, type Seat } from '@ccn/engine';
 import { rankRows } from '../standings';
 import { trapPick, trapTiles } from '../trapAim';
 import { emit } from '../net';
@@ -375,7 +375,7 @@ function ActionBar() {
   const targeting = useGame((s) => s.targeting);
   const skill = mine && !busy && turn?.skill && info?.character ? SKILLS[CHARACTERS[info.character].skill] : null;
   // chưa dùng được thì vẫn hiện nút mờ kèm lý do (hồi chiêu, sai thời điểm, chưa có mục tiêu...)
-  const mySkill = info?.character ? SKILLS[CHARACTERS[info.character].skill] : null;
+  const mySkill = info?.character ? skillAtLevel(SKILLS[CHARACTERS[info.character].skill], turn?.levels?.[turn.seat] ?? 0) : null;
   const energy = turn?.energy?.[turn.seat] ?? 0;
   const myLevel = turn?.levels?.[turn.seat] ?? 0;
   const cap = ENERGY.max + myLevel * ENERGY.levels.capPerLevel;
@@ -856,7 +856,7 @@ export function Match() {
       <div className="board-area">
         <BoardCanvas key={`${match.matchId}:${gfx}`} mySeat={mySeat} />
         {!result && <TurnClock mySeat={mySeat} />}
-        {levelUp && <div key={levelUp.id} className="levelup" role="status" aria-label={`${levelName(levelUp.seat)} lên cấp ${levelUp.level}`}><i className="lu-rays" /><i className="lu-ring" />{badge && <span className="lu-badge" style={{ backgroundImage: `url(${badge.url})`, backgroundPosition: `${(levelUp.level - 1) * 100 / 3}% 0`, backgroundSize: '400% 100%' }} />}<b>LÊN CẤP {levelUp.level}</b><small>Trần năng lượng {levelUp.cap}</small></div>}
+        {levelUp && <div key={levelUp.id} className="levelup" role="status" aria-label={`${levelName(levelUp.seat)} lên cấp ${levelUp.level}`}><i className="lu-rays" /><i className="lu-ring" />{badge && <span className="lu-badge" style={{ backgroundImage: `url(${badge.url})`, backgroundPosition: `${(levelUp.level - 1) * 100 / 3}% 0`, backgroundSize: '400% 100%' }} />}<b>LÊN CẤP {levelUp.level}</b><small>Trần năng lượng {levelUp.cap}</small>{levelUp.gain?.map((g) => <small key={g} className="lu-gain">Kỹ năng: {g}</small>)}</div>}
         {banner && <div key={banner.id} className={`banner ${banner.kind}`}><span>{banner.text}</span></div>}
         {gateNotice && <div key={gateNotice.id} className="gate-notice" role="status" style={{ borderColor: looks[gateNotice.seat].color }}>
           <svg viewBox="0 0 24 24" aria-hidden="true" style={{ color: looks[gateNotice.seat].color }}><path fill="currentColor" d="M3 3h3v18H3zm15 0h3v18h-3zM6 4l4 3v10l-4 3zm12 0l-4 3v10l4 3z" /></svg>

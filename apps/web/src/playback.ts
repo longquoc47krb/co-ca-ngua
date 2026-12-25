@@ -387,9 +387,9 @@ async function handle(ev: StampedEvent, speed: number) {
       // lên cấp: nâng trần năng lượng, hồi đúng phần trần mới
       sfx.levelUp();
       sfx.neigh('level_up');
-      pushLog(`${nameOf(ev.seat)} lên cấp ${ev.level}: trần năng lượng ${ev.cap}`);
+      pushLog(`${nameOf(ev.seat)} lên cấp ${ev.level}: trần năng lượng ${ev.cap}${ev.gain?.length ? `; kỹ năng: ${ev.gain.join(', ')}` : ''}`);
       const id = ++levelUpId;
-      useGame.setState({ levelUp: { id, seat: ev.seat, level: ev.level, cap: ev.cap } });
+      useGame.setState({ levelUp: { id, seat: ev.seat, level: ev.level, cap: ev.cap, gain: ev.gain } });
       setTimeout(() => { if (useGame.getState().levelUp?.id === id) useGame.setState({ levelUp: null }); }, 2200);
       const mine = [0, 1, 2, 3].map((k) => ev.seat * 4 + k);
       board?.highlight(mine, 1600 / speed);

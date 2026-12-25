@@ -191,8 +191,19 @@ export interface AnnouncerConfig {
   events: Record<AnnounceId, AnnouncerEventDef>;
 }
 
+/** Một bậc nâng của kỹ năng nhân vật: áp dồn từ cấp 1 tới cấp hiện tại. */
+export interface SkillLevelStep {
+  /** dòng mô tả hiển thị khi lên cấp và trong hướng dẫn */
+  text: string;
+  /** ghi đè các trường của hiệu ứng đầu tiên (vd. `{ knockback: 7 }`) */
+  set?: Record<string, unknown>;
+  cooldownTurns?: number;
+  energyCost?: number;
+}
 export interface SkillDef extends AbilityDef {
   activation: { phase: 'pre_roll' | 'post_roll'; cooldownTurns: number; energyCost: number; /** không dùng được trong lượt tung thưởng */ mainTurnOnly?: boolean };
+  /** kỹ năng nhân vật mạnh lên theo cấp (bậc i áp khi đạt cấp i+1) */
+  levels?: SkillLevelStep[];
 }
 
 /** Vật phẩm dùng một lần, nhiều nhất một cái mỗi lượt. */
@@ -200,7 +211,7 @@ export type ItemCategory = 'attack' | 'defense' | 'mobility' | 'control' | 'util
 export type ItemRarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
 export type ItemTag = 'dice' | 'move' | 'displacement' | 'cc' | 'debuff' | 'buff' | 'shield' | 'immunity' | 'aoe' | 'global' | 'trap' | 'barrier' | 'steal' | 'energy' | 'cooldown' | 'info' | 'inventory' | 'deploy' | 'capture_reward' | 'extra_turn' | 'random';
 export type AiWhen = 'behind' | 'leading' | 'enemy_near_goal' | 'own_threatened' | 'early' | 'late';
-export interface ItemDef extends AbilityDef { category: ItemCategory; rarity: ItemRarity; tags: ItemTag[]; /** năng lượng khi dùng; bỏ trống = theo độ hiếm (`energy.itemCost`) */ energyCost?: number; /** số lần tối đa mỗi người dùng món này trong một trận */ usesPerMatch?: number }
+export interface ItemDef extends AbilityDef { category: ItemCategory; rarity: ItemRarity; tags: ItemTag[]; /** năng lượng khi dùng; bỏ trống = theo độ hiếm (`energy.itemCost`) */ energyCost?: number; /** giá mua ở cửa hàng; bỏ trống = theo độ hiếm (`shop.price`) */ shopPrice?: number; /** số lần tối đa mỗi người dùng món này trong một trận */ usesPerMatch?: number }
 
 
 /** Phần chung của kỹ năng và vật phẩm. */
@@ -281,7 +292,7 @@ export interface ItemBalanceConfig {
   enabled: boolean;
   spawn: { tileCount: number; symmetric: boolean; respawnRounds: number; pickupOnPass: boolean; pickupOnSkillMovement: boolean; pickupOnItemMovement: boolean };
   draft: { choiceCount: number; timeoutSeconds: number; allowDuplicates: boolean; allowReroll: boolean };
-  shop: { enabled: boolean; maxBuysPerTurn: number; price: Record<string, number> };
+  shop: { enabled: boolean; maxBuysPerTurn: number; /** sau mỗi lần mua, số vòng phải chờ mới mua tiếp */ cooldownRounds: number; /** giá tăng thêm tỉ lệ này cho mỗi món đã mua trong trận */ priceStep: number; price: Record<string, number> };
   inventory: { maxSlots: number; maxDuplicateItems: number; maxLegendaryItems: number; maxActiveUsesPerTurn: number; maxReactiveUsesPerOpponentTurn: number };
   rarityWeights: Record<'rank1' | 'rank2' | 'rank3' | 'rank4', number[]>;
   weighting: { earlyStageProgress: number; earlyHighRarityMultiplier: number; heldValueThreshold: number; heldValueDampPerPoint: number; heldValueFloor: number; diversityMultiplier: number; supportMultiplierCap: number };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apply, createMatch, ENERGY, energyCap, getMap, hasStatus, statusAmount, itemOptions, ITEMS, levelForCaptures, levelOf, movablePieces, movesFor, ruleConfig, tileIndex, type MatchState, type Seat } from '../src';
+import { apply, createMatch, ENERGY, energyCap, SKILLS, getMap, hasStatus, statusAmount, itemOptions, ITEMS, levelForCaptures, levelOf, movablePieces, movesFor, ruleConfig, tileIndex, type MatchState, type Seat } from '../src';
 
 const map = () => getMap('san-dinh');
 const sameTile = (seat: Seat, q: number) => (((map().players[0].spawnIndex + q - map().players[seat].spawnIndex) % 48) + 48) % 48; // prog của `seat` trên cùng ô với quân ghế 0 ở prog q
@@ -39,7 +39,7 @@ describe('cấp độ theo số quân đá', () => {
     s.pieces[4].prog = sameTile(1, 9);
     move(s, 0, 4);
     const r = apply(s, { type: 'move', pieceId: 0 });
-    expect(r.events).toContainEqual({ type: 'level_up', seat: 0, level: 1, cap: ENERGY.max + ENERGY.levels.capPerLevel });
+    expect(r.events).toContainEqual({ type: 'level_up', seat: 0, level: 1, cap: ENERGY.max + ENERGY.levels.capPerLevel, gain: [SKILLS['skill.earthquake'].levels![0].text] });
     expect(r.state.energy[0]).toBe(50 + ENERGY.gain.capture[0] + ENERGY.levels.capPerLevel);
   });
 

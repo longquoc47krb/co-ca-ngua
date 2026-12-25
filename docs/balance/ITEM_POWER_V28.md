@@ -35,3 +35,23 @@ Chi phí hiện chỉ theo độ hiếm (`ENERGY.itemCost`); đổi theo từng 
 Số vật phẩm bot dùng được trong phép đo: 26 → 49 trên 64. Phép đo V29 có túi đệm (vật phẩm chỉ để xem) cho cả hai ghế; kết quả ở `v29-item-power.txt`.
 Lưu ý: các món cướp/khóa/nâng/nhân đôi chỉ tác động lên túi đệm vô dụng nên Δ = 0 là do cách đo, không phải món vô dụng. Món chưa dùng được vì thiếu bối cảnh (nhân vật, bẫy, hiệu ứng xấu, hồi chiêu): incense, time_shackle, time_thread, reverse_clock, thunder_drum, hunt_mark, bua_thanh_tay, bua_pha_khien, dowsing_rod, trap_detector, spy_glass, oracle_eye, flying_carpet, giay_than_toc, binh_nang_luong.
 Món mới đo thêm được: alchemy_furnace +8,5 (đề xuất 30 → 40), portal_gate +4,8 (giữ 20), stone_wall +5,5 (giữ 20), thorn_clamp +4,7 (giữ 15), twin_swords +4,6 / split_blade +3,9 (giữ), eternal_amber +3,5 (30 → 25), fate_dice −3,2 (30 → 20 hoặc buff).
+
+## Đã áp dụng (V30): chi phí dùng riêng từng món
+
+Trường `energyCost` của vật phẩm đã có sẵn (ghi đè giá theo độ hiếm), nên chỉ đổi dữ liệu trong `items.json`. Cột "Hiện" ở bảng đề xuất lấy theo độ hiếm; giá thật của nhiều món đã được đặt riêng từ trước, nên lần này chỉ chỉnh các món lệch:
+
+| Vật phẩm | Cũ | Mới |
+|---|---|---|
+| swap_jade | 55 | 60 |
+| phu_song_nguoc | 28 | 30 |
+| phu_ao_lua | 15 | 25 |
+| phu_dong_bang | 10 | 15 |
+| gong_nang, phu_gieo_lai | 10 | 15 |
+| phu_re_cuon | 15 (độ hiếm) | 20 |
+| lucky_coin | 15 (độ hiếm) | 12 |
+| alchemy_furnace | 30 (độ hiếm) | 40 |
+| eternal_amber | 30 (độ hiếm) | 25 |
+| fate_dice | 30 (độ hiếm) | 20 |
+| ao_giap_vang, khoa_mieng | 20 (độ hiếm) | 15 |
+
+Giữ nguyên: wind_sandal 20, tui_than_tai 50, song_than 38, phu_hat_lui 20, phu_thuc_ngua 20, compass 20, heaven_seal 30, phoenix_feather 20, mirror 15, smoke_bomb 15, time_lotus 30 (cần xem lại hiệu ứng, không phải giá). Chưa mô phỏng lại sau khi đổi giá.

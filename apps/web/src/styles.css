@@ -987,7 +987,7 @@ html[data-gfx="low"] .wf-spark { display: none; }
   .players { height: 82px; }
   .self { height: 56px; gap: 8px; align-items: center; }
   .self .pcard { flex: 1 1 auto; width: auto; max-width: 340px; }
-  .self .stats-btn { position: static; flex: none; width: 40px; height: 40px; }
+  .self .stats-btn, .self .stats-btn.shop-btn { position: relative; top: auto; right: auto; flex: none; width: 40px; height: 40px; } /* relative: ::after vùng chạm bám theo nút, không phủ cả thẻ */
   .self .stats-btn::after { inset: -2px; }
   .actionbar { height: 176px; min-height: 176px; max-height: 176px; }
 }
@@ -1333,3 +1333,7 @@ html[data-motion="reduce"] .loading * { animation: none !important; transition: 
   .actionbar { row-gap: 6px; }
   .actionbar .btn.skill, .actionbar .energy { margin-bottom: 2px; }
 }
+
+.levelup .lu-gain { margin-top: .6cqh; color: #ffe9a6; }
+.skill-levels { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 2px; font-size: .78rem; line-height: 1.35; }
+.skill-levels b { color: var(--gold); }

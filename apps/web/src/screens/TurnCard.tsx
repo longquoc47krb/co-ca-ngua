@@ -1,6 +1,6 @@
 // Cột phải trong trận (màn ngang): người đang đi là ai và họ làm được gì.
 import type { CSSProperties } from 'react';
-import { CHARACTERS, getMap, SKILLS, STATUSES, type Seat } from '@ccn/engine';
+import { CHARACTERS, getMap, SKILLS, skillAtLevel, STATUSES, type Seat } from '@ccn/engine';
 import { useGame } from '../store';
 import { Glyph, Portrait, SeatBadge, SkillIcon } from '../ui';
 
@@ -12,7 +12,7 @@ export function TurnCard({ mySeat, statsOpen = false, onStats, shopOpen = false,
   const info = match.seats.find((s) => s.seat === turn?.seat);
   const seat = info?.seat as Seat | undefined;
   const character = info?.character ? CHARACTERS[info.character] : null;
-  const skill = character ? SKILLS[character.skill] : null;
+  const skill = character ? skillAtLevel(SKILLS[character.skill], turn?.levels?.[seat as number] ?? 0) : null;
 
   const own = pieces.filter((p) => p.seat === seat);
   const ids = new Set(own.map((p) => p.id));

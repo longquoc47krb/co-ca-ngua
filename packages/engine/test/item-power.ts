@@ -14,6 +14,8 @@ const flags = process.argv.slice(6);
 const withChars = !flags.includes('nochars');
 // `cost`: giữ chi phí năng lượng thật của vật phẩm (để đo vật phẩm năng lượng: hút, hồi, thưởng đá)
 const realCost = flags.includes('cost');
+// `only=a,b`: chỉ đo các món này (id không cần tiền tố `item.`)
+const only = flags.find((f) => f.startsWith('only='))?.slice(5).split(',').map((x) => (x.startsWith('item.') ? x : `item.${x}`));
 const CHARS = Object.keys(CHARACTERS).sort();
 if (!realCost) for (const k of Object.keys(ENERGY.itemCost)) ENERGY.itemCost[k] = 0;
 ITEM_CONFIG.pity.enabled = false; // không để vật phẩm bù ngẫu nhiên làm nhiễu phép đo
@@ -28,7 +30,8 @@ function play(g: number, item: string | null): { winA: boolean; uses: number; tu
   s0.energy = { 0: e0, 1: e0, 2: 0, 3: 0 };
   // Túi nền giống nhau cho cả hai bên và cả đối chứng: vài món tấn công/khống chế mà bot dùng được, để món phòng thủ,
   // khóa túi, câm lặng, gương… có thứ để chặn, và món cướp/nhân đôi/nâng cấp có đối tượng. Món đo thêm 2 bản cho ghế A.
-  const BASE = ['item.phu_hat_lui', 'item.phu_dong_bang', 'item.gong_nang', 'item.spy_glass'];
+  // có cả bẫy và hàng rào để món dò bẫy, phá bẫy, đi xuyên chướng ngại có việc để làm
+  const BASE = ['item.phu_hat_lui', 'item.phu_dong_bang', 'item.phu_re_cuon', 'item.thorn_clamp'];
   s0.inventory[A] = [...(item ? [item, item] : []), ...BASE];
   s0.inventory[(1 - A) as Seat] = [...BASE];
   let s = s0;
@@ -42,7 +45,7 @@ function play(g: number, item: string | null): { winA: boolean; uses: number; tu
   return { winA: s.ranking[0] === A, uses, turns: s.turnCount };
 }
 
-const ids = Object.keys(ITEMS);
+const ids = only ?? Object.keys(ITEMS);
 const result: Record<string, { games: number; winA: number; uses: number }> = {};
 if (shard === 0) {
   let w = 0;
