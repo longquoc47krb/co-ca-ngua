@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — xem trước tuyệt chiêu
+
+- Bảng Nhân vật có nút "Xem tuyệt chiêu": sân nhỏ diễn lại chiêu từng bước (tầm, số ô đẩy lùi, độ chậm lấy từ `skills.json`, theo cấp gốc), có chú thích, nút Xem lại và nút phát cảnh cut-in dùng trong trận.
+
 ## Unreleased — Balance V30: giá và phạm vi vật phẩm
 
 - Hạn chế lạm dụng cửa hàng: sau mỗi lần mua phải chờ 2 vòng (`shop.cooldownRounds`) mới mua tiếp, và mỗi món đã mua trong trận làm giá của người đó tăng thêm 20% (`shop.priceStep`, giá = niêm yết × (1 + 0,2 × số món đã mua)). Vẫn tối đa 1 món mỗi lượt, không phân biệt người dẫn đầu, không hạn chế danh mục. Máy chủ báo `shopCount`, `shopWait` cho người xem; cửa hàng hiện giá thật và số vòng phải chờ.

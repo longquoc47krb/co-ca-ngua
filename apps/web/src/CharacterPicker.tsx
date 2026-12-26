@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CHARACTERS, SKILLS } from '@ccn/engine';
-import { THEME } from './theme';
+import { SkillPreview } from './SkillPreview';
 import { Glyph, Icon, Modal, Portrait, SkillIcon } from './ui';
 
 /** Chọn nhân vật; `value` rỗng = ngẫu nhiên. Không có `onConfirm` thì chỉ để xem. */
@@ -8,7 +8,9 @@ export function CharacterPicker({ value, allowRandom, onConfirm, onClose }: { va
   const [picked, setPicked] = useState(value || (allowRandom ? '' : Object.keys(CHARACTERS)[0]));
   const character = picked ? CHARACTERS[picked] : null;
   const skill = character ? SKILLS[character.skill] : null;
+  const [preview, setPreview] = useState(false);
   return (
+    <>
     <Modal title={onConfirm ? 'Chọn nhân vật' : 'Nhân vật'} onClose={onClose} className="sheet">
       <div className="preview char-preview" key={picked || 'random'}>{character ? <Portrait id={character.id} size={180} /> : <span className="random big">?</span>}</div>
       <div className="info-card" aria-live="polite" key={`i-${picked || 'random'}`}>
@@ -17,6 +19,7 @@ export function CharacterPicker({ value, allowRandom, onConfirm, onClose }: { va
         <p>{skill?.description ?? 'Vào trận mới biết mình là ai.'}</p>
         {skill?.levels && <ol className="skill-levels" aria-label="Kỹ năng mạnh lên theo cấp">{skill.levels.map((l, i) => <li key={i}><b>Cấp {i + 1}</b> {l.text}</li>)}</ol>}
         {skill && <small className="skill-cd">{skill.activation.energyCost ? `Tốn ${skill.activation.energyCost} năng lượng · ` : ''}Dùng lại sau {skill.activation.cooldownTurns} lượt</small>}
+        {character && <button type="button" className="btn demo-open" onClick={() => setPreview(true)}>Xem tuyệt chiêu</button>}
       </div>
       <div className="char-grid" role="radiogroup" aria-label="Nhân vật">
         {allowRandom && <button type="button" role="radio" aria-checked={!picked} aria-label="Ngẫu nhiên" className="coat" onClick={() => setPicked('')}><span className="random">?</span></button>}
@@ -29,5 +32,7 @@ export function CharacterPicker({ value, allowRandom, onConfirm, onClose }: { va
       </div>
       {onConfirm && <button className="btn primary big sticky-foot" onClick={() => { onConfirm(picked); onClose(); }}>Chọn ngay</button>}
     </Modal>
+    {preview && character && <SkillPreview characterId={character.id} onClose={() => setPreview(false)} />}
+    </>
   );
 }
