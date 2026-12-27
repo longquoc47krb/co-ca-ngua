@@ -88,6 +88,7 @@ export const themeSchema = z.strictObject({
 export const arenaSchema = z.strictObject({
   id: z.string().regex(/^[a-z0-9-]+$/).max(32),
   name: z.string(),
+  music: assetId.optional(),
   assets: themeSchema.shape.assets.partial(),
   scene: z.strictObject({
     layers: z.strictObject({ far: assetId, mid: assetId, fore: assetId }),

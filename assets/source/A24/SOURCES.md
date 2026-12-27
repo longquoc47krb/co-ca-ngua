@@ -353,3 +353,21 @@ audio.sfx_ui_levelup dùng chung hai tệp với audio.sfx_ui v3. Chỉ phát m�
 |---|---|---|---|
 | sfx_ui/v3/level_up.ogg | A26/chime.py · NumPy và FFmpeg | OpenAI Codex | Gốc, thương mại, miễn ghi công |
 | sfx_ui/v3/level_up.mp3 | A26/chime.py · NumPy và FFmpeg | OpenAI Codex | Gốc, thương mại, miễn ghi công |
+
+
+## T624 - audio.music v5
+
+"Hyperfun" — Kevin MacLeod (incompetech.com). Licensed under Creative Commons: Attribution 4.0 https://creativecommons.org/licenses/by/4.0/ Edited and looped for Cờ Cá Ngựa.
+
+[Track and attribution](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1400038 (Hyperfun, Kevin MacLeod); docs/assets/CODEX_PROMPT_AUDIO.md (A24)) | [Original MP3](Hyperfun.mp3) | [License](https://creativecommons.org/licenses/by/4.0/)
+
+Menu and match OGG/MP3: original recording ISRC USUAN1400038. 200 BPM, unchanged pitch and tempo. Stereo 44100 Hz. Source sample ranges below are start inclusive and end exclusive after decoding with FFmpeg 9.0.2.
+
+| Track | Source samples | Bars | Runtime loop (s) | OGG / MP3 LUFS |
+|---|---|---|---|---|
+| menu | 636140 to 4446380 | 72 | 0.12 to 86.52 | -16.0 / -16.4 |
+| match | 5187260 to 9420860 | 80 | 0.12 to 96.12 | -16.0 / -16.4 |
+
+75 ms raised-cosine crossfade into the audio preceding the first beat. Gain normalization and soft peak control. 5292 samples of cyclic padding on each side. Vorbis q3 and MP3 112 kbps. Hyperfun_v5 contains two-pass previews and eight-second join checks derived from the OGG loops.
+
+Victory OGG/MP3 are identical to v4. Original OpenAI Codex music, commercial use without attribution.

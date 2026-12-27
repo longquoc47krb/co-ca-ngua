@@ -7,6 +7,7 @@ import rulesets from '../packs/rulesets.json';
 import sanDinhTheme from '../packs/theme.san-dinh.json';
 import thaoNguyenArena from '../packs/arena.thao-nguyen.json';
 import phoVietArena from '../packs/arena.pho-viet.json';
+import xuanPhuQuyArena from '../packs/arena.xuan-phu-quy.json';
 import skills from '../packs/skills.json';
 import cinematics from '../packs/cinematics.json';
 import balance from '../packs/balance_config.json';
@@ -27,7 +28,7 @@ export const THEMES: Record<string, ThemeDef> = { 'san-dinh': sanDinhTheme as Th
 
 /** Bản đồ chọn được khi tạo trận. Thêm bản đồ mới: một file `packs/arena.<id>.json` và một dòng ở đây. */
 export const ARENAS: Record<string, ArenaDef> = Object.fromEntries(
-  ([thaoNguyenArena, phoVietArena] as ArenaDef[]).map((a) => [a.id, a]),
+  ([thaoNguyenArena, phoVietArena, xuanPhuQuyArena] as ArenaDef[]).map((a) => [a.id, a]),
 );
 export const DEFAULT_ARENA_ID = thaoNguyenArena.id;
 /** id lạ hoặc thiếu (trận, phòng lưu từ bản cũ) thì dùng bản đồ mặc định */

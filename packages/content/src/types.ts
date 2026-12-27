@@ -120,6 +120,8 @@ export interface ArenaDef {
     /** màu đốm sáng bay quanh bàn */
     motes?: string;
   };
+  /** gói nhạc riêng của bản đồ (asset `audio.music_<bản đồ>` có hai bài `match` và `victory`); thiếu hoặc chưa giao thì dùng `audio.music` chung */
+  music?: string;
 }
 
 export type SkillOp =

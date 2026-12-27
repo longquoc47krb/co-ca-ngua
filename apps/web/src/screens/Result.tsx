@@ -6,6 +6,7 @@ import { useLooks } from '../looks';
 import { rematchLocal } from '../local';
 import { emit } from '../net';
 import { leaveLocal } from '../session';
+import { musicPackOf } from '../arena';
 import { setMusic, sfx } from '../sound';
 import { useGame } from '../store';
 import { THEME } from '../theme';
@@ -34,7 +35,7 @@ export function Result({ mySeat }: { mySeat: Seat }) {
   const winners = match.seats.filter((s) => s.seat % 2 === winTeam).map((s) => nameOf(s.seat));
   const teamPoints = (t: number) => result.scores.reduce((n, x) => (x.seat % 2 === t ? n + (x.score ?? 0) : n), 0);
   // thắng: nhạc chiến thắng phát một lần; không thắng: tiếng thua, nhạc trận tiếp tục
-  useEffect(() => { if (won) setMusic('victory'); else sfx.lose(); }, [won]);
+  useEffect(() => { if (won) setMusic('victory', musicPackOf(match.arena)); else sfx.lose(); }, [won]);
   const secs = Math.max(0, Math.ceil((result.closesAt - now) / 1000));
   const title = teams ? `${TEAM_NAME[winTeam]} thắng!` : hotSeat ? `${nameOf(result.ranking[0])} thắng!` : myRank === 1 ? 'Chiến thắng!' : myRank ? `Bạn về hạng ${myRank}` : 'Kết thúc trận';
   // chơi chung máy thì nói về người thắng, còn lại nói về mình

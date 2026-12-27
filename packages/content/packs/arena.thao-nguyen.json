@@ -1,6 +1,7 @@
 {
   "id": "thao-nguyen",
   "name": "Thảo Nguyên Huyền Thoại",
+  "music": "audio.music_thao_nguyen",
   "assets": {
     "board": "board.grassland",
     "tilePath": "prop.tile_path_grassland",

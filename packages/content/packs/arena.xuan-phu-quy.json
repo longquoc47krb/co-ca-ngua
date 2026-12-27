@@ -1,0 +1,38 @@
+{
+  "id": "xuan-phu-quy",
+  "name": "Xuân Phú Quý",
+  "music": "audio.music_xuan_phu_quy",
+  "assets": {
+    "board": "board.xuan_phu_quy",
+    "dice": "prop.dice_xuan_phu_quy",
+    "homeGate": "prop.home_gate_xuan_phu_quy",
+    "tilePath": "prop.tile_path_xuan_phu_quy",
+    "tileSafe": "prop.tile_safe_xuan_phu_quy",
+    "tileSpawn": "prop.tile_spawn_xuan_phu_quy",
+    "tileGate": "prop.tile_gate_xuan_phu_quy",
+    "tileHome": "prop.tile_home_xuan_phu_quy",
+    "yard": "prop.yard_xuan_phu_quy",
+    "centerEmblem": "prop.center_emblem_xuan_phu_quy"
+  },
+  "scene": {
+    "layers": {
+      "far": "background.xuan_phu_quy_far",
+      "mid": "background.xuan_phu_quy_mid",
+      "fore": "background.xuan_phu_quy_fore"
+    },
+    "lift": 41,
+    "liftPortrait": 27,
+    "hemisphere": {
+      "sky": "#fff6ea",
+      "ground": "#ffd4ac",
+      "intensity": 1.82
+    },
+    "sun": {
+      "color": "#ffedd5",
+      "intensity": 2.12
+    },
+    "motes": "#F4C542",
+    "hideCorners": true,
+    "wallDecor": "prop.wall_foliage_xuan_phu_quy"
+  }
+}

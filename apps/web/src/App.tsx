@@ -12,6 +12,7 @@ import { RecoveryModal } from './screens/RecoveryModal';
 import { Room } from './screens/Room';
 import { useFarm, Welcome } from './screens/Welcome';
 import { preloadCommon, setMusic, setSoundEnabled } from './sound';
+import { musicPackOf } from './arena';
 import { useGame } from './store';
 import { THEME } from './theme';
 import { Tour } from './Tour';
@@ -34,7 +35,7 @@ export default function App() {
 
   // nhạc nền theo nhóm màn hình: sảnh/phòng dùng chung một bài, vào trận đổi bài (không phát lại khi cùng nhóm)
   const inMatch = !!localSeats || (!!profile && !localSetup && !!room && (room.status === 'PLAYING' || room.status === 'CLOSED' || !!match));
-  useEffect(() => { if (booted) setMusic(inMatch ? 'match' : 'menu'); }, [booted, inMatch]);
+  useEffect(() => { if (booted) setMusic(inMatch ? 'match' : 'menu', inMatch ? musicPackOf(match?.arena) : null); }, [booted, inMatch, match?.arena]);
 
   if (!menuReady) return <Loading stage="menu" />;
   if (!booted) return <div className="center">Đang tải…</div>;

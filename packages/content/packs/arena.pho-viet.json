@@ -1,6 +1,7 @@
 {
   "id": "pho-viet",
   "name": "Phố Việt",
+  "music": "audio.music_pho_viet",
   "assets": {
     "board": "board.pho_viet",
     "dice": "prop.dice_pho_viet",

@@ -256,7 +256,7 @@ function zoneValue(state: MatchState, seat: Seat, _choice: Choice): number {
   return value;
 }
 
-const NEW_OPS = new Set<string>(['energy_steal', 'item_steal', 'item_lock', 'item_upgrade', 'item_duplicate', 'displacement_immunity', 'place_barrier', 'rewind_position', 'cooldown_increase', 'stasis', 'mark_target', 'on_capture_reward', 'force_deploy', 'split_move', 'reveal_inventory', 'reveal_traps', 'ignore_obstacles', 'random_effect']);
+const NEW_OPS = new Set<string>(['energy_steal', 'item_steal', 'item_lock', 'item_upgrade', 'item_duplicate', 'displacement_immunity', 'place_barrier', 'rewind_position', 'cooldown_increase', 'stasis', 'mark_target', 'on_capture_reward', 'force_deploy', 'split_move', 'reveal_inventory', 'reveal_traps', 'ignore_obstacles', 'random_effect', 'status_area']);
 
 /** Định giá các vật phẩm cơ chế mới bằng luật đơn giản (ngưỡng thận trọng: thà không dùng còn hơn phí vật phẩm). */
 function judgeNew(state: MatchState, _level: BotLevel, def: AbilityDef, choices: Choice[], make: (choice: Choice) => Action): Action | null {
@@ -275,7 +275,6 @@ function judgeNew(state: MatchState, _level: BotLevel, def: AbilityDef, choices:
     return pick ? make(pick) : null;
   };
   const all = (effect as { all?: boolean }).all === true;
-  const chance = () => captureChance(state, seat);
 
   switch (effect.op) {
     case 'energy_steal':
@@ -303,12 +302,14 @@ function judgeNew(state: MatchState, _level: BotLevel, def: AbilityDef, choices:
       return best((c) => (ready(seatOf(c)) ? 1 : 0), 1);
     }
     case 'mark_target': {
-      const ch = chance();
-      if (all) return [...ch.values()].some((x) => x >= 0.2) ? make(choices[0]) : null;
-      return best((c) => ch.get(c.target as number) ?? 0, 0.2);
+      // xác suất quân đối thủ bị đá ở lượt tới (tính từ phía chủ quân đó), không phải quân mình
+      const hit = (v: Seat) => captureChance(state, v);
+      if (all) return foes.some((v) => [...hit(v).values()].some((x) => x >= 0.2)) ? make(choices[0]) : null;
+      return best((c) => hit(seatOf(c)).get(c.target as number) ?? 0, 0.15);
     }
     case 'on_capture_reward':
-      return Math.max(0, ...chance().values()) >= 0.25 ? make(choices[0]) : null;
+      // thưởng khi mình đá: cần có quân đối thủ dễ bị đá (trước đây nhầm sang quân mình bị đá)
+      return foes.some((v) => Math.max(0, ...captureChance(state, v).values()) >= 0.25) ? make(choices[0]) : null;
     case 'force_deploy': {
       const count = (effect as { count?: number }).count ?? 1;
       const mine = state.pieces.filter((p) => p.seat === seat);
@@ -320,11 +321,41 @@ function judgeNew(state: MatchState, _level: BotLevel, def: AbilityDef, choices:
       return bestScore(after, seat, roughLoss) - now >= 2 ? make(choices[0]) : null;
     }
     case 'reveal_traps':
-      return (effect as { disarm?: boolean }).disarm && state.traps.some((t) => !allied(state, t.owner, seat)) ? make(choices[0]) : null;
-    case 'ignore_obstacles':
-      return state.barriers.length > 0 ? make(choices[0]) : null;
+      // có bẫy đối thủ trên bàn: phá (Cần Dò) hoặc soi để tránh (Máy Dò)
+      return state.traps.some((t) => !allied(state, t.owner, seat)) ? make(choices[0]) : null;
+    case 'ignore_obstacles': {
+      // có chướng ngại hoặc bẫy đối thủ nằm trong 12 ô trước một quân của mình
+      const map = getMap(state.mapId);
+      const hazard = new Set([...state.barriers.filter((b) => !allied(state, b.owner, seat)).map((b) => b.tile), ...state.traps.filter((t) => !allied(state, t.owner, seat)).map((t) => t.tile)]);
+      if (!hazard.size) return null;
+      return best((c) => {
+        const ps = c.target === undefined ? state.pieces.filter((p) => p.seat === seat && onBoard(p)) : [state.pieces[c.target]];
+        return ps.some((p) => { for (let k = 1; k <= 12 && p.prog + k < L; k++) if (hazard.has(tileIndex(map, p.seat, p.prog + k))) return true; return false; }) ? 1 : 0;
+      }, 1);
+    }
+    case 'reveal_inventory':
+      // chỉ là thông tin: dùng khi túi đối thủ có món đáng sợ
+      return best((c) => (c.target === undefined ? Math.max(0, ...foes.map(bagOf)) : bagOf(seatOf(c))), 2);
+    case 'rewind_position':
+      // lùi về chỗ cũ khi đỡ được rủi ro bị đá nhiều hơn phần đường mất đi
+      return best((c) => {
+        const after = apply(state, make(c)).state;
+        const lost = state.pieces.reduce((t, p) => t + (p.seat === seat ? Math.max(0, p.prog - after.pieces[p.id].prog) : 0), 0);
+        return (roughLoss(state, seat) - roughLoss(after, seat)) * W.risk - lost * W.step;
+      }, 3);
+    case 'status_area': {
+      // tổng giá trị các quân đối thủ bị Chậm, quân càng gần đích càng đáng
+      return best((c) => {
+        const r = apply(state, make(c));
+        return r.events.reduce((t, e) => {
+          if (e.type !== 'status_applied') return t;
+          const p = state.pieces[(e as { pieceId: number }).pieceId];
+          return p && !allied(state, p.seat, seat) ? t + 1 + 2 * Math.max(0, p.prog) / L : t;
+        }, 0);
+      }, 2);
+    }
     case 'random_effect': return make(choices[0]);
-    default: return null; // rewind_position, reveal_inventory: chưa có cách định giá
+    default: return null;
   }
 }
 

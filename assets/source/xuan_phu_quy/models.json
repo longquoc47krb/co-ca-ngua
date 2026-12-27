@@ -1,0 +1,105 @@
+{
+  "board": {
+    "id": "board.xuan_phu_quy",
+    "triangles": 9218,
+    "materials": [
+      "lacquer",
+      "brick",
+      "fire"
+    ]
+  },
+  "tile_path": {
+    "id": "prop.tile_path_xuan_phu_quy",
+    "triangles": 106,
+    "materials": [
+      "lacquer"
+    ]
+  },
+  "tile_safe": {
+    "id": "prop.tile_safe_xuan_phu_quy",
+    "triangles": 300,
+    "materials": [
+      "lacquer"
+    ]
+  },
+  "tile_spawn": {
+    "id": "prop.tile_spawn_xuan_phu_quy",
+    "triangles": 82,
+    "materials": [
+      "lacquer",
+      "tint_primary"
+    ]
+  },
+  "tile_gate": {
+    "id": "prop.tile_gate_xuan_phu_quy",
+    "triangles": 79,
+    "materials": [
+      "lacquer",
+      "tint_primary"
+    ]
+  },
+  "tile_home": {
+    "id": "prop.tile_home_xuan_phu_quy",
+    "triangles": 88,
+    "materials": [
+      "lacquer",
+      "tint_primary"
+    ]
+  },
+  "yard": {
+    "id": "prop.yard_xuan_phu_quy",
+    "triangles": 1440,
+    "materials": [
+      "lacquer",
+      "tint_primary"
+    ]
+  },
+  "center_emblem": {
+    "id": "prop.center_emblem_xuan_phu_quy",
+    "triangles": 1024,
+    "materials": [
+      "lacquer"
+    ]
+  },
+  "wall_foliage": {
+    "id": "prop.wall_foliage_xuan_phu_quy",
+    "triangles": 3264,
+    "materials": [
+      "lacquer",
+      "mai_dao"
+    ]
+  },
+  "corner_decor": {
+    "id": "prop.corner_decor_xuan_phu_quy",
+    "triangles": 1440,
+    "materials": [
+      "lacquer",
+      "tint_primary"
+    ]
+  },
+  "home_gate": {
+    "id": "prop.home_gate_xuan_phu_quy",
+    "triangles": 1788,
+    "materials": [
+      "MAT_Stone",
+      "MAT_Gold",
+      "MAT_Door",
+      "MAT_TeamColor",
+      "MAT_Lock",
+      "MAT_Energy"
+    ],
+    "animations": [
+      "Gate_Closed_Idle",
+      "Gate_Open",
+      "Gate_Open_Idle",
+      "Gate_Close"
+    ]
+  },
+  "dice": {
+    "id": "prop.dice_xuan_phu_quy",
+    "triangles": 1032,
+    "materials": [
+      "IvoryPorcelain"
+    ]
+  }
+}

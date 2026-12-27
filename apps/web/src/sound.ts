@@ -196,18 +196,24 @@ export const pickVariant = variant;
 
 // ── Nhạc nền ────────────────────────────────────────────────────────────────────
 export type Track = 'menu' | 'match' | 'victory';
-interface Playing { track: Track; src: AudioBufferSourceNode; gain: GainNode }
+/** Bài đang chọn: tên bài + gói nhạc của bản đồ (asset `audio.music_<bản đồ>`); chưa có gói hoặc gói chưa giao thì dùng nhạc chung `audio.music`. */
+interface Sel { track: Track; pack: string | null; key: string }
+const COMMON = 'audio.music';
+const sel = (track: Track, pack?: string | null): Sel => ({ track, pack: pack ?? null, key: `${pack ?? ''}|${track}` });
+interface Playing { key: string; src: AudioBufferSourceNode; gain: GainNode }
 let current: Playing | null = null;
-let wanted: Track | null = null;
-let wantedStarted: Track | null = null;
+let wanted: Sel | null = null;
+let wantedStarted: string | null = null;
 const FADE = 0.7;
-const musicBuffers = new Map<Track, AudioBuffer>();
+const musicBuffers = new Map<string, { buf: AudioBuffer; asset: string }>();
 
-async function loadTrack(t: Track): Promise<AudioBuffer | null> {
-  const got = musicBuffers.get(t); if (got) return got;
-  const b = await loadBuffer('audio.music', t);
-  if (b) musicBuffers.set(t, b);
-  return b;
+async function loadTrack(s: Sel): Promise<{ buf: AudioBuffer; asset: string } | null> {
+  const got = musicBuffers.get(s.key); if (got) return got;
+  for (const asset of s.pack ? [s.pack, COMMON] : [COMMON]) {
+    const buf = await loadBuffer(asset, s.track);
+    if (buf) { const r = { buf, asset }; musicBuffers.set(s.key, r); return r; }
+  }
+  return null;
 }
 
 function stopTrack(p: Playing, c: AudioContext) {
@@ -219,41 +225,43 @@ function stopTrack(p: Playing, c: AudioContext) {
   p.src.onended = () => { p.src.disconnect(); p.gain.disconnect(); };
 }
 
-async function startTrack(t: Track) {
-  const buf = await loadTrack(t);
-  if (wanted !== t || !buf) return; // đã đổi ý trong lúc tải
+async function startTrack(s: Sel) {
+  const got = await loadTrack(s);
+  if (wanted?.key !== s.key || !got) return; // đã đổi ý trong lúc tải
+  const { buf, asset } = got;
   const c = context(); if (!c) return;
-  if (current?.track === t) return;
+  if (current?.key === s.key) return;
   if (current) stopTrack(current, c);
-  const meta = (assets.get('audio.music')?.meta ?? {}) as { loopStart?: Record<string, number>; loopEnd?: Record<string, number> };
+  const meta = (assets.get(asset)?.meta ?? {}) as { loopStart?: Record<string, number>; loopEnd?: Record<string, number> };
   const src = c.createBufferSource(), gain = c.createGain();
   src.buffer = buf;
-  if (t !== 'victory') {
+  if (s.track !== 'victory') {
     src.loop = true;
-    src.loopStart = Math.max(0, meta.loopStart?.[t] ?? 0);
-    const end = meta.loopEnd?.[t];
+    src.loopStart = Math.max(0, meta.loopStart?.[s.track] ?? 0);
+    const end = meta.loopEnd?.[s.track];
     src.loopEnd = end && end <= buf.duration ? end : buf.duration;
   }
   gain.gain.setValueAtTime(0, c.currentTime);
   gain.gain.linearRampToValueAtTime(1, c.currentTime + FADE);
   src.connect(gain).connect(duckBus);
   src.start();
-  const me: Playing = { track: t, src, gain };
+  const me: Playing = { key: s.key, src, gain };
   current = me;
-  wantedStarted = t;
+  wantedStarted = s.key;
   src.onended = () => { if (current === me) { current = null; } src.disconnect(); gain.disconnect(); };
 }
 
-function startPending() { if (wanted && wanted !== wantedStarted) void startTrack(wanted); }
+function startPending() { if (wanted && wanted.key !== wantedStarted) void startTrack(wanted); }
 
 /** Chọn bài nền; cùng bài thì giữ nguyên (không phát lại từ đầu), đổi bài thì chuyển mờ dần. null = dừng nhạc. */
-export function setMusic(t: Track | null) {
-  if (t === wanted) return;
-  wanted = t;
+export function setMusic(t: Track | null, pack?: string | null) {
+  const next = t === null ? null : sel(t, pack);
+  if (next?.key === wanted?.key) return;
+  wanted = next;
   const c = context(); if (!c) return;
-  if (t === null) { if (current) { stopTrack(current, c); current = null; } wantedStarted = null; return; }
+  if (next === null) { if (current) { stopTrack(current, c); current = null; } wantedStarted = null; return; }
   wantedStarted = null;
-  if (c.state === 'running') void startTrack(t); // chưa mở khóa autoplay thì chờ thao tác đầu tiên
+  if (c.state === 'running') void startTrack(next); // chưa mở khóa autoplay thì chờ thao tác đầu tiên
 }
 
 let duckDepth = 0;

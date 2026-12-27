@@ -1,6 +1,6 @@
 {
   "contractVersion": "1.2",
-  "updatedAt": "2026-12-22",
+  "updatedAt": "2026-12-27",
   "requests": [
     {
       "id": "ui.app_icon",
@@ -5375,6 +5375,453 @@
         "Cùng phong cách Phố Việt, không chữ, UI hay logo."
       ],
       "status": "INTEGRATED"
+    },
+    {
+      "id": "board.xuan_phu_quy",
+      "category": "board",
+      "description": "Xuân Phú Quý. Sân gạch nâu đỏ phẳng y=0, trống trong ±7.15. Khung đá, ngọc đỏ viền vàng, bốn đèn lồng phát sáng material fire.",
+      "visualReference": "assets/source/xuan_phu_quy/reference.png",
+      "format": "glb",
+      "resolution": "17.5 × 17.5",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên, xoay 360°",
+      "anchor": "tâm mặt bàn",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 2621440,
+        "maxTriangles": 14000
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Sân gạch nâu đỏ phẳng y=0, trống trong ±7.15. Khung đá, ngọc đỏ viền vàng, bốn đèn lồng phát sáng material fire.",
+        "17.5 × 17.5",
+        "Tết Việt, sơn son thếp vàng. Không chữ, logo, UI. Đúng ngân sách và quy ước ASSET_CONTRACT."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.tile_path_xuan_phu_quy",
+      "category": "prop",
+      "description": "Xuân Phú Quý. Ô đá kem vát cạnh, khắc mai năm cánh.",
+      "visualReference": "assets/source/xuan_phu_quy/reference.png",
+      "format": "glb",
+      "resolution": "0.94 × 0.14 × 0.94",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên, xoay 360°",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 61440,
+        "maxTriangles": 150
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Ô đá kem vát cạnh, khắc mai năm cánh.",
+        "0.94 × 0.14 × 0.94",
+        "Tết Việt, sơn son thếp vàng. Không chữ, logo, UI. Đúng ngân sách và quy ước ASSET_CONTRACT."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.tile_safe_xuan_phu_quy",
+      "category": "prop",
+      "description": "Xuân Phú Quý. Ô bảo vệ viền vàng, ngọc bích, mai vàng tâm son.",
+      "visualReference": "assets/source/xuan_phu_quy/reference.png",
+      "format": "glb",
+      "resolution": "0.94, cao ≤ 0.2",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên, xoay 360°",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 81920,
+        "maxTriangles": 300
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Ô bảo vệ viền vàng, ngọc bích, mai vàng tâm son.",
+        "0.94, cao ≤ 0.2",
+        "Tết Việt, sơn son thếp vàng. Không chữ, logo, UI. Đúng ngân sách và quy ước ASSET_CONTRACT."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.tile_spawn_xuan_phu_quy",
+      "category": "prop",
+      "description": "Xuân Phú Quý. Ô ra quân có sao vàng năm cánh.",
+      "visualReference": "assets/source/xuan_phu_quy/reference.png",
+      "format": "glb",
+      "resolution": "0.94",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên, xoay 360°",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "tint_primary",
+      "budget": {
+        "maxBytes": 61440,
+        "maxTriangles": 150
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Ô ra quân có sao vàng năm cánh.",
+        "0.94",
+        "Tết Việt, sơn son thếp vàng. Không chữ, logo, UI. Đúng ngân sách và quy ước ASSET_CONTRACT."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.tile_gate_xuan_phu_quy",
+      "category": "prop",
+      "description": "Xuân Phú Quý. Ô cửa chuồng có mũi tên vàng hướng +X.",
+      "visualReference": "assets/source/xuan_phu_quy/reference.png",
+      "format": "glb",
+      "resolution": "0.94",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên, xoay 360°",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "tint_primary",
+      "budget": {
+        "maxBytes": 61440,
+        "maxTriangles": 150
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Ô cửa chuồng có mũi tên vàng hướng +X.",
+        "0.94",
+        "Tết Việt, sơn son thếp vàng. Không chữ, logo, UI. Đúng ngân sách và quy ước ASSET_CONTRACT."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.tile_home_xuan_phu_quy",
+      "category": "prop",
+      "description": "Xuân Phú Quý. Bậc về đích viền vàng, họa tiết hình thoi.",
+      "visualReference": "assets/source/xuan_phu_quy/reference.png",
+      "format": "glb",
+      "resolution": "0.8",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên, xoay 360°",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "tint_primary",
+      "budget": {
+        "maxBytes": 61440,
+        "maxTriangles": 150
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Bậc về đích viền vàng, họa tiết hình thoi.",
+        "0.8",
+        "Tết Việt, sơn son thếp vàng. Không chữ, logo, UI. Đúng ngân sách và quy ước ASSET_CONTRACT."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.yard_xuan_phu_quy",
+      "category": "prop",
+      "description": "Xuân Phú Quý. Bệ tròn hoa mai, mặt cao 0.12, bốn vị trí (±0.77, ±0.77).",
+      "visualReference": "assets/source/xuan_phu_quy/reference.png",
+      "format": "glb",
+      "resolution": "Đường kính ≤ 3.6",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên, xoay 360°",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "tint_primary",
+      "budget": {
+        "maxBytes": 256000,
+        "maxTriangles": 2000
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Bệ tròn hoa mai, mặt cao 0.12, bốn vị trí (±0.77, ±0.77).",
+        "Đường kính ≤ 3.6",
+        "Tết Việt, sơn son thếp vàng. Không chữ, logo, UI. Đúng ngân sách và quy ước ASSET_CONTRACT."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.center_emblem_xuan_phu_quy",
+      "category": "prop",
+      "description": "Xuân Phú Quý. Bệ gieo xúc xắc tròn sơn son thếp vàng, hoa mai và ngọc bích.",
+      "visualReference": "assets/source/xuan_phu_quy/reference.png",
+      "format": "glb",
+      "resolution": "Đường kính ≤ 1.75, cao ≤ 0.15",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên, xoay 360°",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 184320,
+        "maxTriangles": 1500
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Bệ gieo xúc xắc tròn sơn son thếp vàng, hoa mai và ngọc bích.",
+        "Đường kính ≤ 1.75, cao ≤ 0.15",
+        "Tết Việt, sơn son thếp vàng. Không chữ, logo, UI. Đúng ngân sách và quy ước ASSET_CONTRACT."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "background.xuan_phu_quy_far",
+      "category": "background",
+      "description": "Xuân Phú Quý. Ảnh đục. Đình làng, tam quan, pháo hoa, hồ phản chiếu. Chân trời 35–40%, nửa dưới sân lát thoáng.",
+      "visualReference": "assets/source/xuan_phu_quy/reference.png",
+      "format": "webp",
+      "resolution": "2560x1440",
+      "aspectRatio": "16:9",
+      "cameraAngle": "toàn cảnh",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 460800
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Ảnh đục. Đình làng, tam quan, pháo hoa, hồ phản chiếu. Chân trời 35–40%, nửa dưới sân lát thoáng.",
+        "2560x1440",
+        "Tết Việt, sơn son thếp vàng. Không chữ, logo, UI. Đúng ngân sách và quy ước ASSET_CONTRACT."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "background.xuan_phu_quy_mid",
+      "category": "background",
+      "description": "Xuân Phú Quý. Ảnh alpha, đèn lồng, mái đình, mai đào hai mép, mỗi bên ≤20%, giữa trong suốt.",
+      "visualReference": "assets/source/xuan_phu_quy/reference.png",
+      "format": "webp (alpha)",
+      "resolution": "2560x1440",
+      "aspectRatio": "16:9",
+      "cameraAngle": "toàn cảnh",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 358400
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Ảnh alpha, đèn lồng, mái đình, mai đào hai mép, mỗi bên ≤20%, giữa trong suốt.",
+        "2560x1440",
+        "Tết Việt, sơn son thếp vàng. Không chữ, logo, UI. Đúng ngân sách và quy ước ASSET_CONTRACT."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "background.xuan_phu_quy_fore",
+      "category": "background",
+      "description": "Xuân Phú Quý. Ảnh alpha, bánh chưng, hoa và đá ở hai góc dưới, giữa trong suốt.",
+      "visualReference": "assets/source/xuan_phu_quy/reference.png",
+      "format": "webp (alpha)",
+      "resolution": "2560x1440",
+      "aspectRatio": "16:9",
+      "cameraAngle": "toàn cảnh",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Ảnh alpha, bánh chưng, hoa và đá ở hai góc dưới, giữa trong suốt.",
+        "2560x1440",
+        "Tết Việt, sơn son thếp vàng. Không chữ, logo, UI. Đúng ngân sách và quy ước ASSET_CONTRACT."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.wall_foliage_xuan_phu_quy",
+      "category": "prop",
+      "description": "Xuân Phú Quý. Bốn dải hoa mai, đào, lá thẻ MASK và đá quanh tường. Trống trong ±7.15.",
+      "visualReference": "assets/source/xuan_phu_quy/reference.png",
+      "format": "glb",
+      "resolution": "±9.75, cao ≤ 0.7, atlas alpha 512²",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên, xoay 360°",
+      "anchor": "tâm mặt bàn",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 614400,
+        "maxTriangles": 8000
+      },
+      "priority": "P2",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Bốn dải hoa mai, đào, lá thẻ MASK và đá quanh tường. Trống trong ±7.15.",
+        "Giới hạn ±9.75, cao ≤0.7.",
+        "Tết Việt, sơn son thếp vàng. Không chữ, logo, UI. Đúng ngân sách và quy ước ASSET_CONTRACT."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.corner_decor_xuan_phu_quy",
+      "category": "prop",
+      "description": "Xuân Phú Quý. Trụ đèn lồng đổi màu dự phòng, chỉ dùng nếu bàn thiếu đèn góc.",
+      "visualReference": "assets/source/xuan_phu_quy/reference.png",
+      "format": "glb",
+      "resolution": "chân ≤ 0.9, cao ≤ 1.2",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên, xoay 360°",
+      "anchor": "tâm đáy",
+      "animation": "không",
+      "colorCustomization": "tint_primary",
+      "budget": {
+        "maxBytes": 184320,
+        "maxTriangles": 1500
+      },
+      "priority": "P2",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Trụ đèn lồng đổi màu dự phòng, chỉ dùng nếu bàn thiếu đèn góc.",
+        "chân ≤ 0.9, cao ≤ 1.2",
+        "Tết Việt, sơn son thếp vàng. Không chữ, logo, UI. Đúng ngân sách và quy ước ASSET_CONTRACT."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.home_gate_xuan_phu_quy",
+      "category": "prop",
+      "description": "Xuân Phú Quý. Cổng chuồng sơn son thếp vàng, giữ node, material và 4 clip theo assets/source/A29/README.md.",
+      "visualReference": "assets/source/xuan_phu_quy/reference.png",
+      "format": "glb",
+      "resolution": "rộng ≤ 1.2, cao ≤ 0.75",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên, xoay 360°",
+      "anchor": "tâm đáy",
+      "animation": "Gate_Closed_Idle, Gate_Open, Gate_Open_Idle, Gate_Close",
+      "colorCustomization": "MAT_TeamColor, MAT_Energy",
+      "budget": {
+        "maxBytes": 307200,
+        "maxTriangles": 2000
+      },
+      "priority": "P2",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Cổng chuồng sơn son thếp vàng, giữ node, material và 4 clip theo assets/source/A29/README.md.",
+        "rộng ≤ 1.2, cao ≤ 0.75",
+        "Tết Việt, sơn son thếp vàng. Không chữ, logo, UI. Đúng ngân sách và quy ước ASSET_CONTRACT."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "prop.dice_xuan_phu_quy",
+      "category": "prop",
+      "description": "Xuân Phú Quý. Xúc xắc men ngà điểm son và ngọc. +Y=1, -Y=6, +X=3, -X=4, +Z=2, -Z=5.",
+      "visualReference": "assets/source/xuan_phu_quy/reference.png",
+      "format": "glb",
+      "resolution": "cạnh 0.9",
+      "aspectRatio": "n/a",
+      "cameraAngle": "3/4 từ trên, xoay 360°",
+      "anchor": "tâm khối",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 262144,
+        "maxTriangles": 1200
+      },
+      "priority": "P2",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Xúc xắc men ngà điểm son và ngọc. +Y=1, -Y=6, +X=3, -X=4, +Z=2, -Z=5.",
+        "cạnh 0.9",
+        "Tết Việt, sơn son thếp vàng. Không chữ, logo, UI. Đúng ngân sách và quy ước ASSET_CONTRACT."
+      ],
+      "status": "INTEGRATED"
+    },
+    {
+      "id": "audio.music_thao_nguyen",
+      "category": "audio",
+      "description": "Nhạc riêng của bản đồ Thảo Nguyên Huyền Thoại (đồng cỏ ban đêm, đuốc). Thể loại: sử thi, kèn trống: hùng tráng, nhịp trống vừa phải, kèn đồng và dây, hợp cảnh đồng cỏ về đêm; victory: hào hùng, kết thúc dứt khoát. Hai bài: match (lặp liền mạch, 90-120 s) và victory (không lặp, 8-15 s). Nhạc nền chung audio.music (sảnh, menu) giữ nguyên; chưa giao gói này thì game dùng nhạc chung. Dùng nhạc có giấy phép rõ ràng (ghi nguồn và giấy phép trong SOURCES.md), không tự mô phỏng bài có bản quyền; cắt đúng ranh giới ô nhịp, điểm cuối nối tự nhiên với điểm đầu; không chói tai; không át tiếng xúc xắc, ngựa hí, hiệu ứng kỹ năng và lời bình.",
+      "visualReference": "docs/assets/CODEX_PROMPT_AUDIO.md (A24); ảnh bản đồ trong assets/source/",
+      "format": "ogg Vorbis (role main) + mp3 (fallback), stereo 44.1 kHz",
+      "resolution": "44.1 kHz, stereo",
+      "aspectRatio": "không áp dụng",
+      "cameraAngle": "không áp dụng",
+      "anchor": "không áp dụng",
+      "animation": "match lặp liền mạch; victory không lặp",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 3145728
+      },
+      "priority": "P2",
+      "milestone": "M5",
+      "acceptanceCriteria": [
+        "Runtime assets/runtime/audio/music_thao_nguyen/v1/{match,victory}.{ogg,mp3}; role main (ogg) và fallback (mp3).",
+        "match lặp không nghe điểm nối; meta.loopStart và meta.loopEnd (giây) ghi chính xác.",
+        "Mức khoảng −16 LUFS, không clip; tổng dung lượng gói tối đa 3145728 byte.",
+        "Thể loại đúng mô tả; có SOURCES.md ghi nguồn và giấy phép."
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "audio.music_pho_viet",
+      "category": "audio",
+      "description": "Nhạc riêng của bản đồ Phố Việt (phố cổ Hà Nội lúc hoàng hôn, hồ và cầu Long Biên). Thể loại: lo-fi, jazz nhẹ phố cổ: thư giãn, piano điện hoặc guitar mộc, bass êm, trống nhẹ, thoảng chút đàn tranh hoặc sáo; victory: ấm áp, vui nhẹ. Hai bài: match (lặp liền mạch, 90-120 s) và victory (không lặp, 8-15 s). Nhạc nền chung audio.music (sảnh, menu) giữ nguyên; chưa giao gói này thì game dùng nhạc chung. Dùng nhạc có giấy phép rõ ràng (ghi nguồn và giấy phép trong SOURCES.md), không tự mô phỏng bài có bản quyền; cắt đúng ranh giới ô nhịp, điểm cuối nối tự nhiên với điểm đầu; không chói tai; không át tiếng xúc xắc, ngựa hí, hiệu ứng kỹ năng và lời bình.",
+      "visualReference": "docs/assets/CODEX_PROMPT_AUDIO.md (A24); ảnh bản đồ trong assets/source/",
+      "format": "ogg Vorbis (role main) + mp3 (fallback), stereo 44.1 kHz",
+      "resolution": "44.1 kHz, stereo",
+      "aspectRatio": "không áp dụng",
+      "cameraAngle": "không áp dụng",
+      "anchor": "không áp dụng",
+      "animation": "match lặp liền mạch; victory không lặp",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 3145728
+      },
+      "priority": "P2",
+      "milestone": "M5",
+      "acceptanceCriteria": [
+        "Runtime assets/runtime/audio/music_pho_viet/v1/{match,victory}.{ogg,mp3}; role main (ogg) và fallback (mp3).",
+        "match lặp không nghe điểm nối; meta.loopStart và meta.loopEnd (giây) ghi chính xác.",
+        "Mức khoảng −16 LUFS, không clip; tổng dung lượng gói tối đa 3145728 byte.",
+        "Thể loại đúng mô tả; có SOURCES.md ghi nguồn và giấy phép."
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "audio.music_xuan_phu_quy",
+      "category": "audio",
+      "description": "Nhạc riêng của bản đồ Xuân Phú Quý (Tết Nguyên Đán, pháo hoa, đèn lồng, mai đào). Thể loại: nhạc Tết vui tươi, nhịp nhanh: rộn ràng, nhiều nhạc cụ dân tộc (đàn tranh, sáo, trống, phách), không khí đầu xuân; victory: rộn ràng, có tiếng chiêng trống mừng. Hai bài: match (lặp liền mạch, 90-120 s) và victory (không lặp, 8-15 s). Nhạc nền chung audio.music (sảnh, menu) giữ nguyên; chưa giao gói này thì game dùng nhạc chung. Dùng nhạc có giấy phép rõ ràng (ghi nguồn và giấy phép trong SOURCES.md), không tự mô phỏng bài có bản quyền; cắt đúng ranh giới ô nhịp, điểm cuối nối tự nhiên với điểm đầu; không chói tai; không át tiếng xúc xắc, ngựa hí, hiệu ứng kỹ năng và lời bình.",
+      "visualReference": "docs/assets/CODEX_PROMPT_AUDIO.md (A24); ảnh bản đồ trong assets/source/",
+      "format": "ogg Vorbis (role main) + mp3 (fallback), stereo 44.1 kHz",
+      "resolution": "44.1 kHz, stereo",
+      "aspectRatio": "không áp dụng",
+      "cameraAngle": "không áp dụng",
+      "anchor": "không áp dụng",
+      "animation": "match lặp liền mạch; victory không lặp",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 3145728
+      },
+      "priority": "P2",
+      "milestone": "M5",
+      "acceptanceCriteria": [
+        "Runtime assets/runtime/audio/music_xuan_phu_quy/v1/{match,victory}.{ogg,mp3}; role main (ogg) và fallback (mp3).",
+        "match lặp không nghe điểm nối; meta.loopStart và meta.loopEnd (giây) ghi chính xác.",
+        "Mức khoảng −16 LUFS, không clip; tổng dung lượng gói tối đa 3145728 byte.",
+        "Thể loại đúng mô tả; có SOURCES.md ghi nguồn và giấy phép."
+      ],
+      "status": "REQUESTED"
     }
   ]
 }
