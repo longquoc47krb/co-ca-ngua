@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { getGfx, setGfx, type Gfx } from './quality';
-import { ARENAS, arenaId, type ArenaDef } from '@ccn/engine';
+import { ARENAS, TEAMS, TEAM_ORDER, arenaId, type ArenaDef } from '@ccn/engine';
 import { atlasCss } from '@ccn/assets';
 import { CHARACTERS } from '@ccn/engine';
 import { useAtlas, useImage, useItemArt, useSkillArt, type Atlas } from './assets';
@@ -40,7 +40,7 @@ export function Modal({ title, children, onClose, wide, className = '' }: { titl
 // icon vẽ tạm cho tới khi có atlas điều hướng của Codex
 const GLYPHS: Record<string, string> = {
   back: 'M19 12H6M11 6l-6 6 6 6', next: 'M5 12h13M13 6l6 6-6 6', plus: 'M12 5v14M5 12h14', check: 'M5 13l4 4 10-10',
-  close: 'M6 6l12 12M18 6L6 18', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', shirt: 'M8 4L3 8l2 4 2-1v9h10v-9l2 1 2-4-5-4c-1 3-7 3-8 0z',
+  close: 'M6 6l12 12M18 6L6 18', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', shirt: 'M8 4L3 8l2 4 2-1v9h10v-9l2 1 2-4-5-4c-1 3-7 3-8 0z', palette: 'M12 3a9 9 0 1 0 0 18c1.6 0 2.2-1 1.6-2.1-.6-1.2.2-2.4 1.6-2.4H17a4 4 0 0 0 4-4c0-5-4-9.5-9-9.5zM7.5 11h.01M10 7.5h.01M14.5 7.5h.01M17 11h.01',
   edit: 'M4 20l1-5L16 4l4 4L9 19zM14 6l4 4', rules: 'M7 4h11v14a2 2 0 01-2 2H5a2 2 0 002-2zM10 9h5M10 13h5', history: 'M6 4h12v16H6zM9 9h6M9 13h6M9 17h4',
   profile: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-8 15-8 16 0', users: 'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2 20c0-7 14-7 14 0M16 4.5a3.5 3.5 0 010 6.5M18 14c3 1 4 3 4 6',
   lock: 'M6 11h12v9H6zM8 11V8a4 4 0 018 0v3', settings: 'M12 9a3 3 0 100 6 3 3 0 000-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
@@ -425,7 +425,7 @@ export const modeHelp = (mode: GameMode, dice: 1 | 2) => {
   const base = PRESET_HELP[mode === 'toc-chien' ? 'nhanh' : 'chuan-viet'][dice];
   return mode === 'sieu-cap' ? `${base}; có vật phẩm và nhân vật với kỹ năng riêng` : mode === 'co-dien' ? `${base}; không vật phẩm, không nhân vật` : base;
 };
-export const TEAM_NAME = ['Đội A', 'Đội B'] as const;
+export const TEAM_NAME = TEAM_ORDER.map((id) => TEAMS[id].name) as readonly string[];
 export const TEAM_HELP = 'Hai người ngồi đối diện là một đội, không đá và không chặn nhau. Ai về hết thì đi giúp quân đồng đội; đội đưa đủ quân về trước thì thắng. Đá quân +10 điểm, quân về càng sớm càng nhiều điểm; Tốc chiến: đội có quân lên bậc chuồng 6 trước là thắng ngay.';
 export const DICE_LABEL = { 1: '1 xúc xắc', 2: '2 xúc xắc' } as const;
 export const PRESET_HELP = {

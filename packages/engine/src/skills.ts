@@ -1,5 +1,5 @@
 // Truy vấn kỹ năng: khiên, điều kiện dùng, mục tiêu hợp lệ. Không biết tên nhân vật hay kỹ năng cụ thể.
-import { allied, bodyOf, partnerOf } from './teams';
+import { allied, partnerOf } from './teams';
 import { BALANCE, CHARACTERS, ENERGY, ITEMS, SKILLS, type AbilityDef, type ItemDef, type SkillDef } from '@ccn/content';
 import { getMap, tileIndex } from './map';
 import { blockReason, hasRemovable, hasStatus, seatHasStatus } from './status';
@@ -58,7 +58,7 @@ function nearestOwn(state: MatchState, seat: Seat, enemy: Piece): number {
   const e = tileIndex(map, enemy.seat, enemy.prog);
   let best = Infinity;
   for (const p of state.pieces) {
-    if (p.seat !== bodyOf(state, seat) || p.prog < 0 || p.prog >= L) continue;
+    if (p.seat !== seat || p.prog < 0 || p.prog >= L) continue;
     const d = Math.abs(tileIndex(map, p.seat, p.prog) - e);
     best = Math.min(best, d, L - d);
   }
@@ -142,7 +142,7 @@ export function phantomSpot(state: MatchState, piece: Piece, reach: number): num
 export function tideTargets(state: MatchState, seat: Seat, range: number, knockback: number): Piece[] {
   const L = loopOf(state);
   return state.pieces.filter((p) => hittable(state, seat, p) && (isShielded(state, p.id) || forcedBack(state, p, knockback) !== null) &&
-    state.pieces.some((own) => own.seat === bodyOf(state, seat) && onTrack(state, own) && ((ringTile(state, p) - ringTile(state, own) + L) % L) >= 1 && ((ringTile(state, p) - ringTile(state, own) + L) % L) <= range));
+    state.pieces.some((own) => own.seat === seat && onTrack(state, own) && ((ringTile(state, p) - ringTile(state, own) + L) % L) >= 1 && ((ringTile(state, p) - ringTile(state, own) + L) % L) <= range));
 }
 
 /** Đối thủ bị động đất quanh quân `own` đẩy lùi. */
@@ -293,7 +293,9 @@ const freeForOwn = (state: MatchState, piece: Piece, prog: number): boolean => {
   const map = getMap(state.mapId);
   const tile = tileIndex(map, piece.seat, prog);
   const there = state.pieces.filter((p) => p.id !== piece.id && onTrack(state, p) && ringTile(state, p) === tile);
-  return !there.some((p) => !allied(state, p.seat, piece.seat)) && there.length < 3;
+  // 2v2: cũng không đứng chung ô với quân đồng đội (trừ ô an toàn)
+  const mates = state.config.teams && !noKickTile(state, tile) && there.some((p) => p.seat !== piece.seat);
+  return !there.some((p) => !allied(state, p.seat, piece.seat)) && !mates && there.length < 3;
 };
 
 /** Chỗ quân đứng ở đầu `turnsBack` lượt trước, nếu quay về được (lùi lại, ô còn trống). */
@@ -329,7 +331,7 @@ function usable(state: MatchState, def: AbilityDef, probe: Probe, slot?: number)
   const item = slot !== undefined;
   if (!item && cls && state.turn.used.includes(cls)) return undefined;
   if (def.activation.mainTurnOnly && !state.turn.main) return undefined;
-  const me = bodyOf(state, seat); // ghế sở hữu quân đang được điều khiển
+  const me = seat; // ghế sở hữu quân đang được điều khiển
   let candidates: Piece[] | null = null;
   if (def.target === 'delta' && effect.op === 'tune_die') {
     const base = dice ?? [];
@@ -564,7 +566,7 @@ export function skillBlockReason(state: MatchState, probe: Probe): string | null
   if (energy < activation.energyCost) return `thiếu năng lượng (${energy}/${activation.energyCost})`;
   if ((activation.phase === 'pre_roll') !== (phase === 'ROLL')) return activation.phase === 'pre_roll' ? 'dùng trước khi tung' : 'dùng sau khi tung';
   if (activation.mainTurnOnly && !main) return 'không dùng ở lượt thưởng';
-  const me = bodyOf(state, seat);
+  const me = seat;
   if (!state.pieces.some((p) => p.seat === me && onTrack(state, p))) return 'cần quân trên đường đua';
   return 'chưa có mục tiêu phù hợp';
 }

@@ -4,7 +4,7 @@ import { abilityChoices, apply, itemOptions, movesFor, skillOption, targetFor, t
 import { forcedBack, frostNearest, frostVictims, isShielded, itemEnergyCost, phantomSpot } from './skills';
 import type { Action, MatchState, MoveOption, Seat } from './types';
 import type { Rng } from './rng';
-import { allied, bodyOf } from './teams';
+import { allied } from './teams';
 
 export type BotLevel = 'easy' | 'medium' | 'hard';
 
@@ -102,7 +102,7 @@ function captureChance(state: MatchState, seat: Seat): Map<number, number> {
       for (const m of movesFor(state, s.seat, roll)) {
         const to = targetFor(state, state.pieces[m.pieceId], roll, m.die) as number;
         // quân có khiên không bị đá (khiên phản chấn vẫn cho tới ô nhưng kẻ đá bị bật lùi)
-        for (const victim of victimsAt(state, s.seat, to)) if (victim.seat === bodyOf(state, seat) && !isShielded(state, victim.id)) threatened.add(victim.id);
+        for (const victim of victimsAt(state, s.seat, to)) if (victim.seat === seat && !isShielded(state, victim.id)) threatened.add(victim.id);
       }
       for (const id of threatened) hits.set(id, (hits.get(id) ?? 0) + p);
     }
@@ -120,7 +120,7 @@ function expectedLoss(state: MatchState, seat: Seat): number {
 function roughLoss(state: MatchState, seat: Seat): number {
   let loss = 0;
   for (const p of state.pieces) {
-    if (p.seat === bodyOf(state, seat) && !isShielded(state, p.id)) loss += Math.min(1, opponentThreats(state, seat, p.prog) / 6) * (p.prog + W.keep);
+    if (p.seat === seat && !isShielded(state, p.id)) loss += Math.min(1, opponentThreats(state, seat, p.prog) / 6) * (p.prog + W.keep);
   }
   return loss;
 }

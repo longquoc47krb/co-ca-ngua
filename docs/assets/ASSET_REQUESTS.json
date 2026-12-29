@@ -1,6 +1,6 @@
 {
   "contractVersion": "1.2",
-  "updatedAt": "2026-12-27",
+  "updatedAt": "2026-12-29",
   "requests": [
     {
       "id": "ui.app_icon",
@@ -5822,6 +5822,350 @@
         "Thể loại đúng mô tả; có SOURCES.md ghi nguồn và giấy phép."
       ],
       "status": "INTEGRATED"
+    },
+    {
+      "id": "ui.team_emblems",
+      "category": "ui",
+      "description": "Stylized 3D fantasy, premium MOBA UI (cảm hứng League of Legends): viền kim loại, đổ bóng mềm, ánh sáng nhẹ, KHÔNG neon quá đà; hợp phong cách đã duyệt trong assets/source/STYLE_GUIDE.md. Thiên Long (azure_dragon): màu phe #38BDF8, nền UI #102D4D, biểu tượng rồng kết hợp khiên, hình khiên góc cạnh, hào quang xanh lam và năng lượng pha lê. Hỏa Phượng (crimson_phoenix): màu phe #FB7185, nền UI #4C1422, biểu tượng phượng hoàng kết hợp ngọn lửa, hình đôi cánh/hình thoi, hào quang đỏ hồng và tàn lửa. Hai đội chỉ khác nhận diện hình ảnh, không có chỉ số riêng. Màu phe CỐ ĐỊNH, không đổi theo màu quân cá nhân. Huy hiệu hai đội. Atlas + file JSON frame. Frame: `azure_dragon` và `crimson_phoenix` (bản lớn, dùng ở bảng điểm, thẻ phòng, kết quả) và `azure_dragon_s`, `crimson_phoenix_s` (bản nhỏ đọc được ở 24px, nét dày, ít chi tiết, dùng làm huy hiệu trên quân cờ và thẻ người chơi). Giữ đúng hình dạng nhận diện: Thiên Long là khiên góc cạnh, Hỏa Phượng là hình thoi/đôi cánh.",
+      "visualReference": "docs/design/TEAM_2V2_IMPLEMENTATION.md (mục Asset), docs/assets/TEAM_ASSET_CONTRACT.json; assets/source/STYLE_GUIDE.md và ảnh bàn cờ trong assets/source/",
+      "format": "png hoặc webp (RGBA, nền trong suốt)",
+      "resolution": "atlas 1024x512; bản lớn 256x256, bản nhỏ 64x64",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Có đủ 4 frame đúng tên, tâm [0.5,0.5], nền trong suốt.",
+        "Bản nhỏ nhận ra được ở 24px trên nền sáng và tối.",
+        "Màu chủ đạo đúng #38BDF8 / #FB7185, không phụ thuộc màu quân.",
+        "Atlas JSON đúng định dạng atlas hiện có (frames, w, h).",
+        "Đúng bytes/sha256."
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.team_rings",
+      "category": "ui",
+      "description": "Stylized 3D fantasy, premium MOBA UI (cảm hứng League of Legends): viền kim loại, đổ bóng mềm, ánh sáng nhẹ, KHÔNG neon quá đà; hợp phong cách đã duyệt trong assets/source/STYLE_GUIDE.md. Thiên Long (azure_dragon): màu phe #38BDF8, nền UI #102D4D, biểu tượng rồng kết hợp khiên, hình khiên góc cạnh, hào quang xanh lam và năng lượng pha lê. Hỏa Phượng (crimson_phoenix): màu phe #FB7185, nền UI #4C1422, biểu tượng phượng hoàng kết hợp ngọn lửa, hình đôi cánh/hình thoi, hào quang đỏ hồng và tàn lửa. Hai đội chỉ khác nhận diện hình ảnh, không có chỉ số riêng. Màu phe CỐ ĐỊNH, không đổi theo màu quân cá nhân. Vành ngoài của quân cờ theo đội (Layer 2 của quân): nhìn từ trên xuống/hơi nghiêng như đế quân hiện tại, tâm rỗng để lộ mặt đế màu cá nhân bên dưới. Frame: `ring_azure_dragon` (vành khiên góc cạnh, khía pha lê) và `ring_crimson_phoenix` (vành hình thoi có cánh nhỏ, khía lửa). Mỗi frame thêm biến thể `_s` đơn giản hơn cho chế độ đồ họa thấp. Không glow mạnh liên tục, viền mỏng rõ.",
+      "visualReference": "docs/design/TEAM_2V2_IMPLEMENTATION.md (mục Asset), docs/assets/TEAM_ASSET_CONTRACT.json; assets/source/STYLE_GUIDE.md và ảnh bàn cờ trong assets/source/",
+      "format": "png hoặc webp (RGBA, nền trong suốt)",
+      "resolution": "atlas 512x512; mỗi vành 128x128 (và _s 64x64)",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "phối cảnh giống đế quân cờ hiện tại (xem assets/source/horse.png và quân trong bàn cờ)",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Tâm rỗng trong suốt, đường kính trong khớp đế quân hiện tại.",
+        "Hai hình dạng phân biệt được kể cả khi nhìn đơn sắc (người mù màu).",
+        "Không che mặt ngựa; phần ngoài không vượt quá 125% đường kính đế.",
+        "Đúng bytes/sha256."
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.player_symbols",
+      "category": "ui",
+      "description": "Stylized 3D fantasy, premium MOBA UI (cảm hứng League of Legends): viền kim loại, đổ bóng mềm, ánh sáng nhẹ, KHÔNG neon quá đà; hợp phong cách đã duyệt trong assets/source/STYLE_GUIDE.md. Thiên Long (azure_dragon): màu phe #38BDF8, nền UI #102D4D, biểu tượng rồng kết hợp khiên, hình khiên góc cạnh, hào quang xanh lam và năng lượng pha lê. Hỏa Phượng (crimson_phoenix): màu phe #FB7185, nền UI #4C1422, biểu tượng phượng hoàng kết hợp ngọn lửa, hình đôi cánh/hình thoi, hào quang đỏ hồng và tàn lửa. Hai đội chỉ khác nhận diện hình ảnh, không có chỉ số riêng. Màu phe CỐ ĐỊNH, không đổi theo màu quân cá nhân. Bốn ký hiệu định danh cá nhân, dùng khi nhiều người chọn màu giống nhau: `circle`, `triangle`, `square`, `star`. Đơn sắc TRẮNG, viền ngoài đen mỏng để đọc được trên mọi màu nền (game tô lại bằng màu cá nhân khi cần). Nét dày, đọc được ở 16px.",
+      "visualReference": "docs/design/TEAM_2V2_IMPLEMENTATION.md (mục Asset), docs/assets/TEAM_ASSET_CONTRACT.json; assets/source/STYLE_GUIDE.md và ảnh bàn cờ trong assets/source/",
+      "format": "png hoặc webp (RGBA, nền trong suốt)",
+      "resolution": "atlas 256x64; mỗi ký hiệu 64x64",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "đơn sắc trắng, game tint lúc chạy",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "4 frame đúng tên.",
+        "Đọc được ở 16px, phân biệt rõ với nhau ở 16px.",
+        "Không trùng hình dạng huy hiệu đội.",
+        "Đúng bytes/sha256."
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.team_banner",
+      "category": "ui",
+      "description": "Stylized 3D fantasy, premium MOBA UI (cảm hứng League of Legends): viền kim loại, đổ bóng mềm, ánh sáng nhẹ, KHÔNG neon quá đà; hợp phong cách đã duyệt trong assets/source/STYLE_GUIDE.md. Thiên Long (azure_dragon): màu phe #38BDF8, nền UI #102D4D, biểu tượng rồng kết hợp khiên, hình khiên góc cạnh, hào quang xanh lam và năng lượng pha lê. Hỏa Phượng (crimson_phoenix): màu phe #FB7185, nền UI #4C1422, biểu tượng phượng hoàng kết hợp ngọn lửa, hình đôi cánh/hình thoi, hào quang đỏ hồng và tàn lửa. Hai đội chỉ khác nhận diện hình ảnh, không có chỉ số riêng. Màu phe CỐ ĐỊNH, không đổi theo màu quân cá nhân. Cờ hiệu phe đặt cạnh chuồng, NGOÀI vùng tương tác và không che quân. Frame: `banner_azure_dragon`, `banner_crimson_phoenix` (cờ dọc có cột, huy hiệu ở giữa) và `pole` (cột trơn). Cờ nhỏ gọn, cao tối đa gấp đôi chiều cao quân cờ.",
+      "visualReference": "docs/design/TEAM_2V2_IMPLEMENTATION.md (mục Asset), docs/assets/TEAM_ASSET_CONTRACT.json; assets/source/STYLE_GUIDE.md và ảnh bàn cờ trong assets/source/",
+      "format": "png hoặc webp (RGBA, nền trong suốt)",
+      "resolution": "atlas 512x512; mỗi cờ 128x256",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 1.0] (chân cột)",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Chân cột ở đáy frame, neo [0.5,1].",
+        "Không có phần nào cần phủ lên ô cờ.",
+        "Hai cờ cùng kích thước.",
+        "Đúng bytes/sha256."
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.team_home_marker",
+      "category": "ui",
+      "description": "Stylized 3D fantasy, premium MOBA UI (cảm hứng League of Legends): viền kim loại, đổ bóng mềm, ánh sáng nhẹ, KHÔNG neon quá đà; hợp phong cách đã duyệt trong assets/source/STYLE_GUIDE.md. Thiên Long (azure_dragon): màu phe #38BDF8, nền UI #102D4D, biểu tượng rồng kết hợp khiên, hình khiên góc cạnh, hào quang xanh lam và năng lượng pha lê. Hỏa Phượng (crimson_phoenix): màu phe #FB7185, nền UI #4C1422, biểu tượng phượng hoàng kết hợp ngọn lửa, hình đôi cánh/hình thoi, hào quang đỏ hồng và tàn lửa. Hai đội chỉ khác nhận diện hình ảnh, không có chỉ số riêng. Màu phe CỐ ĐỊNH, không đổi theo màu quân cá nhân. Chân đế chuồng/ô xuất phát: tấm bệ phẳng hình tròn có rãnh để game đổ MÀU CÁ NHÂN lên. Phần rãnh màu là xám trung tính (mask) để game tô; phần kim loại giữ nguyên. Frame: `plate_mask` (vùng tô, xám), `plate_trim` (viền kim loại, không tô), `start_mask`, `start_trim` (ô xuất phát). Không đổi hình học chuồng.",
+      "visualReference": "docs/design/TEAM_2V2_IMPLEMENTATION.md (mục Asset), docs/assets/TEAM_ASSET_CONTRACT.json; assets/source/STYLE_GUIDE.md và ảnh bàn cờ trong assets/source/",
+      "format": "png hoặc webp (RGBA, nền trong suốt)",
+      "resolution": "atlas 1024x512; mỗi frame 256x256",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "có — frame *_mask là xám để game tint theo màu cá nhân (không sinh bản riêng từng màu)",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Mask xám 40–60% sáng, không có chi tiết màu.",
+        "Trim và mask xếp chồng khít, không lệch pixel.",
+        "Hình học khớp chuồng hiện tại.",
+        "Đúng bytes/sha256."
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.team_scoreboard",
+      "category": "ui",
+      "description": "Stylized 3D fantasy, premium MOBA UI (cảm hứng League of Legends): viền kim loại, đổ bóng mềm, ánh sáng nhẹ, KHÔNG neon quá đà; hợp phong cách đã duyệt trong assets/source/STYLE_GUIDE.md. Thiên Long (azure_dragon): màu phe #38BDF8, nền UI #102D4D, biểu tượng rồng kết hợp khiên, hình khiên góc cạnh, hào quang xanh lam và năng lượng pha lê. Hỏa Phượng (crimson_phoenix): màu phe #FB7185, nền UI #4C1422, biểu tượng phượng hoàng kết hợp ngọn lửa, hình đôi cánh/hình thoi, hào quang đỏ hồng và tàn lửa. Hai đội chỉ khác nhận diện hình ảnh, không có chỉ số riêng. Màu phe CỐ ĐỊNH, không đổi theo màu quân cá nhân. Bộ khung bảng điểm đội trên bàn cờ: THIÊN LONG 0/8 — VS — 0/8 HỎA PHƯỢNG. Frame: `side_azure_dragon`, `side_crimson_phoenix` (khung 9-slice mỗi đội), `vs` (nhãn VS ở giữa), `bar_track` (khay thanh tiến độ 8 ô), `bar_fill_azure_dragon`, `bar_fill_crimson_phoenix`, `pip_empty`, `pip_full` (mỗi quân về đích), `turn_marker` (chỉ báo lượt). Thanh gọn, không che bàn cờ.",
+      "visualReference": "docs/design/TEAM_2V2_IMPLEMENTATION.md (mục Asset), docs/assets/TEAM_ASSET_CONTRACT.json; assets/source/STYLE_GUIDE.md và ảnh bàn cờ trong assets/source/",
+      "format": "png hoặc webp (RGBA, nền trong suốt)",
+      "resolution": "atlas 2048x512",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 460800
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Khung 9-slice có ghi vùng giãn trong atlas JSON (slice).",
+        "Thanh 8 ô thể hiện rõ 0–8.",
+        "Đọc được ở 360px chiều rộng màn hình.",
+        "Đúng bytes/sha256."
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.team_avatar_frame",
+      "category": "ui",
+      "description": "Stylized 3D fantasy, premium MOBA UI (cảm hứng League of Legends): viền kim loại, đổ bóng mềm, ánh sáng nhẹ, KHÔNG neon quá đà; hợp phong cách đã duyệt trong assets/source/STYLE_GUIDE.md. Thiên Long (azure_dragon): màu phe #38BDF8, nền UI #102D4D, biểu tượng rồng kết hợp khiên, hình khiên góc cạnh, hào quang xanh lam và năng lượng pha lê. Hỏa Phượng (crimson_phoenix): màu phe #FB7185, nền UI #4C1422, biểu tượng phượng hoàng kết hợp ngọn lửa, hình đôi cánh/hình thoi, hào quang đỏ hồng và tàn lửa. Hai đội chỉ khác nhận diện hình ảnh, không có chỉ số riêng. Màu phe CỐ ĐỊNH, không đổi theo màu quân cá nhân. Khung ảnh đại diện trong thẻ người chơi theo đội: `frame_azure_dragon`, `frame_crimson_phoenix`, cộng huy hiệu trạng thái `badge_done` (Hoàn thành 4/4), `badge_you`, `badge_ally`, `badge_enemy`, `badge_offline`. Khoét tròn chứa chân dung 64x64.",
+      "visualReference": "docs/design/TEAM_2V2_IMPLEMENTATION.md (mục Asset), docs/assets/TEAM_ASSET_CONTRACT.json; assets/source/STYLE_GUIDE.md và ảnh bàn cờ trong assets/source/",
+      "format": "png hoặc webp (RGBA, nền trong suốt)",
+      "resolution": "atlas 1024x512",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Lỗ chân dung tròn 64x64 ở giữa, tọa độ ghi trong atlas JSON.",
+        "Huy hiệu trạng thái nhận ra được ở 20px.",
+        "Đúng bytes/sha256."
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.target_indicators",
+      "category": "ui",
+      "description": "Stylized 3D fantasy, premium MOBA UI (cảm hứng League of Legends): viền kim loại, đổ bóng mềm, ánh sáng nhẹ, KHÔNG neon quá đà; hợp phong cách đã duyệt trong assets/source/STYLE_GUIDE.md. Thiên Long (azure_dragon): màu phe #38BDF8, nền UI #102D4D, biểu tượng rồng kết hợp khiên, hình khiên góc cạnh, hào quang xanh lam và năng lượng pha lê. Hỏa Phượng (crimson_phoenix): màu phe #FB7185, nền UI #4C1422, biểu tượng phượng hoàng kết hợp ngọn lửa, hình đôi cánh/hình thoi, hào quang đỏ hồng và tàn lửa. Hai đội chỉ khác nhận diện hình ảnh, không có chỉ số riêng. Màu phe CỐ ĐỊNH, không đổi theo màu quân cá nhân. Chỉ báo chọn mục tiêu, phải phân biệt được với màu cá nhân và màu phe. Frame: `ally` (khiên, viền xanh ngọc #2DD4BF), `enemy` (tâm ngắm, viền đỏ cam #F97316), `invalid` (biểu tượng cấm, viền xám trung tính), `selected` (vòng trắng/vàng, có biến thể nhẹ để pulse). Mỗi frame gồm vành dưới chân và biểu tượng nhỏ phía trên.",
+      "visualReference": "docs/design/TEAM_2V2_IMPLEMENTATION.md (mục Asset), docs/assets/TEAM_ASSET_CONTRACT.json; assets/source/STYLE_GUIDE.md và ảnh bàn cờ trong assets/source/",
+      "format": "png hoặc webp (RGBA, nền trong suốt)",
+      "resolution": "atlas 1024x256; mỗi frame 128x128",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Bốn trạng thái phân biệt được khi đơn sắc.",
+        "Màu không trùng #38BDF8 / #FB7185 và không trùng bảng màu quân preset.",
+        "Đúng bytes/sha256."
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.ping_icons",
+      "category": "ui",
+      "description": "Stylized 3D fantasy, premium MOBA UI (cảm hứng League of Legends): viền kim loại, đổ bóng mềm, ánh sáng nhẹ, KHÔNG neon quá đà; hợp phong cách đã duyệt trong assets/source/STYLE_GUIDE.md. Thiên Long (azure_dragon): màu phe #38BDF8, nền UI #102D4D, biểu tượng rồng kết hợp khiên, hình khiên góc cạnh, hào quang xanh lam và năng lượng pha lê. Hỏa Phượng (crimson_phoenix): màu phe #FB7185, nền UI #4C1422, biểu tượng phượng hoàng kết hợp ngọn lửa, hình đôi cánh/hình thoi, hào quang đỏ hồng và tàn lửa. Hai đội chỉ khác nhận diện hình ảnh, không có chỉ số riêng. Màu phe CỐ ĐỊNH, không đổi theo màu quân cá nhân. Biểu tượng ping chiến thuật: `caution` (Cẩn thận!), `assist` (Hỗ trợ mình!), `attack` (Tấn công quân này!), `hold` (Giữ vị trí!), `skill` (Mình dùng kỹ năng!), `cheer` (Cố lên đồng đội!), và `ring` (vòng sóng lan tỏa đặt trên ô/quân, sẽ tự biến mất). Đơn giản, không che quân.",
+      "visualReference": "docs/design/TEAM_2V2_IMPLEMENTATION.md (mục Asset), docs/assets/TEAM_ASSET_CONTRACT.json; assets/source/STYLE_GUIDE.md và ảnh bàn cờ trong assets/source/",
+      "format": "png hoặc webp (RGBA, nền trong suốt)",
+      "resolution": "atlas 1024x256; mỗi frame 96x96",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "7 frame đúng tên.",
+        "Đọc được ở 32px.",
+        "Đúng bytes/sha256."
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.team_lobby_card",
+      "category": "ui",
+      "description": "Stylized 3D fantasy, premium MOBA UI (cảm hứng League of Legends): viền kim loại, đổ bóng mềm, ánh sáng nhẹ, KHÔNG neon quá đà; hợp phong cách đã duyệt trong assets/source/STYLE_GUIDE.md. Thiên Long (azure_dragon): màu phe #38BDF8, nền UI #102D4D, biểu tượng rồng kết hợp khiên, hình khiên góc cạnh, hào quang xanh lam và năng lượng pha lê. Hỏa Phượng (crimson_phoenix): màu phe #FB7185, nền UI #4C1422, biểu tượng phượng hoàng kết hợp ngọn lửa, hình đôi cánh/hình thoi, hào quang đỏ hồng và tàn lửa. Hai đội chỉ khác nhận diện hình ảnh, không có chỉ số riêng. Màu phe CỐ ĐỊNH, không đổi theo màu quân cá nhân. Thẻ đội trong phòng chờ 2v2: `card_azure_dragon`, `card_crimson_phoenix` (khung 9-slice có 2 ô ghế A1/A2, B1/B2, nền theo màu UI #102D4D / #4C1422, huy hiệu lớn mờ làm nền), `slot_empty`, `slot_ai`, `mode_card_2v2` (thẻ chọn chế độ \"2v2 — Đấu đồng đội\"), `mode_card_1v1`, `mode_card_ffa` (cùng bộ với thẻ chế độ có sẵn, chỉ khi chưa có).",
+      "visualReference": "docs/design/TEAM_2V2_IMPLEMENTATION.md (mục Asset), docs/assets/TEAM_ASSET_CONTRACT.json; assets/source/STYLE_GUIDE.md và ảnh bàn cờ trong assets/source/",
+      "format": "png hoặc webp (RGBA, nền trong suốt)",
+      "resolution": "atlas 2048x1024",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 614400
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Khung 9-slice ghi slice trong atlas JSON.",
+        "Hiển thị tốt ở 360px và 1366px chiều rộng.",
+        "Đúng bytes/sha256."
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.team_announcer_banners",
+      "category": "ui",
+      "description": "Stylized 3D fantasy, premium MOBA UI (cảm hứng League of Legends): viền kim loại, đổ bóng mềm, ánh sáng nhẹ, KHÔNG neon quá đà; hợp phong cách đã duyệt trong assets/source/STYLE_GUIDE.md. Thiên Long (azure_dragon): màu phe #38BDF8, nền UI #102D4D, biểu tượng rồng kết hợp khiên, hình khiên góc cạnh, hào quang xanh lam và năng lượng pha lê. Hỏa Phượng (crimson_phoenix): màu phe #FB7185, nền UI #4C1422, biểu tượng phượng hoàng kết hợp ngọn lửa, hình đôi cánh/hình thoi, hào quang đỏ hồng và tàn lửa. Hai đội chỉ khác nhận diện hình ảnh, không có chỉ số riêng. Màu phe CỐ ĐỊNH, không đổi theo màu quân cá nhân. Băng lời bình riêng cho 2v2, cùng cấu trúc atlas với `ui.announcer_banners` (frame = event id, 7 lớp như A27 nếu làm được, tối thiểu một ảnh băng mỗi sự kiện). Event id: `team_first_finish` (Khởi Đầu Hoàn Hảo), `ally_assist` (Đồng Đội Tuyệt Vời), `team_combo` (Song Hùng Hợp Kích), `player_completed` (Hoàn Thành Nhiệm Vụ), `team_near_win` (Tiến Sát Chiến Thắng), `team_victory` (Vinh Quang Đồng Đội), `team_defeat` (Thất Bại). Băng có hai bản màu: theo Thiên Long và Hỏa Phượng (hậu tố `_azure_dragon`, `_crimson_phoenix`). Chữ tiếng Việt do game vẽ, ảnh KHÔNG chứa chữ.",
+      "visualReference": "docs/design/TEAM_2V2_IMPLEMENTATION.md (mục Asset), docs/assets/TEAM_ASSET_CONTRACT.json; docs/assets/CODEX_PROMPT_ANNOUNCER.md (A27)",
+      "format": "png hoặc webp (RGBA, nền trong suốt)",
+      "resolution": "atlas 2048x2048 hoặc nhiều atlas; mỗi băng 768x192",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 921600
+      },
+      "priority": "P2",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Không chứa chữ trong ảnh.",
+        "Frame đủ 7 sự kiện × 2 đội.",
+        "Cùng định dạng atlas với ui.announcer_banners.",
+        "Đúng bytes/sha256."
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "vfx.team_particles",
+      "category": "vfx",
+      "description": "Stylized 3D fantasy, premium MOBA UI (cảm hứng League of Legends): viền kim loại, đổ bóng mềm, ánh sáng nhẹ, KHÔNG neon quá đà; hợp phong cách đã duyệt trong assets/source/STYLE_GUIDE.md. Thiên Long (azure_dragon): màu phe #38BDF8, nền UI #102D4D, biểu tượng rồng kết hợp khiên, hình khiên góc cạnh, hào quang xanh lam và năng lượng pha lê. Hỏa Phượng (crimson_phoenix): màu phe #FB7185, nền UI #4C1422, biểu tượng phượng hoàng kết hợp ngọn lửa, hình đôi cánh/hình thoi, hào quang đỏ hồng và tàn lửa. Hai đội chỉ khác nhận diện hình ảnh, không có chỉ số riêng. Màu phe CỐ ĐỊNH, không đổi theo màu quân cá nhân. Hiệu ứng hạt cho đội: Thiên Long là mảnh pha lê và hào quang xanh lam; Hỏa Phượng là tàn lửa và hào quang đỏ hồng. Atlas hạt nhỏ dùng cho hiệu ứng +1 khi quân về đích, pulse huy hiệu, particle burst trong lời bình. Frame: `crystal_1..4`, `glow_azure`, `ember_1..4`, `glow_crimson`, `plus_one_azure`, `plus_one_crimson`. Ngắn, nhẹ, không neon quá đà.",
+      "visualReference": "docs/design/TEAM_2V2_IMPLEMENTATION.md (mục Asset), docs/assets/TEAM_ASSET_CONTRACT.json; assets/source/STYLE_GUIDE.md và ảnh bàn cờ trong assets/source/",
+      "format": "png hoặc webp (RGBA, nền trong suốt)",
+      "resolution": "atlas 1024x512; hạt 32–128 px",
+      "aspectRatio": "theo atlas",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không (màu cố định theo phe)",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P2",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Đủ các frame đúng tên.",
+        "Tốt ở mức đồ họa thấp (không cần blend nặng).",
+        "Đúng bytes/sha256."
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "audio.team_announcer_sfx",
+      "category": "audio",
+      "description": "Stylized 3D fantasy, premium MOBA UI (cảm hứng League of Legends): viền kim loại, đổ bóng mềm, ánh sáng nhẹ, KHÔNG neon quá đà; hợp phong cách đã duyệt trong assets/source/STYLE_GUIDE.md. Thiên Long (azure_dragon): màu phe #38BDF8, nền UI #102D4D, biểu tượng rồng kết hợp khiên, hình khiên góc cạnh, hào quang xanh lam và năng lượng pha lê. Hỏa Phượng (crimson_phoenix): màu phe #FB7185, nền UI #4C1422, biểu tượng phượng hoàng kết hợp ngọn lửa, hình đôi cánh/hình thoi, hào quang đỏ hồng và tàn lửa. Hai đội chỉ khác nhận diện hình ảnh, không có chỉ số riêng. Màu phe CỐ ĐỊNH, không đổi theo màu quân cá nhân. Âm báo ngắn cho 7 sự kiện 2v2 (tên tệp = event id: team_first_finish, ally_assist, team_combo, player_completed, team_near_win, team_victory, team_defeat). Mỗi tệp 0.8–2.5 s, không lời, cảm giác trang trọng và tích cực (trừ team_defeat: trầm, không chê bai), không át tiếng xúc xắc và ngựa hí. Dùng âm thanh có giấy phép rõ ràng, ghi nguồn trong SOURCES.md.",
+      "visualReference": "docs/design/TEAM_2V2_IMPLEMENTATION.md (mục Asset), docs/assets/TEAM_ASSET_CONTRACT.json; docs/assets/CODEX_PROMPT_AUDIO.md",
+      "format": "ogg Vorbis (role main) + mp3 (fallback)",
+      "resolution": "44.1 kHz, stereo",
+      "aspectRatio": "không áp dụng",
+      "cameraAngle": "không áp dụng",
+      "anchor": "không áp dụng",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 524288
+      },
+      "priority": "P2",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "7 tệp đúng tên, mỗi tệp ≤ 2.5 s.",
+        "Mức khoảng −16 LUFS, không clip.",
+        "Có SOURCES.md."
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.team_victory_bg",
+      "category": "ui",
+      "description": "Stylized 3D fantasy, premium MOBA UI (cảm hứng League of Legends): viền kim loại, đổ bóng mềm, ánh sáng nhẹ, KHÔNG neon quá đà; hợp phong cách đã duyệt trong assets/source/STYLE_GUIDE.md. Thiên Long (azure_dragon): màu phe #38BDF8, nền UI #102D4D, biểu tượng rồng kết hợp khiên, hình khiên góc cạnh, hào quang xanh lam và năng lượng pha lê. Hỏa Phượng (crimson_phoenix): màu phe #FB7185, nền UI #4C1422, biểu tượng phượng hoàng kết hợp ngọn lửa, hình đôi cánh/hình thoi, hào quang đỏ hồng và tàn lửa. Hai đội chỉ khác nhận diện hình ảnh, không có chỉ số riêng. Màu phe CỐ ĐỊNH, không đổi theo màu quân cá nhân. Nền màn hình kết quả đội thắng: `bg_azure_dragon` (rồng pha lê trên bầu trời xanh lam, tia sáng) và `bg_crimson_phoenix` (phượng hoàng giữa tàn lửa, hoàng hôn đỏ hồng). Phần giữa để trống cho bảng kết quả và huy hiệu; đọc được chữ trắng phía trên. Không chứa chữ.",
+      "visualReference": "docs/design/TEAM_2V2_IMPLEMENTATION.md (mục Asset), docs/assets/TEAM_ASSET_CONTRACT.json; assets/source/STYLE_GUIDE.md và ảnh bàn cờ trong assets/source/",
+      "format": "webp",
+      "resolution": "1920x1080 mỗi ảnh (webp)",
+      "aspectRatio": "16:9",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không",
+      "budget": {
+        "maxBytes": 307200
+      },
+      "priority": "P2",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Vùng giữa 60% dịu, tương phản đủ cho chữ trắng (WCAG AA).",
+        "Mỗi ảnh ≤ 300 KB.",
+        "Đúng bytes/sha256."
+      ],
+      "status": "REQUESTED"
     }
   ]
 }

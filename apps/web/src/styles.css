@@ -1371,3 +1371,24 @@ html[data-motion="reduce"] .loading * { animation: none !important; transition: 
 @media (orientation: portrait), (max-width: 699px) {
   .actionbar .btn.skill { min-height: 48px; max-height: 56px; padding-block: 2px; }
 }
+
+/* Màu quân cá nhân (2v2): bộ chọn màu và ký hiệu định danh */
+.color-picker .cp-preview { display: grid; justify-items: center; gap: 6px; margin: 4px 0 10px; }
+.cp-piece { position: relative; display: grid; place-items: center; width: 132px; height: 132px; border-radius: 50%; background: color-mix(in srgb, var(--cream) 70%, transparent); box-shadow: inset 0 0 0 3px var(--team, var(--cream-2)); }
+.cp-piece .horse { width: 104px; height: 104px; }
+.cp-team { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); padding: 1px 8px; border-radius: 10px; font-size: .68rem; font-weight: 800; background: var(--team); color: #0b1a2a; white-space: nowrap; }
+.cp-symbol { position: absolute; right: 4px; bottom: 4px; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: #222; font-size: 1rem; box-shadow: var(--shadow); }
+.cp-strip { display: flex; gap: 6px; }
+.cp-strip i { display: grid; place-items: center; width: 56px; height: 34px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
+.cp-strip .cp-base { width: 34px; border-radius: 50%; }
+.cp-strip b { width: 18px; height: 18px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+.cp-swatches { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 6px 0; }
+.swatch { width: 38px; height: 38px; min-height: 38px; padding: 0; border-radius: 50%; border: 2px solid rgba(0,0,0,.3); box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
+.swatch.on { outline: 3px solid var(--gold-2); outline-offset: 2px; }
+.cp-custom { align-items: center; justify-content: center; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+.cp-custom input[type=color] { width: 48px; height: 40px; padding: 0; border: 0; background: none; }
+.cp-hex { width: 110px; font-family: ui-monospace, monospace; text-align: center; }
+.cp-hex[aria-invalid=true] { outline: 2px solid #d9534f; }
+.cp-warn { margin: 4px 0; padding: 6px 10px; border-radius: 8px; background: #fff3cd; color: #5c4400; font-size: .82rem; }
+.cp-actions { justify-content: center; gap: 10px; margin-top: 10px; }
+.psym { font-style: normal; margin-right: 4px; font-size: .8em; -webkit-text-stroke: .6px #000; paint-order: stroke fill; text-shadow: 0 0 2px #fff; }

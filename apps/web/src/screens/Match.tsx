@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { CHARACTERS, ENERGY, ITEM_CONFIG, ITEMS, SKILLS, STATUSES, getMap, itemEnergyCost, pieceSources, skillAtLevel, seatLooks, tileIndex, type Seat } from '@ccn/engine';
+import { CHARACTERS, ENERGY, ITEM_CONFIG, ITEMS, SKILLS, STATUSES, getMap, itemEnergyCost, pieceSources, skillAtLevel, seatLooks, symbolOfSeat, tileIndex, type Seat } from '@ccn/engine';
 import { rankRows } from '../standings';
 import { trapPick, trapTiles } from '../trapAim';
 import { emit } from '../net';
@@ -16,6 +16,7 @@ import { installHudSkin } from '../hud';
 import { THEME, SEAT_CSS } from '../theme';
 import { Board3D } from '../three/Board3D';
 import { applyGfx, getGfx, onGfxChange } from '../quality';
+import { SYMBOL_GLYPH } from '../ColorPicker';
 import { AudioPanel, GfxPanel, MotionPanel, EMOTES, Emote, Glyph, Icon, ItemIcon, Modal, Portrait, SeatBadge, SkillIcon, SoundButton, TeamBadge, useNow, CinematicSettings, PHRASES } from '../ui';
 import { Result } from './Result';
 import { Announcer } from '../announcer/Announcer';
@@ -262,7 +263,7 @@ function PlayerCard({ seat, mySeat, onOpen }: { seat: Seat; mySeat: Seat; onOpen
         {character && <span className="ring-badge"><SeatBadge seat={seat} size={18} /></span>}
       </span>
       <span className="pinfo">
-        <b>{info.name}</b>
+        <b>{match.ruleConfig.teams && <i className="psym" style={{ color: look.color }} aria-label={`Ký hiệu ${symbolOfSeat(seat)}`}>{SYMBOL_GLYPH[symbolOfSeat(seat)]}</i>}{info.name}</b>
         {/* luôn đúng hai dòng để thẻ không đổi chiều cao khi đổi lượt */}
         <span className="sub">
           {away ? <small className="away">{away}</small> : (
@@ -393,10 +394,6 @@ function ActionBar() {
     ]
     : [];
   const firstTarget = useGame((s) => s.firstTarget);
-  const boardPieces = useGame((s) => s.pieces);
-  // 2v2: mình đã về đủ mà đồng đội chưa
-  const allHome = (seat: number) => boardPieces.filter((p) => p.seat === seat).every((p) => p.prog >= getMap(match.mapId).loopLength - 1 + match.ruleConfig.winMinStep);
-  const helping = !!match.ruleConfig.teams && !!turn && mine && boardPieces.length > 0 && allHome(turn.seat) && !allHome((turn.seat + 2) % 4);
   const happening = useGame((s) => s.log[s.log.length - 1]?.text);
   const facing = !!turn && picksFace(turn, targeting);
   // đặt bẫy: kỹ năng và vật phẩm cùng cách chọn ô
@@ -491,7 +488,6 @@ function ActionBar() {
           {itemCard}
         </div>
       ))}
-      {helping && <p className="helping" role="status">Bạn đã về đủ: đang điều khiển quân đồng đội.</p>}
       <div className="bag-grid" role="group" aria-label="Túi vật phẩm">
         {Array.from({ length: ITEM_CONFIG.inventory.maxSlots }, (_, slot) => {
           const item = ITEMS[bag[slot]];
@@ -690,6 +686,7 @@ function MatchFeed({ looks, text, setText, send, canChat }: { looks: ReturnType<
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [lines.length, open]);
   const [picking, setPicking] = useState(false);
   const panel = useRef<HTMLElement>(null);
+  const pick = (emoteId: number) => { setPicking(false); void emit('emote:send', { emoteId }).then((r) => { if (r && !r.ok) useGame.getState().say(r.message ?? 'Không gửi được'); }); };
   const setOpen = (on: boolean) => useGame.getState().setUi({ chatOpen: on });
   // màn nhỏ: khung đang mở rộng thì chạm ra ngoài là thu lại
   useEffect(() => {
@@ -706,8 +703,8 @@ function MatchFeed({ looks, text, setText, send, canChat }: { looks: ReturnType<
       onClick={() => !open && setOpen(true)} onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) setOpen(!open); }}>
       {picking && canChat && (
         <div className="chat-pick">
-          <div className="emotes">{EMOTES.map(([frame, label], i) => <button key={frame} title={label} onClick={() => emit('emote:send', { emoteId: i })}><Emote id={i} /></button>)}</div>
-          <div className="phrases">{PHRASES.map((p, i) => <button key={i} onClick={() => emit('emote:send', { emoteId: 8 + i })}>{p}</button>)}</div>
+          <div className="emotes">{EMOTES.map(([frame, label], i) => <button key={frame} title={label} onClick={() => pick(i)}><Emote id={i} /></button>)}</div>
+          <div className="phrases">{PHRASES.map((p, i) => <button key={i} onClick={() => pick(8 + i)}>{p}</button>)}</div>
         </div>
       )}
       <div className="feed" aria-live="polite">

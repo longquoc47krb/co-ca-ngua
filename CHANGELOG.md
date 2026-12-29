@@ -1,11 +1,26 @@
 # Changelog
 
+## Unreleased — 2v2 Phase 2: luật đội và điều kiện thắng
+
+- `ENGINE_VERSION` 39 (chỉ ván 2v2). Người đưa đủ 4/4 quân về đích: phát `player_completed`, bị bỏ qua lượt, không còn điều khiển quân đồng đội (bỏ `bodyOf`). Đội thắng khi đủ 8/8; hết giờ xét số quân về đích, tiến độ, rồi điểm đội.
+- Không dừng chung ô với quân đồng đội (ngoại lệ: ô ra quân của mình và ô an toàn). Lùi về vị trí cũ cũng không đè lên đồng đội.
+- Test: `team-rules.test.ts`, cập nhật `teams.test.ts`; mô phỏng `test/sim-team.ts` (400 trận, không kẹt, A/B ≈ 50%).
+
+## Unreleased — 2v2 Đấu đồng đội: Phase 0–1 (danh tính đội, màu quân cá nhân)
+
+- Dữ liệu đội `packages/content/packs/teams.json`: Thiên Long (`azure_dragon`, #38BDF8) và Hỏa Phượng (`crimson_phoenix`, #FB7185), 4 ký hiệu cá nhân, bảng màu preset, ngưỡng cảnh báo. Tên đội hiển thị đổi từ Đội A/B thành Thiên Long/Hỏa Phượng.
+- Engine `identity.ts`: `buildIdentities` (playerId, playerColor, playerSymbol, seatIndex, teamId, teamColor, teamEmblem, teammateId, finishedPieces, teamProgress), `teamIdOf`, chuẩn hóa HEX, tương phản WCAG, khoảng cách màu ΔE, `colorWarnings`. `allied()` dựa vào `teamId`. Màu quân không nằm trong `MatchState` (không đổi `ENGINE_VERSION`, 1v1/FFA không đổi).
+- Màu quân tự chọn: sự kiện `room:color` (server kiểm tra HEX, chỉ đổi ở sảnh khi chưa Sẵn sàng, khóa khi trận bắt đầu, không cấm trùng màu). Màu đi cùng thông tin phòng/trận tới mọi máy khách; tô lên áo, đế, chuồng và đường về đích.
+- Giao diện: nút "Màu quân" trong phòng chờ (chủ phòng đặt cho máy): bảng preset, color picker, nhập HEX, xem trước quân + ký hiệu + mặt bàn, màu yêu thích, mặc định, cảnh báo giống người khác / gần màu phe / khó nhìn. Thẻ người chơi 2v2 hiện ký hiệu cá nhân.
+- Yêu cầu Codex: 14 asset `ui.team_*`, `ui.player_symbols`, `ui.target_indicators`, `ui.ping_icons`, `vfx.team_particles`, `audio.team_announcer_sfx` (`ASSET_REQUESTS.json`, REQUESTED), hợp đồng `docs/assets/TEAM_ASSET_CONTRACT.json`, tài liệu `docs/design/TEAM_2V2_IMPLEMENTATION.md`.
+
 ## Unreleased — xem trước tuyệt chiêu
 
 - Bảng Nhân vật có nút "Xem tuyệt chiêu": sân nhỏ diễn lại chiêu từng bước (tầm, số ô đẩy lùi, độ chậm lấy từ `skills.json`, theo cấp gốc), có chú thích, nút Xem lại và nút phát cảnh cut-in dùng trong trận.
 
 ## Unreleased — Balance V30: giá và phạm vi vật phẩm
 
+- Sửa lỗi chat: chọn sticker/câu nhanh giờ ghi một dòng vào khung trò chuyện (bong bóng trên thẻ người chơi có thể nằm ngoài màn hình nhỏ), đóng bảng chọn sau khi chọn và báo lỗi khi bị giới hạn 3 giây/lần thay vì im lặng.
 - Server: khởi động trên máy chủ thật (`RENDER=true` hoặc `NODE_ENV=production`) mà thiếu `DATABASE_URL` thì báo `LỖI CẤU HÌNH` và thoát, thay vì lặng lẽ lưu vào file `db.json` (mất mỗi lần deploy). Bỏ qua khi đặt `CCN_STORE=json`, `CCN_PERSIST=0` hoặc `CCN_ALLOW_FILE_STORE=1`. Test `storage-check.test.ts`.
 - Băng Vực: đối thủ gần nhất trong vùng đứng im 2 lượt (`freezeNearest`, như Đóng Băng; có khiên thì khiên đỡ và mất); các đối thủ sau vẫn chậm 60% / 30% theo khoảng cách và bị hút năng lượng như cũ. Gần nhất tính theo khoảng cách, hòa thì quân tiến xa hơn. Bot tính thêm giá trị đóng băng.
 - Cấm Địa: rễ tồn tại 3 vòng (trước 2); bậc cấp 4 kéo dài 4 vòng.

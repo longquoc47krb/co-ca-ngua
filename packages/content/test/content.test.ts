@@ -61,6 +61,22 @@ describe('content pack', () => {
     }
   });
 
+  it('màu quân tự chọn thay màu hiển thị, không đụng ghế khác và áo', () => {
+    const theme = THEMES['san-dinh'];
+    const looks = seatLooks(theme, [{ seat: 0, color: '#AA33CC' }, { seat: 1 }, { seat: 2, outfit: 'teal.braid.den.baba', color: '#ffffff' }]);
+    expect(looks[0]).toMatchObject({ color: '#aa33cc', custom: true });
+    expect(looks[1].custom).toBeUndefined();
+    expect(looks[1].color).toBe(theme.seats[1].color);
+    expect(seatLooks(theme, [{ seat: 0, color: 'hỏng' }])[0].custom).toBeUndefined();
+    // áo ghép: lớp áo lấy màu tự chọn, lông/bờm giữ nguyên
+    const src = pieceSources(theme, looks[2])[0];
+    const plain = pieceSources(theme, seatLooks(theme, [{ seat: 2, outfit: 'teal.braid.den.baba' }])[2])[0];
+    expect(src.layers.length).toBe(plain.layers.length);
+    expect(src.layers.some((l) => l.color === '#ffffff')).toBe(true);
+    const shirt = theme.outfits.find((o) => o.id === 'teal')!.color;
+    expect(src.layers.map((l, i) => (plain.layers[i].color === shirt ? '#ffffff' : plain.layers[i].color))).toEqual(src.layers.map((l) => l.color));
+  });
+
   it('màu áo: mã không trùng, mã thiếu hoặc lạ dùng ngựa mặc định màu ghế', () => {
     const theme = THEMES['san-dinh'];
     expect(new Set(theme.outfits.map((o) => o.id)).size).toBe(10);

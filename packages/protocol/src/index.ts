@@ -50,6 +50,8 @@ export const clientMessages = {
   'room:kick': z.object({ seat }),
   'room:character': z.object({ characterId: z.string().max(16) }),
   'room:outfit': z.object({ outfitId: z.string().max(64), seat: seat.optional() }),
+  /** màu quân cá nhân #rrggbb; null = màu mặc định. `seat`: chủ phòng chọn cho ghế máy */
+  'room:color': z.object({ color: z.string().max(9).nullable(), seat: seat.optional() }),
   'room:ready': z.object({ ready: z.boolean() }),
   'room:start': z.object({}),
   'room:seat': z.object({ seat }),
@@ -97,6 +99,8 @@ export interface RoomSeat {
   level?: string;
   character?: string;
   outfit?: string;
+  /** màu quân cá nhân (#rrggbb), chỉ để hiển thị */
+  color?: string;
   ready?: boolean;
   online?: boolean;
   empty?: 'open' | 'closed';
@@ -119,7 +123,7 @@ export interface MatchMeta {
   arena: string;
   ruleConfig: MatchState['config'];
   items: boolean;
-  seats: { seat: Seat; pid?: string; name: string; kind: 'human' | 'bot'; status: string; level?: string; character?: string; outfit?: string }[];
+  seats: { seat: Seat; pid?: string; name: string; kind: 'human' | 'bot'; status: string; level?: string; character?: string; outfit?: string; color?: string }[];
 }
 export interface TurnInfo {
   seat: Seat;

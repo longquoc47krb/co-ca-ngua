@@ -71,6 +71,8 @@ export interface MatchState {
   forcedDice?: { seat: number; values: number[]; sticky: boolean } | null;
   /** 2v2: đội thắng khi trận kết thúc */
   winnerTeam?: 0 | 1;
+  /** 2v2: các ghế đã về đủ quân (bị bỏ qua lượt); khác `ranking` vì đội chưa kết thúc */
+  finishedSeats?: Seat[];
   /** 2v2: số quân cả trận đã về đích (tính điểm về sớm) */
   homeCount?: number;
   version: number;
@@ -265,6 +267,8 @@ export type GameEvent =
   | { type: 'triple_extra'; seat: Seat }
   | { type: 'turn'; seat: Seat; phase: Phase; round: number }
   | { type: 'finished'; seat: Seat; rank: number }
+  /** 2v2: người chơi đã đưa đủ quân về đích (đội chưa chắc thắng) */
+  | { type: 'player_completed'; seat: Seat; finishedPieces: number; teamFinished: number }
   | { type: 'match_ended'; reason: NonNullable<MatchState['endReason']>; ranking: Seat[] };
 
 export type StampedEvent = GameEvent & { seq: number };

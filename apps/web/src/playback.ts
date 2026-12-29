@@ -419,6 +419,13 @@ async function handle(ev: StampedEvent, speed: number) {
       await sleep(1200 / speed);
       break;
     }
+    case 'player_completed': {
+      sfx.win();
+      banner(`${nameOf(ev.seat)} đã đưa đủ 4 quân về đích!`, 'good');
+      pushLog(`${nameOf(ev.seat)} hoàn thành 4/4 quân · đội ${ev.teamFinished}/8`);
+      await sleep(900 / speed);
+      break;
+    }
     case 'match_ended': pushLog('Trận kết thúc'); break;
   }
 }

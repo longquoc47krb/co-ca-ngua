@@ -6,6 +6,7 @@ import { bindFriends, joinPendingInvite, rememberInviteLink } from './friendsSto
 import { savedOutfit } from './outfit';
 import { resetPlayback } from './playback';
 import { sfx } from './sound';
+import { EMOTES, PHRASES } from './ui';
 import { activeDie, useGame, type RoomView } from './store';
 import type { TurnInfo } from '@ccn/protocol';
 
@@ -124,7 +125,11 @@ export function startSession() {
   s.on('emote:show', (m: { seat: number; emoteId: number }) => {
     const id = Math.random();
     sfx.emote();
-    set((st) => ({ emotes: [...st.emotes, { ...m, id }] }));
+    // bong bóng trên thẻ người chơi có thể nằm ngoài màn hình nhỏ, nên ghi thêm một dòng vào khung trò chuyện
+    set((st) => ({
+      emotes: [...st.emotes, { ...m, id }],
+      chat: [...st.chat.slice(-80), { seat: m.seat, name: st.match?.seats.find((x) => x.seat === m.seat)?.name ?? 'Người chơi', text: m.emoteId < 8 ? '[' + EMOTES[m.emoteId]?.[1] + ']' : (PHRASES[m.emoteId - 8] ?? ''), at: Date.now() }],
+    }));
     setTimeout(() => set((st) => ({ emotes: st.emotes.filter((x) => x.id !== id) })), 2200);
   });
 }

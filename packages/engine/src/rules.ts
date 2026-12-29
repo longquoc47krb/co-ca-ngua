@@ -2,7 +2,7 @@ import { announce, cloneAnnounceMemory, emptyAnnounceMemory } from './announce';
 import { BALANCE, CHARACTERS, DEFAULT_MAP_ID, ENERGY, ITEMS, ITEM_CONFIG, SKILLS, type AbilityDef } from '@ccn/content';
 import { RARITIES, canBuy, shopCount, shopPriceFor, lootInt, rarityRank, claimTile, draftChoices, draftPickAllowed, emptyPity, endPersonalTurn, initialItemTiles, maybePityDraft, noteCaptured, resolveDraft, respawnTiles } from './items';
 import { getMap, tileIndex } from './map';
-import { TEAM_POINTS, allied, bodyOf, hasWon, homePoints, teamOf, teamScore } from './teams';
+import { TEAM_POINTS, allied, hasWon, teamFinishedPieces, homePoints, teamOf, teamScore } from './teams';
 import { deriveState, randomInt, rollDie, seedState } from './rng';
 import { applyStatus, dropPieceStatuses, removeStatuses, tickStatuses, statusAmount, hasStatus } from './status';
 import { rewindTarget, rivalSeats, ringDistance, ringTile, energyCap, levelForCaptures, levelOf, effectClass, dashVictimsOnTile, victimsOnTile, noKickTile, onSafeTile, frostVictims, phantomSpot, frostNearest, quakeVictims, rootCost, forcedBack, isAsleep, isPaired, lightningChain, onTrack, piecesOnTile, strideValid, swapProgs, isShielded, itemEnergyCost, itemOptionsFor, pushTarget, skillBlockReason, skillOf, skillOptionFor, zoneTiles, type ItemOption, type SkillOption } from './skills';
@@ -198,6 +198,10 @@ const MAX_STACK = 3;
 /** Dừng được ở `t`: tối đa MAX_STACK quân mình mỗi ô đường vòng (ở chuồng và đường về đích: một). Khiên không chặn đường. */
 function canStop(state: MatchState, piece: Piece, t: number): boolean {
   const L = getMap(state.mapId).loopLength;
+  // 2v2: không dừng chung ô với quân đồng đội (không thêm cơ chế chồng quân). Ngoại lệ không gây kẹt:
+  // ô ra quân của mình (đồng đội đỗ ở đó vẫn không chặn được việc ra quân) và ô an toàn (đã là ô đứng chung).
+  if (state.config.teams && t < L && t !== 0 && !noKickTile(state, tileIndex(getMap(state.mapId), piece.seat, t))
+    && piecesAt(state, piece.seat, t, piece.id).some((x) => x.seat !== piece.seat && allied(state, x.seat, piece.seat))) return false;
   const own = piecesAt(state, piece.seat, t, piece.id).filter((x) => x.seat === piece.seat).length;
   return own < (state.config.pairs && t < L ? MAX_STACK : 1);
 }
@@ -233,7 +237,7 @@ export function movesFor(state: MatchState, seat: Seat, roll: Roll): MoveOption[
   const out: MoveOption[] = [];
   const dies = roll.dice.length === 2 ? [0, ...(roll.dice[0] === roll.dice[1] ? [] : [1]), undefined] : [undefined];
   for (const pc of state.pieces) {
-    if (pc.seat !== bodyOf(state, seat)) continue;
+    if (pc.seat !== seat) continue;
     for (const die of dies) if (targetFor(state, pc, roll, die) !== null) out.push(die === undefined ? { pieceId: pc.id } : { pieceId: pc.id, die });
   }
   return out;
@@ -350,8 +354,9 @@ function clone(state: MatchState): MatchState {
   };
 }
 
+/** Đã xong phần của mình: về hạng (FFA) hoặc đưa đủ 4 quân về đích (2v2: bỏ lượt, vẫn là người trong đội). */
 const isDone = (state: MatchState, seat: Seat) =>
-  state.ranking.includes(seat) || state.left.includes(seat);
+  state.ranking.includes(seat) || state.left.includes(seat) || (state.config.teams && hasWon(state, seat));
 const isPlaying = (state: MatchState, seat: Seat) =>
   state.seats[seat].active && !isDone(state, seat);
 
@@ -446,9 +451,9 @@ export function isLeader(state: MatchState, seat: Seat): boolean {
 
 function finishMatch(state: MatchState, reason: NonNullable<MatchState['endReason']>, events: GameEvent[], winner?: 0 | 1) {
   if (state.config.teams) {
-    // hết giờ: đội nhiều điểm hơn thắng; bằng điểm thì xét tiến độ
+    // hết giờ: đội đưa nhiều quân về đích hơn thắng; bằng nhau thì xét tiến độ, rồi điểm đội (không xét thành tích cá nhân)
     const progress = (t: 0 | 1) => state.seats.reduce((n, s) => (teamOf(s.seat) === t ? n + progressScore(state, s.seat) : n), 0);
-    const win: 0 | 1 = winner ?? ((teamScore(state, 1) - teamScore(state, 0) || progress(1) - progress(0)) > 0 ? 1 : 0);
+    const win: 0 | 1 = winner ?? ((teamFinishedPieces(state, 1) - teamFinishedPieces(state, 0) || progress(1) - progress(0) || teamScore(state, 1) - teamScore(state, 0)) > 0 ? 1 : 0);
     const bySeat = (t: 0 | 1) => state.seats.filter((s) => s.active && teamOf(s.seat) === t && !state.left.includes(s.seat)).map((s) => s.seat)
       .sort((a, b) => (state.stats[b].score ?? 0) - (state.stats[a].score ?? 0) || a - b);
     state.ranking = [...bySeat(win), ...bySeat(win === 0 ? 1 : 0), ...[...state.left].reverse()];
@@ -870,7 +875,7 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
         events.push({ type: 'item_changed', seat, kind: 'duplicate', itemId: id });
       }
     } else if (effect.op === 'displacement_immunity') {
-      const ids = effect.all ? s.pieces.filter((p) => p.seat === bodyOf(s, seat) && onTrack(s, p)).map((p) => p.id) : [target!];
+      const ids = effect.all ? s.pieces.filter((p) => p.seat === seat && onTrack(s, p)).map((p) => p.id) : [target!];
       for (const id of ids) applyStatus(s, id, 'anchor', effect.turns, undefined, events);
     } else if (effect.op === 'place_barrier') {
       const map = getMap(s.mapId), piece = s.pieces[target!];
@@ -883,7 +888,7 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
       }
       events.push({ type: 'barrier_placed', seat, tiles });
     } else if (effect.op === 'rewind_position') {
-      const ids = effect.all ? s.pieces.filter((p) => p.seat === bodyOf(s, seat)).map((p) => p.id) : [target!];
+      const ids = effect.all ? s.pieces.filter((p) => p.seat === seat).map((p) => p.id) : [target!];
       for (const id of ids) {
         const piece = s.pieces[id];
         const to = rewindTarget(s, piece, effect.turnsBack);
@@ -896,7 +901,7 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
       for (const v of effect.all ? rivalSeats(s, seat) : [s.pieces[target!].seat]) if (skillOf(s, v)) s.cooldowns[v] = Math.min(9, (s.cooldowns[v] ?? 0) + effect.amount);
     } else if (effect.op === 'stasis') {
       const map = getMap(s.mapId), centre = ringTile(s, s.pieces[target!]);
-      const ids = s.pieces.filter((p) => p.id === target || (effect.radius > 0 && p.seat === bodyOf(s, seat) && onTrack(s, p) && ringDistance(s, ringTile(s, p), centre) <= effect.radius)).map((p) => p.id);
+      const ids = s.pieces.filter((p) => p.id === target || (effect.radius > 0 && p.seat === seat && onTrack(s, p) && ringDistance(s, ringTile(s, p), centre) <= effect.radius)).map((p) => p.id);
       void map;
       for (const id of ids) applyStatus(s, id, 'stasis', effect.turns, undefined, events);
     } else if (effect.op === 'mark_target') {
@@ -904,11 +909,11 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
       const ids = effect.all ? s.pieces.filter((p) => p.seat === victim && onTrack(s, p)).map((p) => p.id) : [target!];
       for (const id of ids) applyStatus(s, id, 'marked', effect.turns, effect.bounty, events);
     } else if (effect.op === 'on_capture_reward') {
-      const ids = effect.all ? s.pieces.filter((p) => p.seat === bodyOf(s, seat) && onTrack(s, p)).map((p) => p.id) : [target!];
+      const ids = effect.all ? s.pieces.filter((p) => p.seat === seat && onTrack(s, p)).map((p) => p.id) : [target!];
       for (const id of ids) applyStatus(s, id, 'bounty', effect.turns, effect.energy, events);
     } else if (effect.op === 'force_deploy') {
       for (let i = 0; i < effect.count; i++) {
-        const piece = s.pieces.find((p) => p.seat === bodyOf(s, seat) && p.prog === -1);
+        const piece = s.pieces.find((p) => p.seat === seat && p.prog === -1);
         if (!piece) break;
         piece.prog = 0;
         s.moveCount += 1;
@@ -926,7 +931,7 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
     } else if (effect.op === 'reveal_inventory') {
       for (const v of effect.all ? rivalSeats(s, seat) : [s.pieces[target!].seat]) events.push({ type: 'inventory_revealed', seat, target: v, items: [...s.inventory[v]] });
     } else if (effect.op === 'reveal_traps') {
-      const mine = s.pieces.filter((p) => p.seat === bodyOf(s, seat) && onTrack(s, p)).map((p) => ringTile(s, p));
+      const mine = s.pieces.filter((p) => p.seat === seat && onTrack(s, p)).map((p) => ringTile(s, p));
       const reach = effect.radius;
       const found = s.traps.filter((t) => !allied(s, t.owner, seat) && (reach === undefined || mine.some((m) => ringDistance(s, m, t.tile) <= reach)));
       events.push({ type: 'traps_revealed', seat, tiles: found.map((t) => t.tile) });
@@ -1004,7 +1009,7 @@ function landOn(s: MatchState, piece: Piece, resume: { die?: number }, events: G
   const map = getMap(s.mapId);
   const tile = tileIndex(map, piece.seat, piece.prog);
   // người đang điều khiển quân (kể cả quân đồng đội) là người nhặt
-  claimTile(s, piece.seat === bodyOf(s, s.turn.seat) ? s.turn.seat : piece.seat, tile, resume, events);
+  claimTile(s, piece.seat === s.turn.seat ? s.turn.seat : piece.seat, tile, resume, events);
   const trap = s.traps.findIndex((t) => t.tile === tile && !allied(s, t.owner, piece.seat));
   if (trap >= 0) springTrap(s, piece, trap, isPaired(s, piece), events);
 }
@@ -1216,9 +1221,15 @@ function openGates(s: MatchState, events: GameEvent[]): boolean {
 function afterMove(s: MatchState, seat: Seat, die: number | undefined, events: GameEvent[]) {
   openGates(s, events); // trước khi tính nước cho viên xúc xắc còn lại
   let finished = false;
-  if (!s.config.teams && hasWon(s, seat)) {
-    s.ranking.push(seat);
-    events.push({ type: 'finished', seat, rank: s.ranking.length });
+  if (hasWon(s, seat) && !(s.config.teams ? s.finishedSeats?.includes(seat) : s.ranking.includes(seat))) {
+    if (s.config.teams) {
+      // 2v2: hoàn thành 4/4 chưa phải thắng; bỏ qua lượt người này, không chuyển quân/lượt/năng lượng cho đồng đội
+      s.finishedSeats = [...(s.finishedSeats ?? []), seat];
+      events.push({ type: 'player_completed', seat, finishedPieces: 4, teamFinished: teamFinishedPieces(s, teamOf(seat)) });
+    } else {
+      s.ranking.push(seat);
+      events.push({ type: 'finished', seat, rank: s.ranking.length });
+    }
     finished = true;
   }
   if (!checkEnd(s, events)) {

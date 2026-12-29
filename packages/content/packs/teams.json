@@ -1,0 +1,11 @@
+{
+  "order": ["azure_dragon", "crimson_phoenix"],
+  "teams": {
+    "azure_dragon": { "name": "Thiên Long", "color": "#38BDF8", "uiBackground": "#102D4D", "emblem": "ui.team_emblems", "emblemFrame": "azure_dragon", "ring": "shield", "ringFrame": "ring_azure_dragon" },
+    "crimson_phoenix": { "name": "Hỏa Phượng", "color": "#FB7185", "uiBackground": "#4C1422", "emblem": "ui.team_emblems", "emblemFrame": "crimson_phoenix", "ring": "wing-diamond", "ringFrame": "ring_crimson_phoenix" }
+  },
+  "symbols": ["circle", "triangle", "square", "star"],
+  "presetColors": ["#E0453A", "#F2B632", "#3FAE5A", "#3B7DE0", "#8B5CF6", "#EC4899", "#14B8A6", "#F97316", "#FFFFFF", "#1F2937", "#A16207", "#94A3B8"],
+  "surfaces": ["#E9DFC3", "#2F6B3A"],
+  "color": { "similarDeltaE": 18, "teamSimilarDeltaE": 14, "minContrast": 1.5, "surfaceDeltaE": 30 }
+}

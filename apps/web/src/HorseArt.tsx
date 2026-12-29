@@ -8,7 +8,7 @@ import { THEME } from './theme';
 /** Con ngựa đã ghép theo `value` ('' = ngựa mặc định màu ghế). */
 export function HorseArt({ seat = 0, value, size = 128, className = '' }: { seat?: number; value: string; size?: number; className?: string }) {
   const look = useLooks()[seat];
-  const color = findOutfit(THEME, value)?.color ?? look.color;
+  const color = look.custom ? look.color : findOutfit(THEME, value)?.color ?? look.color;
   const [source] = pieceSources(THEME, { ...look, color, outfit: value });
   const key = layersKey(source.layers);
   const [url, setUrl] = useState<string | null>(null);

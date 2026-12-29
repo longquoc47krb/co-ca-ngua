@@ -19,6 +19,8 @@ export interface MatchSeat {
   character?: string;
   /** áo khoác: chỉ để vẽ, không vào engine */
   outfit?: string;
+  /** màu quân cá nhân: chỉ để vẽ, không vào engine */
+  color?: string;
   status: ConnStatus;
   graceUntil?: number;
   timeouts: number;
@@ -179,7 +181,7 @@ export class MatchController {
       arena: arenaId(this.opts.arena),
       ruleConfig: this.state.config,
       items: this.state.itemsOn,
-      seats: this.seats.map((s) => ({ seat: s.seat, pid: s.pid, name: s.name, kind: s.kind, status: s.status, level: s.kind === 'bot' ? s.level : undefined, character: s.character, outfit: s.outfit })),
+      seats: this.seats.map((s) => ({ seat: s.seat, pid: s.pid, name: s.name, kind: s.kind, status: s.status, level: s.kind === 'bot' ? s.level : undefined, character: s.character, outfit: s.outfit, color: s.color })),
     };
   }
 

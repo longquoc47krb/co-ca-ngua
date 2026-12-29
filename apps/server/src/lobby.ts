@@ -1,6 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import type { RoomSettings, RoomStatus, RoomView } from '@ccn/protocol';
-import { CHARACTERS, ENGINE_VERSION, RULE_PRESETS, THEMES, contentHash, findOutfit, outfitColorId, ruleConfig, type BotLevel, type RulePreset, type Seat, arenaId } from '@ccn/engine';
+import { CHARACTERS, ENGINE_VERSION, RULE_PRESETS, THEMES, contentHash, findOutfit, normalizeHex, outfitColorId, ruleConfig, type BotLevel, type RulePreset, type Seat, arenaId } from '@ccn/engine';
 import { config } from './config.js';
 import { MatchRuntime, type Emitter, type MatchResult, type MatchSeat, type RestoreData } from './match.js';
 import type { LiveMatchRow, Store } from './store.js';
@@ -17,6 +17,8 @@ export interface Slot {
   level: BotLevel;
   character?: string;
   outfit?: string;
+  /** màu quân cá nhân #rrggbb */
+  color?: string;
   ready: boolean;
   online: boolean;
   offlineSince?: number;
@@ -101,7 +103,7 @@ export class Lobby {
       matchId: room.match?.id ?? null,
       seats: room.slots.map((s, seat) =>
         s
-          ? { seat, kind: s.kind, pid: s.pid, name: s.name, level: s.kind === 'bot' ? s.level : undefined, character: room.settings.characters ? s.character : undefined, outfit: s.outfit, ready: s.ready, online: s.online }
+          ? { seat, kind: s.kind, pid: s.pid, name: s.name, level: s.kind === 'bot' ? s.level : undefined, character: room.settings.characters ? s.character : undefined, outfit: s.outfit, color: s.color, ready: s.ready, online: s.online }
           : { seat, empty: this.allowedSeats(room).includes(seat as Seat) ? 'open' : 'closed' },
       ),
     };
@@ -272,6 +274,25 @@ export class Lobby {
     this.push(room);
   }
 
+  /**
+   * Màu quân cá nhân. Chỉ đổi được ở sảnh khi người chơi chưa Sẵn sàng; trận bắt đầu thì khóa.
+   * Không cấm trùng màu (kể cả trùng màu phe): máy khách cảnh báo, quân luôn có ký hiệu cá nhân.
+   */
+  setColor(userId: string, color: string | null, seat?: Seat) {
+    const room = this.roomOf(userId);
+    if (!room) throw new LobbyError('ROOM_NOT_FOUND', 'Bạn chưa ở trong phòng');
+    if (room.status !== 'LOBBY') throw new LobbyError('ROOM_BUSY', 'Màu quân đã khóa khi trận bắt đầu hoặc đang kiểm tra sẵn sàng');
+    if (seat !== undefined) this.requireHost(room, userId);
+    const slot = seat === undefined ? room.slots.find((s) => s?.userId === userId) : room.slots[seat];
+    if (seat !== undefined && slot?.kind !== 'bot') throw new LobbyError('ILLEGAL_ACTION', 'Chỉ chọn được màu cho ghế máy');
+    if (!slot) return;
+    if (slot.kind === 'human' && slot.ready) throw new LobbyError('ILLEGAL_ACTION', 'Hủy Sẵn sàng trước khi đổi màu');
+    const hex = color === null ? undefined : normalizeHex(color) ?? undefined;
+    if (color !== null && !hex) throw new LobbyError('ILLEGAL_ACTION', 'Mã màu không hợp lệ (cần dạng #rrggbb)');
+    slot.color = hex;
+    this.push(room);
+  }
+
   addBot(userId: string, level: BotLevel = 'easy', seatWanted?: Seat) {
     const room = this.roomOf(userId);
     if (!room) throw new LobbyError('ROOM_NOT_FOUND', 'Bạn chưa ở trong phòng');
@@ -370,7 +391,7 @@ export class Lobby {
     const characterOf = (s: Slot) => (room.settings.characters ? s.character ?? ids[randomInt(ids.length)] : undefined);
     const seats: MatchSeat[] = room.slots.filter((s): s is Slot => !!s).map((s) => ({
       character: characterOf(s),
-      outfit: s.outfit,
+      outfit: s.outfit, color: s.color,
       seat: s.seat, userId: s.userId, pid: s.pid, name: s.name, kind: s.kind, level: s.level,
       status: s.kind === 'bot' ? 'bot' : s.online ? 'online' : 'offline', graceUntil: s.online ? undefined : Date.now() + config.graceSec * 1000,
       timeouts: 0, lastSeq: 0,

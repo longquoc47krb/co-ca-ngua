@@ -1,0 +1,29 @@
+{
+  "version": "0.1",
+  "mode": "TEAM_2V2",
+  "note": "Hợp đồng asset chế độ 2v2. Gameplay chỉ tham chiếu Asset ID; thiếu asset thì game dùng bản vẽ CSS/SVG. Không sinh sprite riêng cho từng màu cá nhân: màu cá nhân được tô lúc chạy.",
+  "teams": {
+    "azure_dragon": { "name": "Thiên Long", "color": "#38BDF8", "uiBackground": "#102D4D", "shape": "shield", "emblem": "ui.team_emblems#azure_dragon" },
+    "crimson_phoenix": { "name": "Hỏa Phượng", "color": "#FB7185", "uiBackground": "#4C1422", "shape": "wing-diamond", "emblem": "ui.team_emblems#crimson_phoenix" }
+  },
+  "pieceLayers": [
+    { "order": 1, "name": "contactShadow", "source": "renderer", "tint": "none" },
+    { "order": 2, "name": "teamRing", "asset": "ui.team_rings", "frames": ["ring_azure_dragon", "ring_crimson_phoenix"], "tint": "none (màu phe cố định)" },
+    { "order": 3, "name": "playerBase", "source": "renderer", "tint": "playerColor" },
+    { "order": 4, "name": "characterSprite", "source": "wardrobe layers hiện có", "tint": "playerColor chỉ ở lớp áo/yên (không tô mặt, mắt, lông, bờm)" },
+    { "order": 5, "name": "teamEmblem", "asset": "ui.team_emblems", "frames": ["azure_dragon_s", "crimson_phoenix_s"], "tint": "none" },
+    { "order": 6, "name": "playerSymbol", "asset": "ui.player_symbols", "frames": ["circle", "triangle", "square", "star"], "tint": "playerColor hoặc trắng/đen để đủ tương phản" },
+    { "order": 7, "name": "selectionAndStatus", "asset": "ui.target_indicators", "tint": "none" }
+  ],
+  "tintRules": {
+    "applyTo": ["áo hoặc phụ kiện", "yên ngựa", "mặt đế quân", "bệ chuồng", "đường về đích cá nhân", "ô xuất phát", "biểu tượng màu trong thẻ người chơi"],
+    "neverApplyTo": ["khuôn mặt", "mắt", "lông ngựa", "huy hiệu đội", "viền nhận diện đội", "hiệu ứng trạng thái gameplay"],
+    "maskConvention": "Frame *_mask là xám trung tính 40–60% sáng; game nhân với playerColor. Frame *_trim giữ nguyên."
+  },
+  "assets": [
+    "ui.team_emblems", "ui.team_rings", "ui.player_symbols", "ui.team_banner", "ui.team_home_marker",
+    "ui.team_scoreboard", "ui.team_avatar_frame", "ui.target_indicators", "ui.ping_icons",
+    "ui.team_lobby_card", "ui.team_announcer_banners", "vfx.team_particles", "audio.team_announcer_sfx", "ui.team_victory_bg"
+  ],
+  "ids": { "playerSymbols": ["circle", "triangle", "square", "star"], "announcerEvents": ["team_first_finish", "ally_assist", "team_combo", "player_completed", "team_near_win", "team_victory", "team_defeat"], "pings": ["caution", "assist", "attack", "hold", "skill", "cheer"] }
+}

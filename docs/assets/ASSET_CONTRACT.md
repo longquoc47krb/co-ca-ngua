@@ -122,3 +122,5 @@ Kiểm tra ID, trạng thái, trường bắt buộc, file tồn tại, `bytes`,
 Vai trò hiển thị → Asset ID khai báo trong `packages/content/packs/theme.*.json`.
 
 Quy ước thêm: `ui.app_icon` ghi `meta.sizes` theo đúng thứ tự các file `main`.
+
+**Chế độ 2v2 (TEAM_2V2):** 14 asset `ui.team_*`, `ui.player_symbols`, `ui.target_indicators`, `ui.ping_icons`, `vfx.team_particles`, `audio.team_announcer_sfx` mô tả trong `docs/assets/TEAM_ASSET_CONTRACT.json` (thứ tự lớp quân cờ, quy tắc tô màu, frame bắt buộc). Màu cá nhân của người chơi được tô lúc chạy lên frame `*_mask` (xám trung tính); không sinh sprite riêng cho từng màu. Màu phe cố định. Tất cả tùy chọn: thiếu thì game vẽ bằng CSS/SVG.

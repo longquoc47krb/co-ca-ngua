@@ -13,8 +13,9 @@ import { useGame } from '../store';
 import { THEME } from '../theme';
 import { Glyph, Modal, Portrait, modeHelp, modeOf, modeSettings, RuleSettings, ArenaSetting, TeamBadge, Screen, SeatBadge, Setting, SoundButton, Toggle, useCopy, useNow } from '../ui';
 import { Wardrobe } from '../Wardrobe';
+import { ColorPicker } from '../ColorPicker';
 
-type Sheet = 'character' | 'chat' | { wardrobe: number } | null;
+type Sheet = 'character' | 'chat' | { wardrobe: number } | { color: number } | null;
 
 export function Room() {
   const friends = useFriends((st) => st.list);
@@ -46,7 +47,8 @@ export function Room() {
   const friendPids = [...friends.friends, ...friends.outgoing].map((f) => f.pid);
   const locked = !isHost || checking;
   const looks = seatLooks(THEME, room.seats.filter((s) => s.kind));
-  const wardrobe = typeof sheet === 'object' && sheet ? room.seats.find((s) => s.seat === sheet.wardrobe) : undefined;
+  const wardrobe = typeof sheet === 'object' && sheet && 'wardrobe' in sheet ? room.seats.find((s) => s.seat === sheet.wardrobe) : undefined;
+  const colorSeat = typeof sheet === 'object' && sheet && 'color' in sheet ? room.seats.find((s) => s.seat === sheet.color) : undefined;
   useEffect(() => { if (sheet === 'chat') setSeen(chat.length); }, [sheet, chat.length]);
   const unread = chat.length - seen;
 
@@ -95,6 +97,7 @@ export function Room() {
         <span className="card-actions">
           {s.kind === 'human' && s.pid && s.pid !== profile.publicId && !friendPids.includes(s.pid) && <button className="btn small" onClick={async () => { const r = await friendAction('friends:add', { pid: s.pid }); if (r.ok) say(r.relation === 'friend' ? `Đã kết bạn với ${s.name}` : `Đã gửi lời mời tới ${s.name}`); }}>Kết bạn</button>}
           {isHost && s.kind === 'bot' && !checking && <button className="btn small" aria-label={`Đổi áo ${s.name}`} onClick={() => setSheet({ wardrobe: s.seat })}><Glyph name="shirt" /> Đổi áo</button>}
+          {isHost && s.kind === 'bot' && !checking && <button className="btn small" aria-label={`Đổi màu quân ${s.name}`} onClick={() => setSheet({ color: s.seat })}><Glyph name="palette" /> Màu</button>}
           {isHost && s.pid !== profile.publicId && !checking && <button className="btn small" onClick={() => call('room:kick', { seat: s.seat })}>Mời ra</button>}
         </span>
       </>
@@ -107,6 +110,7 @@ export function Room() {
       footer={<>
         {checking && <p className="countdown" role="status">Mọi người bấm <b>Sẵn sàng</b> trong {left} giây, ai không bấm sẽ bị mời ra.</p>}
         <div className="foot-row">
+          {mine && !checking && !myReady && <button className="btn" onClick={() => setSheet({ color: mine.seat })}><Glyph name="palette" /> Màu quân</button>}
           {mine && !checking && <button className="btn" onClick={() => setSheet({ wardrobe: mine.seat })}><Glyph name="shirt" /> Đổi áo</button>}
           {mine && !checking && settings.characters && <button className="btn" onClick={() => setSheet('character')}><Glyph name="profile" /> Nhân vật</button>}
           <button className="btn" onClick={() => setSheet('chat')}><Glyph name="chat" /> Trò chuyện{unread > 0 && <span className="count">{unread}</span>}</button>
@@ -151,6 +155,12 @@ export function Room() {
       {sheet === 'character' && mine && (
         <CharacterPicker value={mine.character ?? ''} allowRandom={!mine.character} onClose={() => setSheet(null)}
           onConfirm={(characterId) => { if (characterId) void call('room:character', { characterId }); }} />
+      )}
+      {colorSeat && !checking && (
+        <ColorPicker title={colorSeat === mine ? 'Quân của bạn' : colorSeat.name ?? 'Máy'} seat={colorSeat.seat} value={colorSeat.color} teams={settings.teams}
+          others={room.seats.filter((s) => s.kind && s.seat !== colorSeat.seat).map((s) => ({ seat: s.seat, color: looks[s.seat].color, name: s.name }))}
+          onClose={() => setSheet(null)}
+          onConfirm={(color) => void call('room:color', colorSeat === mine ? { color } : { color, seat: colorSeat.seat })} />
       )}
       {wardrobe && !checking && (
         <Wardrobe title={wardrobe === mine ? 'Ngựa của bạn' : wardrobe.name ?? 'Máy'} seat={wardrobe.seat} value={wardrobe.outfit ?? ''}

@@ -14,6 +14,7 @@ import balance from '../packs/balance_config.json';
 import statusPack from '../packs/status_effects.json';
 import itemBalance from '../packs/item_balance_config.json';
 import announcerPack from '../packs/announcer.json';
+import teamPack from '../packs/teams.json';
 import type { CinematicDef, StatusDef, StatusRules, BalanceConfig, CharacterDef, ItemBalanceConfig, ItemDef, MapDef, OutfitDef, RuleConfig, RulePreset, SkillDef, ThemeDef, FaceFit, ArenaDef } from './types';
 
 export * from './types';
@@ -41,6 +42,15 @@ export const CHARACTERS = characters as Record<string, CharacterDef>;
 export const STATUSES = statusPack.statuses as unknown as Record<string, StatusDef>;
 export const STATUS_RULES: StatusRules = statusPack.rules;
 export const BALANCE = balance as BalanceConfig;
+/** Danh tính đội 2v2 (dữ liệu, không hard-code trong luật). */
+export interface TeamDef { name: string; color: string; uiBackground: string; emblem: string; emblemFrame: string; ring: string; ringFrame: string }
+export const TEAM_ORDER = teamPack.order as readonly string[];
+export const TEAMS = teamPack.teams as Record<string, TeamDef>;
+export const PLAYER_SYMBOLS = teamPack.symbols as readonly string[];
+export const PRESET_COLORS = teamPack.presetColors as readonly string[];
+export const COLOR_RULES = teamPack.color;
+/** Mặt bàn cờ để đo độ tương phản của màu quân: ô sáng và cỏ. */
+export const BOARD_SURFACES = teamPack.surfaces as readonly string[];
 export const ANNOUNCER = announcerPack as unknown as import('./types').AnnouncerConfig;
 export const ENERGY = BALANCE.energy;
 
@@ -73,13 +83,20 @@ export function findOutfit(theme: ThemeDef, id?: string): OutfitDef | undefined 
   return { id: formatOutfit(parts), name: base.name, color: base.color };
 }
 
-export interface SeatLook { color: string; name: string; ink: string; outfit?: string }
+/** `custom`: màu do người chơi tự chọn (#rrggbb), thay màu áo/ghế khi vẽ. Không liên quan tới đội. */
+export interface SeatLook { color: string; name: string; ink: string; outfit?: string; custom?: boolean }
+
+const inkFor = (hex: string): string => {
+  const n = parseInt(hex.slice(1), 16);
+  return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 140 ? '#3a2a00' : '#ffffff';
+};
+const HEX6 = /^#[0-9a-f]{6}$/i;
 
 /**
  * Màu hiển thị của cả 4 ghế. Ghế đã chọn áo thì lấy màu áo; ghế còn lại giữ màu gốc,
  * màu gốc trùng họ với một áo đã chọn thì nhường và lấy màu gốc còn trống.
  */
-export function seatLooks(theme: ThemeDef, picks: readonly { seat: number; outfit?: string }[]): SeatLook[] {
+export function seatLooks(theme: ThemeDef, picks: readonly { seat: number; outfit?: string; color?: string }[]): SeatLook[] {
   const looks: SeatLook[] = [];
   const taken = new Set<string>();
   for (const { seat, outfit: id } of picks) {
@@ -102,6 +119,11 @@ export function seatLooks(theme: ThemeDef, picks: readonly { seat: number; outfi
   const order = [...new Set([...picks.map((p) => p.seat), 0, 1, 2, 3])];
   for (const seat of order) give(seat, seat);
   for (const seat of order) for (let base = 0; base < 4; base++) give(seat, base);
+  // màu tự chọn thay màu hiển thị của ghế; không ảnh hưởng việc giữ chỗ màu gốc của người khác
+  for (const { seat, color } of picks) {
+    if (!color || !HEX6.test(color) || !looks[seat]) continue;
+    looks[seat] = { ...looks[seat], color: color.toLowerCase(), ink: inkFor(color), custom: true };
+  }
   return looks;
 }
 
@@ -118,7 +140,7 @@ export function pieceSources(theme: ThemeDef, look: SeatLook): PieceSource[] {
   const parts = parseOutfit(theme, look.outfit);
   if (!parts) return [fallback];
   const w = theme.wardrobe;
-  const shirt = theme.outfits.find((o) => o.id === parts.color)!.color;
+  const shirt = look.custom ? look.color : theme.outfits.find((o) => o.id === parts.color)!.color;
   const coat = w.coats.find((c) => c.id === parts.coat)!.color;
   const style = w.styles.find((x) => x.id === parts.style)!;
   const layers = [
