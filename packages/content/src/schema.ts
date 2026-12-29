@@ -133,7 +133,7 @@ export const skillSchema = z.strictObject({
     z.strictObject({ op: z.literal('chain_lightning'), range: z.number().int().min(1), chainRange: z.number().int().min(1), knockback: z.array(z.number().int().min(1).max(6)).min(1).max(4), silenceTurns: z.number().int().min(1).max(3).optional(), drainPercent: z.number().int().min(1).max(100).optional() }),
     z.strictObject({ op: z.literal('root_zone'), size: z.number().int().min(1).max(5), range: z.number().int().min(1), turns: z.number().int().min(1), cost: z.number().int().min(2).max(3), maxActive: z.number().int().min(1), drainPercent: z.number().int().min(1).max(100).optional() }),
     z.strictObject({ op: z.literal('quake'), range: z.number().int().min(1), knockback: z.number().int().min(1), shieldTurns: z.number().int().min(1) }),
-    z.strictObject({ op: z.literal('frost_field'), bands: z.array(z.strictObject({ within: z.number().int().min(1), percent: z.number().int().min(1).max(99), drainPercent: z.number().int().min(1).max(100).optional() })).min(1), turns: z.number().int().min(1) }),
+    z.strictObject({ op: z.literal('frost_field'), bands: z.array(z.strictObject({ within: z.number().int().min(1), percent: z.number().int().min(1).max(99), drainPercent: z.number().int().min(1).max(100).optional() })).min(1), turns: z.number().int().min(1), freezeNearest: z.number().int().min(1).max(3).optional() }),
     z.strictObject({ op: z.literal('tide'), range: z.number().int().min(1), knockback: z.number().int().min(1), turns: z.number().int().min(1), reach: z.number().int().min(1) }),
     z.strictObject({ op: z.literal('tune_die'), max: z.number().int().min(1).max(3) }),
     z.strictObject({ op: z.literal('dragon_dash') }),

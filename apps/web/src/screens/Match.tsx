@@ -467,7 +467,7 @@ function ActionBar() {
     <div className="actionbar">
       {skill && (
         <button className={`btn skill ${targeting === 'skill' ? 'on' : 'ready'}`} title={`${skill.description} (phím K)`} onClick={toggleSkill}>
-          <SkillIcon skill={skill} /> {targeting === 'skill' ? 'Hủy chọn' : skill.name}
+          <SkillIcon skill={skill} /> <span className="skill-txt"><b>{targeting === 'skill' ? 'Hủy chọn' : skill.name}</b></span>
         </button>
       )}
       {mine && !busy && mySkill && (
@@ -480,7 +480,7 @@ function ActionBar() {
       )}
       {cooling && (
         <button className="btn skill cooling" style={cooldown > 0 ? ({ ['--cd' as any]: Math.min(1, cooldown / Math.max(1, cooling.activation.cooldownTurns)) } as React.CSSProperties) : undefined} aria-label={`${cooling.name}, ${why}`} disabled title={cooling.description}>
-          <SkillIcon skill={cooling} /> {cooling.name} · {why}
+          <SkillIcon skill={cooling} /> <span className="skill-txt"><b>{cooling.name}</b><small>{why}</small></span>
         </button>
       )}
       {pickedItem && targeting === null && (compact ? (

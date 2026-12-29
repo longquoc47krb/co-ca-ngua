@@ -180,7 +180,7 @@ describe('V4: Mộc — Vạn Mộc Cấm Địa', () => {
   };
   it('tạo vùng 4 ô, 2 vòng, hồi 4', () => {
     const s = zone();
-    expect(s.zones[0]).toMatchObject({ owner: 0, cost: 2, turns: 2 });
+    expect(s.zones[0]).toMatchObject({ owner: 0, cost: 2, turns: 3 });
     expect(s.zones[0].tiles).toHaveLength(4);
     expect(s.cooldowns[0]).toBe(4);
   });
@@ -205,18 +205,25 @@ describe('V4: Mộc — Vạn Mộc Cấm Địa', () => {
 
 describe('V4: Băng — Băng Vực', () => {
   const field = () => use(setup('c06', { 0: 10, 4: sameTile(1, 13), 5: sameTile(1, 17), 6: sameTile(1, 21), 7: sameTile(1, 25), 8: sameTile(2, 36) }), 0).state;
-  it('chậm theo khoảng cách: 90% (≤6 ô) / 60% (≤12) / 30% (≤18), ngoài 18 ô thì không', () => {
+  it('quân đối thủ gần nhất đứng im 2 lượt; các quân sau vẫn chậm theo khoảng cách 60% (≤12) / 30% (≤18), ngoài 18 ô thì không', () => {
     const s = field();
-    expect(s.effects.filter((e) => e.kind === 'frost_mark').map((e) => [e.pieceId, e.amount])).toEqual([[4, 90], [5, 60], [6, 60], [7, 30]]);
+    expect(s.effects.filter((e) => e.kind === 'sleep').map((e) => [e.pieceId, e.turns])).toEqual([[4, 2]]);
+    expect(s.effects.filter((e) => e.kind === 'frost_mark').map((e) => [e.pieceId, e.amount])).toEqual([[5, 60], [6, 60], [7, 30]]);
+    expect(s.effects.some((e) => e.pieceId === 8)).toBe(false);
+  });
+  it('quân gần nhất đóng băng không đi được', () => {
+    const s = field();
+    give(s, 1, 3);
+    expect(s.turn.legal ?? []).not.toContain(4);
   });
   it('làm tròn xuống, tối thiểu 1 ô, vẫn còn sau nước đi (hết theo thời gian)', () => {
     let s = field();
     give(s, 1, 3);
-    expect(targetProg(s, s.pieces[5])).toBe(s.pieces[5].prog + 1); // 3 × 50% = 1,5
+    expect(targetProg(s, s.pieces[5])).toBe(s.pieces[5].prog + 1); // 3 × 40% = 1,2
     give(s, 1, 6);
-    expect(targetProg(s, s.pieces[4])).toBe(s.pieces[4].prog + 1); // 6 × 20% = 1,2
-    s = apply(s, { type: 'move', pieceId: 4 }).state;
-    expect(s.effects.some((e) => e.kind === 'frost_mark' && e.pieceId === 4)).toBe(true);
+    expect(targetProg(s, s.pieces[7])).toBe(s.pieces[7].prog + 4); // 6 × 70% = 4,2
+    s = apply(s, { type: 'move', pieceId: 5 }).state;
+    expect(s.effects.some((e) => e.kind === 'frost_mark' && e.pieceId === 5)).toBe(true);
   });
   it('quân có khiên không bị chậm nhưng mất khiên', () => {
     const s = setup('c06', { 0: 10, 4: sameTile(1, 13) });
@@ -288,6 +295,14 @@ describe('V3: Hỏa — Hỏa Long Xung Kích', () => {
     expect(r.state.pieces[4].prog).toBe(-1);
     expect(r.state.cooldowns[0]).toBe(6);
     expect(r.state.turn).toMatchObject({ seat: 0, phase: 'ROLL' }); // đá được thì tung tiếp
+  });
+  it('đá bằng kỹ năng ở lần thứ 3 liên tiếp ra mặt thêm lượt: chuỗi về 0, không mất lượt, tung tiếp', () => {
+    const s = give(setup('c08', { 0: 10, 4: sameTile(1, 14) }), 0, 6);
+    s.turn.chain = 3; s.turn.priorChain = 2;
+    const r = use(s, 0, 4);
+    expect(types(r.events)).toContain('captured');
+    expect(types(r.events)).not.toContain('triple_extra');
+    expect(r.state.turn).toMatchObject({ seat: 0, phase: 'ROLL', chain: 0 });
   });
   it('đá liên tiếp mọi quân đối thủ trên đường tới mục tiêu, bỏ qua quân có khiên', () => {
     const s = setup('c08', { 0: 10, 4: sameTile(1, 13), 5: sameTile(1, 14), 8: sameTile(2, 13) });

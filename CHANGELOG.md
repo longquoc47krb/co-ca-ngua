@@ -6,6 +6,9 @@
 
 ## Unreleased — Balance V30: giá và phạm vi vật phẩm
 
+- Băng Vực: đối thủ gần nhất trong vùng đứng im 2 lượt (`freezeNearest`, như Đóng Băng; có khiên thì khiên đỡ và mất); các đối thủ sau vẫn chậm 60% / 30% theo khoảng cách và bị hút năng lượng như cũ. Gần nhất tính theo khoảng cách, hòa thì quân tiến xa hơn. Bot tính thêm giá trị đóng băng.
+- Cấm Địa: rễ tồn tại 3 vòng (trước 2); bậc cấp 4 kéo dài 4 vòng.
+- Sửa lỗi giao diện: nút kỹ năng trên điện thoại gồm tên một dòng và lý do khóa ở dòng nhỏ (tối đa 2 dòng), không còn tràn hay xuống ba dòng ở màn 320 px.
 - Nhạc riêng từng bản đồ đã ghép (Codex giao `audio.music_thao_nguyen`, `audio.music_pho_viet`, `audio.music_xuan_phu_quy` v1, mỗi gói có `match` lặp 0,1–96,1 s và `victory`). Đã kiểm trong trình duyệt: trận ở mỗi bản đồ phát đúng bài của bản đồ đó, menu vẫn dùng nhạc chung.
 - Luật: đá được quân đối thủ đặt lại chuỗi ra 1 hoặc 6 liên tiếp về 0 và được tung tiếp, xử lý trước giới hạn 3 lần. Lần thứ 3 liên tiếp ra mặt thêm lượt nay vẫn được đi nước đó (trước đây mất lượt ngay khi tung); chỉ mất lượt sau khi đi nếu không đá được quân. ENGINE_VERSION 38. Test mới `chain-reset.test.ts`.
 - Bản đồ Xuân Phú Quý (id `xuan-phu-quy`): ghép 15 asset READY (bàn, ô, chuồng, biểu tượng giữa, cổng chuồng, xúc xắc, ba lớp nền, chậu hoa quanh tường), `lift` 41 và `liftPortrait` 27, giữ `hideCorners` vì bàn đã có bốn đèn lồng. Chọn bản đồ ở màn thiết lập; chạy được cả bàn 48 và 56 ô.

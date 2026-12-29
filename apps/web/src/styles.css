@@ -1361,3 +1361,13 @@ html[data-motion="reduce"] .loading * { animation: none !important; transition: 
 .demo-caption { text-align: center; font-weight: 800; min-height: 2.8em; }
 .demo-actions { justify-content: center; position: sticky; bottom: -16px; z-index: 4; padding: 6px 0; background: var(--cream); }
 .demo.calm .demo-horse { transition: none; }
+
+/* nút kỹ năng: tên một dòng, lý do khóa ở dòng nhỏ bên dưới, không bao giờ làm vỡ hàng nút trên điện thoại */
+.btn.skill { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; }
+.btn.skill .skill-art, .btn.skill .atlas-mask { flex: none; }
+.btn.skill .skill-txt { display: grid; min-width: 0; text-align: left; line-height: 1.15; }
+.btn.skill .skill-txt b { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.btn.skill .skill-txt small { font-size: .7rem; font-weight: 700; opacity: .9; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+@media (orientation: portrait), (max-width: 699px) {
+  .actionbar .btn.skill { min-height: 48px; max-height: 56px; padding-block: 2px; }
+}

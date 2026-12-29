@@ -5,7 +5,7 @@ import { getMap, tileIndex } from './map';
 import { TEAM_POINTS, allied, bodyOf, hasWon, homePoints, teamOf, teamScore } from './teams';
 import { deriveState, randomInt, rollDie, seedState } from './rng';
 import { applyStatus, dropPieceStatuses, removeStatuses, tickStatuses, statusAmount, hasStatus } from './status';
-import { rewindTarget, rivalSeats, ringDistance, ringTile, energyCap, levelForCaptures, levelOf, effectClass, dashVictimsOnTile, victimsOnTile, noKickTile, onSafeTile, frostVictims, phantomSpot, quakeVictims, rootCost, forcedBack, isAsleep, isPaired, lightningChain, onTrack, piecesOnTile, strideValid, swapProgs, isShielded, itemEnergyCost, itemOptionsFor, pushTarget, skillBlockReason, skillOf, skillOptionFor, zoneTiles, type ItemOption, type SkillOption } from './skills';
+import { rewindTarget, rivalSeats, ringDistance, ringTile, energyCap, levelForCaptures, levelOf, effectClass, dashVictimsOnTile, victimsOnTile, noKickTile, onSafeTile, frostVictims, phantomSpot, frostNearest, quakeVictims, rootCost, forcedBack, isAsleep, isPaired, lightningChain, onTrack, piecesOnTile, strideValid, swapProgs, isShielded, itemEnergyCost, itemOptionsFor, pushTarget, skillBlockReason, skillOf, skillOptionFor, zoneTiles, type ItemOption, type SkillOption } from './skills';
 import {
   type Action, type ApplyResult, type GameEvent, type MapDef, type MatchState, type Piece, type RuleConfig,
   type Seat, type MoveOption, SEATS, COLORS, IllegalActionError,
@@ -765,10 +765,14 @@ function applyEffects(s: MatchState, def: AbilityDef, target: number | undefined
       for (const piece of quakeVictims(s, own, effect.range).sort((a, b) => a.prog - b.prog || a.id - b.id)) pushBack(s, piece, effect.knockback, events);
       if (!isShielded(s, own.id)) applyStatus(s, own.id, 'shield', effect.shieldTurns, undefined, events);
     } else if (effect.op === 'frost_field') {
-      for (const v of frostVictims(s, s.pieces[target!], effect.bands)) {
-        applyStatus(s, v.id, 'frost_mark', effect.turns, v.percent, events);
-        // hút năng lượng từ quân thật sự bị làm chậm (khiên chặn thì không), càng xa càng ít
-        if (v.drainPercent && hasStatus(s, v.id, 'frost_mark')) drainEnergy(s, s.pieces[v.id].seat, v.drainPercent, v.id, events, seat);
+      const victims = frostVictims(s, s.pieces[target!], effect.bands);
+      const nearest = effect.freezeNearest ? frostNearest(s, victims) : null;
+      for (const v of victims) {
+        // quân gần nhất đứng im (như Đóng Băng); không đóng băng được thì chịu làm chậm như các quân khác
+        const frozen = v.id === nearest && !isShielded(s, v.id) && applyStatus(s, v.id, 'sleep', effect.freezeNearest!, undefined, events);
+        if (!frozen) applyStatus(s, v.id, 'frost_mark', effect.turns, v.percent, events);
+        // hút năng lượng từ quân thật sự bị làm chậm hoặc đóng băng (khiên chặn thì không), càng xa càng ít
+        if (v.drainPercent && (frozen || hasStatus(s, v.id, 'frost_mark'))) drainEnergy(s, s.pieces[v.id].seat, v.drainPercent, v.id, events, seat);
       }
     } else if (effect.op === 'tide') {
       const piece = s.pieces[target!];

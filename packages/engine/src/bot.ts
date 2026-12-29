@@ -1,7 +1,7 @@
 import { getMap, tileIndex } from './map';
 import { ITEMS, ITEM_CONFIG, STATUSES, type AbilityDef, type AiWhen } from '@ccn/content';
 import { abilityChoices, apply, itemOptions, movesFor, skillOption, targetFor, targetProg, validateAction, victimsAt } from './rules';
-import { forcedBack, frostVictims, isShielded, itemEnergyCost, phantomSpot } from './skills';
+import { forcedBack, frostNearest, frostVictims, isShielded, itemEnergyCost, phantomSpot } from './skills';
 import type { Action, MatchState, MoveOption, Seat } from './types';
 import type { Rng } from './rng';
 import { allied, bodyOf } from './teams';
@@ -464,7 +464,9 @@ function judge(state: MatchState, level: BotLevel, def: AbilityDef, choices: Cho
         const L = getMap(state.mapId).loopLength;
         value = state.pieces.reduce((t, p) => t + (!allied(state, p.seat, seat) ? Math.max(0, p.prog - after.pieces[p.id].prog) * (1 + 2 * Math.max(0, p.prog) / L) : 0), 0);
       } else if (effect.op === 'frost_field') {
-        value = frostVictims(state, state.pieces[target], effect.bands).reduce((t, v) => t + (v.percent / 100) * (3 + state.pieces[v.id].prog / 4), 0);
+        const fv = frostVictims(state, state.pieces[target], effect.bands);
+        const near = effect.freezeNearest ? frostNearest(state, fv) : null;
+        value = fv.reduce((t, v) => t + ((v.id === near ? 1 : v.percent / 100) * (3 + state.pieces[v.id].prog / 4)) * (v.id === near ? effect.freezeNearest! : 1), 0);
       } else if (effect.op === 'tide') {
         const p = state.pieces[target];
         value = phantomSpot(state, p, effect.reach) === null ? -Infinity : (captureChance(state, seat).get(target) ?? 0) * (p.prog + W.keep) * 1.2;

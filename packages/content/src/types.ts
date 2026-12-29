@@ -143,7 +143,7 @@ export type SkillOp =
   | { op: 'chain_lightning'; range: number; chainRange: number; knockback: number[]; /** chủ các quân trúng sét bị Câm lặng chừng này lượt */ silenceTurns?: number; /** % năng lượng hiện có của chủ quân trúng sét bị tiêu hao */ drainPercent?: number } // sét lan: mục tiêu đầu trong `range`, các mục tiêu sau trong `chainRange`
   | { op: 'root_zone'; size: number; range: number; turns: number; cost: number; maxActive: number; /** hút % năng lượng hiện có của quân đối thủ dừng trong vùng */ drainPercent?: number } // vùng rễ: đối thủ tốn `cost` điểm di chuyển cho mỗi ô
   | { op: 'quake'; range: number; knockback: number; shieldTurns: number } // đẩy lùi mọi đối thủ quanh quân mình, quân mình nhận khiên
-  | { op: 'frost_field'; bands: { within: number; percent: number; drainPercent?: number }[]; turns: number } // chậm theo phần trăm, tùy khoảng cách phía trước
+  | { op: 'frost_field'; bands: { within: number; percent: number; drainPercent?: number }[]; turns: number; /** đối thủ gần nhất trong vùng đứng im chừng này lượt (thay vì bị làm chậm); các quân còn lại theo `bands` */ freezeNearest?: number } // chậm theo phần trăm, tùy khoảng cách phía trước
   | { op: 'tide'; range: number; knockback: number; turns: number; reach: number } // chọn đối thủ: đẩy lùi; chọn quân mình: Thủy Ảnh
   | { op: 'tune_die'; max: number } // chỉnh một viên ±1..max, dùng như số tung
   | { op: 'dragon_dash' } // lao tới đá một quân đối thủ trong phạm vi điểm xúc xắc gốc

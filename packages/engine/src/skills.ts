@@ -150,14 +150,20 @@ export const quakeVictims = (state: MatchState, own: Piece, range: number): Piec
   state.pieces.filter((p) => hittable(state, own.seat, p) && ringDistance(state, ringTile(state, own), ringTile(state, p)) <= range);
 
 /** Đối thủ trong luồng băng trước quân `own`, kèm phần trăm chậm theo khoảng cách. */
-export function frostVictims(state: MatchState, own: Piece, bands: { within: number; percent: number; drainPercent?: number }[]): { id: number; percent: number; drainPercent?: number }[] {
+export function frostVictims(state: MatchState, own: Piece, bands: { within: number; percent: number; drainPercent?: number }[]): { id: number; percent: number; drainPercent?: number; d: number }[] {
   const L = loopOf(state);
   return state.pieces.flatMap((p) => {
     if (!hittable(state, own.seat, p) || hasStatus(state, p.id, 'frost_mark') || (!isShielded(state, p.id) && blockReason(state, p.id, 'frost_mark'))) return [];
     const d = (ringTile(state, p) - ringTile(state, own) + L) % L;
     const band = d >= 1 ? bands.find((b) => d <= b.within) : undefined;
-    return band ? [{ id: p.id, percent: band.percent, drainPercent: band.drainPercent }] : [];
+    return band ? [{ id: p.id, percent: band.percent, drainPercent: band.drainPercent, d }] : [];
   });
+}
+
+/** Quân gần nhất trong luồng băng: cách gần hơn trước, hòa thì tiến độ cao hơn, rồi mã quân nhỏ hơn. */
+export function frostNearest(state: MatchState, victims: { id: number; d: number }[]): number | null {
+  const best = [...victims].sort((a, b) => a.d - b.d || state.pieces[b.id].prog - state.pieces[a.id].prog || a.id - b.id)[0];
+  return best ? best.id : null;
 }
 
 /** Quân đối thủ nhắm được làm mục tiêu đầu tiên của Lôi từ quân `source` của mình. */
