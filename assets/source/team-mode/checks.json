@@ -1,0 +1,69 @@
+{
+  "team_emblems": {
+    "width": 1024,
+    "height": 512,
+    "frames": 4
+  },
+  "team_badge_atlas": {
+    "width": 256,
+    "height": 128,
+    "frames": 2
+  },
+  "team_rings": {
+    "width": 512,
+    "height": 512,
+    "frames": 10
+  },
+  "team_banner": {
+    "width": 512,
+    "height": 512,
+    "frames": 3
+  },
+  "player_symbols": {
+    "width": 256,
+    "height": 64,
+    "frames": 4
+  },
+  "team_home_marker": {
+    "width": 1024,
+    "height": 512,
+    "frames": 4
+  },
+  "team_scoreboard": {
+    "width": 2048,
+    "height": 512,
+    "frames": 9
+  },
+  "team_avatar_frame": {
+    "width": 1024,
+    "height": 512,
+    "frames": 7
+  },
+  "target_indicators": {
+    "width": 1024,
+    "height": 256,
+    "frames": 6
+  },
+  "ping_icons": {
+    "width": 1024,
+    "height": 256,
+    "frames": 7
+  },
+  "team_lobby_card": {
+    "width": 2048,
+    "height": 1024,
+    "frames": 7
+  },
+  "team_announcer_banners": {
+    "width": 2048,
+    "height": 2048,
+    "frames": 14
+  },
+  "team_particles": {
+    "width": 1024,
+    "height": 512,
+    "frames": 12
+  },
+  "azure_dragon": 6.430409564835512,
+  "crimson_phoenix": 6.973574834093767
+}

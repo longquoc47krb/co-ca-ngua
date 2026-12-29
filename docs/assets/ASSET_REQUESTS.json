@@ -6168,6 +6168,57 @@
         "Đúng bytes/sha256."
       ],
       "status": "REQUESTED"
+    },
+    {
+      "id": "ui.four_symbols_badges",
+      "category": "ui",
+      "description": "Tứ Linh THAY Thiên Long/Hỏa Phượng làm danh tính đội 2v2: mỗi đội chọn một trong bốn (mặc định Thanh Long | Chu Tước). Là huy hiệu đại diện đội, hiển thị 18–96px trên thẻ phòng, bảng điểm, thẻ người chơi, lời bình, trên quân cờ. Màu và nền CỐ ĐỊNH theo game (teams.json): Thanh Long rồng xanh phương Đông #38BDF8 nền #102D4D (thay Thiên Long, cùng tinh thần với ui.team_emblems azure_dragon đã giao); Bạch Hổ hổ trắng phương Tây #E2E8F0 nền #2B3441; Chu Tước chim lửa phương Nam #FB7185 nền #4C1422 (thay Hỏa Phượng, cùng tinh thần với crimson_phoenix đã giao); Huyền Vũ rùa quấn rắn phương Bắc #818CF8 nền #1B1B45. Khung tròn viền kim loại, linh thú ở giữa; phân biệt được chỉ bằng hình dạng linh thú và hoa văn viền, không chỉ bằng màu. KHÔNG chữ. Frame đặt tên đúng id danh tính: thanh_long, bach_ho, chu_tuoc, huyen_vu.",
+      "visualReference": "Đồng quê tre nứa, cùng nét với ui.team_emblems và bộ icon hiện có. Xem docs/assets/CODEX_PROMPT_TEAMS.md.",
+      "format": "webp + atlas JSON",
+      "resolution": "512x256 (4 frame 128x128, hàng ngang)",
+      "aspectRatio": "2:1",
+      "cameraAngle": "chính diện 2D",
+      "anchor": "[0.5, 0.5]",
+      "animation": "không",
+      "colorCustomization": "không: vẽ sẵn màu",
+      "budget": {
+        "maxBytes": 61440
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Frame đặt tên đúng id danh tính: thanh_long, bach_ho, chu_tuoc, huyen_vu (128x128 mỗi frame)",
+        "Mỗi huy hiệu đọc được ở 24px trên nền sáng và tối; không chứa chữ",
+        "Phân biệt bằng hình dạng linh thú và viền, không chỉ bằng màu",
+        "Khác rõ với ui.team_emblems (azure_dragon, crimson_phoenix)",
+        "Atlas JSON cùng định dạng các atlas khác ({frames:{name:{x,y,w,h}}})"
+      ],
+      "status": "REQUESTED"
+    },
+    {
+      "id": "ui.team_identity_variants",
+      "category": "ui",
+      "description": "BỘ HÌNH ĐỘI CHO DANH TÍNH MỚI. Game đã chuyển danh tính đội sang Tứ Linh (thanh_long #38BDF8, bach_ho #E2E8F0 nền #2B3441, chu_tuoc #FB7185, huyen_vu #818CF8 nền #1B1B45). Hai bộ đã giao theo tên azure_dragon (= Thanh Long) và crimson_phoenix (= Chu Tước) vẫn dùng nguyên. CẦN BỔ SUNG các frame cho bach_ho và huyen_vu, đặt cùng tên quy ước, thêm vào các atlas hiện có (tăng version, giữ id): ui.team_rings (ring_bach_ho[_s|_selected|_active|_completed], ring_huyen_vu[...]); ui.team_banner (banner_bach_ho, banner_huyen_vu); ui.team_scoreboard (side_<id>, bar_fill_<id>); ui.team_avatar_frame (frame_<id>); ui.team_announcer_banners (<event>_<id> cho cả 7 sự kiện); vfx.team_particles (glow_<id>, plus_one_<id>, hạt riêng: bạc/ánh sáng cho Bạch Hổ, nước/băng cho Huyền Vũ); ui.team_victory_bg (bg_<id>.webp). Đổi tên frame cũ azure_dragon→giữ nguyên (code tra bằng khóa 'art' trong teams.json), KHÔNG đổi. Trong lúc chờ, game dùng bộ rồng/phượng theo ô đội cho hai danh tính chưa có hình.",
+      "visualReference": "Cùng nét và bố cục với bộ đã giao của Thiên Long/Hỏa Phượng; màu chủ đạo theo danh tính. Xem assets/source/team-mode/TEAM_ASSET_GUIDE.md.",
+      "format": "webp + atlas JSON (cập nhật các atlas hiện có)",
+      "resolution": "giữ kích thước frame của từng atlas hiện có",
+      "aspectRatio": "theo từng frame",
+      "cameraAngle": "2D / như từng atlas",
+      "anchor": "giữ pivot hiện có của từng atlas",
+      "animation": "không",
+      "colorCustomization": "không: vẽ sẵn màu đội cố định",
+      "budget": {
+        "maxBytes": 204800
+      },
+      "priority": "P1",
+      "milestone": "M6",
+      "acceptanceCriteria": [
+        "Mỗi atlas liệt kê có đủ frame cho bach_ho và huyen_vu, cùng kích thước và pivot với frame của azure_dragon/crimson_phoenix",
+        "Phân biệt bốn đội bằng hình dạng và hoa văn, không chỉ bằng màu",
+        "Không đổi tên hay xóa frame của azure_dragon/crimson_phoenix",
+        "Atlas JSON giữ định dạng cũ để game chạy không cần sửa code"
+      ],
+      "status": "REQUESTED"
     }
   ]
 }

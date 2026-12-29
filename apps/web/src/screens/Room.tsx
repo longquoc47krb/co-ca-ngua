@@ -1,7 +1,7 @@
 import { FriendsButton } from '../Friends';
 import { friendAction, inviteLink, useFriends } from '../friendsStore';
 import { useEffect, useRef, useState } from 'react';
-import { CHARACTERS, TEAMS, TEAM_ORDER, seatLooks, seatSlot, teamLayoutProblem } from '@ccn/engine';
+import { CHARACTERS, TEAMS, TEAM_NAME_MAX, TEAM_ORDER, seatLooks, seatSlot, teamCaptainSeat, teamIdentityOf, teamLayoutProblem } from '@ccn/engine';
 import type { RoomSeat } from '@ccn/protocol';
 import { CharacterPicker } from '../CharacterPicker';
 import { HorseArt } from '../HorseArt';
@@ -39,6 +39,7 @@ export function Room() {
   const call = async (ev: string, data: object = {}) => { const r = await emit(ev, data); if (!r.ok) say(r.message ?? 'Không thực hiện được'); return r; };
   const mine = room.seats.find((s) => s.pid === profile.publicId);
   const myReady = mine?.ready ?? false;
+  const waitingReady = room.settings.teams ? room.seats.filter((s) => s.kind === 'human' && s.pid !== profile.publicId && !s.ready).length : 0;
   const humans = room.seats.filter((s) => s.kind === 'human').length;
   const filled = room.seats.filter((s) => s.kind).length;
   const checking = room.status === 'READY_CHECK';
@@ -126,7 +127,7 @@ export function Room() {
           {checking || !isHost ? (
             <button className={`btn huge ${myReady ? '' : 'primary'}`} data-sfx="none" onClick={() => { if (myReady) sfx.click(); else sfx.ready(); call('room:ready', { ready: !myReady }); }}>{myReady ? 'Hủy sẵn sàng' : 'Sẵn sàng'}</button>
           ) : (
-            <button className="btn primary huge" disabled={filled < (settings.teams ? 4 : 2)} onClick={() => call('room:start')}>{filled < (settings.teams ? 4 : 2) ? (settings.teams ? 'Đồng đội cần đủ 4 người' : 'Cần ít nhất 2 người chơi') : humans > 1 ? 'Bắt đầu (kiểm tra sẵn sàng)' : 'Bắt đầu trận'}</button>
+            <button className="btn primary huge" disabled={filled < (settings.teams ? 4 : 2) || waitingReady > 0} onClick={() => call('room:start')}>{filled < (settings.teams ? 4 : 2) ? (settings.teams ? 'Đồng đội cần đủ 4 người' : 'Cần ít nhất 2 người chơi') : waitingReady > 0 ? `Chờ ${waitingReady} người sẵn sàng` : humans > 1 ? 'Bắt đầu (kiểm tra sẵn sàng)' : 'Bắt đầu trận'}</button>
           )}
         </div>
       </>}>
@@ -142,12 +143,13 @@ export function Room() {
         {settings.teams ? (
           <div className="team-board" aria-label="Hai đội">
             {([0, 1] as const).map((t) => {
-              const def = TEAMS[TEAM_ORDER[t]];
+              const def = TEAMS[teamIdentityOf(t, settings.teamEmblems)];
               const members = [t, t + 2].map((n) => room.seats[n]);
               const youHere = members.some((m) => m.pid === profile.publicId);
+              const captain = teamCaptainSeat(room.seats, t);
               return (
                 <section key={def.name} className={`team-card t${t}`} style={{ ['--team' as string]: def.color, ['--teambg' as string]: def.uiBackground }} aria-label={def.name}>
-                  <header><TeamBadge seat={t} size={30} /><b>{def.name}</b>{youHere && <span className="tag">Đội của bạn</span>}<small>{members.filter((m) => m.kind).length}/2</small></header>
+                  <header><TeamEmblemPicker team={t} value={settings.teamEmblems?.[t] ?? null} other={teamIdentityOf(1 - t, settings.teamEmblems)} canEdit={captain !== null && room.seats[captain].pid === profile.publicId && !checking} onPick={(emblem) => call('room:teamEmblem', { team: t, emblem })} /><TeamNameField team={t} fallback={def.name} value={settings.teamNames?.[t] ?? null} canEdit={captain !== null && room.seats[captain].pid === profile.publicId && !checking} onSave={(name) => call('room:teamName', { team: t, name })} />{captain !== null && <span className="tag" title="Đội trưởng: người thật ngồi ghế đầu của đội, được đổi tên đội">👑 {room.seats[captain].name}</span>}{youHere && <span className="tag">Đội của bạn</span>}<small>{members.filter((m) => m.kind).length}/2</small></header>
                   <ul className="seat-cards">{members.map((s) => <li key={s.seat} className={cardClass(s)}>{seatCard(s)}</li>)}</ul>
                 </section>
               );
@@ -225,5 +227,47 @@ function Chat({ send, onClose }: { send: (text: string) => void; onClose: () => 
         <button className="btn primary" onClick={submit}>Gửi</button>
       </div>
     </Modal>
+  );
+}
+
+/** Tên đội: bấm bút chì để đổi (chỉ đội trưởng), Enter lưu, Esc hủy, để trống = tên mặc định. */
+function TeamNameField({ team, fallback, value, canEdit, onSave }: { team: number; fallback: string; value: string | null; canEdit: boolean; onSave: (name: string | null) => void }) {
+  const [editing, setEditing] = useState(false);
+  const [text, setText] = useState(value ?? '');
+  useEffect(() => { if (!editing) setText(value ?? ''); }, [value, editing]);
+  const commit = () => { setEditing(false); const t = text.trim(); if (t !== (value ?? '')) onSave(t || null); };
+  if (editing) {
+    return (
+      <input className="team-name-input" autoFocus value={text} maxLength={TEAM_NAME_MAX} placeholder={fallback} aria-label={`Tên đội ${team + 1}`}
+        onChange={(e) => setText(e.target.value)} onBlur={commit}
+        onKeyDown={(e) => { if (e.key === 'Enter') commit(); else if (e.key === 'Escape') { setText(value ?? ''); setEditing(false); } }} />
+    );
+  }
+  return (
+    <>
+      <b className="team-name">{value || fallback}</b>
+      {canEdit && <button type="button" className="icon-btn team-name-edit" aria-label="Đặt tên đội" title="Đặt tên đội (chỉ đội trưởng)" onClick={() => setEditing(true)}>✎</button>}
+    </>
+  );
+}
+
+/** Danh tính đội: một trong Tứ Linh (đổi cả tên mặc định, màu và huy hiệu). Đội trưởng bấm huy hiệu để chọn; hai đội không dùng trùng. Mặc định: Thanh Long | Chu Tước. */
+function TeamEmblemPicker({ team, value, other, canEdit, onPick }: { team: number; value: string | null; other: string | null; canEdit: boolean; onPick: (id: string | null) => void }) {
+  const [open, setOpen] = useState(false);
+  const badge = <TeamBadge seat={team} size={30} />;
+  if (!canEdit) return badge;
+  return (
+    <span className="emblem-pick">
+      <button type="button" className="emblem-btn" aria-label="Chọn biểu tượng đội" aria-expanded={open} title="Chọn biểu tượng đội (chỉ đội trưởng)" onClick={() => setOpen((v) => !v)}>{badge}</button>
+      {open && (
+        <span className="emblem-menu" role="menu">
+          {Object.entries(TEAMS).map(([id, e]) => ({ id, ...e })).map((e) => (
+            <button key={e.id} type="button" role="menuitemradio" aria-checked={value === e.id} className={`emblem-opt ${value === e.id ? 'on' : ''}`} disabled={other === e.id} title={other === e.id ? 'Đội kia đang dùng' : e.hint}
+              onClick={() => { setOpen(false); onPick(value === e.id ? null : e.id); }}>{e.name}</button>
+          ))}
+          {value && <button type="button" role="menuitem" className="emblem-opt" onClick={() => { setOpen(false); onPick(null); }}>Mặc định</button>}
+        </span>
+      )}
+    </span>
   );
 }

@@ -1,0 +1,28 @@
+{
+  "frames": {
+    "azure_dragon": {
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "azure_dragon_s": {
+      "x": 256,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    "crimson_phoenix": {
+      "x": 320,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "crimson_phoenix_s": {
+      "x": 576,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    }
+  }
+}

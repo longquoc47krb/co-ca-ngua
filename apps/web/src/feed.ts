@@ -2,6 +2,8 @@
 import type { StampedEvent } from '@ccn/engine';
 import { enqueue, resetPlayback } from './playback';
 import { sfx } from './sound';
+import { announceTeamEnding, resetTeamAnnouncer } from './team/announce';
+import { clearPings } from './team/pings';
 import { canAct, useGame, type MatchEnded, type MatchMeta, type PieceLite, type TurnInfo } from './store';
 
 const set = useGame.setState;
@@ -15,6 +17,8 @@ export function applySnapshot(view: any, meta?: MatchMeta, conn?: { seat: number
     ...(meta ? { match: meta } : {}),
     ...(conn ? { conn: Object.fromEntries(conn.map((c) => [c.seat, c.status])) } : {}),
   });
+  resetTeamAnnouncer();
+  clearPings();
 }
 
 export function onMatchStarted(m: MatchMeta & { view: any }) {
@@ -51,7 +55,7 @@ export function onEnded(e: MatchEnded) {
   const finish = () => {
     if (get().match?.matchId !== e.matchId) return;
     if (get().busy) setTimeout(finish, 200);
-    else set({ result: e, turn: null });
+    else { set({ result: e, turn: null }); if (get().match?.ruleConfig.teams && e.ranking.length) announceTeamEnding((e.ranking[0] % 2) as 0 | 1); }
   };
   finish();
 }

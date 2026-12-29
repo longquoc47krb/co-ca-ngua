@@ -63,6 +63,27 @@ Phân loại hiện tại (8 kỹ năng + toàn bộ vật phẩm): SELF 53, ENE
 - Test: `apps/server/test/team-lobby.test.ts` (8 ca: chọn đội, quyền đổi chỗ, sẵn sàng lại, xáo, điền máy, điều kiện bắt đầu, khóa khi vào trận, reconnect). Đã xem trên trình duyệt ở 1366×768 và 390×844.
 - **Chưa làm** (cần máy thật/nhiều client): thử chạy 2 trình duyệt thật cùng phòng; ping chiến thuật chỉ gửi đồng đội (Phase 5); mời bạn vào đúng đội (hiện mời bằng mã/link rồi họ tự ngồi).
 
+## Phase 5 — Giao diện trận, asset và hoạt ảnh
+
+**Danh tính đội = Tứ Linh** (theo yêu cầu của chủ dự án, thay Thiên Long/Hỏa Phượng): `teams.json` có 4 danh tính `thanh_long` (#38BDF8), `bach_ho` (#E2E8F0), `chu_tuoc` (#FB7185), `huyen_vu` (#818CF8); mặc định ô A = Thanh Long, ô B = Chu Tước. Mỗi đội (đội trưởng) chọn một danh tính trong phòng chờ (`room:teamEmblem`), hai đội không trùng, khóa khi vào trận. Danh tính quyết định tên mặc định, màu viền, huy hiệu. Engine vẫn chỉ biết ô đội 0/1 (`teamOf`), danh tính là dữ liệu hiển thị (`teamIdentityOf`, `teamArtOf`) nên không đổi `ENGINE_VERSION`. Hình rồng/phượng đã giao ánh xạ qua khóa `art` (Thanh Long → `azure_dragon`, Chu Tước → `crimson_phoenix`); Bạch Hổ và Huyền Vũ chưa có bộ vòng/cờ/bảng điểm/băng lời bình riêng nên tạm dùng bộ của ô đội (yêu cầu `ui.team_identity_variants` đã gửi Codex). Huy hiệu Tứ Linh (`ui.four_symbols_badges`) đã giao và đang dùng.
+
+**Tên đội và đội trưởng**: `room:teamName` (≤16 ký tự, làm sạch, không trùng tên đội kia, khóa khi vào trận). Đội trưởng = người thật ngồi ghế thấp nhất của đội (`teamCaptainSeat`, suy ra từ chỗ ngồi, không lưu); chỉ đội trưởng đổi tên và danh tính đội, server từ chối người khác (`NOT_CAPTAIN`). Tên đi vào `MatchMeta.teamNames/teamEmblems`.
+
+**Sẵn sàng**: ở 2v2 chủ phòng chỉ bắt đầu khi mọi người thật đã Sẵn sàng (`NOT_READY`), không còn kiểm tra sẵn sàng đá người.
+
+**Giao diện trong trận** (`apps/web/src/team/`, `Match.tsx`):
+- `Scoreboard`: tấm bảng hai đội trên bàn (`side_<art>`, `vs`, thanh `bar_track`/`bar_fill_<art>` cắt theo n/8, đánh dấu lượt `turn_marker`, "HOÀN THÀNH" khi 8/8, hiệu ứng +1 `plus_one_<art>` khi có quân về đích). Số quân đếm từ vị trí quân bằng đúng tiêu chí của engine.
+- Thẻ người chơi gom theo đội (`TeamGroup`: huy hiệu, tên, n/8), mỗi thẻ có nhãn Bạn/Đồng đội/Đối thủ, khung avatar đội (`frame_<art>`), huy hiệu hoàn thành/mất kết nối, ký hiệu và màu cá nhân.
+- Bàn 3D (`Board3D`, `opts.teams`): vòng đội dưới chân (`ring_<art>_s`, rộng 1.25× đế), huy hiệu đội và ký hiệu người chơi nhuộm màu cá nhân trên quân, cờ đội (`banner_<art>`, gốc ở chân) cắm ngoài rìa chuồng, lấy tọa độ từ bản đồ nên mọi map dùng được. Thiếu asset thì bỏ lớp đó, quân vẫn nhận ra bằng đế màu.
+- Chỉ báo mục tiêu (`setTargetMarks`): đồng đội = khiên, đối thủ = tâm ngắm, quân đang rê vào mà không hợp lệ = dấu cấm, quân đã chọn = sáng nhịp. Danh sách hợp lệ lấy từ `targetsOf` (engine đã lọc).
+- Lời bình đội (`TeamAnnounceTracker` trong engine, hàm thuần, có test; lớp phủ `TeamAnnouncer`): 7 sự kiện, chỉ phát khi điều kiện thật xảy ra: quân đầu tiên của đội về đích, đá quân đang rình đồng đội (1–6×số xúc xắc ô phía sau), hai người trong đội cùng đá quân trong một vòng, 4/4 của một người, đội đạt 7/8, thắng/thua. Không thêm phần thưởng hay combo mới. Hoạt ảnh: vào mờ, nảy quá đà, vệt sáng quét, huy hiệu đập nhịp, hạt bung, giữ, mờ ra; tôn trọng giảm chuyển động (`data-motion=reduce`) và đồ họa thấp (`data-gfx=low`). Âm thanh `audio.team_announcer_sfx`. Sự kiện của đội đối thủ chỉ báo khi họ đạt 7/8.
+- Tin nhắn chiến thuật/ping (`ping:send`, sáu loại): server kiểm tra phòng 2v2 đang chơi, người chơi thật, giới hạn 2,5 giây/lần, chỉ gửi cho đồng đội thật và dội lại người gửi, không bao giờ cho đối thủ hay khán giả; tự hết hạn sau 4 giây; không ảnh hưởng luật. Chỉ hiện nút khi chơi online và đồng đội là người thật.
+- Màn kết quả: nền `ui.team_victory_bg` theo đội thắng.
+
+**Kiểm thử**: `team-announce.test.ts` (5), `identity.test.ts` (+danh tính, tên, đội trưởng), `team-lobby.test.ts` (+tên/đội trưởng, sẵn sàng, ping, danh tính). Đã xem bằng trình duyệt ở 1366×768 và 390×844.
+
+**Hạn chế đã biết**: ping chưa chỉ vào quân cụ thể trên bàn (chỉ hiện thông báo kèm biểu tượng); hạt `crystal_*`/`ember_*` của `vfx.team_particles` chưa dùng (băng lời bình dùng hạt CSS); trạng thái `_active/_selected/_completed` của vòng đội chưa đổi theo thao tác; Bạch Hổ/Huyền Vũ chưa có hình riêng.
+
 ## Asset
 Yêu cầu gửi Codex: `docs/assets/ASSET_REQUESTS.json` (14 mục, trạng thái REQUESTED), hợp đồng: `docs/assets/TEAM_ASSET_CONTRACT.json`.
 
@@ -74,4 +95,4 @@ Yêu cầu gửi Codex: `docs/assets/ASSET_REQUESTS.json` (14 mục, trạng th�
 ## Còn tồn tại
 - AI Cần Dò Mạch/Máy Dò Bẫy đọc `state.traps` (thông tin ẩn của đối thủ) để quyết định có dùng hay không; trái với yêu cầu "không dùng thông tin ẩn". Cần bỏ trong lần chỉnh AI tới (ảnh hưởng cả FFA, nên chưa đổi lúc này).
 - AI đội chưa có lợi thế đo được (xem Phase 3).
-- Giao diện chọn mục tiêu (khiên/tâm ngắm/cấm) và ping: Phase 5.
+- Ping chưa chỉ vào quân cụ thể; vòng đội chưa đổi trạng thái theo thao tác (xem Phase 5).

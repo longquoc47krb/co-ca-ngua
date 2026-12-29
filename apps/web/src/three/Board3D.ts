@@ -1,7 +1,7 @@
 import { getGfx, startLow, weakDevice } from '../quality';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { ARENAS, arenaId, getMap, progPosition, tileIndex, type PieceSource, type MapDef, type Seat, type ArenaDef, type SeatLook } from '@ccn/engine';
+import { ARENAS, TEAM_ASSETS, arenaId, getMap, progPosition, symbolOfSeat, teamArtOf, teamIdentityOf, tileIndex, type PieceSource, type MapDef, type Seat, type ArenaDef, type SeatLook } from '@ccn/engine';
 import { THEME } from '../theme';
 import { prefersReducedMotion } from '../cinematic/settings';
 import { Scenery } from './scenery';
@@ -9,7 +9,7 @@ import { torchTier } from './torchMath';
 import { Torches } from './torches';
 import { HomeGates } from './gates';
 import { createAura, createFx, loadStatusIcons, shapeTexture, statusTexture } from './fx';
-import { loadBadgeTexture, loadEmoteTextures, loadFrameTexture, loadModel, loadPieceTextures, loadSharedEmoteTextures, loadSheet, loadTexture, type Sheet } from './loaders';
+import { loadBadgeTexture, loadEmoteTextures, loadFrameTexture, loadRawFrameTexture, loadModel, loadPieceTextures, loadSharedEmoteTextures, loadSheet, loadTexture, type Sheet } from './loaders';
 
 /** màu ghế của bàn đang hiện (mỗi lúc chỉ có một bàn), đặt trong constructor */
 const SEAT_HEX = [0, 0, 0, 0];
@@ -95,6 +95,10 @@ export interface BoardOptions {
   /** rê chuột vào / nhấn giữ một quân (null = rời đi): xem hiệu ứng đang dính; (x, y) là tọa độ màn hình */
   onInspect?: (pieceId: number | null, x: number, y: number) => void;
   onQuality?: (low: boolean) => void;
+  /** trận 2v2: vẽ vòng đội, huy hiệu đội, ký hiệu người chơi và cờ đội */
+  teams?: boolean;
+  /** biểu tượng Tứ Linh mỗi đội đã chọn */
+  emblems?: [string | null, string | null];
 }
 
 function shade(hex: number, f: number): THREE.Color {
@@ -217,6 +221,11 @@ export class Board3D {
   private controls: OrbitControls;
   private world = new THREE.Group();
   private pieces = new Map<number, PieceView>();
+  /** lớp nhận diện 2v2 */
+  private teamTex = new Map<string, Promise<THREE.Texture | null>>();
+  private teamFlags = new THREE.Group();
+  private targetMarks = new Map<number, THREE.Sprite>();
+  private markTime = 0;
   private tweens: Tween[] = [];
   /** quân sắp bị đá: không xếp chung ô với quân vừa tới, để không quân nào bị thu nhỏ trước khi đá */
   private leaving = new Set<number>();
@@ -793,6 +802,7 @@ export class Board3D {
       arrow.scale.setScalar(0.5); arrow.renderOrder = 2; arrow.visible = false;
       arrow.userData.pieceId = p.id; arrow.userData.fx = true; // không bị ẩn khi thay bằng sprite quân
       group.add(arrow);
+      if (this.opts.teams) this.addTeamLayers(group, p.id, p.seat);
       this.world.add(group);
       const pv: PieceView = { id: p.id, seat: p.seat, group, prog: p.prog, heading: group.rotation.y, base, ring, arrow };
       this.pieces.set(p.id, pv);
@@ -800,12 +810,94 @@ export class Board3D {
     }
     this.arrange();
     this.clearSelection();
+    this.targetMarks.clear();
+    if (this.opts.teams) this.addTeamFlags(activeSeats);
     this.shieldFx.clear();
     this.refreshShields();
     this.reversing.clear();
     this.sleepMarks.clear();
     this.refreshSleeping();
     this.refreshStatuses();
+  }
+
+  // ---------- nhận diện 2v2 ----------
+  private teamFrame(atlasKey: keyof typeof TEAM_ASSETS, frame: string): Promise<THREE.Texture | null> {
+    const id = TEAM_ASSETS[atlasKey];
+    const key = `${id}/${frame}`;
+    let p = this.teamTex.get(key);
+    if (!p) { p = loadRawFrameTexture(id, frame).catch(() => null); this.teamTex.set(key, p); }
+    return p;
+  }
+
+  /**
+   * Các lớp của quân theo thứ tự từ dưới lên: bóng tiếp xúc (sẵn có) → vòng đội → đế màu người chơi (sẵn có)
+   * → hình quân (nhuộm màu người chơi) → huy hiệu đội → ký hiệu người chơi. Thiếu asset thì bỏ lớp đó, quân vẫn nhận ra bằng đế màu.
+   */
+  private addTeamLayers(group: THREE.Group, pieceId: number, seat: Seat) {
+    const team = teamArtOf(seat, this.opts.emblems);
+    const layer = (map: Promise<THREE.Texture | null>, make: (t: THREE.Texture) => THREE.Object3D) => {
+      void map.then((t) => {
+        if (!t || this.disposed) return;
+        const node = make(t);
+        node.userData.pieceId = pieceId; node.userData.fx = true; node.userData.team = true;
+        group.add(node);
+      });
+    };
+    layer(this.teamFrame('rings', `ring_${team}_s`), (t) => {
+      const w = 0.72 * 1.25; // rộng 1.25× đường kính đế
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
+      m.rotation.x = -Math.PI / 2; m.position.y = 0.025; m.renderOrder = 1;
+      return m;
+    });
+    const crest = this.teamFrame('fourSymbols', teamIdentityOf(seat, this.opts.emblems)).then((t) => t ?? this.teamFrame('emblems', `${team}_s`));
+    layer(crest, (t) => {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false }));
+      s.scale.setScalar(0.3); s.position.set(-0.3, 0.32, 0.3); s.renderOrder = 3;
+      return s;
+    });
+    layer(this.teamFrame('symbols', symbolOfSeat(seat)), (t) => {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, color: SEAT_HEX[seat], transparent: true, depthTest: false }));
+      s.scale.setScalar(0.26); s.position.set(0.3, 0.3, 0.3); s.renderOrder = 3;
+      return s;
+    });
+  }
+
+  /** Cờ đội cắm ngoài rìa chuồng của mỗi ghế (xa vùng thao tác), gốc cờ ở chân. Tọa độ lấy từ bản đồ nên mọi map đều dùng được. */
+  private addTeamFlags(activeSeats: Seat[]) {
+    this.teamFlags.removeFromParent();
+    this.teamFlags = new THREE.Group();
+    for (const seat of activeSeats) {
+      const team = teamArtOf(seat, this.opts.emblems);
+      const yc = this.yardCenter(seat);
+      const out = yc.clone().setY(0).normalize();
+      void this.teamFrame('banner', `banner_${team}`).then((t) => {
+        if (!t || this.disposed) return;
+        const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, alphaTest: 0.2 }));
+        s.center.set(0.5, 0); s.scale.set(0.9, 1.8, 1);
+        s.position.copy(yc).addScaledVector(out, 2.3).setY(0.1);
+        s.userData.team = true;
+        this.teamFlags.add(s);
+      });
+    }
+    this.world.add(this.teamFlags);
+  }
+
+  /** Chỉ báo mục tiêu: đồng đội (khiên), đối thủ (tâm ngắm), không hợp lệ (cấm), đang chọn (sáng nhịp). */
+  setTargetMarks(marks: { pieceId: number; kind: 'ally' | 'enemy' | 'invalid' | 'selected' }[]) {
+    for (const s of this.targetMarks.values()) { s.removeFromParent(); s.material.dispose(); }
+    this.targetMarks.clear();
+    if (!this.opts.teams) return;
+    for (const m of marks) {
+      const pv = this.pieces.get(m.pieceId); if (!pv) continue;
+      void this.teamFrame('targets', m.kind === 'selected' ? 'selected_pulse' : m.kind).then((t) => {
+        if (!t || this.disposed || this.targetMarks.has(m.pieceId) || this.pieces.get(m.pieceId) !== pv) return;
+        const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, opacity: m.kind === 'invalid' ? 0.6 : 1 }));
+        s.scale.setScalar(0.95); s.position.set(0, 0.62, 0); s.renderOrder = 4;
+        s.userData.fx = true; s.userData.pieceId = m.pieceId; s.userData.kind = m.kind;
+        pv.group.add(s);
+        this.targetMarks.set(m.pieceId, s);
+      });
+    }
   }
 
   // ---------- hộp vật phẩm và bẫy ----------

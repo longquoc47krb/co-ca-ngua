@@ -128,3 +128,135 @@ describe('Phòng 2v2: chọn đội, đổi chỗ, ghép đội, điền máy', 
     l.shutdown();
   });
 });
+
+describe('Tên đội và đội trưởng', () => {
+  const setup = async () => {
+    const l = await lobby();
+    room2v2(l);
+    l.join(guest, { inviteCode: l.roomOf('u1')!.inviteCode });
+    return l;
+  };
+  const names = (l: L) => l.view(l.roomOf('u1')!).settings.teamNames;
+  const mateOf = (l: L) => l.view(l.roomOf('u1')!).seats.find((s) => s.pid === 'P2')!.seat;
+
+  it('đội trưởng đặt được tên đội; tên được làm sạch và đồng bộ qua view', async () => {
+    const l = await setup();
+    const t = (l.view(l.roomOf('u1')!).seats.find((s) => s.pid === 'P1')!.seat % 2) as 0 | 1;
+    l.setTeamName('u1', t, '  Rồng   <b>Vàng</b>  ');
+    expect(names(l)![t]).toBe('Rồng bVàng/b');
+    l.setTeamName('u1', t, 'x'.repeat(40));
+    expect(names(l)![t]!.length).toBe(16);
+    l.setTeamName('u1', t, null);
+    expect(names(l)).toBeUndefined();
+  });
+
+  it('chỉ đội trưởng được đổi: đồng đội, đội kia và chủ phòng không phải đội trưởng đều bị từ chối', async () => {
+    const l = await setup();
+    const hostTeam = (l.view(l.roomOf('u1')!).seats.find((s) => s.pid === 'P1')!.seat % 2) as 0 | 1;
+    const other = (1 - hostTeam) as 0 | 1;
+    // khách vào ghế đầu của đội kia → là đội trưởng đội kia, không đổi được tên đội chủ phòng
+    if (mateOf(l) % 2 === hostTeam) l.moveSeat('u2', (other === 1 ? 1 : 0) as 0 | 1);
+    expect(() => l.setTeamName('u2', hostTeam, 'Lén đổi')).toThrow();
+    l.setTeamName('u2', other, 'Đội Khách');
+    expect(names(l)![other]).toBe('Đội Khách');
+    // người vào sau cùng đội (ghế 2 hoặc 3) không phải đội trưởng
+    l.join({ userId: 'u3', pid: 'P3', name: 'Ba' }, { inviteCode: l.roomOf('u1')!.inviteCode });
+    const p3 = l.view(l.roomOf('u1')!).seats.find((s) => s.pid === 'P3')!.seat;
+    expect(() => l.setTeamName('u3', (p3 % 2) as 0 | 1, 'Tôi đổi')).toThrow(/đội trưởng/);
+  });
+
+  it('không trùng tên giữa hai đội, khóa khi không phải sảnh, và tên đi vào meta trận', async () => {
+    const l = await setup();
+    l.setTeamName('u1', 0, 'Sói');
+    const g = mateOf(l);
+    if (g % 2 === 0) l.moveSeat('u2', 1);
+    expect(() => l.setTeamName('u2', 1, 'sói')).toThrow(/trùng/);
+    l.setTeamName('u2', 1, 'Hổ');
+    l.settings('u1', { teams: false });
+    expect(names(l)).toBeUndefined(); // tắt 2v2 thì xóa tên
+    expect(() => l.setTeamName('u1', 0, 'Sói')).toThrow();
+  });
+});
+
+describe('2v2: tất cả thành viên Sẵn sàng mới vào trận', () => {
+  it('chủ phòng không bắt đầu được khi còn người chưa Sẵn sàng; đủ rồi thì vào trận ngay', async () => {
+    const l = await lobby();
+    room2v2(l);
+    l.join(guest, { inviteCode: l.roomOf('u1')!.inviteCode });
+    l.fillBots('u1', 'easy');
+    expect(() => l.requestStart('u1')).toThrow(/Khách/);
+    expect(l.roomOf('u1')!.status).toBe('LOBBY');
+    l.ready('u2', true);
+    l.requestStart('u1');
+    expect(l.roomOf('u1')!.status).toBe('PLAYING');
+  });
+});
+
+describe('Ping chiến thuật cho đồng đội', () => {
+  const mk = async () => {
+    const sent: { to: string; event: string; payload: any }[] = [];
+    const { Pool } = newDb().adapters.createPg();
+    const p = new PgPersistence(new Pool());
+    await p.migrate({ lockdown: false });
+    const l = new Lobby({ ...hooks(), toUser: (to: string, event: string, payload: any) => sent.push({ to, event, payload }) } as any, await Store.open(p));
+    l.create(host, { rulePreset: 'nhanh', teams: true, maxPlayers: 4 });
+    l.join(guest, { inviteCode: l.roomOf('u1')!.inviteCode });
+    l.join({ userId: 'u3', pid: 'P3', name: 'Ba' }, { inviteCode: l.roomOf('u1')!.inviteCode });
+    l.join({ userId: 'u4', pid: 'P4', name: 'Tư' }, { inviteCode: l.roomOf('u1')!.inviteCode });
+    for (const u of ['u2', 'u3', 'u4']) l.ready(u, true);
+    l.requestStart('u1');
+    sent.length = 0;
+    return { l, sent };
+  };
+  const seatOf = (l: L, pid: string) => l.view(l.roomOf('u1')!).seats.find((s) => s.pid === pid)!.seat;
+
+  it('chỉ đồng đội (và người gửi) nhận ping; đối thủ không nhận', async () => {
+    const { l, sent } = await mk();
+    expect(l.roomOf('u1')!.status).toBe('PLAYING');
+    const users = ['u1', 'u2', 'u3', 'u4'];
+    const mate = users.find((u) => u !== 'u1' && seatOf(l, 'P' + u.slice(1)) % 2 === seatOf(l, 'P1') % 2)!;
+    l.ping('u1', 'caution', 3);
+    const got = sent.filter((m) => m.event === 'ping:show').map((m) => m.to).sort();
+    expect(got).toEqual(['u1', mate].sort());
+    expect(sent[0].payload.kind).toBe('caution');
+    expect(sent[0].payload.ttlMs).toBeGreaterThan(0);
+  });
+
+  it('từ chối ping lạ, ngoài trận 2v2, và giới hạn tần suất', async () => {
+    const { l } = await mk();
+    expect(() => l.ping('u1', 'spam')).toThrow();
+    const t = 1_000_000;
+    // CCN_FAST=1 → cooldown 1ms: hai lần cách nhau 0ms bị chặn
+    l.ping('u1', 'hold', undefined, t);
+    expect(() => l.ping('u1', 'hold', undefined, t)).toThrow(/Chờ/);
+    l.ping('u1', 'hold', undefined, t + 5);
+    const l2 = await lobby();
+    l2.create(host, { rulePreset: 'nhanh' });
+    expect(() => l2.ping('u1', 'hold')).toThrow();
+  });
+});
+
+describe('Biểu tượng Tứ Linh của đội', () => {
+  it('đội trưởng chọn; hai đội không trùng; người thường và id lạ bị từ chối', async () => {
+    const l = await lobby();
+    room2v2(l);
+    l.join(guest, { inviteCode: l.roomOf('u1')!.inviteCode });
+    const hostTeam = (l.view(l.roomOf('u1')!).seats.find((s) => s.pid === 'P1')!.seat % 2) as 0 | 1;
+    l.setTeamEmblem('u1', hostTeam, 'bach_ho');
+    expect(l.view(l.roomOf('u1')!).settings.teamEmblems![hostTeam]).toBe('bach_ho');
+    expect(() => l.setTeamEmblem('u1', hostTeam, 'rong_den')).toThrow();
+    // khách ngồi đội còn lại và là đội trưởng đội đó
+    const gs = l.view(l.roomOf('u1')!).seats.find((s) => s.pid === 'P2')!.seat;
+    if (gs % 2 === hostTeam) l.moveSeat('u2', (hostTeam === 0 ? 1 : 0) as 0 | 1);
+    expect(() => l.setTeamEmblem('u2', (1 - hostTeam) as 0 | 1, 'bach_ho')).toThrow(/Đội kia/);
+    // đội kia chưa chọn: danh tính mặc định của họ cũng là thứ không được trùng
+    const hostDefault = hostTeam === 0 ? 'thanh_long' : 'chu_tuoc';
+    l.setTeamEmblem('u1', hostTeam, null);
+    expect(() => l.setTeamEmblem('u2', (1 - hostTeam) as 0 | 1, hostDefault)).toThrow(/Đội kia/);
+    l.setTeamEmblem('u1', hostTeam, 'bach_ho');
+    expect(() => l.setTeamEmblem('u2', hostTeam, 'chu_tuoc')).toThrow(/đội trưởng/);
+    l.setTeamEmblem('u2', (1 - hostTeam) as 0 | 1, 'huyen_vu');
+    l.setTeamEmblem('u1', hostTeam, null);
+    expect(l.view(l.roomOf('u1')!).settings.teamEmblems).toEqual(hostTeam === 0 ? [null, 'huyen_vu'] : ['huyen_vu', null]);
+  });
+});

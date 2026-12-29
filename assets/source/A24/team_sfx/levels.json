@@ -1,0 +1,72 @@
+{
+  "team_first_finish.ogg": {
+    "lufs": -16.0,
+    "peak": -1.1,
+    "seconds": 1.4
+  },
+  "team_first_finish.mp3": {
+    "lufs": -15.8,
+    "peak": -0.1,
+    "seconds": 1.4
+  },
+  "ally_assist.ogg": {
+    "lufs": -16.0,
+    "peak": -5.7,
+    "seconds": 1.3
+  },
+  "ally_assist.mp3": {
+    "lufs": -16.0,
+    "peak": -5.7,
+    "seconds": 1.3
+  },
+  "team_combo.ogg": {
+    "lufs": -16.1,
+    "peak": -2.1,
+    "seconds": 1.5
+  },
+  "team_combo.mp3": {
+    "lufs": -16.0,
+    "peak": -2.8,
+    "seconds": 1.5
+  },
+  "player_completed.ogg": {
+    "lufs": -15.9,
+    "peak": -5.8,
+    "seconds": 1.6
+  },
+  "player_completed.mp3": {
+    "lufs": -16.0,
+    "peak": -6.1,
+    "seconds": 1.6
+  },
+  "team_near_win.ogg": {
+    "lufs": -16.0,
+    "peak": -5.4,
+    "seconds": 1.7
+  },
+  "team_near_win.mp3": {
+    "lufs": -16.0,
+    "peak": -4.8,
+    "seconds": 1.7
+  },
+  "team_victory.ogg": {
+    "lufs": -16.1,
+    "peak": -4.7,
+    "seconds": 2.3
+  },
+  "team_victory.mp3": {
+    "lufs": -16.0,
+    "peak": -4.6,
+    "seconds": 2.3
+  },
+  "team_defeat.ogg": {
+    "lufs": -15.9,
+    "peak": -5.2,
+    "seconds": 2.0
+  },
+  "team_defeat.mp3": {
+    "lufs": -16.0,
+    "peak": -5.5,
+    "seconds": 2.0
+  }
+}

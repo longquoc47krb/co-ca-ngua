@@ -1,6 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import type { RoomSettings, RoomStatus, RoomView } from '@ccn/protocol';
-import { CHARACTERS, ENGINE_VERSION, RULE_PRESETS, THEMES, contentHash, findOutfit, normalizeHex, teamLayoutProblem, outfitColorId, ruleConfig, type BotLevel, type RulePreset, type Seat, arenaId } from '@ccn/engine';
+import { CHARACTERS, ENGINE_VERSION, RULE_PRESETS, THEMES, contentHash, findOutfit, normalizeHex, cleanTeamName, teamCaptainSeat, PING_KINDS, TEAMS, TEAM_ORDER, teamLayoutProblem, outfitColorId, ruleConfig, type BotLevel, type RulePreset, type Seat, arenaId } from '@ccn/engine';
 import { config } from './config.js';
 import { MatchRuntime, type Emitter, type MatchResult, type MatchSeat, type RestoreData } from './match.js';
 import type { LiveMatchRow, Store } from './store.js';
@@ -50,6 +50,9 @@ interface LiveData {
   seats: Omit<MatchSeat, 'lastResult'>[];
   restore: RestoreData;
 }
+
+export const PING_COOLDOWN_MS = 2500;
+export const PING_TTL_MS = 4000;
 
 /** Người chơi có bao lâu để nối lại sau khi server khởi động lại, trước khi máy đi thay (ms) */
 const RESTORE_GRACE_MS = 10_000;
@@ -243,6 +246,7 @@ export class Lobby {
     if (patch.characters !== undefined) room.settings.characters = patch.characters;
     if (patch.items !== undefined) room.settings.items = patch.items;
     if (patch.teams !== undefined) room.settings.teams = patch.teams;
+    if (!room.settings.teams) { room.settings.teamNames = undefined; room.settings.teamEmblems = undefined; }
     if (room.settings.teams) room.settings.maxPlayers = 4; // 2v2 luôn đủ 4 ghế
     for (const s of room.slots) if (s) s.ready = false;
     this.push(room);
@@ -292,6 +296,64 @@ export class Lobby {
     slot.color = hex;
     this.push(room);
   }
+
+  /** Đặt tên đội (2v2). Chỉ đội trưởng của đội đó được đổi; khóa khi trận bắt đầu. null/rỗng = tên mặc định. */
+  setTeamName(userId: string, team: 0 | 1, name: string | null) {
+    const room = this.roomOf(userId);
+    if (!room) throw new LobbyError('ROOM_NOT_FOUND', 'Bạn chưa ở trong phòng');
+    if (room.status !== 'LOBBY') throw new LobbyError('ROOM_BUSY', 'Tên đội đã khóa khi trận bắt đầu');
+    if (!room.settings.teams) throw new LobbyError('ILLEGAL_ACTION', 'Chỉ đặt tên đội ở chế độ 2v2');
+    const mine = room.slots.find((s) => s?.userId === userId);
+    const captain = teamCaptainSeat(room.slots.filter((s): s is Slot => !!s), team);
+    if (!mine || captain === null || mine.seat !== captain) throw new LobbyError('NOT_CAPTAIN', 'Chỉ đội trưởng mới đổi được tên đội');
+    const clean = name === null ? null : cleanTeamName(name);
+    if (name !== null && name.trim() && !clean) throw new LobbyError('ILLEGAL_ACTION', 'Tên đội không hợp lệ');
+    const names: [string | null, string | null] = [...(room.settings.teamNames ?? [null, null])] as [string | null, string | null];
+    const other = names[1 - team];
+    if (clean && other && other.toLowerCase() === clean.toLowerCase()) throw new LobbyError('ILLEGAL_ACTION', 'Hai đội không được trùng tên');
+    names[team] = clean;
+    room.settings.teamNames = names[0] || names[1] ? names : undefined;
+    this.push(room);
+  }
+
+  /** Chọn biểu tượng Tứ Linh làm đại diện đội. Chỉ đội trưởng; hai đội không được chọn trùng; khóa khi trận bắt đầu. */
+  setTeamEmblem(userId: string, team: 0 | 1, emblem: string | null) {
+    const room = this.roomOf(userId);
+    if (!room) throw new LobbyError('ROOM_NOT_FOUND', 'Bạn chưa ở trong phòng');
+    if (room.status !== 'LOBBY') throw new LobbyError('ROOM_BUSY', 'Biểu tượng đội đã khóa khi trận bắt đầu');
+    if (!room.settings.teams) throw new LobbyError('ILLEGAL_ACTION', 'Chỉ chọn biểu tượng đội ở chế độ 2v2');
+    const mine = room.slots.find((s) => s?.userId === userId);
+    const captain = teamCaptainSeat(room.slots.filter((s): s is Slot => !!s), team);
+    if (!mine || captain === null || mine.seat !== captain) throw new LobbyError('NOT_CAPTAIN', 'Chỉ đội trưởng mới chọn được biểu tượng đội');
+    if (emblem !== null && !Object.hasOwn(TEAMS, emblem)) throw new LobbyError('ILLEGAL_ACTION', 'Biểu tượng không hợp lệ');
+    const cur: [string | null, string | null] = [...(room.settings.teamEmblems ?? [null, null])] as [string | null, string | null];
+    // đội kia đang dùng danh tính nào (đã chọn hoặc mặc định) thì không chọn trùng
+    if (emblem && (cur[1 - team] ?? TEAM_ORDER[1 - team]) === emblem) throw new LobbyError('ILLEGAL_ACTION', 'Đội kia đang dùng danh tính này');
+    cur[team] = emblem;
+    room.settings.teamEmblems = cur[0] || cur[1] ? cur : undefined;
+    this.push(room);
+  }
+
+  /**
+   * Tin nhắn chiến thuật/ping cho đồng đội (2v2). Không ảnh hưởng luật chơi. Chỉ gửi cho đồng đội người thật (và dội lại cho người gửi),
+   * không bao giờ cho đối thủ hay khán giả. Giới hạn tần suất, ping tự hết hạn ở máy khách.
+   */
+  ping(userId: string, kind: string, piece?: number, now = Date.now()) {
+    const room = this.roomOf(userId);
+    if (!room) throw new LobbyError('ROOM_NOT_FOUND', 'Bạn chưa ở trong phòng');
+    if (!room.settings.teams || room.status !== 'PLAYING') throw new LobbyError('ILLEGAL_ACTION', 'Chỉ dùng ping trong trận 2v2');
+    if (!(PING_KINDS as readonly string[]).includes(kind)) throw new LobbyError('ILLEGAL_ACTION', 'Ping không hợp lệ');
+    const me = room.slots.find((s) => s?.userId === userId);
+    if (!me) throw new LobbyError('ILLEGAL_ACTION', 'Khán giả không dùng được ping');
+    if (now - (this.lastPing.get(userId) ?? -Infinity) < (config.fast ? 1 : PING_COOLDOWN_MS)) throw new LobbyError('RATE_LIMITED', 'Chờ một chút rồi ping tiếp');
+    this.lastPing.set(userId, now);
+    const mate = room.slots[(me.seat + 2) % 4];
+    const payload = { seat: me.seat, kind, piece, at: now, ttlMs: PING_TTL_MS };
+    this.hooks.toUser(userId, 'ping:show', payload);
+    if (mate?.kind === 'human' && mate.userId) this.hooks.toUser(mate.userId, 'ping:show', payload);
+    return mate?.kind === 'human';
+  }
+  private lastPing = new Map<string, number>();
 
   addBot(userId: string, level: BotLevel = 'easy', seatWanted?: Seat) {
     const room = this.roomOf(userId);
@@ -398,6 +460,11 @@ export class Lobby {
       const problem = teamLayoutProblem(filled.map((s) => s!.seat));
       if (problem) throw new LobbyError('NOT_ENOUGH_PLAYERS', problem);
     }
+    if (room.settings.teams) {
+      // 2v2: mọi thành viên thật phải bấm Sẵn sàng trước; chủ phòng chỉ bắt đầu khi đủ (không còn kiểm tra sẵn sàng đá người)
+      const waiting = filled.filter((s) => s!.kind === 'human' && s!.userId !== userId && !s!.ready).map((s) => s!.name);
+      if (waiting.length) throw new LobbyError('NOT_READY', `Chờ ${waiting.join(', ')} bấm Sẵn sàng`);
+    }
     for (const s of filled) if (s!.kind === 'bot' || s!.userId === userId) s!.ready = true;
     const humans = filled.filter((s) => s!.kind === 'human');
     if (humans.every((s) => s!.ready)) return this.startMatch(room);
@@ -455,7 +522,7 @@ export class Lobby {
       id, room.id, seats, room.settings.rulePreset, room.settings.stopOnFirstWinner,
       { toRoom: this.hooks.toRoom, toUser: (userId, event, payload) => this.hooks.toUser(userId, event, payload) },
       (r) => this.onMatchEnd(room, r), room.settings.mapId, room.settings.items, room.settings.dice,
-      () => this.store.markLive(id), restore, room.settings.teams, room.settings.arena,
+      () => this.store.markLive(id), restore, room.settings.teams, room.settings.arena, room.settings.teamNames, room.settings.teamEmblems,
     );
     room.match = match;
     this.store.trackLive(id, room.id, () => this.liveData(room));

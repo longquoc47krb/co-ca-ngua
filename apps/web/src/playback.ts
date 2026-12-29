@@ -10,6 +10,7 @@ import { itemFloat } from './itemfx';
 import { atlas } from './assets';
 import { atlasCss } from '@ccn/assets';
 import { mySeatOf, useGame, type LogLine } from './store';
+import { observeTeamEvent } from './team/announce';
 import { SEAT_NAME } from './theme';
 
 let board: Board3D | null = null;
@@ -115,6 +116,7 @@ async function run() {
       const ev = queue.shift()!;
       const speed = (queue.length > 3 ? 3 : 1) * (useGame.getState().ui.fast ? 2 : 1) * SPEED;
       await handle(ev, speed);
+      observeTeamEvent(ev);
     }
   } finally {
     running = false;

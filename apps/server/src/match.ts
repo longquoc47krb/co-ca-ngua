@@ -31,13 +31,15 @@ export class MatchRuntime extends MatchController {
     restore?: RestoreData,
     teams?: boolean,
     arena?: string,
+    teamNames?: [string | null, string | null],
+    teamEmblems?: [string | null, string | null],
   ) {
     // seed 256-bit: cam kết SHA-256 gửi đầu trận không dò ngược được; seed được công bố khi hết trận
     const seed = restore?.seed ?? randomBytes(32).toString('hex');
     super({
       onProgress,
       restore: restore && { actions: restore.actions, limitLeftMs: restore.limitLeftMs ?? undefined },
-      id, seats, preset, stopOnFirstWinner, mapId, seed, items, dice, teams, arena,
+      id, seats, preset, stopOnFirstWinner, mapId, seed, items, dice, teams, arena, teamNames, teamEmblems,
       seedHash: createHash('sha256').update(seed).digest('hex'),
       botSeed: restore?.botSeed ?? randomInt(2 ** 31),
       emit: (event, payload, perViewer) => {

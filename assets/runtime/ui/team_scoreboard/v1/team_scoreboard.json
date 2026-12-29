@@ -1,0 +1,70 @@
+{
+  "frames": {
+    "side_azure_dragon": {
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 128,
+      "slice": {
+        "left": 48,
+        "top": 36,
+        "right": 48,
+        "bottom": 36
+      }
+    },
+    "side_crimson_phoenix": {
+      "x": 640,
+      "y": 0,
+      "w": 640,
+      "h": 128,
+      "slice": {
+        "left": 48,
+        "top": 36,
+        "right": 48,
+        "bottom": 36
+      }
+    },
+    "vs": {
+      "x": 1280,
+      "y": 0,
+      "w": 128,
+      "h": 128
+    },
+    "bar_track": {
+      "x": 1408,
+      "y": 0,
+      "w": 512,
+      "h": 40
+    },
+    "bar_fill_azure_dragon": {
+      "x": 0,
+      "y": 128,
+      "w": 512,
+      "h": 40
+    },
+    "bar_fill_crimson_phoenix": {
+      "x": 512,
+      "y": 128,
+      "w": 512,
+      "h": 40
+    },
+    "pip_empty": {
+      "x": 1024,
+      "y": 128,
+      "w": 64,
+      "h": 64
+    },
+    "pip_full": {
+      "x": 1088,
+      "y": 128,
+      "w": 64,
+      "h": 64
+    },
+    "turn_marker": {
+      "x": 1152,
+      "y": 128,
+      "w": 64,
+      "h": 64
+    }
+  }
+}

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { BOARD_SURFACES, PRESET_COLORS, TEAMS, TEAM_ORDER, colorWarnings, normalizeHex, seatLooks, symbolOfSeat } from '@ccn/engine';
+import { BOARD_SURFACES, PRESET_COLORS, TEAMS, colorWarnings, normalizeHex, seatLooks, symbolOfSeat, teamIdentityOf } from '@ccn/engine';
+import { useChosenIdentities } from './team/art';
 import { HorseArt } from './HorseArt';
 import { Looks } from './looks';
 import { THEME } from './theme';
@@ -24,11 +25,12 @@ export function ColorPicker({ title, seat, value, others, teams, onConfirm, onCl
   const [text, setText] = useState(normalizeHex(value) ?? '');
   const [favs, setFavs] = useState(loadFavs);
   const hex = normalizeHex(text);
-  const warns = useMemo(() => (color ? colorWarnings(color, others) : []), [color, others]);
+  const chosen = useChosenIdentities();
+  const warns = useMemo(() => (color ? colorWarnings(color, others, [teamIdentityOf(0, chosen), teamIdentityOf(1, chosen)]) : []), [color, others, chosen]);
   const look = useMemo(() => seatLooks(THEME, [{ seat, color: color ?? undefined }]), [seat, color]);
   const pick = (c: string | null) => { setColor(c); setText(c ?? ''); };
   const typed = (v: string) => { setText(v); const n = normalizeHex(v); if (n) setColor(n); };
-  const team = teams ? TEAMS[TEAM_ORDER[seat % 2]] : null;
+  const team = teams ? TEAMS[teamIdentityOf(seat % 2, chosen)] : null;
   const isFav = !!color && favs.includes(color);
   const toggleFav = () => {
     if (!color) return;

@@ -10,7 +10,8 @@ import { musicPackOf } from '../arena';
 import { setMusic, sfx } from '../sound';
 import { useGame } from '../store';
 import { THEME } from '../theme';
-import { Art, Glyph, SeatBadge, TeamBadge, TEAM_NAME, useNow } from '../ui';
+import { teamLook, useVictoryBg } from '../team/art';
+import { Art, Glyph, SeatBadge, TeamBadge, useTeamNames, useNow } from '../ui';
 
 const REASONS: Record<string, string> = { 'all-done': 'Mọi người đã về đích', 'first-winner': 'Có người thắng', time: 'Hết giờ', 'top-home': 'Đã có quân lên bậc chuồng 6', 'last-standing': 'Những người khác đã rời trận' };
 // thứ tự bục trên màn hình: nhì, nhất, ba
@@ -28,6 +29,7 @@ export function Result({ mySeat }: { mySeat: Seat }) {
   const nameOf = (seat: number) => match.seats.find((s) => s.seat === seat)?.name ?? looks[seat].name;
   const myRank = result.ranking.indexOf(mySeat) + 1;
   const teams = !!match.ruleConfig.teams;
+  const TEAM_NAME = useTeamNames();
   // 2v2: ghế đứng đầu bảng thuộc đội thắng
   const winTeam = result.ranking[0] % 2;
   const won = hotSeat || (teams ? mySeat % 2 === winTeam : myRank === 1);
@@ -43,8 +45,10 @@ export function Result({ mySeat }: { mySeat: Seat }) {
   const captures = result.scores.find((x) => x.seat === focus)?.captures ?? 0;
   const home = pieces.filter((p) => p.seat === focus && p.prog >= getMap(match.mapId).loopLength).length;
 
+  const bg = useVictoryBg(teamLook(winTeam, match.teamEmblems).art);
   return (
-    <div className={`result ${won ? 'won' : ''} ${teams && teamArt ? 'team-result' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
+    <div className={`result ${won ? 'won' : ''} ${teams && teamArt ? 'team-result' : ''} ${teams && bg ? 'has-bg' : ''}`} role="dialog" aria-modal="true" aria-label={title}
+      style={teams && bg ? { backgroundImage: `linear-gradient(180deg, rgba(5,10,18,.55), rgba(5,10,18,.8)), url(${bg})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}>
       <div className="result-inner">
         <header className="result-head">
           {teams && teamArt ? (

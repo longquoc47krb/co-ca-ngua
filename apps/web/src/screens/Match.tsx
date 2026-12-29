@@ -17,7 +17,7 @@ import { THEME, SEAT_CSS } from '../theme';
 import { Board3D } from '../three/Board3D';
 import { applyGfx, getGfx, onGfxChange } from '../quality';
 import { SYMBOL_GLYPH } from '../ColorPicker';
-import { AudioPanel, GfxPanel, MotionPanel, EMOTES, Emote, Glyph, Icon, ItemIcon, Modal, Portrait, SeatBadge, SkillIcon, SoundButton, TeamBadge, useNow, CinematicSettings, PHRASES } from '../ui';
+import { AudioPanel, GfxPanel, MotionPanel, EMOTES, Emote, Glyph, Icon, ItemIcon, Modal, Portrait, SeatBadge, SkillIcon, SoundButton, TeamBadge, useTeamNames, useNow, CinematicSettings, PHRASES } from '../ui';
 import { Result } from './Result';
 import { Announcer } from '../announcer/Announcer';
 import { ItemBanner, preloadItemBanners } from '../announcer/ItemBanner';
@@ -27,6 +27,10 @@ import { SandboxPanel } from './Sandbox';
 import { Guide } from '../Guide';
 import { ShopPanel } from './Shop';
 import { CinematicOverlay } from '../cinematic/CinematicOverlay';
+import { Scoreboard, useTeamFinished } from '../team/Scoreboard';
+import { PingBar, PingLayer } from '../team/pings';
+import { TeamAnnouncer } from '../team/TeamAnnouncer';
+import { TeamEmblem, TeamSprite, useArt, useTeamLook } from '../team/art';
 
 
 /** Chạm một quân: lần đầu hiện đích, lần hai thì đi. */
@@ -132,6 +136,8 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
       looks,
       pieceSources: Object.fromEntries(match.seats.map((s) => [s.seat, pieceSources(THEME, looks[s.seat])])),
       items: match.items,
+      teams: !!match.ruleConfig.teams,
+      emblems: match.teamEmblems,
       onPick: (id) => pickPiece(boardRef.current!, id),
       onTileChoice: (v) => {
         const { turn: now, targeting: aim } = useGame.getState();
@@ -199,6 +205,19 @@ function BoardCanvas({ mySeat }: { mySeat: Seat }) {
     b.setLegal(ids);
     if (targeting !== null || ids.length === 0) b.clearSelection();
   }, [turn, busy, mySeat, targeting, firstTarget]);
+  // 2v2: chỉ báo mục tiêu hợp lệ (đồng đội = khiên, đối thủ = tâm ngắm); quân đang rê chuột vào mà không hợp lệ thì hiện dấu cấm
+  const inspect = useGame((s) => s.inspect);
+  useEffect(() => {
+    const b = boardRef.current; if (!b || !match.ruleConfig.teams) return;
+    const mine = !busy && turn && canAct(useGame.getState(), turn.seat);
+    if (!mine || targeting === null || aimsTrap(turn!, targeting) || choiceButtons(turn!, targeting, firstTarget, false).length) { b.setTargetMarks([]); return; }
+    const valid = targetsOf(turn!, targeting, firstTarget);
+    const seatOf = new Map(useGame.getState().pieces.map((p) => [p.id, p.seat]));
+    const marks: { pieceId: number; kind: 'ally' | 'enemy' | 'invalid' | 'selected' }[] = valid.map((id) => ({ pieceId: id, kind: (seatOf.get(id)! % 2 === turn!.seat % 2 ? 'ally' : 'enemy') as 'ally' | 'enemy' }));
+    if (firstTarget !== null && seatOf.has(firstTarget)) marks.push({ pieceId: firstTarget, kind: 'selected' });
+    if (inspect !== null && seatOf.has(inspect) && !valid.includes(inspect)) marks.push({ pieceId: inspect, kind: 'invalid' });
+    b.setTargetMarks(marks);
+  }, [turn, busy, targeting, firstTarget, inspect, snap]);
   // vùng cấm: chọn vị trí bằng cách chạm ô trên bàn thay vì một hàng nút
   useEffect(() => {
     const b = boardRef.current; if (!b) return;
@@ -253,17 +272,23 @@ function PlayerCard({ seat, mySeat, onOpen }: { seat: Seat; mySeat: Seat; onOpen
   const cooldown = turn?.cooldowns[seat] ?? 0;
   const energy = turn?.energy[seat] ?? 0;
   const level = turn?.levels?.[seat] ?? 0;
+  const teams = !!match.ruleConfig.teams;
+  const art = useArt(seat % 2);
+  const rel = !teams ? null : seat === mySeat ? 'you' : seat % 2 === mySeat % 2 ? 'ally' : 'enemy';
+  const REL_TEXT = { you: 'Bạn', ally: 'Đồng đội', enemy: 'Đối thủ' } as const;
   const cap = ENERGY.max + level * ENERGY.levels.capPerLevel;
   return (
-    <button type="button" title={character ? `Năng lượng ${energy}/${cap}${level ? ` · Cấp ${level}` : ''}` : undefined} className={`pcard ${active ? 'active' : ''} ${seat === mySeat && !hotSeat ? 'me' : ''}`} style={{ ['--c' as any]: look.color }}
+    <button type="button" title={character ? `Năng lượng ${energy}/${cap}${level ? ` · Cấp ${level}` : ''}` : undefined} className={`pcard ${active ? 'active' : ''} ${seat === mySeat && !hotSeat ? 'me' : ''} ${rel ? `rel-${rel}` : ''}`} style={{ ['--c' as any]: look.color }}
       onClick={onOpen} aria-label={`${info.name}, ${look.name}, ${home}/4 quân về đích${active ? ', đang tới lượt' : ''}. Xem chi tiết`}>
       <span className="ring" style={{ background: `conic-gradient(${look.color} ${frac * 360}deg, var(--cream-2) 0)` }}>
         <span className="ring-in">{character ? <Portrait id={character.id} size={40} /> : <SeatBadge seat={seat} size={32} />}</span>
         {/* có chân dung thì huy hiệu ghế thu nhỏ ở góc, vẫn nhận ra ghế bằng họa tiết */}
         {character && <span className="ring-badge"><SeatBadge seat={seat} size={18} /></span>}
+        {teams && <TeamSprite atlas="avatarFrame" frame={`frame_${art}`} className="pc-frame" />}
+        {teams && (home >= 4 || away) && <TeamSprite atlas="avatarFrame" frame={home >= 4 ? 'badge_done' : 'badge_offline'} className="pc-badge" width={16} />}
       </span>
       <span className="pinfo">
-        <b>{match.ruleConfig.teams && <i className="psym" style={{ color: look.color }} aria-label={`Ký hiệu ${symbolOfSeat(seat)}`}>{SYMBOL_GLYPH[symbolOfSeat(seat)]}</i>}{info.name}</b>
+        <b>{rel && <em className={`rel-tag ${rel}`}>{REL_TEXT[rel]}</em>}{match.ruleConfig.teams && <i className="psym" style={{ color: look.color }} aria-label={`Ký hiệu ${symbolOfSeat(seat)}`}>{SYMBOL_GLYPH[symbolOfSeat(seat)]}</i>}{info.name}</b>
         {/* luôn đúng hai dòng để thẻ không đổi chiều cao khi đổi lượt */}
         <span className="sub">
           {away ? <small className="away">{away}</small> : (
@@ -846,12 +871,27 @@ export function Match() {
         <button type="button" className={`stats-btn ${statsOpen ? 'on' : ''}`} aria-label="Thống kê trận (T)" aria-pressed={statsOpen} title="Thống kê trận (T)" aria-keyshortcuts="T" onClick={() => setStatsOpen((v) => !v)}><Glyph name="stats" /></button>
         {shopOn && <button type="button" className={`stats-btn shop-btn ${shopOpen ? 'on' : ''}`} aria-label="Cửa hàng (B)" aria-pressed={shopOpen} title="Cửa hàng (B)" aria-keyshortcuts="B" onClick={() => setShopOpen((v) => !v)}><Glyph name="shop" /></button>}
       </div>
-      <div className="players">{order.filter((s) => s !== self).map((s) => <PlayerCard key={s} seat={s} mySeat={mySeat} onOpen={() => setDetail(s)} />)}</div>
+      {match.ruleConfig.teams ? (
+        <div className="players teamed">
+          {([mySeat % 2, 1 - (mySeat % 2)] as const).map((t) => {
+            const cards = order.filter((s) => s !== self && s % 2 === t);
+            return cards.length ? (
+              <TeamGroup key={t} team={t as 0 | 1} mine={t === mySeat % 2}>
+                {cards.map((s) => <PlayerCard key={s} seat={s} mySeat={mySeat} onOpen={() => setDetail(s)} />)}
+              </TeamGroup>
+            ) : null;
+          })}
+        </div>
+      ) : (
+        <div className="players">{order.filter((s) => s !== self).map((s) => <PlayerCard key={s} seat={s} mySeat={mySeat} onOpen={() => setDetail(s)} />)}</div>
+      )}
 
       <PieceInfo looks={looks} />
       <MatchFeed looks={looks} text={text} setText={setText} send={send} canChat={!local} />
       <div className="board-area">
         <BoardCanvas key={`${match.matchId}:${gfx}`} mySeat={mySeat} />
+        {match.ruleConfig.teams && <Scoreboard />}
+        {match.ruleConfig.teams && <PingLayer />}
         {!result && <TurnClock mySeat={mySeat} />}
         {levelUp && <div key={levelUp.id} className="levelup" role="status" aria-label={`${levelName(levelUp.seat)} lên cấp ${levelUp.level}`}><i className="lu-rays" /><i className="lu-ring" />{badge && <span className="lu-badge" style={{ backgroundImage: `url(${badge.url})`, backgroundPosition: `${(levelUp.level - 1) * 100 / 3}% 0`, backgroundSize: '400% 100%' }} />}<b>LÊN CẤP {levelUp.level}</b><small>Trần năng lượng {levelUp.cap}</small>{levelUp.gain?.map((g) => <small key={g} className="lu-gain">Kỹ năng: {g}</small>)}</div>}
         {banner && <div key={banner.id} className={`banner ${banner.kind}`}><span>{banner.text}</span></div>}
@@ -867,6 +907,7 @@ export function Match() {
         <button className={`icon-btn ${ui.fast ? 'on' : ''}`} aria-label="Tua nhanh hoạt ảnh ×2" aria-pressed={ui.fast} title="Tua nhanh hoạt ảnh ×2" onClick={() => useGame.getState().setUi({ fast: !ui.fast })}><Icon name="fast_forward" fallback="x2" /></button>
         {sandbox && <button className={`icon-btn ${sandboxOpen ? 'on' : ''}`} aria-label="Chế độ thử nghiệm (F2)" aria-pressed={sandboxOpen} title="Chế độ thử nghiệm (F2)" aria-keyshortcuts="F2" onClick={() => setSandboxOpen((v) => !v)}><Glyph name="bolt" /></button>}
         <button className={`icon-btn ${guideOpen ? 'on' : ''}`} aria-label="Hướng dẫn (nhân vật, vật phẩm, luật chơi)" aria-pressed={guideOpen} title="Hướng dẫn" onClick={() => setGuideOpen((v) => !v)}><Glyph name="info" /></button>
+        <PingBar />
         <SoundButton />
         <button className="icon-btn" aria-label="Menu" title="Menu" onClick={() => useGame.getState().setUi({ menuOpen: true })}><Icon name="menu" fallback="Menu" /></button>
       </div>
@@ -901,9 +942,23 @@ export function Match() {
       {detail !== null && <PlayerDetails seat={detail} onClose={() => setDetail(null)} />}
       {result && <Result mySeat={mySeat} />}
       <Announcer />
+      <TeamAnnouncer />
       {!local && room?.status === 'CLOSED' && !result && <div className="hint-pill endhint">Trận đã kết thúc…</div>}
     </div>
     </Looks.Provider>
   );
 }
 
+
+/** Nhóm thẻ người chơi theo đội: viền và huy hiệu màu đội, số quân về đích của đội. */
+function TeamGroup({ team, mine, children }: { team: 0 | 1; mine: boolean; children: React.ReactNode }) {
+  const names = useTeamNames();
+  const n = useTeamFinished()[team];
+  const { def } = useTeamLook(team);
+  return (
+    <section className={`team-group t${team} ${mine ? 'mine' : 'foe'}`} style={{ ['--team' as string]: def.color }} aria-label={`${names[team]}, ${n} trên 8 quân về đích`}>
+      <header><TeamEmblem team={team} width={16} /><b>{names[team]}</b><small>{n}/8</small></header>
+      <div className="team-cards">{children}</div>
+    </section>
+  );
+}

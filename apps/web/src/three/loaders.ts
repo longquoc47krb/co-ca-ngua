@@ -162,3 +162,21 @@ export async function loadSheet(id: string): Promise<Sheet | null> {
   if (!texture || !meta) return null;
   return { texture, frames: meta.frames, fps: meta.fps, cols: meta.width / meta.frameWidth, rows: meta.height / meta.frameHeight };
 }
+
+/** Frame nguyên kích thước, không đổ bóng (vòng đội, cờ, chỉ báo mục tiêu). Atlas không có trong manifest thì trả null, không cảnh báo. */
+export async function loadRawFrameTexture(id: string, frame: string): Promise<THREE.Texture | null> {
+  await assetsReady();
+  if (!assets.get(id)) return null;
+  const sheet = await atlas(id).catch(() => null);
+  const r = sheet?.frames[frame];
+  if (!sheet || !r) return null;
+  const img = new Image();
+  img.src = sheet.url;
+  await img.decode();
+  const canvas = document.createElement('canvas'); canvas.width = r.w; canvas.height = r.h;
+  canvas.getContext('2d')!.drawImage(img, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);
+  const t = new THREE.CanvasTexture(canvas);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}

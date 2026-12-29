@@ -14,4 +14,5 @@ export { applyStatus, blockReason, hasStatus, seatHasStatus, statusAmount, tickS
 export { ANNOUNCE_FX, ANNOUNCE_IDS, ANNOUNCER, comboId, type AnnounceFx, type AnnounceId, type AnnouncerConfig, type AnnouncerEventDef } from '@ccn/content';
 export * from './identity';
 export * from './targeting';
-export { TEAMS, TEAM_ORDER, PLAYER_SYMBOLS, PRESET_COLORS, COLOR_RULES, BOARD_SURFACES, type TeamDef } from '@ccn/content';
+export { TEAM_ASSETS, TEAM_EVENTS, PING_KINDS, TEAM_ART_DEFAULTS, TEAM_TITLES, PING_LABELS, TEAMS, TEAM_ORDER, PLAYER_SYMBOLS, PRESET_COLORS, COLOR_RULES, BOARD_SURFACES, type TeamDef } from '@ccn/content';
+export * from './teamAnnounce';

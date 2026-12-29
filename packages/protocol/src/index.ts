@@ -51,6 +51,8 @@ export const clientMessages = {
   'room:character': z.object({ characterId: z.string().max(16) }),
   'room:outfit': z.object({ outfitId: z.string().max(64), seat: seat.optional() }),
   /** màu quân cá nhân #rrggbb; null = màu mặc định. `seat`: chủ phòng chọn cho ghế máy */
+  'room:teamName': z.object({ team: z.union([z.literal(0), z.literal(1)]), name: z.string().max(64).nullable() }),
+  'room:teamEmblem': z.object({ team: z.union([z.literal(0), z.literal(1)]), emblem: z.enum(['thanh_long', 'bach_ho', 'chu_tuoc', 'huyen_vu']).nullable() }),
   'room:color': z.object({ color: z.string().max(9).nullable(), seat: seat.optional() }),
   'room:ready': z.object({ ready: z.boolean() }),
   'room:start': z.object({}),
@@ -65,6 +67,7 @@ export const clientMessages = {
   'game:action': z.object({ matchId: z.string(), seq: z.number().int().min(1), expectedVersion: z.number().int().optional(), action }),
   'match:resync': z.object({ matchId: z.string(), lastEventSeq: z.number().int().optional() }),
   'chat:send': z.object({ text: z.string().min(1).max(120) }),
+  'ping:send': z.object({ kind: z.enum(['caution', 'assist', 'attack', 'hold', 'skill', 'cheer']), piece: z.number().int().min(0).max(15).optional() }),
   'emote:send': z.object({ emoteId: z.number().int().min(0).max(15) }),
   'friends:list': z.object({}),
   'friends:search': z.object({ q: z.string().max(40) }),
@@ -93,6 +96,10 @@ export interface RoomSettings {
   stopOnFirstWinner: boolean;
   /** đồng đội 2v2: ghế đối diện là một đội */
   teams: boolean;
+  /** tên đội tự đặt (2v2); thiếu = tên mặc định của đội */
+  teamNames?: [string | null, string | null];
+  /** biểu tượng Tứ Linh mỗi đội chọn làm đại diện (thiếu = biểu tượng mặc định của đội) */
+  teamEmblems?: [string | null, string | null];
   /** bật nhân vật và kỹ năng */
   characters: boolean;
   items: boolean;
@@ -128,6 +135,8 @@ export interface MatchMeta {
   mapId: string;
   arena: string;
   ruleConfig: MatchState['config'];
+  teamNames?: [string | null, string | null];
+  teamEmblems?: [string | null, string | null];
   items: boolean;
   seats: { seat: Seat; pid?: string; name: string; kind: 'human' | 'bot'; status: string; level?: string; character?: string; outfit?: string; color?: string }[];
 }

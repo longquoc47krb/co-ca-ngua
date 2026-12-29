@@ -1,11 +1,137 @@
 {
-  "order": ["azure_dragon", "crimson_phoenix"],
+  "order": [
+    "thanh_long",
+    "chu_tuoc"
+  ],
   "teams": {
-    "azure_dragon": { "name": "Thiên Long", "color": "#38BDF8", "uiBackground": "#102D4D", "emblem": "ui.team_emblems", "emblemFrame": "azure_dragon", "ring": "shield", "ringFrame": "ring_azure_dragon" },
-    "crimson_phoenix": { "name": "Hỏa Phượng", "color": "#FB7185", "uiBackground": "#4C1422", "emblem": "ui.team_emblems", "emblemFrame": "crimson_phoenix", "ring": "wing-diamond", "ringFrame": "ring_crimson_phoenix" }
+    "thanh_long": {
+      "name": "Thanh Long",
+      "color": "#38BDF8",
+      "uiBackground": "#102D4D",
+      "art": "azure_dragon",
+      "hint": "Rồng xanh phương Đông",
+      "emblem": "ui.four_symbols_badges",
+      "emblemFrame": "thanh_long",
+      "ring": "round",
+      "ringFrame": "ring_thanh_long"
+    },
+    "bach_ho": {
+      "name": "Bạch Hổ",
+      "color": "#E2E8F0",
+      "uiBackground": "#2B3441",
+      "art": null,
+      "hint": "Hổ trắng phương Tây",
+      "emblem": "ui.four_symbols_badges",
+      "emblemFrame": "bach_ho",
+      "ring": "round",
+      "ringFrame": "ring_bach_ho"
+    },
+    "chu_tuoc": {
+      "name": "Chu Tước",
+      "color": "#FB7185",
+      "uiBackground": "#4C1422",
+      "art": "crimson_phoenix",
+      "hint": "Chim lửa phương Nam",
+      "emblem": "ui.four_symbols_badges",
+      "emblemFrame": "chu_tuoc",
+      "ring": "round",
+      "ringFrame": "ring_chu_tuoc"
+    },
+    "huyen_vu": {
+      "name": "Huyền Vũ",
+      "color": "#818CF8",
+      "uiBackground": "#1B1B45",
+      "art": null,
+      "hint": "Rùa rắn phương Bắc",
+      "emblem": "ui.four_symbols_badges",
+      "emblemFrame": "huyen_vu",
+      "ring": "round",
+      "ringFrame": "ring_huyen_vu"
+    }
   },
-  "symbols": ["circle", "triangle", "square", "star"],
-  "presetColors": ["#E0453A", "#F2B632", "#3FAE5A", "#3B7DE0", "#8B5CF6", "#EC4899", "#14B8A6", "#F97316", "#FFFFFF", "#1F2937", "#A16207", "#94A3B8"],
-  "surfaces": ["#E9DFC3", "#2F6B3A"],
-  "color": { "similarDeltaE": 18, "teamSimilarDeltaE": 14, "minContrast": 1.5, "surfaceDeltaE": 30 }
+  "assets": {
+    "emblems": "ui.team_emblems",
+    "rings": "ui.team_rings",
+    "symbols": "ui.player_symbols",
+    "banner": "ui.team_banner",
+    "homeMarker": "ui.team_home_marker",
+    "scoreboard": "ui.team_scoreboard",
+    "avatarFrame": "ui.team_avatar_frame",
+    "targets": "ui.target_indicators",
+    "pings": "ui.ping_icons",
+    "lobbyCard": "ui.team_lobby_card",
+    "announcerBanners": "ui.team_announcer_banners",
+    "particles": "vfx.team_particles",
+    "announcerSfx": "audio.team_announcer_sfx",
+    "victoryBg": "ui.team_victory_bg",
+    "fourSymbols": "ui.four_symbols_badges"
+  },
+  "announcerEvents": [
+    "team_first_finish",
+    "ally_assist",
+    "team_combo",
+    "player_completed",
+    "team_near_win",
+    "team_victory",
+    "team_defeat"
+  ],
+  "pings": [
+    "caution",
+    "assist",
+    "attack",
+    "hold",
+    "skill",
+    "cheer"
+  ],
+  "symbols": [
+    "circle",
+    "triangle",
+    "square",
+    "star"
+  ],
+  "presetColors": [
+    "#E0453A",
+    "#F2B632",
+    "#3FAE5A",
+    "#3B7DE0",
+    "#8B5CF6",
+    "#EC4899",
+    "#14B8A6",
+    "#F97316",
+    "#FFFFFF",
+    "#1F2937",
+    "#A16207",
+    "#94A3B8"
+  ],
+  "surfaces": [
+    "#E9DFC3",
+    "#2F6B3A"
+  ],
+  "color": {
+    "similarDeltaE": 18,
+    "teamSimilarDeltaE": 14,
+    "minContrast": 1.5,
+    "surfaceDeltaE": 30
+  },
+  "announcerTitles": {
+    "team_first_finish": "Khởi Đầu Hoàn Hảo",
+    "ally_assist": "Đồng Đội Tuyệt Vời",
+    "team_combo": "Song Hùng Hợp Kích",
+    "player_completed": "Hoàn Thành Nhiệm Vụ",
+    "team_near_win": "Tiến Sát Chiến Thắng",
+    "team_victory": "Vinh Quang Đồng Đội",
+    "team_defeat": "Thất Bại"
+  },
+  "pingLabels": {
+    "caution": "Cẩn thận!",
+    "assist": "Hỗ trợ mình!",
+    "attack": "Tấn công quân này!",
+    "hold": "Giữ vị trí!",
+    "skill": "Mình dùng kỹ năng!",
+    "cheer": "Cố lên đồng đội!"
+  },
+  "artDefaults": [
+    "azure_dragon",
+    "crimson_phoenix"
+  ]
 }

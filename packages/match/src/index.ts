@@ -56,6 +56,9 @@ export interface MatchOptions {
   stopOnFirstWinner: boolean;
   /** đồng đội 2v2 */
   teams?: boolean;
+  /** tên đội tự đặt, chỉ để hiển thị */
+  teamNames?: [string | null, string | null];
+  teamEmblems?: [string | null, string | null];
   items?: boolean;
   /** số viên xúc xắc, mặc định 1 */
   dice?: 1 | 2;
@@ -180,6 +183,8 @@ export class MatchController {
       mapId: this.state.mapId,
       arena: arenaId(this.opts.arena),
       ruleConfig: this.state.config,
+      teamNames: this.opts.teams ? this.opts.teamNames : undefined,
+      teamEmblems: this.opts.teams ? this.opts.teamEmblems : undefined,
       items: this.state.itemsOn,
       seats: this.seats.map((s) => ({ seat: s.seat, pid: s.pid, name: s.name, kind: s.kind, status: s.status, level: s.kind === 'bot' ? s.level : undefined, character: s.character, outfit: s.outfit, color: s.color })),
     };

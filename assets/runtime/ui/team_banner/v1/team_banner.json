@@ -1,0 +1,22 @@
+{
+  "frames": {
+    "banner_azure_dragon": {
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 256
+    },
+    "banner_crimson_phoenix": {
+      "x": 128,
+      "y": 0,
+      "w": 128,
+      "h": 256
+    },
+    "pole": {
+      "x": 256,
+      "y": 0,
+      "w": 128,
+      "h": 256
+    }
+  }
+}

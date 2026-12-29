@@ -22,8 +22,8 @@ describe('cảnh báo màu', () => {
   });
   it('màu trùng màu phe chỉ cảnh báo, không cấm', () => {
     const w = colorWarnings('#38bdf8');
-    expect(w.some((x) => x.kind === 'similar_team_color' && x.teamId === 'azure_dragon')).toBe(true);
-    expect(colorWarnings('#fb7185').some((x) => x.teamId === 'crimson_phoenix')).toBe(true);
+    expect(w.some((x) => x.kind === 'similar_team_color' && x.teamId === 'thanh_long')).toBe(true);
+    expect(colorWarnings('#fb7185').some((x) => x.teamId === 'chu_tuoc')).toBe(true);
   });
   it('màu trắng, đen và tương phản thấp', () => {
     expect(kinds('#ffffff')).toContain('low_contrast');      // mất trên ô sáng
@@ -40,10 +40,10 @@ describe('danh tính đội', () => {
   const seats = [{ seat: 0 as const, pid: 'p0', color: '#38bdf8' }, { seat: 1 as const, pid: 'p1' }, { seat: 2 as const, pid: 'p2', color: '#38BDF8' }, { seat: 3 as const, pid: 'p3', color: '#fb7185' }];
   it('đội theo ghế, không theo màu quân', () => {
     const ids = buildIdentities(seats, { teams: true });
-    expect(ids.map((i) => i.teamId)).toEqual(['azure_dragon', 'crimson_phoenix', 'azure_dragon', 'crimson_phoenix']);
-    // ghế 3 (Hỏa Phượng) chọn đúng màu Thiên Long: đội không đổi
+    expect(ids.map((i) => i.teamId)).toEqual(['thanh_long', 'chu_tuoc', 'thanh_long', 'chu_tuoc']);
+    // ghế 3 (Chu Tước) chọn đúng màu Thanh Long: đội không đổi
     const swap = buildIdentities(seats.map((s) => ({ ...s, color: s.seat === 3 ? '#38bdf8' : s.color })), { teams: true });
-    expect(swap[3].teamId).toBe('crimson_phoenix');
+    expect(swap[3].teamId).toBe('chu_tuoc');
     expect(swap[3].teamColor?.toLowerCase()).toBe('#fb7185');
     expect(swap[3].playerColor).toBe('#38bdf8');
   });
@@ -69,4 +69,43 @@ describe('danh tính đội', () => {
     expect(allied(ffa, 0, 2)).toBe(false);
   });
   it('màu hỏng bị loại, về mặc định', () => expect(buildIdentities([{ seat: 0, color: 'zzz' }], {})[0].playerColor).toBeNull());
+});
+
+import { cleanTeamName, teamCaptainSeat } from '../src';
+describe('tên đội, đội trưởng', () => {
+  it('cleanTeamName làm sạch và giới hạn độ dài', () => {
+    expect(cleanTeamName('  A   B ')).toBe('A B');
+    expect(cleanTeamName('<x>')).toBe('x');
+    expect(cleanTeamName('   ')).toBeNull();
+    expect(cleanTeamName(5)).toBeNull();
+    expect([...cleanTeamName('á'.repeat(30))!]).toHaveLength(16);
+  });
+  it('đội trưởng là người thật ngồi ghế thấp nhất của đội', () => {
+    const seats = [{ seat: 0, kind: 'bot' }, { seat: 1, kind: 'human' }, { seat: 2, kind: 'human' }, { seat: 3, kind: 'human' }];
+    expect(teamCaptainSeat(seats, 0)).toBe(2);
+    expect(teamCaptainSeat(seats, 1)).toBe(1);
+    expect(teamCaptainSeat([{ seat: 0, kind: 'bot' }, { seat: 2, kind: 'bot' }], 0)).toBeNull();
+  });
+});
+
+import { teamArtOf, teamIdentityOf } from '../src';
+describe('danh tính đội = Tứ Linh', () => {
+  it('mặc định Thanh Long | Chu Tước; chọn được bất kỳ trong bốn; id lạ về mặc định', () => {
+    expect([0, 1, 2, 3].map((s) => teamIdentityOf(s))).toEqual(['thanh_long', 'chu_tuoc', 'thanh_long', 'chu_tuoc']);
+    expect(teamIdentityOf(0, ['huyen_vu', null])).toBe('huyen_vu');
+    expect(teamIdentityOf(2, ['huyen_vu', null])).toBe('huyen_vu'); // cùng đội
+    expect(teamIdentityOf(1, ['huyen_vu', 'bach_ho'])).toBe('bach_ho');
+    expect(teamIdentityOf(0, ['rong_den', null])).toBe('thanh_long');
+  });
+  it('bộ hình: danh tính chưa có hình dùng bộ mặc định của ô đội', () => {
+    expect(teamArtOf(0)).toBe('azure_dragon');
+    expect(teamArtOf(1)).toBe('crimson_phoenix');
+    expect(teamArtOf(0, ['chu_tuoc', null])).toBe('crimson_phoenix'); // Chu Tước có hình riêng
+    expect(teamArtOf(0, ['huyen_vu', null])).toBe('azure_dragon');    // chưa có hình: theo ô
+    expect(teamArtOf(1, [null, 'bach_ho'])).toBe('crimson_phoenix');
+  });
+  it('cảnh báo màu gần màu đội theo danh tính đang dùng', () => {
+    expect(colorWarnings('#e2e8f0', [], ['bach_ho']).some((x) => x.teamId === 'bach_ho')).toBe(true);
+    expect(colorWarnings('#e2e8f0', [], ['thanh_long']).some((x) => x.kind === 'similar_team_color')).toBe(false);
+  });
 });

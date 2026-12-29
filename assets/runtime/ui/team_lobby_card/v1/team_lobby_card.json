@@ -1,0 +1,76 @@
+{
+  "frames": {
+    "card_azure_dragon": {
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 480,
+      "slice": {
+        "left": 48,
+        "top": 36,
+        "right": 48,
+        "bottom": 36
+      }
+    },
+    "card_crimson_phoenix": {
+      "x": 640,
+      "y": 0,
+      "w": 640,
+      "h": 480,
+      "slice": {
+        "left": 48,
+        "top": 36,
+        "right": 48,
+        "bottom": 36
+      }
+    },
+    "slot_empty": {
+      "x": 1280,
+      "y": 0,
+      "w": 256,
+      "h": 128
+    },
+    "slot_ai": {
+      "x": 1536,
+      "y": 0,
+      "w": 256,
+      "h": 128
+    },
+    "mode_card_2v2": {
+      "x": 0,
+      "y": 480,
+      "w": 512,
+      "h": 288,
+      "slice": {
+        "left": 48,
+        "top": 36,
+        "right": 48,
+        "bottom": 36
+      }
+    },
+    "mode_card_1v1": {
+      "x": 512,
+      "y": 480,
+      "w": 512,
+      "h": 288,
+      "slice": {
+        "left": 48,
+        "top": 36,
+        "right": 48,
+        "bottom": 36
+      }
+    },
+    "mode_card_ffa": {
+      "x": 1024,
+      "y": 480,
+      "w": 512,
+      "h": 288,
+      "slice": {
+        "left": 48,
+        "top": 36,
+        "right": 48,
+        "bottom": 36
+      }
+    }
+  }
+}

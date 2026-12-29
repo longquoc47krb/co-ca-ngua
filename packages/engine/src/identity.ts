@@ -1,6 +1,6 @@
 // Danh tính người chơi / đội và tiện ích màu quân cá nhân (chỉ để hiển thị, không vào MatchState).
 // playerColor KHÔNG BAO GIỜ dùng để suy ra đội, quyền sở hữu quân, vị trí xuất phát, đường về đích hay mục tiêu.
-import { BOARD_SURFACES, COLOR_RULES, PLAYER_SYMBOLS, TEAMS, TEAM_ORDER } from '@ccn/content';
+import { BOARD_SURFACES, COLOR_RULES, PLAYER_SYMBOLS, TEAMS, TEAM_ART_DEFAULTS, TEAM_ORDER } from '@ccn/content';
 import { getMap } from './map';
 import { partnerOf, teamIdOf, teamOf } from './teams';
 import type { MatchState, Seat } from './types';
@@ -21,6 +21,19 @@ export interface PlayerIdentity {
 }
 
 export const symbolOfSeat = (seat: number): string => PLAYER_SYMBOLS[seat % PLAYER_SYMBOLS.length];
+
+/** Đội trưởng = người thật ngồi ghế thấp nhất của đội (A1 / B1, nếu ghế đó là máy thì người kế). Suy ra từ chỗ ngồi, không lưu thêm. */
+export function teamCaptainSeat(seats: readonly { seat: number; kind?: string }[], team: number): number | null {
+  const humans = seats.filter((s) => s.kind === 'human' && s.seat % 2 === team).map((s) => s.seat).sort((a, b) => a - b);
+  return humans.length ? humans[0] : null;
+}
+export const TEAM_NAME_MAX = 16;
+/** Tên đội do người chơi đặt: bỏ ký tự điều khiển và < > ; gộp khoảng trắng; tối đa 16 ký tự. Rỗng → null (dùng tên mặc định). */
+export function cleanTeamName(input: unknown): string | null {
+  if (typeof input !== 'string') return null;
+  const s = input.normalize('NFC').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim();
+  return s ? [...s].slice(0, TEAM_NAME_MAX).join('').trim() || null : null;
+}
 
 /** "#abc", "abc", "#AABBCC" → "#aabbcc"; không hợp lệ → null. */
 export function normalizeHex(input: unknown): string | null {
@@ -60,7 +73,7 @@ export interface ColorWarning { kind: ColorWarningKind; seat?: number; teamId?: 
  * Cảnh báo (không cấm) cho một màu quân. `others`: màu người chơi khác trong phòng.
  * Trùng màu phe cũng chỉ cảnh báo: quyền sở hữu luôn có ký hiệu cá nhân đi kèm.
  */
-export function colorWarnings(color: string, others: readonly { seat: number; color: string; name?: string }[] = []): ColorWarning[] {
+export function colorWarnings(color: string, others: readonly { seat: number; color: string; name?: string }[] = [], teamIds: readonly string[] = TEAM_ORDER): ColorWarning[] {
   const c = normalizeHex(color);
   if (!c) return [];
   const out: ColorWarning[] = [];
@@ -68,7 +81,7 @@ export function colorWarnings(color: string, others: readonly { seat: number; co
     const oc = normalizeHex(o.color);
     if (oc && colorDistance(c, oc) < COLOR_RULES.similarDeltaE) out.push({ kind: 'similar_player', seat: o.seat, message: `Màu này rất giống màu của ${o.name ?? `ghế ${o.seat + 1}`}. Quân sẽ được phân biệt bằng ký hiệu riêng.` });
   }
-  for (const id of TEAM_ORDER) {
+  for (const id of teamIds) {
     if (colorDistance(c, TEAMS[id].color) < COLOR_RULES.teamSimilarDeltaE) out.push({ kind: 'similar_team_color', teamId: id, message: `Màu này gần màu nhận diện phe ${TEAMS[id].name}. Vẫn dùng được; phe được thể hiện bằng viền và huy hiệu.` });
   }
   // chỉ khi cả độ sáng lẫn sắc độ đều gần mặt bàn (tím trên cỏ cùng độ sáng vẫn nhìn rõ nhờ khác màu)
@@ -99,6 +112,16 @@ export function buildIdentities(seats: readonly IdentityInput[], config: { teams
       teammateId: mate ? idOf(mate) : null, finishedPieces: finished(s.seat), teamProgress: teamSeats.reduce((n, x) => n + finished(x.seat), 0),
     };
   });
+}
+
+/** Danh tính (Tứ Linh) của đội ở ô `slot`: lựa chọn của đội, thiếu/không hợp lệ thì mặc định (Thanh Long | Chu Tước). */
+export function teamIdentityOf(slot: number, chosen?: readonly (string | null | undefined)[] | null): string {
+  const c = chosen?.[slot % 2];
+  return c && Object.hasOwn(TEAMS, c) ? c : TEAM_ORDER[slot % 2];
+}
+/** Bộ hình đội đã có asset (rồng/phượng) dùng cho danh tính này; danh tính chưa có hình thì dùng bộ mặc định của ô đội. */
+export function teamArtOf(slot: number, chosen?: readonly (string | null | undefined)[] | null): string {
+  return TEAMS[teamIdentityOf(slot, chosen)].art ?? TEAM_ART_DEFAULTS[slot % 2];
 }
 
 /** Nhãn ô trong phòng 2v2: A1 B1 A2 B2 theo thứ tự lượt (ghế 0..3). */

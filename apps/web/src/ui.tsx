@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { getGfx, setGfx, type Gfx } from './quality';
-import { ARENAS, TEAMS, TEAM_ORDER, arenaId, type ArenaDef } from '@ccn/engine';
+import { ARENAS, TEAMS, TEAM_ORDER, arenaId, teamIdentityOf, type ArenaDef } from '@ccn/engine';
 import { atlasCss } from '@ccn/assets';
 import { CHARACTERS } from '@ccn/engine';
 import { useAtlas, useImage, useItemArt, useSkillArt, type Atlas } from './assets';
@@ -8,6 +8,7 @@ import { useAudioSettings } from './audioSettings';
 import { useCinematicSettings, type CinematicMode, type Motion } from './cinematic/settings';
 import { useLooks } from './looks';
 import { useGame } from './store';
+import { useTeamAtlas, useTeamLook } from './team/art';
 import { SEAT_PATTERN, THEME } from './theme';
 
 export function Modal({ title, children, onClose, wide, className = '' }: { title: string; children: ReactNode; onClose?: () => void; wide?: boolean; className?: string }) {
@@ -320,11 +321,19 @@ function Choice({ label, icon, value, options, onChange, disabled }: { label: st
 /** Huy hiệu đội (ghế đối diện cùng đội); thiếu asset thì là nhãn chữ. */
 export function TeamBadge({ seat, size = 20 }: { seat: number; size?: number }) {
   const team = seat % 2;
+  const name = useTeamNames()[team];
+  const { id: identity } = useTeamLook(team);
+  const four = useTeamAtlas('fourSymbols');
   const sheet = useAtlas(THEME.assets.teamBadges);
+  const cf = four?.frames[identity];
+  if (four && cf) {
+    const c = atlasCss(cf, four);
+    return <span className={`team-chip art t${team}`} role="img" aria-label={name} title={name} style={{ width: size, height: size, backgroundImage: `url(${four.url})`, backgroundSize: c.size, backgroundPosition: c.position }} />;
+  }
   const f = sheet?.frames[team ? 'team_b' : 'team_a'];
-  if (!sheet || !f) return <span className={`team-chip t${team}`}>{TEAM_NAME[team]}</span>;
+  if (!sheet || !f) return <span className={`team-chip t${team}`}>{name}</span>;
   const css = atlasCss(f, sheet);
-  return <span className={`team-chip art t${team}`} role="img" aria-label={TEAM_NAME[team]} title={TEAM_NAME[team]}
+  return <span className={`team-chip art t${team}`} role="img" aria-label={name} title={name}
     style={{ width: size, height: size, backgroundImage: `url(${sheet.url})`, backgroundSize: css.size, backgroundPosition: css.position }} />;
 }
 
@@ -447,6 +456,13 @@ export const modeHelp = (mode: GameMode, dice: 1 | 2) => {
   return mode === 'sieu-cap' ? `${base}; có vật phẩm và nhân vật với kỹ năng riêng` : mode === 'co-dien' ? `${base}; không vật phẩm, không nhân vật` : base;
 };
 export const TEAM_NAME = TEAM_ORDER.map((id) => TEAMS[id].name) as readonly string[];
+export const identityName = (team: number, chosen?: readonly (string | null | undefined)[] | null) => TEAMS[teamIdentityOf(team, chosen)].name;
+/** Tên đội đang hiển thị: tên người chơi đặt (nếu có) hoặc tên mặc định. Dùng trong component để cập nhật khi đổi. */
+export function useTeamNames(): [string, string] {
+  const custom = useGame((s) => (s.match ? s.match.teamNames : s.room?.settings.teamNames));
+  const chosen = useGame((s) => (s.match ? s.match.teamEmblems : s.room?.settings.teamEmblems));
+  return [custom?.[0] || identityName(0, chosen), custom?.[1] || identityName(1, chosen)];
+}
 export const TEAM_HELP = 'Hai người ngồi đối diện là một đội, không đá và không chặn nhau. Quân không dừng chung ô với đồng đội. Ai về đủ 4 quân thì nghỉ lượt; đội đưa đủ 8 quân về trước thì thắng. Đá quân +10 điểm, quân về càng sớm càng nhiều điểm; Tốc chiến: đội có quân lên bậc chuồng 6 trước là thắng ngay.';
 export const DICE_LABEL = { 1: '1 xúc xắc', 2: '2 xúc xắc' } as const;
 export const PRESET_HELP = {

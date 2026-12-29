@@ -127,6 +127,8 @@ export function setupSockets(io: Server, store: Store) {
     });
     on('room:kick', (d, ack) => { lobby.kick(userId, d.seat); ack({ ok: true }); });
     on('room:character', (d, ack) => { lobby.setCharacter(userId, d.characterId); ack({ ok: true }); });
+    on('room:teamName', (d, ack) => { lobby.setTeamName(userId, d.team, d.name); ack({ ok: true }); });
+    on('room:teamEmblem', (d, ack) => { lobby.setTeamEmblem(userId, d.team, d.emblem); ack({ ok: true }); });
     on('room:color', (d, ack) => { lobby.setColor(userId, d.color, d.seat); ack({ ok: true }); });
     on('room:outfit', (d, ack) => { lobby.setOutfit(userId, d.outfitId, d.seat); ack({ ok: true }); });
     on('room:ready', (d, ack) => { lobby.ready(userId, d.ready); ack({ ok: true }); });
@@ -160,6 +162,7 @@ export function setupSockets(io: Server, store: Store) {
       lobby['hooks'].toRoom(room.id, 'chat:message', { seat: slot?.seat ?? null, pid: slot?.pid, name: slot?.name ?? 'Khán giả', text: cleanText(d.text.trim()), at: now });
       ack({ ok: true });
     });
+    on('ping:send', (d, ack) => { lobby.ping(userId, d.kind, d.piece); ack({ ok: true }); });
     on('emote:send', (d, ack) => {
       const room = lobby.roomOf(userId);
       const slot = room?.slots.find((s) => s?.userId === userId);

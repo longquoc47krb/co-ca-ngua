@@ -43,11 +43,19 @@ export const STATUSES = statusPack.statuses as unknown as Record<string, StatusD
 export const STATUS_RULES: StatusRules = statusPack.rules;
 export const BALANCE = balance as BalanceConfig;
 /** Danh tính đội 2v2 (dữ liệu, không hard-code trong luật). */
-export interface TeamDef { name: string; color: string; uiBackground: string; emblem: string; emblemFrame: string; ring: string; ringFrame: string }
+/** Một danh tính đội (Tứ Linh). `art`: bộ hình đã có (rồng/phượng); null = chưa có, dùng bộ hình mặc định của ô đội. */
+export interface TeamDef { name: string; color: string; uiBackground: string; art: string | null; hint: string; emblem: string; emblemFrame: string; ring: string; ringFrame: string }
 export const TEAM_ORDER = teamPack.order as readonly string[];
 export const TEAMS = teamPack.teams as Record<string, TeamDef>;
 export const PLAYER_SYMBOLS = teamPack.symbols as readonly string[];
 export const PRESET_COLORS = teamPack.presetColors as readonly string[];
+/** Asset ID của gói 2v2 (tùy chọn: thiếu thì giao diện dùng bản vẽ CSS). */
+export const TEAM_ASSETS = teamPack.assets;
+export const TEAM_EVENTS = teamPack.announcerEvents as readonly string[];
+export const TEAM_ART_DEFAULTS = teamPack.artDefaults as readonly string[];
+export const TEAM_TITLES = teamPack.announcerTitles as Record<string, string>;
+export const PING_LABELS = teamPack.pingLabels as Record<string, string>;
+export const PING_KINDS = teamPack.pings as readonly string[];
 export const COLOR_RULES = teamPack.color;
 /** Mặt bàn cờ để đo độ tương phản của màu quân: ô sáng và cỏ. */
 export const BOARD_SURFACES = teamPack.surfaces as readonly string[];

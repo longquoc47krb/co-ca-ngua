@@ -1,5 +1,6 @@
 import { targetFor, type Action, type StampedEvent } from '@ccn/engine';
 import { api, connectSocket, deviceLabel, emit, getSocket, nextSeq, refreshToken, setToken, type Profile } from './net';
+import { onPing } from './team/pings';
 import { applySnapshot, onConnection, onEnded, onEvents, onMatchStarted, onTurn } from './feed';
 import { localAction, stopLocal } from './local';
 import { bindFriends, joinPendingInvite, rememberInviteLink } from './friendsStore';
@@ -122,6 +123,7 @@ export function startSession() {
   s.on('player:connection', online(onConnection));
   s.on('match:ended', online(onEnded));
   s.on('chat:message', (m) => set((st) => ({ chat: [...st.chat.slice(-80), { ...m, at: Date.now() }] }))); // giờ nhận ở máy này để xếp chung với diễn biến
+  s.on('ping:show', onPing);
   s.on('emote:show', (m: { seat: number; emoteId: number }) => {
     const id = Math.random();
     sfx.emote();

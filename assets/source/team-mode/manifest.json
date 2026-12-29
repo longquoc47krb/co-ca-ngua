@@ -1,0 +1,2956 @@
+{
+  "contractVersion": "1.2",
+  "assets": [
+    {
+      "id": "ui.team_badge_atlas",
+      "version": 2,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/team_badge_atlas/v2/team_badge_atlas.webp",
+          "bytes": 15098,
+          "sha256": "a99320ae65ea2c4f167f030c1bc15c782d6a1967f7f3c623efd6421c9022802c"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/team_badge_atlas/v2/team_badge_atlas.json",
+          "bytes": 186,
+          "sha256": "9d28e2c62a9e0f5068acedde2ca0fcadfd24e9b123a5b84f7f1b6e615ec86012"
+        }
+      ],
+      "meta": {
+        "width": 256,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-29",
+      "notes": "Original vector artwork and OpenAI ImageGen. See assets/source/team-mode/TEAM_ASSET_GUIDE.md."
+    },
+    {
+      "id": "ui.team_emblems",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/team_emblems/v1/team_emblems.webp",
+          "bytes": 67072,
+          "sha256": "bd1c3b162cf65bd63959d0716bc387680de83e142b66b24b7fa277838dbe0b90"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/team_emblems/v1/team_emblems.json",
+          "bytes": 384,
+          "sha256": "7d080f5c853e4194753496cb17323d5bc1321132291da02c4de65dc114a9c11a"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-29",
+      "notes": "Original vector artwork and OpenAI ImageGen. See assets/source/team-mode/TEAM_ASSET_GUIDE.md."
+    },
+    {
+      "id": "ui.team_rings",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/team_rings/v1/team_rings.webp",
+          "bytes": 57228,
+          "sha256": "7012ddd6230760c4f9952bd5affdc92a08f6ea172b3090fc2096986c747e5427"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/team_rings/v1/team_rings.json",
+          "bytes": 1043,
+          "sha256": "d24268b5c9f0e161a51c6088ffc0579b89cbe5c33bca73a52bce12dd5ce16f07"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-29",
+      "notes": "Original vector artwork and OpenAI ImageGen. See assets/source/team-mode/TEAM_ASSET_GUIDE.md."
+    },
+    {
+      "id": "ui.player_symbols",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/player_symbols/v1/player_symbols.png",
+          "bytes": 6633,
+          "sha256": "db4976d158a0f25d3ed1780e99767896a2bd697e50a7c7f986c9516d9a101c16"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/player_symbols/v1/player_symbols.json",
+          "bytes": 345,
+          "sha256": "51dc01ad9b5bb8dde36542265c6c25344986c4a8fe472a5e3184c1ebb2028592"
+        }
+      ],
+      "meta": {
+        "width": 256,
+        "height": 64,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-29",
+      "notes": "Original vector artwork and OpenAI ImageGen. See assets/source/team-mode/TEAM_ASSET_GUIDE.md."
+    },
+    {
+      "id": "ui.team_banner",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/team_banner/v1/team_banner.webp",
+          "bytes": 22848,
+          "sha256": "4a6243f581fe16c299b7592e7108c88691eafbe678f466fef52238cd0adb83c7"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/team_banner/v1/team_banner.json",
+          "bytes": 297,
+          "sha256": "0400faf98bf253f7b486ccf7f0f6b3b8270ea56ee235032b0a578e713668c8a6"
+        }
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "anchor": [
+          0.5,
+          1
+        ]
+      },
+      "updatedAt": "2026-12-29",
+      "notes": "Original vector artwork and OpenAI ImageGen. See assets/source/team-mode/TEAM_ASSET_GUIDE.md."
+    },
+    {
+      "id": "ui.team_home_marker",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/team_home_marker/v1/team_home_marker.png",
+          "bytes": 68067,
+          "sha256": "f9f6582b5113e227c76360bc2d09c0c87b9e47b7e9c1b309a0fa1aae1719aa04"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/team_home_marker/v1/team_home_marker.json",
+          "bytes": 370,
+          "sha256": "7d08d80045e72fecb713e1c7f0d8151a67a90b06f498d606c5d9779e97f7c42d"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-29",
+      "notes": "Original vector artwork and OpenAI ImageGen. See assets/source/team-mode/TEAM_ASSET_GUIDE.md."
+    },
+    {
+      "id": "ui.team_scoreboard",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/team_scoreboard/v1/team_scoreboard.webp",
+          "bytes": 56562,
+          "sha256": "5c889a37381fd6db475edd262fc7a741dbe88d9f810a251943c89c836e0ca3e5"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/team_scoreboard/v1/team_scoreboard.json",
+          "bytes": 1059,
+          "sha256": "62f06c2758d8a79374f969680673c44302fe1ce43302d6347d385f2406f0a869"
+        }
+      ],
+      "meta": {
+        "width": 2048,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-29",
+      "notes": "Original vector artwork and OpenAI ImageGen. See assets/source/team-mode/TEAM_ASSET_GUIDE.md."
+    },
+    {
+      "id": "ui.team_avatar_frame",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/team_avatar_frame/v1/team_avatar_frame.webp",
+          "bytes": 23752,
+          "sha256": "29f2efbde16236b4dd82b67b0bf0d053f825831749945ad9a7c1229f250346c7"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/team_avatar_frame/v1/team_avatar_frame.json",
+          "bytes": 833,
+          "sha256": "9d45d7883da32b54fbc7584307978455b0f05be396128535b0b3250ac3288101"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-29",
+      "notes": "Original vector artwork and OpenAI ImageGen. See assets/source/team-mode/TEAM_ASSET_GUIDE.md."
+    },
+    {
+      "id": "ui.target_indicators",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/target_indicators/v1/target_indicators.webp",
+          "bytes": 29578,
+          "sha256": "37298c3cff0ac99f5c791feefbb5afd2a45ab820199d7f82966dd66e60fd25da"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/target_indicators/v1/target_indicators.json",
+          "bytes": 530,
+          "sha256": "67a8b75a33b68972e65bdc8bea16ace9928ae98092f52de399b87372eae24aca"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-29",
+      "notes": "Original vector artwork and OpenAI ImageGen. See assets/source/team-mode/TEAM_ASSET_GUIDE.md."
+    },
+    {
+      "id": "ui.ping_icons",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/ping_icons/v1/ping_icons.webp",
+          "bytes": 22870,
+          "sha256": "39b928fa2f54885451416072f16d75fc27029e901f65466de7d084231153205b"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/ping_icons/v1/ping_icons.json",
+          "bytes": 586,
+          "sha256": "c81a2736b83d607d77f2e05d021216e49ea6f4a61731ac78810a16d32eb37001"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-29",
+      "notes": "Original vector artwork and OpenAI ImageGen. See assets/source/team-mode/TEAM_ASSET_GUIDE.md."
+    },
+    {
+      "id": "ui.team_lobby_card",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/team_lobby_card/v1/team_lobby_card.webp",
+          "bytes": 252220,
+          "sha256": "433b78130dd48cb05f6b0577a012af866ae8ec8d20b16cbba7a8481210ba756b"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/team_lobby_card/v1/team_lobby_card.json",
+          "bytes": 1199,
+          "sha256": "d9fb24164fddb8822dc99c41fbbc609dd3905c8bc857e695db29da3a0db83eb4"
+        }
+      ],
+      "meta": {
+        "width": 2048,
+        "height": 1024,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-29",
+      "notes": "Original vector artwork and OpenAI ImageGen. See assets/source/team-mode/TEAM_ASSET_GUIDE.md."
+    },
+    {
+      "id": "ui.team_announcer_banners",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/team_announcer_banners/v1/team_announcer_banners.webp",
+          "bytes": 556894,
+          "sha256": "a943685dd891cfa647364ee3803527d7e2502b8d1136ca319777b9baf8f9267c"
+        },
+        {
+          "role": "atlas_data",
+          "path": "ui/team_announcer_banners/v1/team_announcer_banners.json",
+          "bytes": 1507,
+          "sha256": "0a4743d3d9b70c605e00af82941756173d6ff59c306ef4f019968b6e562054b5"
+        }
+      ],
+      "meta": {
+        "width": 2048,
+        "height": 2048,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-29",
+      "notes": "Original vector artwork and OpenAI ImageGen. See assets/source/team-mode/TEAM_ASSET_GUIDE.md."
+    },
+    {
+      "id": "vfx.team_particles",
+      "version": 1,
+      "status": "READY",
+      "type": "atlas",
+      "files": [
+        {
+          "role": "main",
+          "path": "vfx/team_particles/v1/team_particles.webp",
+          "bytes": 53802,
+          "sha256": "8ba05ef5c9da413bb0bc1ce103e992529c94f2d4b85941d326ad75a8961ba348"
+        },
+        {
+          "role": "atlas_data",
+          "path": "vfx/team_particles/v1/team_particles.json",
+          "bytes": 1053,
+          "sha256": "60f974a9e7c8c858361166990d0356b1113cb98a09cd27f69d33b609a2b79ee6"
+        }
+      ],
+      "meta": {
+        "width": 1024,
+        "height": 512,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "updatedAt": "2026-12-29",
+      "notes": "Original vector artwork and OpenAI ImageGen. See assets/source/team-mode/TEAM_ASSET_GUIDE.md."
+    },
+    {
+      "id": "audio.team_announcer_sfx",
+      "version": 1,
+      "status": "READY",
+      "type": "audio",
+      "files": [
+        {
+          "role": "main",
+          "path": "audio/team_announcer_sfx/v1/ally_assist.ogg",
+          "bytes": 19665,
+          "sha256": "84fa9d3e1f2e2b641848c7d77d4129709df01ff2e06b7e4e7b262a88ab993d33"
+        },
+        {
+          "role": "main",
+          "path": "audio/team_announcer_sfx/v1/player_completed.ogg",
+          "bytes": 24293,
+          "sha256": "4c35af9b45c72f74f2c255440580917da98915efb2d190e99a312c71e1df7a57"
+        },
+        {
+          "role": "main",
+          "path": "audio/team_announcer_sfx/v1/team_combo.ogg",
+          "bytes": 22516,
+          "sha256": "a4341fa552d4e1bc7d6a5c010091f0d0c9a2f7e622521aa7a2122e76cdb3e08b"
+        },
+        {
+          "role": "main",
+          "path": "audio/team_announcer_sfx/v1/team_defeat.ogg",
+          "bytes": 27377,
+          "sha256": "38e488d25121fea75d25c5fa3eb66bf0f724e9a77e555a0fb194f56098ff4cf8"
+        },
+        {
+          "role": "main",
+          "path": "audio/team_announcer_sfx/v1/team_first_finish.ogg",
+          "bytes": 22862,
+          "sha256": "e3011acb4004e50c1b17151a7df615accba256a9b2ce43535f8fe609881bc7cb"
+        },
+        {
+          "role": "main",
+          "path": "audio/team_announcer_sfx/v1/team_near_win.ogg",
+          "bytes": 20210,
+          "sha256": "32b392a122ba33b03e1335fc0e25f270df513d9c2a55739a6e4bf8c10760e0af"
+        },
+        {
+          "role": "main",
+          "path": "audio/team_announcer_sfx/v1/team_victory.ogg",
+          "bytes": 36129,
+          "sha256": "7846e2e94593dd65e79b675e98df8452ce4ce716ebae670b632139bc43539bd9"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/team_announcer_sfx/v1/ally_assist.mp3",
+          "bytes": 21776,
+          "sha256": "7ed51a57bfd9c923dfa91d422824e1289f966faadfe5cd57993e9cdd1321bcc6"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/team_announcer_sfx/v1/player_completed.mp3",
+          "bytes": 26792,
+          "sha256": "2dbba7ef2bc50d17ecd44aaf5e72d74bd4deb4dcdefc60d50aed7c2c20fb68be"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/team_announcer_sfx/v1/team_combo.mp3",
+          "bytes": 25120,
+          "sha256": "9b8d7e695e05bd256b52f7e758a8ff0de374159aa4e0fb2a9886e14c4a3cb795"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/team_announcer_sfx/v1/team_defeat.mp3",
+          "bytes": 33061,
+          "sha256": "b29b0f23a9841af3d2dfcfaa3264a1681da06afbb1aade0559761d53323c3bcd"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/team_announcer_sfx/v1/team_first_finish.mp3",
+          "bytes": 23448,
+          "sha256": "0d9f53f6eec5762b1fd6b2b3f80769125fc9fa2cc83a12289a646986c8a5f01f"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/team_announcer_sfx/v1/team_near_win.mp3",
+          "bytes": 28464,
+          "sha256": "10063d0de608b99103406aac3acbd049c45a95e2a658544883fe2ce750fd2410"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/team_announcer_sfx/v1/team_victory.mp3",
+          "bytes": 38077,
+          "sha256": "9d6e86ff6c3fcec94254dc70df5803ddd5ebc5abd9ba83cdb7ff4eafa6966373"
+        }
+      ],
+      "meta": {
+        "sampleRate": 44100,
+        "channels": 2
+      },
+      "updatedAt": "2026-12-29",
+      "notes": "Original OpenAI Sound effects. See assets/source/A24/team_sfx/SOURCES.md."
+    },
+    {
+      "id": "ui.team_victory_bg",
+      "version": 1,
+      "status": "READY",
+      "type": "image",
+      "files": [
+        {
+          "role": "main",
+          "path": "ui/team_victory_bg/v1/bg_azure_dragon.webp",
+          "bytes": 131358,
+          "sha256": "27b397210753eeccfe2570e311d44839a59306ddc4fa3d9c58c695e4f758b70e"
+        },
+        {
+          "role": "main",
+          "path": "ui/team_victory_bg/v1/bg_crimson_phoenix.webp",
+          "bytes": 146552,
+          "sha256": "ab94ff1397c56f4dfc5f86926ab019471e9f1b4a6606bbe15249e4c14e9e1979"
+        }
+      ],
+      "meta": {
+        "width": 1920,
+        "height": 1080,
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "names": [
+          "bg_azure_dragon",
+          "bg_crimson_phoenix"
+        ]
+      },
+      "updatedAt": "2026-12-29",
+      "notes": "Original vector artwork and OpenAI ImageGen. See assets/source/team-mode/TEAM_ASSET_GUIDE.md."
+    }
+  ],
+  "frames": [
+    {
+      "id": "ui.team_badge_atlas#team_a",
+      "path": "ui/team_badge_atlas/v2/team_badge_atlas.webp",
+      "category": "team_badge_atlas",
+      "teamId": "azure_dragon",
+      "state": "team_a",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      }
+    },
+    {
+      "id": "ui.team_badge_atlas#team_b",
+      "path": "ui/team_badge_atlas/v2/team_badge_atlas.webp",
+      "category": "team_badge_atlas",
+      "teamId": "crimson_phoenix",
+      "state": "team_b",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 128,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      }
+    },
+    {
+      "id": "ui.team_emblems#azure_dragon",
+      "path": "ui/team_emblems/v1/team_emblems.webp",
+      "category": "team_emblems",
+      "teamId": "azure_dragon",
+      "state": "azure_dragon",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": 5,
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "id": "ui.team_emblems#azure_dragon_s",
+      "path": "ui/team_emblems/v1/team_emblems.webp",
+      "category": "team_emblems",
+      "teamId": "azure_dragon",
+      "state": "azure_dragon_s",
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": 5,
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 256,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "id": "ui.team_emblems#crimson_phoenix",
+      "path": "ui/team_emblems/v1/team_emblems.webp",
+      "category": "team_emblems",
+      "teamId": "crimson_phoenix",
+      "state": "crimson_phoenix",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": 5,
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 320,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "id": "ui.team_emblems#crimson_phoenix_s",
+      "path": "ui/team_emblems/v1/team_emblems.webp",
+      "category": "team_emblems",
+      "teamId": "crimson_phoenix",
+      "state": "crimson_phoenix_s",
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": 5,
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 576,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "id": "ui.team_rings#ring_azure_dragon",
+      "path": "ui/team_rings/v1/team_rings.webp",
+      "category": "team_rings",
+      "teamId": "azure_dragon",
+      "state": "ring_azure_dragon",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": 2,
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      }
+    },
+    {
+      "id": "ui.team_rings#ring_azure_dragon_s",
+      "path": "ui/team_rings/v1/team_rings.webp",
+      "category": "team_rings",
+      "teamId": "azure_dragon",
+      "state": "ring_azure_dragon_s",
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": 2,
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 128,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "id": "ui.team_rings#ring_azure_dragon_selected",
+      "path": "ui/team_rings/v1/team_rings.webp",
+      "category": "team_rings",
+      "teamId": "azure_dragon",
+      "state": "ring_azure_dragon_selected",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": 2,
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 192,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      }
+    },
+    {
+      "id": "ui.team_rings#ring_azure_dragon_active",
+      "path": "ui/team_rings/v1/team_rings.webp",
+      "category": "team_rings",
+      "teamId": "azure_dragon",
+      "state": "ring_azure_dragon_active",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": 2,
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 320,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      }
+    },
+    {
+      "id": "ui.team_rings#ring_azure_dragon_completed",
+      "path": "ui/team_rings/v1/team_rings.webp",
+      "category": "team_rings",
+      "teamId": "azure_dragon",
+      "state": "ring_azure_dragon_completed",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": 2,
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 0,
+        "y": 128,
+        "w": 128,
+        "h": 128
+      }
+    },
+    {
+      "id": "ui.team_rings#ring_crimson_phoenix",
+      "path": "ui/team_rings/v1/team_rings.webp",
+      "category": "team_rings",
+      "teamId": "crimson_phoenix",
+      "state": "ring_crimson_phoenix",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": 2,
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 128,
+        "y": 128,
+        "w": 128,
+        "h": 128
+      }
+    },
+    {
+      "id": "ui.team_rings#ring_crimson_phoenix_s",
+      "path": "ui/team_rings/v1/team_rings.webp",
+      "category": "team_rings",
+      "teamId": "crimson_phoenix",
+      "state": "ring_crimson_phoenix_s",
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": 2,
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 256,
+        "y": 128,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "id": "ui.team_rings#ring_crimson_phoenix_selected",
+      "path": "ui/team_rings/v1/team_rings.webp",
+      "category": "team_rings",
+      "teamId": "crimson_phoenix",
+      "state": "ring_crimson_phoenix_selected",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": 2,
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 320,
+        "y": 128,
+        "w": 128,
+        "h": 128
+      }
+    },
+    {
+      "id": "ui.team_rings#ring_crimson_phoenix_active",
+      "path": "ui/team_rings/v1/team_rings.webp",
+      "category": "team_rings",
+      "teamId": "crimson_phoenix",
+      "state": "ring_crimson_phoenix_active",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": 2,
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 0,
+        "y": 256,
+        "w": 128,
+        "h": 128
+      }
+    },
+    {
+      "id": "ui.team_rings#ring_crimson_phoenix_completed",
+      "path": "ui/team_rings/v1/team_rings.webp",
+      "category": "team_rings",
+      "teamId": "crimson_phoenix",
+      "state": "ring_crimson_phoenix_completed",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": 2,
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 128,
+        "y": 256,
+        "w": 128,
+        "h": 128
+      }
+    },
+    {
+      "id": "ui.player_symbols#circle",
+      "path": "ui/player_symbols/v1/player_symbols.png",
+      "category": "player_symbols",
+      "teamId": null,
+      "state": "circle",
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": 6,
+      "tintable": true,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "id": "ui.player_symbols#triangle",
+      "path": "ui/player_symbols/v1/player_symbols.png",
+      "category": "player_symbols",
+      "teamId": null,
+      "state": "triangle",
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": 6,
+      "tintable": true,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 64,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "id": "ui.player_symbols#square",
+      "path": "ui/player_symbols/v1/player_symbols.png",
+      "category": "player_symbols",
+      "teamId": null,
+      "state": "square",
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": 6,
+      "tintable": true,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 128,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "id": "ui.player_symbols#star",
+      "path": "ui/player_symbols/v1/player_symbols.png",
+      "category": "player_symbols",
+      "teamId": null,
+      "state": "star",
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": 6,
+      "tintable": true,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 192,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "id": "ui.team_banner#banner_azure_dragon",
+      "path": "ui/team_banner/v1/team_banner.webp",
+      "category": "team_banner",
+      "teamId": "azure_dragon",
+      "state": "banner_azure_dragon",
+      "width": 128,
+      "height": 256,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 256
+      }
+    },
+    {
+      "id": "ui.team_banner#banner_crimson_phoenix",
+      "path": "ui/team_banner/v1/team_banner.webp",
+      "category": "team_banner",
+      "teamId": "crimson_phoenix",
+      "state": "banner_crimson_phoenix",
+      "width": 128,
+      "height": 256,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 128,
+        "y": 0,
+        "w": 128,
+        "h": 256
+      }
+    },
+    {
+      "id": "ui.team_banner#pole",
+      "path": "ui/team_banner/v1/team_banner.webp",
+      "category": "team_banner",
+      "teamId": null,
+      "state": "pole",
+      "width": 128,
+      "height": 256,
+      "pivot": [
+        0.5,
+        1
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 256,
+        "y": 0,
+        "w": 128,
+        "h": 256
+      }
+    },
+    {
+      "id": "ui.team_home_marker#plate_mask",
+      "path": "ui/team_home_marker/v1/team_home_marker.png",
+      "category": "team_home_marker",
+      "teamId": null,
+      "state": "plate_mask",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": true,
+      "tintMaskId": "ui.team_home_marker#plate_mask",
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "id": "ui.team_home_marker#plate_trim",
+      "path": "ui/team_home_marker/v1/team_home_marker.png",
+      "category": "team_home_marker",
+      "teamId": null,
+      "state": "plate_trim",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 256,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "id": "ui.team_home_marker#start_mask",
+      "path": "ui/team_home_marker/v1/team_home_marker.png",
+      "category": "team_home_marker",
+      "teamId": null,
+      "state": "start_mask",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": true,
+      "tintMaskId": "ui.team_home_marker#start_mask",
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 512,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "id": "ui.team_home_marker#start_trim",
+      "path": "ui/team_home_marker/v1/team_home_marker.png",
+      "category": "team_home_marker",
+      "teamId": null,
+      "state": "start_trim",
+      "width": 256,
+      "height": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 768,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "id": "ui.team_scoreboard#side_azure_dragon",
+      "path": "ui/team_scoreboard/v1/team_scoreboard.webp",
+      "category": "team_scoreboard",
+      "teamId": "azure_dragon",
+      "state": "side_azure_dragon",
+      "width": 640,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": {
+        "left": 48,
+        "top": 36,
+        "right": 48,
+        "bottom": 36
+      },
+      "atlasFrame": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 128,
+        "slice": {
+          "left": 48,
+          "top": 36,
+          "right": 48,
+          "bottom": 36
+        }
+      }
+    },
+    {
+      "id": "ui.team_scoreboard#side_crimson_phoenix",
+      "path": "ui/team_scoreboard/v1/team_scoreboard.webp",
+      "category": "team_scoreboard",
+      "teamId": "crimson_phoenix",
+      "state": "side_crimson_phoenix",
+      "width": 640,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": {
+        "left": 48,
+        "top": 36,
+        "right": 48,
+        "bottom": 36
+      },
+      "atlasFrame": {
+        "x": 640,
+        "y": 0,
+        "w": 640,
+        "h": 128,
+        "slice": {
+          "left": 48,
+          "top": 36,
+          "right": 48,
+          "bottom": 36
+        }
+      }
+    },
+    {
+      "id": "ui.team_scoreboard#vs",
+      "path": "ui/team_scoreboard/v1/team_scoreboard.webp",
+      "category": "team_scoreboard",
+      "teamId": null,
+      "state": "vs",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 1280,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      }
+    },
+    {
+      "id": "ui.team_scoreboard#bar_track",
+      "path": "ui/team_scoreboard/v1/team_scoreboard.webp",
+      "category": "team_scoreboard",
+      "teamId": null,
+      "state": "bar_track",
+      "width": 512,
+      "height": 40,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 1408,
+        "y": 0,
+        "w": 512,
+        "h": 40
+      }
+    },
+    {
+      "id": "ui.team_scoreboard#bar_fill_azure_dragon",
+      "path": "ui/team_scoreboard/v1/team_scoreboard.webp",
+      "category": "team_scoreboard",
+      "teamId": "azure_dragon",
+      "state": "bar_fill_azure_dragon",
+      "width": 512,
+      "height": 40,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 0,
+        "y": 128,
+        "w": 512,
+        "h": 40
+      }
+    },
+    {
+      "id": "ui.team_scoreboard#bar_fill_crimson_phoenix",
+      "path": "ui/team_scoreboard/v1/team_scoreboard.webp",
+      "category": "team_scoreboard",
+      "teamId": "crimson_phoenix",
+      "state": "bar_fill_crimson_phoenix",
+      "width": 512,
+      "height": 40,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 512,
+        "y": 128,
+        "w": 512,
+        "h": 40
+      }
+    },
+    {
+      "id": "ui.team_scoreboard#pip_empty",
+      "path": "ui/team_scoreboard/v1/team_scoreboard.webp",
+      "category": "team_scoreboard",
+      "teamId": null,
+      "state": "pip_empty",
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 1024,
+        "y": 128,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "id": "ui.team_scoreboard#pip_full",
+      "path": "ui/team_scoreboard/v1/team_scoreboard.webp",
+      "category": "team_scoreboard",
+      "teamId": null,
+      "state": "pip_full",
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 1088,
+        "y": 128,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "id": "ui.team_scoreboard#turn_marker",
+      "path": "ui/team_scoreboard/v1/team_scoreboard.webp",
+      "category": "team_scoreboard",
+      "teamId": null,
+      "state": "turn_marker",
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 1152,
+        "y": 128,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "id": "ui.team_avatar_frame#frame_azure_dragon",
+      "path": "ui/team_avatar_frame/v1/team_avatar_frame.webp",
+      "category": "team_avatar_frame",
+      "teamId": "azure_dragon",
+      "state": "frame_azure_dragon",
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96,
+        "portrait": {
+          "x": 16,
+          "y": 16,
+          "w": 64,
+          "h": 64
+        }
+      }
+    },
+    {
+      "id": "ui.team_avatar_frame#frame_crimson_phoenix",
+      "path": "ui/team_avatar_frame/v1/team_avatar_frame.webp",
+      "category": "team_avatar_frame",
+      "teamId": "crimson_phoenix",
+      "state": "frame_crimson_phoenix",
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 96,
+        "y": 0,
+        "w": 96,
+        "h": 96,
+        "portrait": {
+          "x": 16,
+          "y": 16,
+          "w": 64,
+          "h": 64
+        }
+      }
+    },
+    {
+      "id": "ui.team_avatar_frame#badge_done",
+      "path": "ui/team_avatar_frame/v1/team_avatar_frame.webp",
+      "category": "team_avatar_frame",
+      "teamId": null,
+      "state": "badge_done",
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 192,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "id": "ui.team_avatar_frame#badge_you",
+      "path": "ui/team_avatar_frame/v1/team_avatar_frame.webp",
+      "category": "team_avatar_frame",
+      "teamId": null,
+      "state": "badge_you",
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 256,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "id": "ui.team_avatar_frame#badge_ally",
+      "path": "ui/team_avatar_frame/v1/team_avatar_frame.webp",
+      "category": "team_avatar_frame",
+      "teamId": null,
+      "state": "badge_ally",
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 320,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "id": "ui.team_avatar_frame#badge_enemy",
+      "path": "ui/team_avatar_frame/v1/team_avatar_frame.webp",
+      "category": "team_avatar_frame",
+      "teamId": null,
+      "state": "badge_enemy",
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 384,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "id": "ui.team_avatar_frame#badge_offline",
+      "path": "ui/team_avatar_frame/v1/team_avatar_frame.webp",
+      "category": "team_avatar_frame",
+      "teamId": null,
+      "state": "badge_offline",
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 448,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "id": "ui.target_indicators#ally",
+      "path": "ui/target_indicators/v1/target_indicators.webp",
+      "category": "target_indicators",
+      "teamId": null,
+      "state": "ally",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": 7,
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      }
+    },
+    {
+      "id": "ui.target_indicators#enemy",
+      "path": "ui/target_indicators/v1/target_indicators.webp",
+      "category": "target_indicators",
+      "teamId": null,
+      "state": "enemy",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": 7,
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 128,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      }
+    },
+    {
+      "id": "ui.target_indicators#invalid",
+      "path": "ui/target_indicators/v1/target_indicators.webp",
+      "category": "target_indicators",
+      "teamId": null,
+      "state": "invalid",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": 7,
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 256,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      }
+    },
+    {
+      "id": "ui.target_indicators#selected",
+      "path": "ui/target_indicators/v1/target_indicators.webp",
+      "category": "target_indicators",
+      "teamId": null,
+      "state": "selected",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": 7,
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 384,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      }
+    },
+    {
+      "id": "ui.target_indicators#selected_pulse",
+      "path": "ui/target_indicators/v1/target_indicators.webp",
+      "category": "target_indicators",
+      "teamId": null,
+      "state": "selected_pulse",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": 7,
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 512,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      }
+    },
+    {
+      "id": "ui.target_indicators#assist",
+      "path": "ui/target_indicators/v1/target_indicators.webp",
+      "category": "target_indicators",
+      "teamId": null,
+      "state": "assist",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": 7,
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 640,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      }
+    },
+    {
+      "id": "ui.ping_icons#caution",
+      "path": "ui/ping_icons/v1/ping_icons.webp",
+      "category": "ping_icons",
+      "teamId": null,
+      "state": "caution",
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      }
+    },
+    {
+      "id": "ui.ping_icons#assist",
+      "path": "ui/ping_icons/v1/ping_icons.webp",
+      "category": "ping_icons",
+      "teamId": null,
+      "state": "assist",
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 96,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      }
+    },
+    {
+      "id": "ui.ping_icons#attack",
+      "path": "ui/ping_icons/v1/ping_icons.webp",
+      "category": "ping_icons",
+      "teamId": null,
+      "state": "attack",
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 192,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      }
+    },
+    {
+      "id": "ui.ping_icons#hold",
+      "path": "ui/ping_icons/v1/ping_icons.webp",
+      "category": "ping_icons",
+      "teamId": null,
+      "state": "hold",
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 288,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      }
+    },
+    {
+      "id": "ui.ping_icons#skill",
+      "path": "ui/ping_icons/v1/ping_icons.webp",
+      "category": "ping_icons",
+      "teamId": null,
+      "state": "skill",
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 384,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      }
+    },
+    {
+      "id": "ui.ping_icons#cheer",
+      "path": "ui/ping_icons/v1/ping_icons.webp",
+      "category": "ping_icons",
+      "teamId": null,
+      "state": "cheer",
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 480,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      }
+    },
+    {
+      "id": "ui.ping_icons#ring",
+      "path": "ui/ping_icons/v1/ping_icons.webp",
+      "category": "ping_icons",
+      "teamId": null,
+      "state": "ring",
+      "width": 96,
+      "height": 96,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 576,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      }
+    },
+    {
+      "id": "ui.team_lobby_card#card_azure_dragon",
+      "path": "ui/team_lobby_card/v1/team_lobby_card.webp",
+      "category": "team_lobby_card",
+      "teamId": "azure_dragon",
+      "state": "card_azure_dragon",
+      "width": 640,
+      "height": 480,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": {
+        "left": 48,
+        "top": 36,
+        "right": 48,
+        "bottom": 36
+      },
+      "atlasFrame": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 480,
+        "slice": {
+          "left": 48,
+          "top": 36,
+          "right": 48,
+          "bottom": 36
+        }
+      }
+    },
+    {
+      "id": "ui.team_lobby_card#card_crimson_phoenix",
+      "path": "ui/team_lobby_card/v1/team_lobby_card.webp",
+      "category": "team_lobby_card",
+      "teamId": "crimson_phoenix",
+      "state": "card_crimson_phoenix",
+      "width": 640,
+      "height": 480,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": {
+        "left": 48,
+        "top": 36,
+        "right": 48,
+        "bottom": 36
+      },
+      "atlasFrame": {
+        "x": 640,
+        "y": 0,
+        "w": 640,
+        "h": 480,
+        "slice": {
+          "left": 48,
+          "top": 36,
+          "right": 48,
+          "bottom": 36
+        }
+      }
+    },
+    {
+      "id": "ui.team_lobby_card#slot_empty",
+      "path": "ui/team_lobby_card/v1/team_lobby_card.webp",
+      "category": "team_lobby_card",
+      "teamId": null,
+      "state": "slot_empty",
+      "width": 256,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 1280,
+        "y": 0,
+        "w": 256,
+        "h": 128
+      }
+    },
+    {
+      "id": "ui.team_lobby_card#slot_ai",
+      "path": "ui/team_lobby_card/v1/team_lobby_card.webp",
+      "category": "team_lobby_card",
+      "teamId": null,
+      "state": "slot_ai",
+      "width": 256,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 1536,
+        "y": 0,
+        "w": 256,
+        "h": 128
+      }
+    },
+    {
+      "id": "ui.team_lobby_card#mode_card_2v2",
+      "path": "ui/team_lobby_card/v1/team_lobby_card.webp",
+      "category": "team_lobby_card",
+      "teamId": null,
+      "state": "mode_card_2v2",
+      "width": 512,
+      "height": 288,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": {
+        "left": 48,
+        "top": 36,
+        "right": 48,
+        "bottom": 36
+      },
+      "atlasFrame": {
+        "x": 0,
+        "y": 480,
+        "w": 512,
+        "h": 288,
+        "slice": {
+          "left": 48,
+          "top": 36,
+          "right": 48,
+          "bottom": 36
+        }
+      }
+    },
+    {
+      "id": "ui.team_lobby_card#mode_card_1v1",
+      "path": "ui/team_lobby_card/v1/team_lobby_card.webp",
+      "category": "team_lobby_card",
+      "teamId": null,
+      "state": "mode_card_1v1",
+      "width": 512,
+      "height": 288,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": {
+        "left": 48,
+        "top": 36,
+        "right": 48,
+        "bottom": 36
+      },
+      "atlasFrame": {
+        "x": 512,
+        "y": 480,
+        "w": 512,
+        "h": 288,
+        "slice": {
+          "left": 48,
+          "top": 36,
+          "right": 48,
+          "bottom": 36
+        }
+      }
+    },
+    {
+      "id": "ui.team_lobby_card#mode_card_ffa",
+      "path": "ui/team_lobby_card/v1/team_lobby_card.webp",
+      "category": "team_lobby_card",
+      "teamId": null,
+      "state": "mode_card_ffa",
+      "width": 512,
+      "height": 288,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": {
+        "left": 48,
+        "top": 36,
+        "right": 48,
+        "bottom": 36
+      },
+      "atlasFrame": {
+        "x": 1024,
+        "y": 480,
+        "w": 512,
+        "h": 288,
+        "slice": {
+          "left": 48,
+          "top": 36,
+          "right": 48,
+          "bottom": 36
+        }
+      }
+    },
+    {
+      "id": "ui.team_announcer_banners#team_first_finish_azure_dragon",
+      "path": "ui/team_announcer_banners/v1/team_announcer_banners.webp",
+      "category": "team_announcer_banners",
+      "teamId": "azure_dragon",
+      "state": "team_first_finish_azure_dragon",
+      "width": 768,
+      "height": 192,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 0,
+        "y": 0,
+        "w": 768,
+        "h": 192
+      }
+    },
+    {
+      "id": "ui.team_announcer_banners#ally_assist_azure_dragon",
+      "path": "ui/team_announcer_banners/v1/team_announcer_banners.webp",
+      "category": "team_announcer_banners",
+      "teamId": "azure_dragon",
+      "state": "ally_assist_azure_dragon",
+      "width": 768,
+      "height": 192,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 768,
+        "y": 0,
+        "w": 768,
+        "h": 192
+      }
+    },
+    {
+      "id": "ui.team_announcer_banners#team_combo_azure_dragon",
+      "path": "ui/team_announcer_banners/v1/team_announcer_banners.webp",
+      "category": "team_announcer_banners",
+      "teamId": "azure_dragon",
+      "state": "team_combo_azure_dragon",
+      "width": 768,
+      "height": 192,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 0,
+        "y": 192,
+        "w": 768,
+        "h": 192
+      }
+    },
+    {
+      "id": "ui.team_announcer_banners#player_completed_azure_dragon",
+      "path": "ui/team_announcer_banners/v1/team_announcer_banners.webp",
+      "category": "team_announcer_banners",
+      "teamId": "azure_dragon",
+      "state": "player_completed_azure_dragon",
+      "width": 768,
+      "height": 192,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 768,
+        "y": 192,
+        "w": 768,
+        "h": 192
+      }
+    },
+    {
+      "id": "ui.team_announcer_banners#team_near_win_azure_dragon",
+      "path": "ui/team_announcer_banners/v1/team_announcer_banners.webp",
+      "category": "team_announcer_banners",
+      "teamId": "azure_dragon",
+      "state": "team_near_win_azure_dragon",
+      "width": 768,
+      "height": 192,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 0,
+        "y": 384,
+        "w": 768,
+        "h": 192
+      }
+    },
+    {
+      "id": "ui.team_announcer_banners#team_victory_azure_dragon",
+      "path": "ui/team_announcer_banners/v1/team_announcer_banners.webp",
+      "category": "team_announcer_banners",
+      "teamId": "azure_dragon",
+      "state": "team_victory_azure_dragon",
+      "width": 768,
+      "height": 192,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 768,
+        "y": 384,
+        "w": 768,
+        "h": 192
+      }
+    },
+    {
+      "id": "ui.team_announcer_banners#team_defeat_azure_dragon",
+      "path": "ui/team_announcer_banners/v1/team_announcer_banners.webp",
+      "category": "team_announcer_banners",
+      "teamId": "azure_dragon",
+      "state": "team_defeat_azure_dragon",
+      "width": 768,
+      "height": 192,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 0,
+        "y": 576,
+        "w": 768,
+        "h": 192
+      }
+    },
+    {
+      "id": "ui.team_announcer_banners#team_first_finish_crimson_phoenix",
+      "path": "ui/team_announcer_banners/v1/team_announcer_banners.webp",
+      "category": "team_announcer_banners",
+      "teamId": "crimson_phoenix",
+      "state": "team_first_finish_crimson_phoenix",
+      "width": 768,
+      "height": 192,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 768,
+        "y": 576,
+        "w": 768,
+        "h": 192
+      }
+    },
+    {
+      "id": "ui.team_announcer_banners#ally_assist_crimson_phoenix",
+      "path": "ui/team_announcer_banners/v1/team_announcer_banners.webp",
+      "category": "team_announcer_banners",
+      "teamId": "crimson_phoenix",
+      "state": "ally_assist_crimson_phoenix",
+      "width": 768,
+      "height": 192,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 0,
+        "y": 768,
+        "w": 768,
+        "h": 192
+      }
+    },
+    {
+      "id": "ui.team_announcer_banners#team_combo_crimson_phoenix",
+      "path": "ui/team_announcer_banners/v1/team_announcer_banners.webp",
+      "category": "team_announcer_banners",
+      "teamId": "crimson_phoenix",
+      "state": "team_combo_crimson_phoenix",
+      "width": 768,
+      "height": 192,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 768,
+        "y": 768,
+        "w": 768,
+        "h": 192
+      }
+    },
+    {
+      "id": "ui.team_announcer_banners#player_completed_crimson_phoenix",
+      "path": "ui/team_announcer_banners/v1/team_announcer_banners.webp",
+      "category": "team_announcer_banners",
+      "teamId": "crimson_phoenix",
+      "state": "player_completed_crimson_phoenix",
+      "width": 768,
+      "height": 192,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 0,
+        "y": 960,
+        "w": 768,
+        "h": 192
+      }
+    },
+    {
+      "id": "ui.team_announcer_banners#team_near_win_crimson_phoenix",
+      "path": "ui/team_announcer_banners/v1/team_announcer_banners.webp",
+      "category": "team_announcer_banners",
+      "teamId": "crimson_phoenix",
+      "state": "team_near_win_crimson_phoenix",
+      "width": 768,
+      "height": 192,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 768,
+        "y": 960,
+        "w": 768,
+        "h": 192
+      }
+    },
+    {
+      "id": "ui.team_announcer_banners#team_victory_crimson_phoenix",
+      "path": "ui/team_announcer_banners/v1/team_announcer_banners.webp",
+      "category": "team_announcer_banners",
+      "teamId": "crimson_phoenix",
+      "state": "team_victory_crimson_phoenix",
+      "width": 768,
+      "height": 192,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 0,
+        "y": 1152,
+        "w": 768,
+        "h": 192
+      }
+    },
+    {
+      "id": "ui.team_announcer_banners#team_defeat_crimson_phoenix",
+      "path": "ui/team_announcer_banners/v1/team_announcer_banners.webp",
+      "category": "team_announcer_banners",
+      "teamId": "crimson_phoenix",
+      "state": "team_defeat_crimson_phoenix",
+      "width": 768,
+      "height": 192,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 768,
+        "y": 1152,
+        "w": 768,
+        "h": 192
+      }
+    },
+    {
+      "id": "vfx.team_particles#crystal_1",
+      "path": "vfx/team_particles/v1/team_particles.webp",
+      "category": "team_particles",
+      "teamId": null,
+      "state": "crystal_1",
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "id": "vfx.team_particles#crystal_2",
+      "path": "vfx/team_particles/v1/team_particles.webp",
+      "category": "team_particles",
+      "teamId": null,
+      "state": "crystal_2",
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 64,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "id": "vfx.team_particles#crystal_3",
+      "path": "vfx/team_particles/v1/team_particles.webp",
+      "category": "team_particles",
+      "teamId": null,
+      "state": "crystal_3",
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 128,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "id": "vfx.team_particles#crystal_4",
+      "path": "vfx/team_particles/v1/team_particles.webp",
+      "category": "team_particles",
+      "teamId": null,
+      "state": "crystal_4",
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 192,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "id": "vfx.team_particles#glow_azure",
+      "path": "vfx/team_particles/v1/team_particles.webp",
+      "category": "team_particles",
+      "teamId": null,
+      "state": "glow_azure",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 256,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      }
+    },
+    {
+      "id": "vfx.team_particles#plus_one_azure",
+      "path": "vfx/team_particles/v1/team_particles.webp",
+      "category": "team_particles",
+      "teamId": null,
+      "state": "plus_one_azure",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 384,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      }
+    },
+    {
+      "id": "vfx.team_particles#ember_1",
+      "path": "vfx/team_particles/v1/team_particles.webp",
+      "category": "team_particles",
+      "teamId": null,
+      "state": "ember_1",
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 512,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "id": "vfx.team_particles#ember_2",
+      "path": "vfx/team_particles/v1/team_particles.webp",
+      "category": "team_particles",
+      "teamId": null,
+      "state": "ember_2",
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 576,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "id": "vfx.team_particles#ember_3",
+      "path": "vfx/team_particles/v1/team_particles.webp",
+      "category": "team_particles",
+      "teamId": null,
+      "state": "ember_3",
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 640,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "id": "vfx.team_particles#ember_4",
+      "path": "vfx/team_particles/v1/team_particles.webp",
+      "category": "team_particles",
+      "teamId": null,
+      "state": "ember_4",
+      "width": 64,
+      "height": 64,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 704,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "id": "vfx.team_particles#glow_crimson",
+      "path": "vfx/team_particles/v1/team_particles.webp",
+      "category": "team_particles",
+      "teamId": null,
+      "state": "glow_crimson",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 768,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      }
+    },
+    {
+      "id": "vfx.team_particles#plus_one_crimson",
+      "path": "vfx/team_particles/v1/team_particles.webp",
+      "category": "team_particles",
+      "teamId": null,
+      "state": "plus_one_crimson",
+      "width": 128,
+      "height": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "scale": 1,
+      "layer": "ui",
+      "tintable": false,
+      "tintMaskId": null,
+      "nineSliceInsets": null,
+      "atlasFrame": {
+        "x": 896,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      }
+    }
+  ],
+  "sourceOnly": [
+    {
+      "path": "extras/announcer_azure_dragon_background.png",
+      "width": 768,
+      "height": 192
+    },
+    {
+      "path": "extras/announcer_azure_dragon_decor.png",
+      "width": 768,
+      "height": 192
+    },
+    {
+      "path": "extras/announcer_azure_dragon_glow.png",
+      "width": 768,
+      "height": 192
+    },
+    {
+      "path": "extras/announcer_azure_dragon_metal.png",
+      "width": 768,
+      "height": 192
+    },
+    {
+      "path": "extras/announcer_azure_dragon_particles.png",
+      "width": 768,
+      "height": 192
+    },
+    {
+      "path": "extras/announcer_azure_dragon_slot.png",
+      "width": 768,
+      "height": 192
+    },
+    {
+      "path": "extras/announcer_azure_dragon_sweep.png",
+      "width": 768,
+      "height": 192
+    },
+    {
+      "path": "extras/announcer_crimson_phoenix_background.png",
+      "width": 768,
+      "height": 192
+    },
+    {
+      "path": "extras/announcer_crimson_phoenix_decor.png",
+      "width": 768,
+      "height": 192
+    },
+    {
+      "path": "extras/announcer_crimson_phoenix_glow.png",
+      "width": 768,
+      "height": 192
+    },
+    {
+      "path": "extras/announcer_crimson_phoenix_metal.png",
+      "width": 768,
+      "height": 192
+    },
+    {
+      "path": "extras/announcer_crimson_phoenix_particles.png",
+      "width": 768,
+      "height": 192
+    },
+    {
+      "path": "extras/announcer_crimson_phoenix_slot.png",
+      "width": 768,
+      "height": 192
+    },
+    {
+      "path": "extras/announcer_crimson_phoenix_sweep.png",
+      "width": 768,
+      "height": 192
+    },
+    {
+      "path": "extras/character_tint_mask.png",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "path": "extras/color_picker_frame.png",
+      "width": 512,
+      "height": 288
+    },
+    {
+      "path": "extras/confetti.png",
+      "width": 768,
+      "height": 432
+    },
+    {
+      "path": "extras/emblem_azure_dragon_mono.png",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "path": "extras/emblem_azure_dragon_simplified.png",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "path": "extras/emblem_crimson_phoenix_mono.png",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "path": "extras/emblem_crimson_phoenix_simplified.png",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "path": "extras/home_base_neutral.png",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "extras/home_base_tint_mask.png",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "extras/home_flag_azure_dragon.png",
+      "width": 64,
+      "height": 128
+    },
+    {
+      "path": "extras/home_flag_crimson_phoenix.png",
+      "width": 64,
+      "height": 128
+    },
+    {
+      "path": "extras/home_lane_neutral.png",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "extras/home_lane_tint_mask.png",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "extras/invite.png",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "path": "extras/mvp.png",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "path": "extras/piece_base_neutral.png",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "extras/piece_base_tint_mask.png",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "extras/preview_frame.png",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "extras/result_azure_dragon.png",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "path": "extras/result_crimson_phoenix.png",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "path": "extras/reward_rays.png",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "path": "extras/start_tile_neutral.png",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "extras/start_tile_tint_mask.png",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "extras/swap.png",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "path": "extras/swatch_selected.png",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "path": "extras/versus.png",
+      "width": 768,
+      "height": 432
+    }
+  ]
+}

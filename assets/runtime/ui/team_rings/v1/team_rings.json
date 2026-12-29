@@ -1,0 +1,64 @@
+{
+  "frames": {
+    "ring_azure_dragon": {
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 128
+    },
+    "ring_azure_dragon_s": {
+      "x": 128,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    "ring_azure_dragon_selected": {
+      "x": 192,
+      "y": 0,
+      "w": 128,
+      "h": 128
+    },
+    "ring_azure_dragon_active": {
+      "x": 320,
+      "y": 0,
+      "w": 128,
+      "h": 128
+    },
+    "ring_azure_dragon_completed": {
+      "x": 0,
+      "y": 128,
+      "w": 128,
+      "h": 128
+    },
+    "ring_crimson_phoenix": {
+      "x": 128,
+      "y": 128,
+      "w": 128,
+      "h": 128
+    },
+    "ring_crimson_phoenix_s": {
+      "x": 256,
+      "y": 128,
+      "w": 64,
+      "h": 64
+    },
+    "ring_crimson_phoenix_selected": {
+      "x": 320,
+      "y": 128,
+      "w": 128,
+      "h": 128
+    },
+    "ring_crimson_phoenix_active": {
+      "x": 0,
+      "y": 256,
+      "w": 128,
+      "h": 128
+    },
+    "ring_crimson_phoenix_completed": {
+      "x": 128,
+      "y": 256,
+      "w": 128,
+      "h": 128
+    }
+  }
+}

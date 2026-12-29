@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — 2v2 Phase 5: giao diện trận, Tứ Linh, tên đội, ping, lời bình
+
+- Tên đội tự đặt (`room:teamName`, tối đa 16 ký tự, không trùng tên đội kia, khóa khi trận bắt đầu); hiển thị ở phòng chờ, huy hiệu đội và màn kết quả. Chỉ **đội trưởng** (người thật ngồi ghế thấp nhất của đội, `teamCaptainSeat`) được đổi.
+- 2v2: chủ phòng chỉ bắt đầu khi mọi thành viên thật đã Sẵn sàng (`NOT_READY`), nút hiện "Chờ n người sẵn sàng".
+- Engine: `TeamAnnounceTracker` suy ra 7 lời bình đội từ luồng sự kiện (chưa gắn giao diện); `cleanTeamName`.
+- Asset: yêu cầu mới `ui.four_symbols_badges` (Thanh Long, Bạch Hổ, Chu Tước, Huyền Vũ) giao Codex.
+- Chat ở sảnh chờ đã có (nút Trò chuyện trong phòng).
+- **Danh tính đội = Tứ Linh** thay Thiên Long/Hỏa Phượng: Thanh Long, Bạch Hổ, Chu Tước, Huyền Vũ; mặc định Thanh Long | Chu Tước; đội trưởng chọn (`room:teamEmblem`), hai đội không trùng. Danh tính là dữ liệu hiển thị, không đổi engine.
+- Giao diện trận 2v2: bảng điểm hai đội, thẻ người chơi gom theo đội (Bạn/Đồng đội/Đối thủ, khung avatar), lớp nhận diện quân trên bàn 3D (vòng đội, huy hiệu, ký hiệu, cờ đội), chỉ báo mục tiêu, lời bình đội có hoạt ảnh và âm thanh, ping chiến thuật cho đồng đội (`ping:send`), nền màn thắng theo đội.
+- Asset: `ui.four_symbols_badges` đã giao và đang dùng; yêu cầu mới `ui.team_identity_variants` (hình riêng cho Bạch Hổ, Huyền Vũ).
+
 ## Unreleased — 2v2 Phase 4: phòng chờ đội và multiplayer
 
 - Thẻ hình thức 1v1 / 4 người / 2v2 (tạo phòng và cài đặt phòng). Phòng chờ 2v2 có hai thẻ đội Thiên Long/Hỏa Phượng, ô A1 A2 B1 B2, chọn đội bằng cách ngồi ghế trống, nút Đổi đội / Đổi vị trí, Xáo đội, Điền máy.
