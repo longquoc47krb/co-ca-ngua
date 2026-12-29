@@ -21,14 +21,15 @@ describe('máy biết dùng vật phẩm cơ chế mới', () => {
   it('không cướp khi đối thủ không có đồ', () => expect(used(setup('item.hook_rope', (s) => { s.inventory[1] = []; }))).toBeNull());
   it('hút năng lượng khi đối thủ còn nhiều năng lượng, không khi cạn', () => {
     expect(used(setup('item.spirit_leech'))).toBe('item.spirit_leech');
-    expect(used(setup('item.spirit_leech', (s) => { s.energy[1] = 5; }))).toBeNull();
+    // túi chỉ có món đang thử: Kính Soi (có sẵn trong túi mẫu) cũng được máy dùng khi túi đối thủ có đồ đáng sợ
+    expect(used(setup('item.spirit_leech', (s) => { s.energy[1] = 5; s.inventory[0] = ['item.spirit_leech']; }))).toBeNull();
   });
   it('nâng cấp vật phẩm chỉ khi trong túi còn món khác', () => {
     expect(used(setup('item.whetstone'))).toBe('item.whetstone');
     expect(used(setup('item.whetstone', (s) => { s.inventory[0] = ['item.whetstone']; }))).toBeNull();
   });
   it('Cần Dò Mạch chỉ dùng khi có bẫy của đối thủ', () => {
-    expect(used(setup('item.dowsing_rod'))).toBeNull();
+    expect(used(setup('item.dowsing_rod', (s) => { s.inventory[0] = ['item.dowsing_rod']; }))).toBeNull();
     expect(used(setup('item.dowsing_rod', (s) => { s.traps.push({ owner: 1, tile: 5 } as never); }))).toBe('item.dowsing_rod');
   });
   it('mọi hành động máy chọn đều hợp lệ trên mọi vật phẩm', () => {

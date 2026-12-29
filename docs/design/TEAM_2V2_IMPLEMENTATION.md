@@ -40,6 +40,18 @@ Tách hoàn toàn (không suy luận lẫn nhau): `playerId`, `playerColor`, `pl
 
 Sai số khoảng ±7 điểm: chưa thấy lợi thế vị trí. Đội có người về đủ trước thắng ~2/3 số trận (đang dẫn là bình thường); việc bỏ lượt người đã xong không tạo bất lợi rõ rệt cho đội đó. Chưa tách theo cặp nhân vật (Phase 6).
 
+## Phase 3 — Target Resolver, kỹ năng/vật phẩm, AI đội
+
+**Target Resolver** (`packages/engine/src/targeting.ts`): lớp `SELF / ALLY / ENEMY / ALL_ALLIES / ALL_ENEMIES / BOARD`; `relationOf`, `mateOf`, `seatsIn`, `piecesIn`, `classesOf(def)` (suy ra từ `target` và `effects`, hoặc khai báo `targetClass` trong dữ liệu), `isHostile`, `targetsAllowed`. Dùng chung cho:
+- engine: `rivalSeats` và `hittable` của kỹ năng đi qua resolver; `applySkill`/`applyItem` gọi thêm `targetsAllowed` (server không tin mục tiêu máy khách gửi: quân đồng đội hoặc quân mình làm đích của chiêu gây hại bị từ chối ngay cả khi lọt qua danh sách lựa chọn);
+- AI: `mateOf` cho điểm đội; giao diện chọn mục tiêu (Phase 5) lấy `classesOf` để chọn biểu tượng khiên/tâm ngắm.
+
+Phân loại hiện tại (8 kỹ năng + toàn bộ vật phẩm): SELF 53, ENEMY 19, SELF+ENEMY 4 (Thủy, Hoán Ngọc, Áo Lửa…), SELF+ALL_ENEMIES 3 (Lôi, Địa Chấn, Băng Vực), SELF+BOARD 3 (Cấm Địa, Rễ Cuốn), SELF+ALLY 1 (Bình Năng Lượng, hỗ trợ đồng đội có chủ đích). Không có chiêu diện rộng nào có lớp ALLY.
+
+**Kiểm thử không gây hại đồng đội** (`target-fuzz.test.ts`): 24 trận 2v2 ngẫu nhiên, mỗi bước 60% thử một lựa chọn kỹ năng/vật phẩm bất kỳ (mọi mục tiêu hợp lệ mà engine đưa ra) của cả 8 nhân vật; sau mỗi hành động kiểm tra: không debuff, ngủ, đẩy, hoán đổi, cướp/phá vật phẩm, rút năng lượng, sét lan, đá quân đồng đội. Không phát hiện vi phạm (code cũ vốn đã lọc bằng `allied`; resolver gom lại và thêm lớp chặn thứ hai).
+
+**AI đội** (`bot.ts`, `TEAM_W`): (1) phạt đứng vào tầm hạ cánh 1–6 ô trước quân đồng đội, (2) giảm nguy cơ bị đá của quân đồng đội, (3) thưởng lớn khi hoàn thành 4/4 (tiến độ 8/8), (4) vẫn chỉ nhắm đối thủ, hỗ trợ đồng đội bằng Bình Năng Lượng cho người ít năng lượng nhất. Mô phỏng (`test/sim-team-ai.ts`, 300 trận mỗi dòng, đổi bên): AI đội thắng 48,0% (1 xúc xắc) và 51,0% (2 xúc xắc), sai số ±5,7 → **chưa đo được lợi thế**; tỉ lệ lượt đi bị đồng đội chặn ô hạ cánh gần như không đổi (6,82% so với 6,85%; 2,83% so với 2,64%). Kết luận trung thực: các hệ số AI đội an toàn, không làm yếu bot, nhưng chưa chứng minh có ích; cần chỉnh/đo tiếp ở Phase 6 trước khi dựa vào.
+
 ## Asset
 Yêu cầu gửi Codex: `docs/assets/ASSET_REQUESTS.json` (14 mục, trạng thái REQUESTED), hợp đồng: `docs/assets/TEAM_ASSET_CONTRACT.json`.
 
@@ -49,4 +61,6 @@ Yêu cầu gửi Codex: `docs/assets/ASSET_REQUESTS.json` (14 mục, trạng th�
 - Server không cấm trùng màu (đặc tả cho phép); trùng thì cảnh báo và bắt buộc có ký hiệu cá nhân.
 
 ## Còn tồn tại
-Xem các phase sau.
+- AI Cần Dò Mạch/Máy Dò Bẫy đọc `state.traps` (thông tin ẩn của đối thủ) để quyết định có dùng hay không; trái với yêu cầu "không dùng thông tin ẩn". Cần bỏ trong lần chỉnh AI tới (ảnh hưởng cả FFA, nên chưa đổi lúc này).
+- AI đội chưa có lợi thế đo được (xem Phase 3).
+- Giao diện chọn mục tiêu (khiên/tâm ngắm/cấm) và ping: Phase 5.

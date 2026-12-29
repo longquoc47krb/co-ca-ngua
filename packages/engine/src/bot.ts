@@ -2,9 +2,10 @@ import { getMap, tileIndex } from './map';
 import { ITEMS, ITEM_CONFIG, STATUSES, type AbilityDef, type AiWhen } from '@ccn/content';
 import { abilityChoices, apply, itemOptions, movesFor, skillOption, targetFor, targetProg, validateAction, victimsAt } from './rules';
 import { forcedBack, frostNearest, frostVictims, isShielded, itemEnergyCost, phantomSpot } from './skills';
-import type { Action, MatchState, MoveOption, Seat } from './types';
+import type { Action, GameEvent, MatchState, MoveOption, Piece, Seat } from './types';
 import type { Rng } from './rng';
 import { allied } from './teams';
+import { mateOf } from './targeting';
 
 export type BotLevel = 'easy' | 'medium' | 'hard';
 
@@ -78,6 +79,8 @@ export function chooseMove(state: MatchState, level: BotLevel, rng: Rng): MoveAc
 
 /** Trọng số của bot Vừa/Khó, chỉnh bằng `pnpm sim`. */
 const MEDIUM_NOISE = 0.1;
+/** Trọng số AI đội (chỉ áp dụng khi chơi 2v2): `mateBlock` phạt đứng vào tầm hạ cánh của đồng đội, `mateRisk` nguy cơ cho quân đồng đội, `completed` người hoàn thành 4/4. */
+export const TEAM_W: { mateBlock: number; mateRisk: number; completed: number } = { mateBlock: 4, mateRisk: 0.5, completed: 400 };
 const W = { zone: 12, home: 100, capture: 40, victim: 1, spawn: 40, lead: 0.3, step: 0.5, risk: 2, keep: 10, box: 15, deny: 24, homeBonus: 35, danger: 10, gate: 60 };
 
 /** Mọi kết quả tung có thể, kèm xác suất. */
@@ -127,6 +130,33 @@ function roughLoss(state: MatchState, seat: Seat): number {
 
 type Loss = (s: MatchState, seat: Seat) => number;
 
+/**
+ * AI đội: (1) không đứng vào tầm hạ cánh 1-6 ô trước quân đồng đội (quân đồng đội không dừng chung ô được),
+ * (2) giảm nguy cơ cho quân đồng đội (đá kẻ đang rình họ), (3) hoàn thành 4/4 tăng tiến độ 8/8 của đội.
+ * Chỉ dùng thông tin công khai trên bàn cờ (vị trí quân), không đọc túi đồ/bẫy ẩn của đối thủ.
+ */
+let teamAwareSeats: ReadonlySet<Seat> | null = null;
+/** Giới hạn AI đội cho một số ghế (null = mọi ghế). Chỉ dùng để so sánh trong mô phỏng. */
+export const setTeamAware = (seats: readonly Seat[] | null) => { teamAwareSeats = seats && new Set(seats); };
+function teamTerms(before: MatchState, res: { state: MatchState; events: GameEvent[] }, seat: Seat, to: number, piece: Piece): number {
+  const map = getMap(before.mapId);
+  const L = map.loopLength;
+  const mate = mateOf(before, seat);
+  let v = 0;
+  if (res.events.some((e) => e.type === 'player_completed' && e.seat === seat)) v += TEAM_W.completed;
+  if (mate === null) return v;
+  if (to >= 0 && to < L) {
+    const idx = tileIndex(map, piece.seat, to);
+    for (const p of before.pieces) {
+      if (p.seat !== mate || p.prog < 0 || p.prog >= L) continue;
+      const ahead = (idx - tileIndex(map, mate, p.prog) + L) % L; // ô này nằm cách quân đồng đội bao nhiêu ô phía trước
+      if (ahead >= 1 && ahead <= 6 * before.config.dice) v -= TEAM_W.mateBlock * (1 - (ahead - 1) / (6 * before.config.dice)) * (1 + p.prog / L);
+    }
+  }
+  v += TEAM_W.mateRisk * W.risk * (roughLoss(before, mate) - roughLoss(res.state, mate));
+  return v;
+}
+
 /** Điểm của một nước: phần được (lên chuồng, đá, ra quân) trừ nguy cơ; 2 xúc xắc thì tính cả nước dùng viên còn lại. */
 function moveScore(state: MatchState, seat: Seat, move: MoveOption, lossOf: Loss): number {
   const L = getMap(state.mapId).loopLength;
@@ -148,6 +178,7 @@ function moveScore(state: MatchState, seat: Seat, move: MoveOption, lossOf: Loss
     if (e.type === 'item_gained' && state.inventory[seat].length < ITEM_CONFIG.inventory.maxSlots) v += W.box;
   }
   if (res.events.some((e) => e.type === 'finished')) v += 10_000;
+  if (state.config.teams && (teamAwareSeats === null || teamAwareSeats.has(seat))) v += teamTerms(state, res, seat, to, piece);
   if (res.state.status !== 'playing') return v;
   const next = res.state.turn;
   if (next.seat === seat && next.phase === 'MOVE' && next.moves.length) return v + bestScore(res.state, seat, lossOf);

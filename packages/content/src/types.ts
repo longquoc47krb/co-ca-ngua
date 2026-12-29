@@ -224,6 +224,7 @@ export interface AbilityDef {
   activation: { phase: 'pre_roll' | 'post_roll'; /** không dùng được trong lượt tung thưởng */ mainTurnOnly?: boolean };
   /** `swap`: chọn quân mình rồi quân đối thủ; `face`: chọn mặt cho từng viên xúc xắc */
   target: 'self' | 'own_piece' | 'enemy_piece' | 'swap' | 'face' | 'delta' | 'trap_spot' | 'stride' | 'chain' | 'zone' | 'dash' | 'any_piece';
+  targetClass?: ('SELF' | 'ALLY' | 'ENEMY' | 'ALL_ALLIES' | 'ALL_ENEMIES' | 'BOARD')[];
   effects: SkillOp[];
   /** ngưỡng lợi ích để bot quyết định dùng */
   ai: {

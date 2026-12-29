@@ -13,4 +13,5 @@ export * from './items';
 export { applyStatus, blockReason, hasStatus, seatHasStatus, statusAmount, tickStatuses, removeStatuses, type BlockReason } from './status';
 export { ANNOUNCE_FX, ANNOUNCE_IDS, ANNOUNCER, comboId, type AnnounceFx, type AnnounceId, type AnnouncerConfig, type AnnouncerEventDef } from '@ccn/content';
 export * from './identity';
+export * from './targeting';
 export { TEAMS, TEAM_ORDER, PLAYER_SYMBOLS, PRESET_COLORS, COLOR_RULES, BOARD_SURFACES, type TeamDef } from '@ccn/content';

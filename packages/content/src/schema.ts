@@ -114,6 +114,8 @@ export const skillSchema = z.strictObject({
   description: z.string(),
   activation: z.strictObject({ phase: z.enum(['pre_roll', 'post_roll']), cooldownTurns: z.number().int().min(1), energyCost: z.number().int().min(0).max(100), mainTurnOnly: z.boolean().optional() }),
   target: z.enum(['self', 'own_piece', 'enemy_piece', 'swap', 'face', 'delta', 'trap_spot', 'stride', 'chain', 'zone', 'dash', 'any_piece']),
+  /** tùy chọn: khai báo rõ lớp mục tiêu 2v2 (SELF/ALLY/ENEMY/ALL_ALLIES/ALL_ENEMIES/BOARD); bỏ trống thì engine suy ra */
+  targetClass: z.array(z.enum(['SELF', 'ALLY', 'ENEMY', 'ALL_ALLIES', 'ALL_ENEMIES', 'BOARD'])).optional(),
   effects: z.array(z.discriminatedUnion('op', [
     z.strictObject({ op: z.literal('modify_die'), amount: z.number().int().min(1).max(3) }),
     z.strictObject({ op: z.literal('adjust_die'), max: z.number().int().min(1).max(3) }),

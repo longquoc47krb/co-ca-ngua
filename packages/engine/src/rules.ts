@@ -2,6 +2,7 @@ import { announce, cloneAnnounceMemory, emptyAnnounceMemory } from './announce';
 import { BALANCE, CHARACTERS, DEFAULT_MAP_ID, ENERGY, ITEMS, ITEM_CONFIG, SKILLS, type AbilityDef } from '@ccn/content';
 import { RARITIES, canBuy, shopCount, shopPriceFor, lootInt, rarityRank, claimTile, draftChoices, draftPickAllowed, emptyPity, endPersonalTurn, initialItemTiles, maybePityDraft, noteCaptured, resolveDraft, respawnTiles } from './items';
 import { getMap, tileIndex } from './map';
+import { targetsAllowed } from './targeting';
 import { TEAM_POINTS, allied, hasWon, teamFinishedPieces, homePoints, teamOf, teamScore } from './teams';
 import { deriveState, randomInt, rollDie, seedState } from './rng';
 import { applyStatus, dropPieceStatuses, removeStatuses, tickStatuses, statusAmount, hasStatus } from './status';
@@ -660,7 +661,7 @@ const markUsed = (s: MatchState, def: AbilityDef) => {
 function applySkill(s: MatchState, target: number | undefined, target2: number | undefined, events: GameEvent[]) {
   const option = skillOption(s);
   if (!option) throw new IllegalActionError('ILLEGAL_ACTION', 'Chưa dùng được kỹ năng');
-  if (!allows(option, target, target2)) throw new IllegalActionError('ILLEGAL_ACTION', 'Mục tiêu không hợp lệ');
+  if (!allows(option, target, target2) || !targetsAllowed(s, s.turn.seat, option.skill, target, target2)) throw new IllegalActionError('ILLEGAL_ACTION', 'Mục tiêu không hợp lệ');
   const seat = s.turn.seat;
   const skill = skillOf(s, seat)!;
   s.turn.skillUsed = true;
@@ -675,7 +676,7 @@ function applySkill(s: MatchState, target: number | undefined, target2: number |
 function applyItem(s: MatchState, slot: number, target: number | undefined, target2: number | undefined, events: GameEvent[]) {
   const option = itemOptions(s).find((o) => o.slot === slot);
   if (!option) throw new IllegalActionError('ILLEGAL_ACTION', 'Chưa dùng được vật phẩm');
-  if (!allows(option, target, target2)) throw new IllegalActionError('ILLEGAL_ACTION', 'Mục tiêu không hợp lệ');
+  if (!allows(option, target, target2) || !targetsAllowed(s, s.turn.seat, option.item, target, target2)) throw new IllegalActionError('ILLEGAL_ACTION', 'Mục tiêu không hợp lệ');
   const seat = s.turn.seat;
   s.inventory[seat].splice(slot, 1);
   const cost = itemEnergyCost(option.item);

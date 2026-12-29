@@ -177,6 +177,7 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 | T633 | P1 | Sửa chat: sticker/câu nhanh có dòng trong khung chat, đóng bảng chọn, báo lỗi giới hạn tốc độ | T632 | DONE; chờ duyệt |
 | T634 | P1 | 2v2 Phase 0–1: audit, danh tính đội (`teams.json`, `identity.ts`), màu quân cá nhân (`room:color`, bộ chọn màu, cảnh báo), 14 yêu cầu asset Codex | T633 | DONE; chờ duyệt (Phase 2–7 chưa làm) |
 | T635 | P1 | 2v2 Phase 2: 8/8, bỏ lượt người 4/4, không chồng quân đồng đội, mô phỏng | T634 | DONE; chờ duyệt |
+| T636 | P1 | 2v2 Phase 3: Target Resolver, kiểm tra mục tiêu, fuzz không hại đồng đội, AI đội | T635 | DONE; chờ duyệt (AI đội chưa chứng minh lợi thế) |
 | T631 | P1 | Luật: đá quân đặt lại chuỗi thêm lượt, ưu tiên trước giới hạn 3 lần | — | DONE; chờ duyệt |
 | T630 | P2 | Ghép bản đồ Xuân Phú Quý; nhạc riêng từng bản đồ (`music` trong arena, yêu cầu 3 gói `audio.music_*` cho Codex) | T627 | DONE |
 | T627 | P2 | Bot dùng vật phẩm cơ chế mới + đo sức mạnh vật phẩm (`item-power.ts`, ITEM_POWER_V28.md); đã áp dụng chi phí riêng từng món (`energyCost` trong items.json) và giá cửa hàng riêng (`shopPrice`); cửa hàng có hồi chờ 2 vòng và giá +20% mỗi món đã mua | — | DONE; chờ mô phỏng lại |

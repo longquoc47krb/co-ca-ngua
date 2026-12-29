@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — 2v2 Phase 3: Target Resolver và AI đội
+
+- `targeting.ts`: lớp mục tiêu SELF/ALLY/ENEMY/ALL_ALLIES/ALL_ENEMIES/BOARD, `relationOf`, `seatsIn`, `piecesIn`, `classesOf`, `targetsAllowed`; schema kỹ năng/vật phẩm có `targetClass` tùy chọn. Kỹ năng (`rivalSeats`, `hittable`) dùng resolver; `use_skill`/`use_item` bị từ chối nếu mục tiêu sai quan hệ (lớp chốt thứ hai ở engine/server).
+- AI đội: tránh đứng trước quân đồng đội, giảm nguy cơ cho quân đồng đội, ưu tiên hoàn thành 4/4. Mô phỏng chưa đo được lợi thế (xem `docs/design/TEAM_2V2_IMPLEMENTATION.md`).
+- Test: `targeting.test.ts`, `target-fuzz.test.ts` (fuzz 8 nhân vật + vật phẩm, không gây hại đồng đội), `team-ai.test.ts`; sửa 2 test `bot-items` cũ (túi mẫu chứa Kính Soi nên bot dùng nó); script `test/sim-team-ai.ts`.
+
 ## Unreleased — 2v2 Phase 2: luật đội và điều kiện thắng
 
 - `ENGINE_VERSION` 39 (chỉ ván 2v2). Người đưa đủ 4/4 quân về đích: phát `player_completed`, bị bỏ qua lượt, không còn điều khiển quân đồng đội (bỏ `bodyOf`). Đội thắng khi đủ 8/8; hết giờ xét số quân về đích, tiến độ, rồi điểm đội.

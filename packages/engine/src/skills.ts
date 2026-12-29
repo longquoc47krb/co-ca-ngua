@@ -1,5 +1,6 @@
 // Truy vấn kỹ năng: khiên, điều kiện dùng, mục tiêu hợp lệ. Không biết tên nhân vật hay kỹ năng cụ thể.
 import { allied, partnerOf } from './teams';
+import { relationOf, seatsIn } from './targeting';
 import { BALANCE, CHARACTERS, ENERGY, ITEMS, SKILLS, type AbilityDef, type ItemDef, type SkillDef } from '@ccn/content';
 import { getMap, tileIndex } from './map';
 import { blockReason, hasRemovable, hasStatus, seatHasStatus } from './status';
@@ -117,7 +118,7 @@ export function victimsOnTile(state: MatchState, seat: Seat, tile: number): Piec
 }
 /** Quân đối thủ mà kỹ năng tấn công có thể nhắm: trên đường đua, không ở ô an toàn, không phải cặp (khiên vẫn là mục tiêu hợp lệ). */
 export const hittable = (state: MatchState, seat: Seat, p: Piece): boolean =>
-  !allied(state, p.seat, seat) && !hasStatus(state, p.id, 'stealth') && !hasStatus(state, p.id, 'stasis') && !state.left.includes(p.seat) && state.seats[p.seat].active && onTrack(state, p) && p.prog >= 1 && !onSafeTile(state, p) && !isPaired(state, p);
+  relationOf(state, seat, p.seat) === 'enemy' && !hasStatus(state, p.id, 'stealth') && !hasStatus(state, p.id, 'stasis') && !state.left.includes(p.seat) && state.seats[p.seat].active && onTrack(state, p) && p.prog >= 1 && !onSafeTile(state, p) && !isPaired(state, p);
 
 /** Ô lùi `steps` (rút ngắn dần nếu bị chiếm); không về chuồng, không đè quân khác. */
 export function forcedBack(state: MatchState, piece: Piece, steps: number): number | null {
@@ -285,8 +286,7 @@ const FACES = [1, 2, 3, 4, 5, 6];
 
 /** Các lựa chọn nếu dùng được lúc này, hoặc undefined nếu không dùng được. */
 /** Các ghế đối thủ còn trong trận. */
-export const rivalSeats = (state: MatchState, seat: Seat): Seat[] =>
-  state.seats.filter((s) => !allied(state, s.seat, seat) && s.active && !state.left.includes(s.seat) && !state.ranking.includes(s.seat)).map((s) => s.seat);
+export const rivalSeats = (state: MatchState, seat: Seat): Seat[] => seatsIn(state, seat, 'ENEMY');
 
 /** Ô có đứng được không: không có quân đối thủ, và quân mình chưa tới 3. */
 const freeForOwn = (state: MatchState, piece: Piece, prog: number): boolean => {
