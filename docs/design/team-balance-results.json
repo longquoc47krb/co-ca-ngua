@@ -1,0 +1,391 @@
+{
+ "level": "medium",
+ "N": 400,
+ "report": [
+  {
+   "config": "Cổ điển 1 xúc xắc",
+   "matches": 400,
+   "finished": 400,
+   "stuck": 0,
+   "teamA": 48.3,
+   "teamB": 51.8,
+   "starterTeam": 48.5,
+   "margin95": 4.9,
+   "meanRounds": 88.7,
+   "longestRounds": 141,
+   "firstFinisherWins": 60.5,
+   "allyBlockedMoves": 6.9,
+   "skillPerMatch": 0,
+   "itemsPerMatch": 0,
+   "capturesPerMatch": 35.7,
+   "seconds": 21
+  },
+  {
+   "config": "Cổ điển 2 xúc xắc",
+   "matches": 400,
+   "finished": 400,
+   "stuck": 0,
+   "teamA": 51.5,
+   "teamB": 48.5,
+   "starterTeam": 46.8,
+   "margin95": 4.9,
+   "meanRounds": 50.9,
+   "longestRounds": 76,
+   "firstFinisherWins": 70.8,
+   "allyBlockedMoves": 2.6,
+   "skillPerMatch": 0,
+   "itemsPerMatch": 0,
+   "capturesPerMatch": 17.4,
+   "seconds": 35
+  },
+  {
+   "config": "Tốc chiến 1 xúc xắc",
+   "matches": 400,
+   "finished": 400,
+   "stuck": 0,
+   "teamA": 52.8,
+   "teamB": 47.3,
+   "starterTeam": 44,
+   "margin95": 4.9,
+   "meanRounds": 24.7,
+   "longestRounds": 51,
+   "firstFinisherWins": 0,
+   "allyBlockedMoves": 8.4,
+   "skillPerMatch": 0,
+   "itemsPerMatch": 0,
+   "capturesPerMatch": 14.4,
+   "seconds": 8
+  },
+  {
+   "config": "Tốc chiến 2 xúc xắc",
+   "matches": 400,
+   "finished": 400,
+   "stuck": 0,
+   "teamA": 51,
+   "teamB": 49,
+   "starterTeam": 52.3,
+   "margin95": 4.9,
+   "meanRounds": 11,
+   "longestRounds": 25,
+   "firstFinisherWins": 0,
+   "allyBlockedMoves": 3.3,
+   "skillPerMatch": 0,
+   "itemsPerMatch": 0,
+   "capturesPerMatch": 5.2,
+   "seconds": 13
+  },
+  {
+   "config": "Siêu cấp 1 xúc xắc",
+   "matches": 400,
+   "finished": 400,
+   "stuck": 0,
+   "teamA": 51.5,
+   "teamB": 48.5,
+   "starterTeam": 50.3,
+   "margin95": 4.9,
+   "meanRounds": 123.3,
+   "longestRounds": 232,
+   "firstFinisherWins": 60,
+   "allyBlockedMoves": 7.3,
+   "skillPerMatch": 69.1,
+   "itemsPerMatch": 94.2,
+   "capturesPerMatch": 60.7,
+   "seconds": 193
+  },
+  {
+   "config": "Siêu cấp 2 xúc xắc",
+   "matches": 400,
+   "finished": 400,
+   "stuck": 0,
+   "teamA": 49.3,
+   "teamB": 50.8,
+   "starterTeam": 51,
+   "margin95": 4.9,
+   "meanRounds": 56.4,
+   "longestRounds": 84,
+   "firstFinisherWins": 64,
+   "allyBlockedMoves": 3.1,
+   "skillPerMatch": 22.3,
+   "itemsPerMatch": 43.6,
+   "capturesPerMatch": 22.2,
+   "seconds": 211
+  },
+  {
+   "config": "Tốc chiến + vật phẩm + nhân vật",
+   "matches": 400,
+   "finished": 400,
+   "stuck": 0,
+   "teamA": 51.3,
+   "teamB": 48.8,
+   "starterTeam": 50.5,
+   "margin95": 4.9,
+   "meanRounds": 31.2,
+   "longestRounds": 102,
+   "firstFinisherWins": 0,
+   "allyBlockedMoves": 8.5,
+   "skillPerMatch": 19.4,
+   "itemsPerMatch": 23.7,
+   "capturesPerMatch": 20.7,
+   "seconds": 54
+  }
+ ],
+ "characters": [
+  {
+   "id": "c06",
+   "games": 609,
+   "winRate": 61.6
+  },
+  {
+   "id": "c03",
+   "games": 639,
+   "winRate": 56.2
+  },
+  {
+   "id": "c08",
+   "games": 615,
+   "winRate": 48.5
+  },
+  {
+   "id": "c01",
+   "games": 624,
+   "winRate": 48.4
+  },
+  {
+   "id": "c02",
+   "games": 597,
+   "winRate": 47.6
+  },
+  {
+   "id": "c07",
+   "games": 558,
+   "winRate": 46.8
+  },
+  {
+   "id": "c04",
+   "games": 597,
+   "winRate": 46.7
+  },
+  {
+   "id": "c05",
+   "games": 561,
+   "winRate": 43.1
+  }
+ ],
+ "pairs": [
+  {
+   "pair": "c01 + c06",
+   "games": 84,
+   "winRate": 71.4
+  },
+  {
+   "pair": "c03 + c06",
+   "games": 99,
+   "winRate": 70.7
+  },
+  {
+   "pair": "c01 + c03",
+   "games": 75,
+   "winRate": 61.3
+  },
+  {
+   "pair": "c02 + c06",
+   "games": 72,
+   "winRate": 61.1
+  },
+  {
+   "pair": "c06 + c07",
+   "games": 90,
+   "winRate": 61.1
+  },
+  {
+   "pair": "c06 + c08",
+   "games": 93,
+   "winRate": 58.1
+  },
+  {
+   "pair": "c03 + c08",
+   "games": 81,
+   "winRate": 58
+  },
+  {
+   "pair": "c04 + c06",
+   "games": 99,
+   "winRate": 56.6
+  },
+  {
+   "pair": "c02 + c03",
+   "games": 108,
+   "winRate": 56.5
+  },
+  {
+   "pair": "c03 + c04",
+   "games": 117,
+   "winRate": 50.4
+  },
+  {
+   "pair": "c03 + c05",
+   "games": 96,
+   "winRate": 50
+  },
+  {
+   "pair": "c05 + c06",
+   "games": 72,
+   "winRate": 50
+  },
+  {
+   "pair": "c04 + c08",
+   "games": 84,
+   "winRate": 50
+  },
+  {
+   "pair": "c01 + c02",
+   "games": 84,
+   "winRate": 47.6
+  },
+  {
+   "pair": "c01 + c07",
+   "games": 78,
+   "winRate": 47.4
+  },
+  {
+   "pair": "c07 + c08",
+   "games": 96,
+   "winRate": 45.8
+  },
+  {
+   "pair": "c05 + c08",
+   "games": 66,
+   "winRate": 45.5
+  },
+  {
+   "pair": "c03 + c07",
+   "games": 63,
+   "winRate": 44.4
+  },
+  {
+   "pair": "c02 + c08",
+   "games": 90,
+   "winRate": 44.4
+  },
+  {
+   "pair": "c01 + c04",
+   "games": 75,
+   "winRate": 42.7
+  },
+  {
+   "pair": "c05 + c07",
+   "games": 75,
+   "winRate": 42.7
+  },
+  {
+   "pair": "c04 + c07",
+   "games": 75,
+   "winRate": 42.7
+  },
+  {
+   "pair": "c02 + c04",
+   "games": 90,
+   "winRate": 41.1
+  },
+  {
+   "pair": "c02 + c07",
+   "games": 81,
+   "winRate": 40.7
+  },
+  {
+   "pair": "c02 + c05",
+   "games": 72,
+   "winRate": 40.3
+  },
+  {
+   "pair": "c01 + c08",
+   "games": 105,
+   "winRate": 39
+  },
+  {
+   "pair": "c01 + c05",
+   "games": 123,
+   "winRate": 37.4
+  },
+  {
+   "pair": "c04 + c05",
+   "games": 57,
+   "winRate": 36.8
+  }
+ ],
+ "skillUse": {
+  "skill.earthquake": 4747,
+  "skill.frost_domain": 10374,
+  "skill.tide": 5313,
+  "skill.fate_tune": 4445,
+  "skill.chain_lightning": 6410,
+  "skill.flame_dragon_rush": 2043,
+  "skill.root_zone": 6408,
+  "skill.wind_stride": 4551
+ },
+ "itemUse": {
+  "item.twin_swords": 817,
+  "item.thunder_drum": 1012,
+  "item.alchemy_furnace": 1283,
+  "item.time_shackle": 1041,
+  "item.hook_rope": 1116,
+  "item.cool_water": 1590,
+  "item.spirit_leech": 1451,
+  "item.fate_dice": 1601,
+  "item.bua_pha_khien": 794,
+  "item.hunt_mark": 809,
+  "item.phoenix_feather": 1372,
+  "item.swap_jade": 592,
+  "item.amber_crystal": 1049,
+  "item.tui_than_tai": 832,
+  "item.phu_thuc_ngua": 577,
+  "item.whetstone": 1195,
+  "item.straw_hat": 1462,
+  "item.fishing_net": 1614,
+  "item.phu_re_cuon": 1321,
+  "item.twin_mirror": 803,
+  "item.ao_giap_vang": 1079,
+  "item.phu_hat_lui": 1323,
+  "item.phu_khien_men": 793,
+  "item.thorn_clamp": 1489,
+  "item.hunter_medal": 798,
+  "item.war_spoils": 1149,
+  "item.mirror": 1039,
+  "item.smoke_bomb": 1100,
+  "item.phu_song_nguoc": 818,
+  "item.phu_gieo_lai": 1158,
+  "item.binh_nang_luong": 372,
+  "item.gong_nang": 1434,
+  "item.stone_wall": 1003,
+  "item.incense": 1504,
+  "item.oracle_eye": 1238,
+  "item.eternal_amber": 1306,
+  "item.khien_day": 1015,
+  "item.khoa_mieng": 1056,
+  "item.heaven_seal": 763,
+  "item.lucky_coin": 1180,
+  "item.thief_hand": 773,
+  "item.time_lotus": 898,
+  "item.compass": 1152,
+  "item.dragon_scale": 1369,
+  "item.portal_gate": 516,
+  "item.storm_flag": 1219,
+  "item.split_blade": 1180,
+  "item.wind_sandal": 912,
+  "item.song_than": 1347,
+  "item.bua_thanh_tay": 978,
+  "item.soul_siphon": 1359,
+  "item.time_thread": 992,
+  "item.reverse_clock": 830,
+  "item.twin_box": 1302,
+  "item.chain_seal": 1088,
+  "item.phu_dong_bang": 1048,
+  "item.firecracker_rat": 1014,
+  "item.giay_than_toc": 304,
+  "item.spy_glass": 634,
+  "item.flying_carpet": 431,
+  "item.phu_ao_lua": 456,
+  "item.hourglass": 827
+ },
+ "illegal": 2
+}

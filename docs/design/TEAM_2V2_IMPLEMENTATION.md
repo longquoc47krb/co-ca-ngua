@@ -84,6 +84,10 @@ Phân loại hiện tại (8 kỹ năng + toàn bộ vật phẩm): SELF 53, ENE
 
 **Hạn chế đã biết**: ping chưa chỉ vào quân cụ thể trên bàn (chỉ hiện thông báo kèm biểu tượng); hạt `crystal_*`/`ember_*` của `vfx.team_particles` chưa dùng (băng lời bình dùng hạt CSS); trạng thái `_active/_selected/_completed` của vòng đội chưa đổi theo thao tác; Bạch Hổ/Huyền Vũ chưa có hình riêng.
 
+## Phase 6 — Mô phỏng, cân bằng, hồi quy
+
+Báo cáo đầy đủ: `docs/design/TEAM_2V2_BALANCE.md` (dữ liệu thô `team-balance-results.json`, script `packages/engine/test/sim-team-balance.ts`). Tóm tắt: 2800 trận (7 cấu hình × 400) không kẹt; tỉ lệ đội A/B và đội đi trước đều trong ±4,9 điểm quanh 50% (thấp nhất: đội đi trước ở Tốc chiến 1 xúc xắc, 44,0%, chưa có ý nghĩa thống kê); đội có người 4/4 đầu tiên thắng 60–71%; đồng đội chặn ô hạ cánh 2,6–8,5% lượt đi. **Phát hiện cần quyết định**: Băng thắng 61,6% và Mộc 43,1% trong 2v2 (bot medium); chưa chỉnh gì (đặc tả: không đổi cân bằng trước khi có quyết định). Test mới: `phase6-regression.test.ts` (hai bản đồ, 1–2 xúc xắc, không chồng ô đồng đội, người xong không có lượt, 1v1/FFA không đổi) và `match/test/team.test.ts` (nối lại, máy giữ chỗ, meta).
+
 ## Asset
 Yêu cầu gửi Codex: `docs/assets/ASSET_REQUESTS.json` (14 mục, trạng thái REQUESTED), hợp đồng: `docs/assets/TEAM_ASSET_CONTRACT.json`.
 

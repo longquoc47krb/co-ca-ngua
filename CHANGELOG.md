@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — 2v2 Phase 6: mô phỏng cân bằng và hồi quy
+
+- `sim-team-balance.ts` + `docs/design/TEAM_2V2_BALANCE.md`: 2800 trận, 7 cấu hình. Không kẹt, đội/ghế cân bằng trong sai số; Băng (61,6%) mạnh và Mộc (43,1%) yếu trong 2v2. Chưa đổi cân bằng, chờ quyết định.
+- Test hồi quy: `phase6-regression.test.ts` (mọi bản đồ, không chồng ô đồng đội, 1v1/FFA không đổi), `match/test/team.test.ts` (nối lại, máy giữ chỗ, meta tên/danh tính đội).
+
 ## Unreleased — 2v2 Phase 5: giao diện trận, Tứ Linh, tên đội, ping, lời bình
 
 - Tên đội tự đặt (`room:teamName`, tối đa 16 ký tự, không trùng tên đội kia, khóa khi trận bắt đầu); hiển thị ở phòng chờ, huy hiệu đội và màn kết quả. Chỉ **đội trưởng** (người thật ngồi ghế thấp nhất của đội, `teamCaptainSeat`) được đổi.
