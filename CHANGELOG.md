@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — 2v2 Phase 7: hoàn thiện
+
+- Màn kết quả đội: n/8 quân về đích mỗi đội, n/4 mỗi thành viên. Hợp đồng asset v0.2 (Tứ Linh, khóa `art`). `TEAM_2V2_IMPLEMENTATION.md` có bảng đối chiếu đặc tả và danh sách tồn tại.
+
 ## Unreleased — 2v2 Phase 6: mô phỏng cân bằng và hồi quy
 
 - `sim-team-balance.ts` + `docs/design/TEAM_2V2_BALANCE.md`: 2800 trận, 7 cấu hình. Không kẹt, đội/ghế cân bằng trong sai số; Băng (61,6%) mạnh và Mộc (43,1%) yếu trong 2v2. Chưa đổi cân bằng, chờ quyết định.
@@ -14,7 +18,7 @@
 - Chat ở sảnh chờ đã có (nút Trò chuyện trong phòng).
 - **Danh tính đội = Tứ Linh** thay Thiên Long/Hỏa Phượng: Thanh Long, Bạch Hổ, Chu Tước, Huyền Vũ; mặc định Thanh Long | Chu Tước; đội trưởng chọn (`room:teamEmblem`), hai đội không trùng. Danh tính là dữ liệu hiển thị, không đổi engine.
 - Giao diện trận 2v2: bảng điểm hai đội, thẻ người chơi gom theo đội (Bạn/Đồng đội/Đối thủ, khung avatar), lớp nhận diện quân trên bàn 3D (vòng đội, huy hiệu, ký hiệu, cờ đội), chỉ báo mục tiêu, lời bình đội có hoạt ảnh và âm thanh, ping chiến thuật cho đồng đội (`ping:send`), nền màn thắng theo đội.
-- Asset: `ui.four_symbols_badges` đã giao và đang dùng; yêu cầu mới `ui.team_identity_variants` (hình riêng cho Bạch Hổ, Huyền Vũ).
+- Asset: `ui.four_symbols_badges` và bộ hình riêng v2 cho Bạch Hổ, Huyền Vũ (`ui.team_identity_variants`, vòng, cờ, bảng điểm, khung avatar, hạt, nền thắng) đã giao và đã nối (`art` = `bach_ho`/`huyen_vu`).
 
 ## Unreleased — 2v2 Phase 4: phòng chờ đội và multiplayer
 

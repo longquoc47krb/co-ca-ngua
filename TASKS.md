@@ -181,6 +181,7 @@ Trạng thái: `TODO` · `DOING` · `DONE` · `BLOCKED`. Chọn task `TODO` có 
 | T637 | P1 | 2v2 Phase 4: thẻ hình thức, phòng chờ hai đội, đổi đội/vị trí, xáo đội, điền máy, kiểm tra đội hợp lệ | T636 | DONE; chờ duyệt |
 | T638 | P1 | 2v2 Phase 5: bảng điểm, thẻ người chơi theo đội, lớp nhận diện quân, chỉ báo mục tiêu, ping, lời bình, nền kết quả; Tứ Linh làm danh tính đội; tên đội, đội trưởng, bắt buộc Sẵn sàng | T637 | DONE; chờ duyệt (còn: hình riêng Bạch Hổ/Huyền Vũ từ Codex, ping chỉ vào quân) |
 | T639 | P1 | 2v2 Phase 6: mô phỏng cân bằng (7 cấu hình), hồi quy 1v1/FFA, nối lại và máy giữ chỗ, tương thích bản đồ | T638 | DONE; chờ duyệt (đề xuất chỉnh Băng/Mộc chờ quyết định) |
+| T640 | P1 | 2v2 Phase 7: màn kết quả đội, hợp đồng asset v0.2, tài liệu triển khai và danh sách tồn tại | T639 | DONE; chờ duyệt |
 | T631 | P1 | Luật: đá quân đặt lại chuỗi thêm lượt, ưu tiên trước giới hạn 3 lần | — | DONE; chờ duyệt |
 | T630 | P2 | Ghép bản đồ Xuân Phú Quý; nhạc riêng từng bản đồ (`music` trong arena, yêu cầu 3 gói `audio.music_*` cho Codex) | T627 | DONE |
 | T627 | P2 | Bot dùng vật phẩm cơ chế mới + đo sức mạnh vật phẩm (`item-power.ts`, ITEM_POWER_V28.md); đã áp dụng chi phí riêng từng món (`energyCost` trong items.json) và giá cửa hàng riêng (`shopPrice`); cửa hàng có hồi chờ 2 vòng và giá +20% mỗi món đã mua | — | DONE; chờ mô phỏng lại |

@@ -19,7 +19,7 @@
       "name": "Bạch Hổ",
       "color": "#E2E8F0",
       "uiBackground": "#2B3441",
-      "art": null,
+      "art": "bach_ho",
       "hint": "Hổ trắng phương Tây",
       "emblem": "ui.four_symbols_badges",
       "emblemFrame": "bach_ho",
@@ -41,7 +41,7 @@
       "name": "Huyền Vũ",
       "color": "#818CF8",
       "uiBackground": "#1B1B45",
-      "art": null,
+      "art": "huyen_vu",
       "hint": "Rùa rắn phương Bắc",
       "emblem": "ui.four_symbols_badges",
       "emblemFrame": "huyen_vu",
@@ -64,7 +64,8 @@
     "particles": "vfx.team_particles",
     "announcerSfx": "audio.team_announcer_sfx",
     "victoryBg": "ui.team_victory_bg",
-    "fourSymbols": "ui.four_symbols_badges"
+    "fourSymbols": "ui.four_symbols_badges",
+    "identityVariants": "ui.team_identity_variants"
   },
   "announcerEvents": [
     "team_first_finish",

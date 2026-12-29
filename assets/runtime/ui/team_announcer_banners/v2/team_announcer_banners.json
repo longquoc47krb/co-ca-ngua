@@ -1,0 +1,172 @@
+{
+  "frames": {
+    "team_first_finish_azure_dragon": {
+      "x": 0,
+      "y": 0,
+      "w": 768,
+      "h": 192
+    },
+    "ally_assist_azure_dragon": {
+      "x": 768,
+      "y": 0,
+      "w": 768,
+      "h": 192
+    },
+    "team_combo_azure_dragon": {
+      "x": 0,
+      "y": 192,
+      "w": 768,
+      "h": 192
+    },
+    "player_completed_azure_dragon": {
+      "x": 768,
+      "y": 192,
+      "w": 768,
+      "h": 192
+    },
+    "team_near_win_azure_dragon": {
+      "x": 0,
+      "y": 384,
+      "w": 768,
+      "h": 192
+    },
+    "team_victory_azure_dragon": {
+      "x": 768,
+      "y": 384,
+      "w": 768,
+      "h": 192
+    },
+    "team_defeat_azure_dragon": {
+      "x": 0,
+      "y": 576,
+      "w": 768,
+      "h": 192
+    },
+    "team_first_finish_crimson_phoenix": {
+      "x": 768,
+      "y": 576,
+      "w": 768,
+      "h": 192
+    },
+    "ally_assist_crimson_phoenix": {
+      "x": 0,
+      "y": 768,
+      "w": 768,
+      "h": 192
+    },
+    "team_combo_crimson_phoenix": {
+      "x": 768,
+      "y": 768,
+      "w": 768,
+      "h": 192
+    },
+    "player_completed_crimson_phoenix": {
+      "x": 0,
+      "y": 960,
+      "w": 768,
+      "h": 192
+    },
+    "team_near_win_crimson_phoenix": {
+      "x": 768,
+      "y": 960,
+      "w": 768,
+      "h": 192
+    },
+    "team_victory_crimson_phoenix": {
+      "x": 0,
+      "y": 1152,
+      "w": 768,
+      "h": 192
+    },
+    "team_defeat_crimson_phoenix": {
+      "x": 768,
+      "y": 1152,
+      "w": 768,
+      "h": 192
+    },
+    "team_first_finish_bach_ho": {
+      "x": 0,
+      "y": 1344,
+      "w": 768,
+      "h": 192
+    },
+    "ally_assist_bach_ho": {
+      "x": 0,
+      "y": 1344,
+      "w": 768,
+      "h": 192
+    },
+    "team_combo_bach_ho": {
+      "x": 0,
+      "y": 1344,
+      "w": 768,
+      "h": 192
+    },
+    "player_completed_bach_ho": {
+      "x": 0,
+      "y": 1344,
+      "w": 768,
+      "h": 192
+    },
+    "team_near_win_bach_ho": {
+      "x": 0,
+      "y": 1344,
+      "w": 768,
+      "h": 192
+    },
+    "team_victory_bach_ho": {
+      "x": 0,
+      "y": 1536,
+      "w": 768,
+      "h": 192
+    },
+    "team_defeat_bach_ho": {
+      "x": 0,
+      "y": 1728,
+      "w": 768,
+      "h": 192
+    },
+    "team_first_finish_huyen_vu": {
+      "x": 768,
+      "y": 1344,
+      "w": 768,
+      "h": 192
+    },
+    "ally_assist_huyen_vu": {
+      "x": 768,
+      "y": 1344,
+      "w": 768,
+      "h": 192
+    },
+    "team_combo_huyen_vu": {
+      "x": 768,
+      "y": 1344,
+      "w": 768,
+      "h": 192
+    },
+    "player_completed_huyen_vu": {
+      "x": 768,
+      "y": 1344,
+      "w": 768,
+      "h": 192
+    },
+    "team_near_win_huyen_vu": {
+      "x": 768,
+      "y": 1344,
+      "w": 768,
+      "h": 192
+    },
+    "team_victory_huyen_vu": {
+      "x": 768,
+      "y": 1536,
+      "w": 768,
+      "h": 192
+    },
+    "team_defeat_huyen_vu": {
+      "x": 768,
+      "y": 1728,
+      "w": 768,
+      "h": 192
+    }
+  }
+}

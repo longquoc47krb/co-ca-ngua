@@ -1,0 +1,54 @@
+{
+  "four_symbols_badges": {
+    "quality": 0.97,
+    "frames": 4,
+    "width": 512,
+    "height": 256
+  },
+  "team_rings": {
+    "quality": 0.97,
+    "frames": 20,
+    "width": 512,
+    "height": 768
+  },
+  "team_banner": {
+    "quality": 0.97,
+    "frames": 5,
+    "width": 512,
+    "height": 512
+  },
+  "team_scoreboard": {
+    "quality": 0.97,
+    "frames": 13,
+    "width": 2048,
+    "height": 512
+  },
+  "team_avatar_frame": {
+    "quality": 0.97,
+    "frames": 9,
+    "width": 1024,
+    "height": 512
+  },
+  "team_particles": {
+    "quality": 0.97,
+    "frames": 24,
+    "width": 1024,
+    "height": 512
+  },
+  "team_announcer_banners": {
+    "quality": 0.88,
+    "frames": 28,
+    "width": 2048,
+    "height": 2048
+  },
+  "team_identity_variants": {
+    "quality": 0.4899999999999999,
+    "frames": 14,
+    "width": 1536,
+    "height": 1344
+  },
+  "azure_dragon": 6.507367270677181,
+  "crimson_phoenix": 6.521744310115093,
+  "bach_ho": 6.800572251930575,
+  "huyen_vu": 7.339026236030117
+}

@@ -1,6 +1,6 @@
-# TEAM_2V2 — Triển khai (Phase 0–1)
+# TEAM_2V2 — Triển khai (Phase 0–7)
 
-Trạng thái: đang làm. Tài liệu này được cập nhật theo từng phase.
+Trạng thái: **hoàn thành, chờ Project Owner duyệt** (2026-12-29). Phase 0–7 đã làm; các mục chưa làm hoặc cần quyết định nằm ở cuối tài liệu. Cân bằng: xem `TEAM_2V2_BALANCE.md`.
 
 ## Phase 0 — Audit
 
@@ -65,7 +65,7 @@ Phân loại hiện tại (8 kỹ năng + toàn bộ vật phẩm): SELF 53, ENE
 
 ## Phase 5 — Giao diện trận, asset và hoạt ảnh
 
-**Danh tính đội = Tứ Linh** (theo yêu cầu của chủ dự án, thay Thiên Long/Hỏa Phượng): `teams.json` có 4 danh tính `thanh_long` (#38BDF8), `bach_ho` (#E2E8F0), `chu_tuoc` (#FB7185), `huyen_vu` (#818CF8); mặc định ô A = Thanh Long, ô B = Chu Tước. Mỗi đội (đội trưởng) chọn một danh tính trong phòng chờ (`room:teamEmblem`), hai đội không trùng, khóa khi vào trận. Danh tính quyết định tên mặc định, màu viền, huy hiệu. Engine vẫn chỉ biết ô đội 0/1 (`teamOf`), danh tính là dữ liệu hiển thị (`teamIdentityOf`, `teamArtOf`) nên không đổi `ENGINE_VERSION`. Hình rồng/phượng đã giao ánh xạ qua khóa `art` (Thanh Long → `azure_dragon`, Chu Tước → `crimson_phoenix`); Bạch Hổ và Huyền Vũ chưa có bộ vòng/cờ/bảng điểm/băng lời bình riêng nên tạm dùng bộ của ô đội (yêu cầu `ui.team_identity_variants` đã gửi Codex). Huy hiệu Tứ Linh (`ui.four_symbols_badges`) đã giao và đang dùng.
+**Danh tính đội = Tứ Linh** (theo yêu cầu của chủ dự án, thay Thiên Long/Hỏa Phượng): `teams.json` có 4 danh tính `thanh_long` (#38BDF8), `bach_ho` (#E2E8F0), `chu_tuoc` (#FB7185), `huyen_vu` (#818CF8); mặc định ô A = Thanh Long, ô B = Chu Tước. Mỗi đội (đội trưởng) chọn một danh tính trong phòng chờ (`room:teamEmblem`), hai đội không trùng, khóa khi vào trận. Danh tính quyết định tên mặc định, màu viền, huy hiệu. Engine vẫn chỉ biết ô đội 0/1 (`teamOf`), danh tính là dữ liệu hiển thị (`teamIdentityOf`, `teamArtOf`) nên không đổi `ENGINE_VERSION`. Hình rồng/phượng đã giao ánh xạ qua khóa `art` (Thanh Long → `azure_dragon`, Chu Tước → `crimson_phoenix`); Bạch Hổ và Huyền Vũ đã có đủ bộ hình riêng (Codex v2, khóa `art` = `bach_ho`/`huyen_vu`; băng lời bình ưu tiên `ui.team_identity_variants`). Huy hiệu Tứ Linh (`ui.four_symbols_badges`) đã giao và đang dùng.
 
 **Tên đội và đội trưởng**: `room:teamName` (≤16 ký tự, làm sạch, không trùng tên đội kia, khóa khi vào trận). Đội trưởng = người thật ngồi ghế thấp nhất của đội (`teamCaptainSeat`, suy ra từ chỗ ngồi, không lưu); chỉ đội trưởng đổi tên và danh tính đội, server từ chối người khác (`NOT_CAPTAIN`). Tên đi vào `MatchMeta.teamNames/teamEmblems`.
 
@@ -82,21 +82,51 @@ Phân loại hiện tại (8 kỹ năng + toàn bộ vật phẩm): SELF 53, ENE
 
 **Kiểm thử**: `team-announce.test.ts` (5), `identity.test.ts` (+danh tính, tên, đội trưởng), `team-lobby.test.ts` (+tên/đội trưởng, sẵn sàng, ping, danh tính). Đã xem bằng trình duyệt ở 1366×768 và 390×844.
 
-**Hạn chế đã biết**: ping chưa chỉ vào quân cụ thể trên bàn (chỉ hiện thông báo kèm biểu tượng); hạt `crystal_*`/`ember_*` của `vfx.team_particles` chưa dùng (băng lời bình dùng hạt CSS); trạng thái `_active/_selected/_completed` của vòng đội chưa đổi theo thao tác; Bạch Hổ/Huyền Vũ chưa có hình riêng.
+**Hạn chế đã biết**: ping chưa chỉ vào quân cụ thể trên bàn (chỉ hiện thông báo kèm biểu tượng); hạt `crystal_*`/`ember_*` của `vfx.team_particles` chưa dùng (băng lời bình dùng hạt CSS); trạng thái `_active/_selected/_completed` của vòng đội chưa đổi theo thao tác; 
 
 ## Phase 6 — Mô phỏng, cân bằng, hồi quy
 
 Báo cáo đầy đủ: `docs/design/TEAM_2V2_BALANCE.md` (dữ liệu thô `team-balance-results.json`, script `packages/engine/test/sim-team-balance.ts`). Tóm tắt: 2800 trận (7 cấu hình × 400) không kẹt; tỉ lệ đội A/B và đội đi trước đều trong ±4,9 điểm quanh 50% (thấp nhất: đội đi trước ở Tốc chiến 1 xúc xắc, 44,0%, chưa có ý nghĩa thống kê); đội có người 4/4 đầu tiên thắng 60–71%; đồng đội chặn ô hạ cánh 2,6–8,5% lượt đi. **Phát hiện cần quyết định**: Băng thắng 61,6% và Mộc 43,1% trong 2v2 (bot medium); chưa chỉnh gì (đặc tả: không đổi cân bằng trước khi có quyết định). Test mới: `phase6-regression.test.ts` (hai bản đồ, 1–2 xúc xắc, không chồng ô đồng đội, người xong không có lượt, 1v1/FFA không đổi) và `match/test/team.test.ts` (nối lại, máy giữ chỗ, meta).
 
+## Phase 7 — Hoàn thiện
+
+- Màn kết quả: tổng quân về đích của mỗi đội (n/8) cạnh điểm, mỗi thành viên có n/4 về đích, nền theo đội thắng, tên và danh tính đội tự đặt.
+- Hợp đồng asset cập nhật (`TEAM_ASSET_CONTRACT.json` v0.2, `ASSET_CONTRACT.md`): danh tính Tứ Linh, khóa `art`, mặc định theo ô đội.
+- Tài liệu này, `TEAM_2V2_BALANCE.md`, CHANGELOG và TASKS (T633–T640) đã cập nhật.
+
 ## Asset
-Yêu cầu gửi Codex: `docs/assets/ASSET_REQUESTS.json` (14 mục, trạng thái REQUESTED), hợp đồng: `docs/assets/TEAM_ASSET_CONTRACT.json`.
+Yêu cầu gửi Codex trong `docs/assets/ASSET_REQUESTS.json`. Đã giao và đang dùng: huy hiệu đội v2, emblem, vòng, cờ, bảng điểm, khung avatar, chỉ báo mục tiêu, ping, băng lời bình, hạt, âm thanh lời bình, nền thắng, bệ/ô xuất phát, thẻ phòng chờ, `ui.four_symbols_badges`. Hình riêng cho Bạch Hổ và Huyền Vũ cũng đã giao (v2). Hợp đồng: `docs/assets/TEAM_ASSET_CONTRACT.json`.
 
 ## Quyết định thiết kế
 - Phase 2: người 4/4 bị bỏ lượt thay vì điều khiển quân đồng đội (theo đặc tả MVP); đội chỉ còn 1 người chơi thì đội đó đi ít lượt hơn. Mô phỏng chưa cho thấy mất cân bằng.
 - Màu cá nhân là dữ liệu hiển thị, ngoài engine → không đổi `ENGINE_VERSION`, không ảnh hưởng 1v1/FFA.
 - Server không cấm trùng màu (đặc tả cho phép); trùng thì cảnh báo và bắt buộc có ký hiệu cá nhân.
 
-## Còn tồn tại
-- AI Cần Dò Mạch/Máy Dò Bẫy đọc `state.traps` (thông tin ẩn của đối thủ) để quyết định có dùng hay không; trái với yêu cầu "không dùng thông tin ẩn". Cần bỏ trong lần chỉnh AI tới (ảnh hưởng cả FFA, nên chưa đổi lúc này).
-- AI đội chưa có lợi thế đo được (xem Phase 3).
-- Ping chưa chỉ vào quân cụ thể; vòng đội chưa đổi trạng thái theo thao tác (xem Phase 5).
+## Đối chiếu đặc tả
+
+| Hạng mục | Trạng thái |
+|---|---|
+| Mô hình dữ liệu tách playerId/playerColor/seat/teamId/teamColor/teamEmblem | Xong (`identity.ts`, Phase 1) |
+| Màu cá nhân trong phòng chờ (preset + HEX, cảnh báo, khóa khi vào trận, đồng bộ) | Xong |
+| Luật 2v2 (8/8, người 4/4 nghỉ lượt, không chồng quân đồng đội, hết giờ) | Xong, có test và mô phỏng |
+| Target Resolver, kỹ năng/vật phẩm không hại đồng đội | Xong, có fuzz test |
+| AI đội | Xong nhưng **chưa chứng minh có lợi** |
+| Phòng chờ hai đội, đổi đội/vị trí, xáo, điền máy, sẵn sàng, tên đội, đội trưởng | Xong |
+| Bảng điểm, thẻ theo đội, lớp nhận diện quân, cờ đội, chỉ báo mục tiêu | Xong |
+| Tin nhắn chiến thuật và ping (chỉ đồng đội, có giới hạn, tự hết hạn) | Xong; ping chưa chỉ vào quân cụ thể |
+| Lời bình đội (7 sự kiện) | Xong |
+| Màn kết quả đội | Xong |
+| Mô phỏng cân bằng, hồi quy, nối lại, mọi bản đồ | Xong (Phase 6) |
+| Danh tính Tứ Linh thay Thiên Long/Hỏa Phượng (yêu cầu bổ sung của chủ dự án) | Xong (hình riêng đủ bốn danh tính) |
+
+## Danh sách tồn tại và việc cần quyết định
+
+1. **Cân bằng nhân vật (cần quyết định)**: Băng 61,6%, Mộc 43,1% trong 2v2 (bot medium, ±3,9). Chưa chỉnh. Đề xuất ở `TEAM_2V2_BALANCE.md` §2.
+2. ~~Hình riêng cho Bạch Hổ, Huyền Vũ~~: Codex đã giao v2 và game đã nối.
+3. **AI đội** chưa chứng minh lợi thế đo được (48–51%, ±5,7).
+4. **AI đọc thông tin ẩn**: Cần Dò Mạch/Máy Dò Bẫy dùng `state.traps` của đối thủ. Trái với "không dùng thông tin ẩn"; ảnh hưởng cả 4 người nên chưa sửa.
+5. **Ping** chưa chỉ vào quân/ô cụ thể; vòng đội chưa đổi trạng thái (đang chọn/hoàn thành); hạt `crystal_*`/`ember_*` chưa dùng.
+6. **Đội trưởng** suy từ chỗ ngồi: đội toàn máy không ai đặt được tên/danh tính (dùng mặc định); đổi chỗ thì đội trưởng đổi theo.
+7. **Chưa kiểm thử tay**: hai trình duyệt thật cùng phòng, mạng chập chờn thật, ping trên máy thật (cần hai người). Bộ e2e đầy đủ đã chạy sau Phase 7: 22/22 pass (9,8 phút).
+8. **Chưa làm**: mời bạn thẳng vào một đội (hiện mời bằng mã/link rồi tự ngồi); màu cá nhân cho chơi chung máy/hot-seat; khung chat nằm trong phòng chờ (hiện là cửa sổ nhỏ).
+9. Phòng 2v2 yêu cầu chủ phòng chờ mọi người Sẵn sàng; chưa có hạn giờ tự đá người không sẵn sàng như chế độ khác.

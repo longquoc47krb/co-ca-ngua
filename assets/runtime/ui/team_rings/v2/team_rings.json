@@ -1,0 +1,124 @@
+{
+  "frames": {
+    "ring_azure_dragon": {
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 128
+    },
+    "ring_azure_dragon_s": {
+      "x": 128,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    "ring_azure_dragon_selected": {
+      "x": 192,
+      "y": 0,
+      "w": 128,
+      "h": 128
+    },
+    "ring_azure_dragon_active": {
+      "x": 320,
+      "y": 0,
+      "w": 128,
+      "h": 128
+    },
+    "ring_azure_dragon_completed": {
+      "x": 0,
+      "y": 128,
+      "w": 128,
+      "h": 128
+    },
+    "ring_crimson_phoenix": {
+      "x": 128,
+      "y": 128,
+      "w": 128,
+      "h": 128
+    },
+    "ring_crimson_phoenix_s": {
+      "x": 256,
+      "y": 128,
+      "w": 64,
+      "h": 64
+    },
+    "ring_crimson_phoenix_selected": {
+      "x": 320,
+      "y": 128,
+      "w": 128,
+      "h": 128
+    },
+    "ring_crimson_phoenix_active": {
+      "x": 0,
+      "y": 256,
+      "w": 128,
+      "h": 128
+    },
+    "ring_crimson_phoenix_completed": {
+      "x": 128,
+      "y": 256,
+      "w": 128,
+      "h": 128
+    },
+    "ring_bach_ho": {
+      "x": 0,
+      "y": 384,
+      "w": 128,
+      "h": 128
+    },
+    "ring_bach_ho_s": {
+      "x": 0,
+      "y": 640,
+      "w": 64,
+      "h": 64
+    },
+    "ring_bach_ho_selected": {
+      "x": 128,
+      "y": 384,
+      "w": 128,
+      "h": 128
+    },
+    "ring_bach_ho_active": {
+      "x": 256,
+      "y": 384,
+      "w": 128,
+      "h": 128
+    },
+    "ring_bach_ho_completed": {
+      "x": 384,
+      "y": 384,
+      "w": 128,
+      "h": 128
+    },
+    "ring_huyen_vu": {
+      "x": 0,
+      "y": 512,
+      "w": 128,
+      "h": 128
+    },
+    "ring_huyen_vu_s": {
+      "x": 64,
+      "y": 640,
+      "w": 64,
+      "h": 64
+    },
+    "ring_huyen_vu_selected": {
+      "x": 128,
+      "y": 512,
+      "w": 128,
+      "h": 128
+    },
+    "ring_huyen_vu_active": {
+      "x": 256,
+      "y": 512,
+      "w": 128,
+      "h": 128
+    },
+    "ring_huyen_vu_completed": {
+      "x": 384,
+      "y": 512,
+      "w": 128,
+      "h": 128
+    }
+  }
+}

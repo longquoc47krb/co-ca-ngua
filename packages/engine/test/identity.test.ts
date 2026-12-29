@@ -97,12 +97,12 @@ describe('danh tính đội = Tứ Linh', () => {
     expect(teamIdentityOf(1, ['huyen_vu', 'bach_ho'])).toBe('bach_ho');
     expect(teamIdentityOf(0, ['rong_den', null])).toBe('thanh_long');
   });
-  it('bộ hình: danh tính chưa có hình dùng bộ mặc định của ô đội', () => {
+  it('bộ hình: mỗi danh tính trỏ tới bộ hình của mình; danh tính không có hình thì theo ô đội', () => {
     expect(teamArtOf(0)).toBe('azure_dragon');
     expect(teamArtOf(1)).toBe('crimson_phoenix');
     expect(teamArtOf(0, ['chu_tuoc', null])).toBe('crimson_phoenix'); // Chu Tước có hình riêng
-    expect(teamArtOf(0, ['huyen_vu', null])).toBe('azure_dragon');    // chưa có hình: theo ô
-    expect(teamArtOf(1, [null, 'bach_ho'])).toBe('crimson_phoenix');
+    expect(teamArtOf(0, ['huyen_vu', null])).toBe('huyen_vu');        // đã có hình riêng (Codex v2)
+    expect(teamArtOf(1, [null, 'bach_ho'])).toBe('bach_ho');
   });
   it('cảnh báo màu gần màu đội theo danh tính đang dùng', () => {
     expect(colorWarnings('#e2e8f0', [], ['bach_ho']).some((x) => x.teamId === 'bach_ho')).toBe(true);

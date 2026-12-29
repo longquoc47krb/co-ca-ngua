@@ -35,6 +35,9 @@ export function Result({ mySeat }: { mySeat: Seat }) {
   const won = hotSeat || (teams ? mySeat % 2 === winTeam : myRank === 1);
   const teamArt = useImage(THEME.assets.teamVictory);
   const winners = match.seats.filter((s) => s.seat % 2 === winTeam).map((s) => nameOf(s.seat));
+  const doneMin = getMap(match.mapId).loopLength - 1 + match.ruleConfig.winMinStep;
+  const doneOf = (seat: number) => pieces.filter((p) => p.seat === seat && p.prog >= doneMin).length;
+  const teamDone = (t: number) => pieces.filter((p) => p.seat % 2 === t && p.prog >= doneMin).length;
   const teamPoints = (t: number) => result.scores.reduce((n, x) => (x.seat % 2 === t ? n + (x.score ?? 0) : n), 0);
   // thắng: nhạc chiến thắng phát một lần; không thắng: tiếng thua, nhạc trận tiếp tục
   useEffect(() => { if (won) setMusic('victory', musicPackOf(match.arena)); else sfx.lose(); }, [won]);
@@ -68,7 +71,7 @@ export function Result({ mySeat }: { mySeat: Seat }) {
               <h2>{title}</h2>
             </>
           )}
-          <p>{teams ? `${TEAM_NAME[0]} ${teamPoints(0)} điểm · ${TEAM_NAME[1]} ${teamPoints(1)} điểm` : REASONS[result.reason] ?? ''}</p>
+          <p>{teams ? `${TEAM_NAME[0]} ${teamDone(0)}/8 quân · ${teamPoints(0)} điểm — ${TEAM_NAME[1]} ${teamDone(1)}/8 quân · ${teamPoints(1)} điểm` : REASONS[result.reason] ?? ''}</p>
         </header>
 
         {!(teams && teamArt) && <div className="podium" aria-hidden>
@@ -93,7 +96,7 @@ export function Result({ mySeat }: { mySeat: Seat }) {
               const sc = result.scores.find((x) => x.seat === seat);
               return (
                 <li key={seat} className={seat === mySeat && !hotSeat ? 'me' : ''}>
-                  <span className="rk">{teams ? (seat % 2 === winTeam ? 1 : 2) : i + 1}</span><SeatBadge seat={seat} /> <b>{nameOf(seat)}</b>{teams && <span className="team-score"><TeamBadge seat={seat} size={18} /> {sc?.score ?? 0}đ</span>}
+                  <span className="rk">{teams ? (seat % 2 === winTeam ? 1 : 2) : i + 1}</span><SeatBadge seat={seat} /> <b>{nameOf(seat)}</b>{teams && <span className="team-score"><TeamBadge seat={seat} size={18} /> {doneOf(seat)}/4 về đích · {sc?.score ?? 0}đ</span>}
                   <span className="muted">đá {sc?.captures ?? 0} · bị đá {sc?.captured ?? 0} · {sc?.sixes ?? 0} lần 6</span>
                 </li>
               );

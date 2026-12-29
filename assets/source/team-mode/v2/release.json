@@ -1,0 +1,290 @@
+[
+  {
+    "id": "ui.four_symbols_badges",
+    "version": 2,
+    "status": "READY",
+    "type": "atlas",
+    "files": [
+      {
+        "role": "main",
+        "path": "ui/four_symbols_badges/v2/four_symbols_badges.webp",
+        "bytes": 45014,
+        "sha256": "5d877c67a53899f80d6d48522fea0c13208c089a977b39a2d898b4b139a8bafd"
+      },
+      {
+        "role": "atlas_data",
+        "path": "ui/four_symbols_badges/v2/four_symbols_badges.json",
+        "bytes": 363,
+        "sha256": "6eb5e4009e2405fe140c16dc82a8a8ab5fcb37e5065cfaf64f104913f7f7203e"
+      }
+    ],
+    "meta": {
+      "width": 512,
+      "height": 256,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "updatedAt": "2026-12-29",
+    "notes": "Tứ Linh v0.2. Original project artwork, OpenAI ImageGen and procedural graphics. See assets/source/team-mode/v2/README.md."
+  },
+  {
+    "id": "ui.team_rings",
+    "version": 2,
+    "status": "READY",
+    "type": "atlas",
+    "files": [
+      {
+        "role": "main",
+        "path": "ui/team_rings/v2/team_rings.webp",
+        "bytes": 104500,
+        "sha256": "4e159ef657fc4a67bb8b4c97c6065c74420738f6f2d8eb14446427ad2015a294"
+      },
+      {
+        "role": "atlas_data",
+        "path": "ui/team_rings/v2/team_rings.json",
+        "bytes": 2013,
+        "sha256": "fab930e7773b9ec8a07020fd8aa9c6b03d50c6ddfa218d0ddc964a53359569e0"
+      }
+    ],
+    "meta": {
+      "width": 512,
+      "height": 768,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "updatedAt": "2026-12-29",
+    "notes": "Tứ Linh v0.2. Original project artwork, OpenAI ImageGen and procedural graphics. See assets/source/team-mode/v2/README.md."
+  },
+  {
+    "id": "ui.team_banner",
+    "version": 2,
+    "status": "READY",
+    "type": "atlas",
+    "files": [
+      {
+        "role": "main",
+        "path": "ui/team_banner/v2/team_banner.webp",
+        "bytes": 41530,
+        "sha256": "00ab11cb287b77c4daa731433bba4bb3db26cff94548f8ea709d79ea899aa167"
+      },
+      {
+        "role": "atlas_data",
+        "path": "ui/team_banner/v2/team_banner.json",
+        "bytes": 484,
+        "sha256": "78647e93466e1f3104c2d996eecc4e0a587f11cd875b859c45b7ac5dc002584a"
+      }
+    ],
+    "meta": {
+      "width": 512,
+      "height": 512,
+      "anchor": [
+        0.5,
+        1
+      ]
+    },
+    "updatedAt": "2026-12-29",
+    "notes": "Tứ Linh v0.2. Original project artwork, OpenAI ImageGen and procedural graphics. See assets/source/team-mode/v2/README.md."
+  },
+  {
+    "id": "ui.team_scoreboard",
+    "version": 2,
+    "status": "READY",
+    "type": "atlas",
+    "files": [
+      {
+        "role": "main",
+        "path": "ui/team_scoreboard/v2/team_scoreboard.webp",
+        "bytes": 79742,
+        "sha256": "da6d48f7714202de700587bace127d6161419f06b928ffa466597c23beac243d"
+      },
+      {
+        "role": "atlas_data",
+        "path": "ui/team_scoreboard/v2/team_scoreboard.json",
+        "bytes": 1645,
+        "sha256": "776f16d393a65c09dd8bf185a278dfb8a8b45d1de3a9f51cd5bae7f2a23f3276"
+      }
+    ],
+    "meta": {
+      "width": 2048,
+      "height": 512,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "updatedAt": "2026-12-29",
+    "notes": "Tứ Linh v0.2. Original project artwork, OpenAI ImageGen and procedural graphics. See assets/source/team-mode/v2/README.md."
+  },
+  {
+    "id": "ui.team_avatar_frame",
+    "version": 2,
+    "status": "READY",
+    "type": "atlas",
+    "files": [
+      {
+        "role": "main",
+        "path": "ui/team_avatar_frame/v2/team_avatar_frame.webp",
+        "bytes": 31852,
+        "sha256": "7b3536105b372c1ff44eefbc849b526c2fd300b8cc63138027e275093e3be774"
+      },
+      {
+        "role": "atlas_data",
+        "path": "ui/team_avatar_frame/v2/team_avatar_frame.json",
+        "bytes": 1204,
+        "sha256": "46252b88d5c3c770b3e638da63dae32ac013c3632dd805ac54f8ea58592a9658"
+      }
+    ],
+    "meta": {
+      "width": 1024,
+      "height": 512,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "updatedAt": "2026-12-29",
+    "notes": "Tứ Linh v0.2. Original project artwork, OpenAI ImageGen and procedural graphics. See assets/source/team-mode/v2/README.md."
+  },
+  {
+    "id": "vfx.team_particles",
+    "version": 2,
+    "status": "READY",
+    "type": "atlas",
+    "files": [
+      {
+        "role": "main",
+        "path": "vfx/team_particles/v2/team_particles.webp",
+        "bytes": 101258,
+        "sha256": "fc79361925cafe0ce005cc43fae578e0cfff138f2ce8d32af1f1db74c3a0ef96"
+      },
+      {
+        "role": "atlas_data",
+        "path": "vfx/team_particles/v2/team_particles.json",
+        "bytes": 2109,
+        "sha256": "81c9d18410557c3a057fe9945afbfe0326b029c8a8e4940cb4b92dc5a16982b0"
+      }
+    ],
+    "meta": {
+      "width": 1024,
+      "height": 512,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "updatedAt": "2026-12-29",
+    "notes": "Tứ Linh v0.2. Original project artwork, OpenAI ImageGen and procedural graphics. See assets/source/team-mode/v2/README.md."
+  },
+  {
+    "id": "ui.team_announcer_banners",
+    "version": 2,
+    "status": "READY",
+    "type": "atlas",
+    "files": [
+      {
+        "role": "main",
+        "path": "ui/team_announcer_banners/v2/team_announcer_banners.webp",
+        "bytes": 506804,
+        "sha256": "c5785fd75b8929bc14145c2e3c503e5c6db545f54c2fa61f1170f5364fdc767a"
+      },
+      {
+        "role": "atlas_data",
+        "path": "ui/team_announcer_banners/v2/team_announcer_banners.json",
+        "bytes": 2926,
+        "sha256": "b5db207b52cc3773d9962858689bb20a545840289d6ccdf9d2d3b2c5e90c584f"
+      }
+    ],
+    "meta": {
+      "width": 2048,
+      "height": 2048,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "updatedAt": "2026-12-29",
+    "notes": "Tứ Linh v0.2. Original project artwork, OpenAI ImageGen and procedural graphics. See assets/source/team-mode/v2/README.md."
+  },
+  {
+    "id": "ui.team_victory_bg",
+    "version": 2,
+    "status": "READY",
+    "type": "image",
+    "files": [
+      {
+        "role": "main",
+        "path": "ui/team_victory_bg/v2/bg_azure_dragon.webp",
+        "bytes": 66442,
+        "sha256": "edcc4364b370a4440d7d6457a82e368378358a89c9b01f7535bdd9fcfd885393"
+      },
+      {
+        "role": "main",
+        "path": "ui/team_victory_bg/v2/bg_crimson_phoenix.webp",
+        "bytes": 70050,
+        "sha256": "9a4104bbb02decfbfc12778ad608fa4a5f66569b63a353ca704cd75783c4c638"
+      },
+      {
+        "role": "main",
+        "path": "ui/team_victory_bg/v2/bg_bach_ho.webp",
+        "bytes": 64284,
+        "sha256": "d02655b73580aff8587450904c5970bf4d369cca1506f5c2e6453b58d158e8d9"
+      },
+      {
+        "role": "main",
+        "path": "ui/team_victory_bg/v2/bg_huyen_vu.webp",
+        "bytes": 52400,
+        "sha256": "bde1bbf8f09402ead0451f23a015f38d3115f63269d8cfe80dc6ce08f72aa2c9"
+      }
+    ],
+    "meta": {
+      "width": 1920,
+      "height": 1080,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "names": [
+        "bg_azure_dragon",
+        "bg_crimson_phoenix",
+        "bg_bach_ho",
+        "bg_huyen_vu"
+      ]
+    },
+    "updatedAt": "2026-12-29",
+    "notes": "Tứ Linh v0.2. Original project artwork, OpenAI ImageGen and procedural graphics. See assets/source/team-mode/v2/README.md."
+  },
+  {
+    "id": "ui.team_identity_variants",
+    "version": 1,
+    "status": "READY",
+    "type": "atlas",
+    "files": [
+      {
+        "role": "main",
+        "path": "ui/team_identity_variants/v1/team_identity_variants.webp",
+        "bytes": 202592,
+        "sha256": "fb05c500991919d0265604c072cda1d6a7c9eb05ef2c00acabc22869fd064a84"
+      },
+      {
+        "role": "atlas_data",
+        "path": "ui/team_identity_variants/v1/team_identity_variants.json",
+        "bytes": 1423,
+        "sha256": "1c5af3909f49b292ca5098292fa479baa90eb19c42841cd06a87035842c2ae52"
+      }
+    ],
+    "meta": {
+      "width": 1536,
+      "height": 1344,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    "updatedAt": "2026-12-29",
+    "notes": "Tứ Linh v0.2. Original project artwork, OpenAI ImageGen and procedural graphics. See assets/source/team-mode/v2/README.md."
+  }
+]
