@@ -1,6 +1,6 @@
 {
   "contractVersion": "1.2",
-  "updatedAt": "2026-12-27",
+  "updatedAt": "2026-12-29",
   "assets": [
     {
       "id": "ui.app_icon",
@@ -8365,6 +8365,138 @@
       },
       "updatedAt": "2026-12-27",
       "notes": "Xuân Phú Quý · assets/source/xuan_phu_quy/. Biến thể từ GLTF Phố Việt nội bộ, giữ hình học và quy ước gốc."
+    },
+    {
+      "id": "audio.music_thao_nguyen",
+      "version": 1,
+      "status": "READY",
+      "type": "audio",
+      "files": [
+        {
+          "role": "main",
+          "path": "audio/music_thao_nguyen/v1/match.ogg",
+          "bytes": 917086,
+          "sha256": "e8c68734f4b5afb8ab201cd23bbf0f243904e716f809fd48ebac2c4bcd3d37ca"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/music_thao_nguyen/v1/match.mp3",
+          "bytes": 1347700,
+          "sha256": "e21ed117f7ef4adc849b95b71ac084a57b216013e42ccdfe69ceb0ba09a2ea1c"
+        },
+        {
+          "role": "main",
+          "path": "audio/music_thao_nguyen/v1/victory.ogg",
+          "bytes": 101707,
+          "sha256": "f9a396124d5a33a3f3b984d8678fc32306eba1d249bd666684710d3ce1950ba8"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/music_thao_nguyen/v1/victory.mp3",
+          "bytes": 140843,
+          "sha256": "7b49cf9c93518b37ea9b0fe23809410b9863c3794a08e884b18755776db15f9b"
+        }
+      ],
+      "meta": {
+        "sampleRate": 44100,
+        "channels": 2,
+        "loopStart": {
+          "match": 0.1
+        },
+        "loopEnd": {
+          "match": 96.1
+        }
+      },
+      "updatedAt": "2026-12-29",
+      "notes": "Original instrumental music generated with OpenAI Sound for this project. OpenAI output terms. See assets/source/A24/map_music/SOURCES.md. Victory plays once."
+    },
+    {
+      "id": "audio.music_pho_viet",
+      "version": 1,
+      "status": "READY",
+      "type": "audio",
+      "files": [
+        {
+          "role": "main",
+          "path": "audio/music_pho_viet/v1/match.ogg",
+          "bytes": 1009814,
+          "sha256": "f20ced0e7c4e802c866a9248505aaf15353c935a2fd98e1839f8799dbc53a397"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/music_pho_viet/v1/match.mp3",
+          "bytes": 1347700,
+          "sha256": "b7f0ffcfdc279bb508af22e914b84578b8015d095b0d4fa4e90278bd9112721e"
+        },
+        {
+          "role": "main",
+          "path": "audio/music_pho_viet/v1/victory.ogg",
+          "bytes": 94831,
+          "sha256": "15be5e21a66ed2bcc3b197dc7346c1104659a9ba8f8f448dea957a4625659575"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/music_pho_viet/v1/victory.mp3",
+          "bytes": 124020,
+          "sha256": "062e9a7f1c9cb3c852770f4974da8d82c108dda8283cddaee63498ee6a590f23"
+        }
+      ],
+      "meta": {
+        "sampleRate": 44100,
+        "channels": 2,
+        "loopStart": {
+          "match": 0.1
+        },
+        "loopEnd": {
+          "match": 96.1
+        }
+      },
+      "updatedAt": "2026-12-29",
+      "notes": "Original instrumental music generated with OpenAI Sound for this project. OpenAI output terms. See assets/source/A24/map_music/SOURCES.md. Victory plays once."
+    },
+    {
+      "id": "audio.music_xuan_phu_quy",
+      "version": 1,
+      "status": "READY",
+      "type": "audio",
+      "files": [
+        {
+          "role": "main",
+          "path": "audio/music_xuan_phu_quy/v1/match.ogg",
+          "bytes": 1040705,
+          "sha256": "28da4685469221a85a61b3b7b422ac93df5a78a3382056f7e9662553b4da2e69"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/music_xuan_phu_quy/v1/match.mp3",
+          "bytes": 1347700,
+          "sha256": "cc6ae31e2e3a76e66e17fa4e573cb94e644be9327bae8df7bbf82a7c5a89c5ba"
+        },
+        {
+          "role": "main",
+          "path": "audio/music_xuan_phu_quy/v1/victory.ogg",
+          "bytes": 106508,
+          "sha256": "6d4d5d7f196eae0d965d3e6b89de3773edb87470e323091f6c86ba72005abb83"
+        },
+        {
+          "role": "fallback",
+          "path": "audio/music_xuan_phu_quy/v1/victory.mp3",
+          "bytes": 140843,
+          "sha256": "27525c8ee120a9711935d6f3db9f1680e45f5b6312813cfe72c5d6f017eebfb1"
+        }
+      ],
+      "meta": {
+        "sampleRate": 44100,
+        "channels": 2,
+        "loopStart": {
+          "match": 0.1
+        },
+        "loopEnd": {
+          "match": 96.1
+        }
+      },
+      "updatedAt": "2026-12-29",
+      "notes": "Original instrumental music generated with OpenAI Sound for this project. OpenAI output terms. See assets/source/A24/map_music/SOURCES.md. Victory plays once."
     }
   ]
 }

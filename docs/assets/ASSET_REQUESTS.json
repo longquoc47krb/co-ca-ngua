@@ -5771,7 +5771,7 @@
         "Mức khoảng −16 LUFS, không clip; tổng dung lượng gói tối đa 3145728 byte.",
         "Thể loại đúng mô tả; có SOURCES.md ghi nguồn và giấy phép."
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "audio.music_pho_viet",
@@ -5796,7 +5796,7 @@
         "Mức khoảng −16 LUFS, không clip; tổng dung lượng gói tối đa 3145728 byte.",
         "Thể loại đúng mô tả; có SOURCES.md ghi nguồn và giấy phép."
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     },
     {
       "id": "audio.music_xuan_phu_quy",
@@ -5821,7 +5821,7 @@
         "Mức khoảng −16 LUFS, không clip; tổng dung lượng gói tối đa 3145728 byte.",
         "Thể loại đúng mô tả; có SOURCES.md ghi nguồn và giấy phép."
       ],
-      "status": "REQUESTED"
+      "status": "INTEGRATED"
     }
   ]
 }

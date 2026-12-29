@@ -1,0 +1,86 @@
+{
+  "thao_nguyen_match.ogg": {
+    "lufs": -16.0,
+    "truePeak": -3.0,
+    "seconds": 96.2,
+    "bytes": 917086,
+    "seamDelta": 0.006033480167388916,
+    "p9999Delta": 0.048661939799785614
+  },
+  "thao_nguyen_match.mp3": {
+    "lufs": -16.5,
+    "truePeak": -3.7,
+    "seconds": 96.2,
+    "bytes": 1347700,
+    "seamDelta": 0.006410217843949795,
+    "p9999Delta": 0.04630330204963684
+  },
+  "thao_nguyen_victory.ogg": {
+    "lufs": -16.0,
+    "truePeak": -6.3,
+    "seconds": 10.0,
+    "bytes": 101707
+  },
+  "thao_nguyen_victory.mp3": {
+    "lufs": -16.5,
+    "truePeak": -6.5,
+    "seconds": 10.0,
+    "bytes": 140843
+  },
+  "pho_viet_match.ogg": {
+    "lufs": -16.1,
+    "truePeak": -1.2,
+    "seconds": 96.2,
+    "bytes": 1009814,
+    "seamDelta": 0.048336632549762726,
+    "p9999Delta": 0.1602374017238617
+  },
+  "pho_viet_match.mp3": {
+    "lufs": -16.4,
+    "truePeak": -1.5,
+    "seconds": 96.2,
+    "bytes": 1347700,
+    "seamDelta": 0.02687034010887146,
+    "p9999Delta": 0.15544435381889343
+  },
+  "pho_viet_victory.ogg": {
+    "lufs": -16.0,
+    "truePeak": -2.1,
+    "seconds": 8.78,
+    "bytes": 94831
+  },
+  "pho_viet_victory.mp3": {
+    "lufs": -16.4,
+    "truePeak": -3.0,
+    "seconds": 8.78,
+    "bytes": 124020
+  },
+  "xuan_phu_quy_match.ogg": {
+    "lufs": -16.1,
+    "truePeak": -5.8,
+    "seconds": 96.2,
+    "bytes": 1040705,
+    "seamDelta": 0.00865405797958374,
+    "p9999Delta": 0.1685437560081482
+  },
+  "xuan_phu_quy_match.mp3": {
+    "lufs": -16.5,
+    "truePeak": -5.9,
+    "seconds": 96.2,
+    "bytes": 1347700,
+    "seamDelta": 0.012530654668807983,
+    "p9999Delta": 0.16509047150611877
+  },
+  "xuan_phu_quy_victory.ogg": {
+    "lufs": -16.1,
+    "truePeak": -2.4,
+    "seconds": 10.0,
+    "bytes": 106508
+  },
+  "xuan_phu_quy_victory.mp3": {
+    "lufs": -16.5,
+    "truePeak": -3.2,
+    "seconds": 10.0,
+    "bytes": 140843
+  }
+}
