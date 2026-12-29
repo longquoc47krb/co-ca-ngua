@@ -11,6 +11,7 @@ Trình duyệt ──► Vercel (apps/web, tĩnh)
 ## 1. Render (làm trước)
 1. New → Blueprint → chọn repo này. Render đọc `render.yaml` (Docker, `deploy/server.Dockerfile`, health check `/api/health`, vùng Singapore, gói `starter`).
 2. Khi được hỏi, nhập `DATABASE_URL` (chuỗi Session pooler của Supabase, mật khẩu mã hóa phần trăm). `CCN_SECRET` Render tự sinh và giữ cố định; đổi nó thì mọi người bị đăng xuất. `CCN_CORS_ORIGIN` đã điền sẵn tên miền Vercel.
+   Thiếu `DATABASE_URL` trên Render thì server không khởi động và ghi `LỖI CẤU HÌNH` trong log (tránh lặng lẽ lưu vào file rồi mất dữ liệu khi deploy lại). Cố ý lưu file thì đặt `CCN_STORE=json`.
 3. Không dùng gói free: nó ngủ sau 15 phút không có yêu cầu, làm rớt kết nối Socket.IO và mất phòng đang nằm trong RAM.
 4. Sau khi deploy, ghi lại địa chỉ dạng `https://ccn-server.onrender.com`; mở `<địa chỉ>/api/health` phải thấy `{"ok":true,...}`.
 

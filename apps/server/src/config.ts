@@ -27,6 +27,17 @@ function databaseUrlFor(store = process.argv.find((a) => a.startsWith('--store='
   return url;
 }
 
+/**
+ * Chạy trên máy chủ thật (Render đặt `RENDER=true`, hoặc `NODE_ENV=production`) mà thiếu `DATABASE_URL` thì dữ liệu chỉ nằm trong file trên ổ đĩa của container và mất mỗi lần deploy.
+ * Trả về thông báo lỗi nếu cấu hình như vậy, không thì null. Chủ động chọn file (`CCN_STORE=json` hoặc `--store=json`), tắt lưu (`CCN_PERSIST=0`) hoặc `CCN_ALLOW_FILE_STORE=1` thì bỏ qua.
+ */
+export function storageProblem(env: NodeJS.ProcessEnv, argv: string[], hasDatabaseUrl: boolean): string | null {
+  const hosted = env.RENDER === 'true' || env.NODE_ENV === 'production';
+  const store = argv.find((a) => a.startsWith('--store='))?.slice(8) ?? (env.CCN_STORE?.trim() || undefined);
+  if (!hosted || hasDatabaseUrl || env.CCN_PERSIST === '0' || store === 'json' || env.CCN_ALLOW_FILE_STORE === '1') return null;
+  return 'Thiếu DATABASE_URL trên máy chủ thật: dữ liệu sẽ chỉ lưu vào file trong container và mất mỗi lần deploy hoặc restart. Hãy đặt DATABASE_URL (chuỗi Session pooler của Supabase) trong Environment của Render. Nếu cố ý lưu file thì đặt CCN_STORE=json.';
+}
+
 export const config = {
   port: Number(process.env.PORT ?? 3001),
   host: process.env.HOST ?? '0.0.0.0',

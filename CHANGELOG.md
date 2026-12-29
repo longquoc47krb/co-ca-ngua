@@ -6,6 +6,7 @@
 
 ## Unreleased — Balance V30: giá và phạm vi vật phẩm
 
+- Server: khởi động trên máy chủ thật (`RENDER=true` hoặc `NODE_ENV=production`) mà thiếu `DATABASE_URL` thì báo `LỖI CẤU HÌNH` và thoát, thay vì lặng lẽ lưu vào file `db.json` (mất mỗi lần deploy). Bỏ qua khi đặt `CCN_STORE=json`, `CCN_PERSIST=0` hoặc `CCN_ALLOW_FILE_STORE=1`. Test `storage-check.test.ts`.
 - Băng Vực: đối thủ gần nhất trong vùng đứng im 2 lượt (`freezeNearest`, như Đóng Băng; có khiên thì khiên đỡ và mất); các đối thủ sau vẫn chậm 60% / 30% theo khoảng cách và bị hút năng lượng như cũ. Gần nhất tính theo khoảng cách, hòa thì quân tiến xa hơn. Bot tính thêm giá trị đóng băng.
 - Cấm Địa: rễ tồn tại 3 vòng (trước 2); bậc cấp 4 kéo dài 4 vòng.
 - Sửa lỗi giao diện: nút kỹ năng trên điện thoại gồm tên một dòng và lý do khóa ở dòng nhỏ (tối đa 2 dòng), không còn tràn hay xuống ba dòng ở màn 320 px.
