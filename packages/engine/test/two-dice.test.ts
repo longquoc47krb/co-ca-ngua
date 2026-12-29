@@ -106,8 +106,16 @@ describe('2 xúc xắc', () => {
       const res = apply(s, { type: 'roll' });
       const rolled = res.events.find((e) => e.type === 'rolled') as { values: number[] };
       if (rolled.values[0] !== rolled.values[1]) continue;
-      expect(res.events.map((e) => e.type)).toContain('triple_extra');
-      expect(res.state.turn.seat).toBe(1);
+      // lần thứ 3 vẫn được đi; không có nước đi hoặc không đá được thì mất lượt
+      expect(res.state.turn.seat).toBe(0);
+      let st = res.state, evs = res.events;
+      for (let k = 0; k < 4 && st.turn.seat === 0 && !evs.some((e) => e.type === 'triple_extra'); k++) {
+        const mv = st.turn.moves[0];
+        const nx = mv ? apply(st, { type: 'move', pieceId: mv.pieceId, die: mv.die }) : apply(st, { type: 'pass' });
+        st = nx.state; evs = nx.events;
+      }
+      expect(evs.map((e) => e.type)).toContain('triple_extra');
+      expect(st.turn.seat).toBe(1);
       return;
     }
     throw new Error('không tìm thấy seed ra đôi');

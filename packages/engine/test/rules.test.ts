@@ -103,7 +103,7 @@ describe('luật Chuẩn Việt', () => {
     expect(r.state.status).toBe('finished'); // chỉ còn 1 người chơi → kết thúc
   });
 
-  it('tung 6 được tung tiếp, ba lần 6 liên tiếp thì mất lượt', () => {
+  it('tung 6 được tung tiếp, ba lần 6 liên tiếp mà không đá được quân thì mất lượt (vẫn đi nước thứ 3)', () => {
     let s = fresh();
     put(s, 0, 0, 10);
     setMove(s, 0, 6);
@@ -118,8 +118,12 @@ describe('luật Chuẩn Việt', () => {
       const res = apply(s, { type: 'roll' });
       const rolled = res.events.find((e) => e.type === 'rolled') as any;
       if (rolled.values[0] === 6) {
-        expect(res.events.some((e) => e.type === 'triple_extra')).toBe(true);
-        expect(res.state.turn.seat).toBe(1);
+        // lần thứ 3 vẫn được đi; không đá được ai thì mất lượt sau khi đi
+        expect(res.state.turn.seat).toBe(0);
+        const mv = res.state.turn.moves[0];
+        const after = mv ? apply(res.state, { type: 'move', pieceId: mv.pieceId, die: mv.die }) : apply(res.state, { type: 'pass' });
+        expect(after.events.some((e) => e.type === 'triple_extra')).toBe(true);
+        expect(after.state.turn.seat).toBe(1);
         return;
       }
     }

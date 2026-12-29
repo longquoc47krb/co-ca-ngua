@@ -59,7 +59,9 @@ Khi bật vật phẩm: `itemsOn`, `inventory[seat]`, `boxes[]`, `boxDue[]`, `tr
 Hiện tại:
 ```
 ROLL ──roll──► MOVE ──move──► ROLL (tung 6) | lượt kế | FINISHED
-  └── không có nước / 6 ba lần ──► lượt kế
+  └── không có nước ──► lượt kế
+  Ra mặt thêm lượt lần thứ 3 liên tiếp: vẫn đi nước đó, mất lượt sau khi đi nếu không đá được quân.
+  Đá được quân (bất kể lần mấy) đặt chuỗi về 0, xử lý trước giới hạn 3 lần: không mất lượt, được tung tiếp.
 ```
 Đích `[M3–M4]`:
 ```

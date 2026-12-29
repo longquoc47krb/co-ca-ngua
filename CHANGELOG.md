@@ -6,6 +6,7 @@
 
 ## Unreleased — Balance V30: giá và phạm vi vật phẩm
 
+- Luật: đá được quân đối thủ đặt lại chuỗi ra 1 hoặc 6 liên tiếp về 0 và được tung tiếp, xử lý trước giới hạn 3 lần. Lần thứ 3 liên tiếp ra mặt thêm lượt nay vẫn được đi nước đó (trước đây mất lượt ngay khi tung); chỉ mất lượt sau khi đi nếu không đá được quân. ENGINE_VERSION 38. Test mới `chain-reset.test.ts`.
 - Bản đồ Xuân Phú Quý (id `xuan-phu-quy`): ghép 15 asset READY (bàn, ô, chuồng, biểu tượng giữa, cổng chuồng, xúc xắc, ba lớp nền, chậu hoa quanh tường), `lift` 41 và `liftPortrait` 27, giữ `hideCorners` vì bàn đã có bốn đèn lồng. Chọn bản đồ ở màn thiết lập; chạy được cả bàn 48 và 56 ô.
 - Nhạc riêng từng bản đồ: `arena.<id>.json` có trường `music` (gói `audio.music_<bản đồ>` gồm hai bài `match`, `victory`); thiếu hoặc chưa giao thì dùng `audio.music` chung, menu luôn dùng nhạc chung. Thể loại: Thảo Nguyên sử thi kèn trống, Phố Việt lo-fi jazz nhẹ, Xuân Phú Quý nhạc Tết vui tươi nhịp nhanh. Đã đặt yêu cầu cho Codex (3 gói, trạng thái REQUESTED).
 - Hạn chế lạm dụng cửa hàng: sau mỗi lần mua phải chờ 2 vòng (`shop.cooldownRounds`) mới mua tiếp, và mỗi món đã mua trong trận làm giá của người đó tăng thêm 20% (`shop.priceStep`, giá = niêm yết × (1 + 0,2 × số món đã mua)). Vẫn tối đa 1 món mỗi lượt, không phân biệt người dẫn đầu, không hạn chế danh mục. Máy chủ báo `shopCount`, `shopWait` cho người xem; cửa hàng hiện giá thật và số vòng phải chờ.

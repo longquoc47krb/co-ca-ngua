@@ -605,11 +605,7 @@ function resolveRoll(s: MatchState, seat: Seat, values: number[], events: GameEv
   const chain = isExtra(s.config, values) ? s.turn.priorChain + 1 : 0;
   s.stats[seat].sixes += values.filter((v) => v === 6).length;
   events.push({ type: 'rolled', seat, values, chain });
-  if (chain >= 3) {
-    events.push({ type: 'triple_extra', seat });
-    advanceTurn(s, events);
-    return;
-  }
+  // lần thứ 3 liên tiếp ra mặt thêm lượt: vẫn được đi nước này; chỉ khi không đá được quân thì mới mất lượt (xem `endRoll`)
   const delta = s.turn.pendingDelta;
   s.turn = { ...s.turn, natural: values, chain, reverse: false, adjusted: false, bonus: false, pendingDelta: undefined };
   if (delta) applyPendingDelta(s, seat, values, delta, events); else setDice(s, seat, values);
@@ -618,6 +614,7 @@ function resolveRoll(s: MatchState, seat: Seat, values: number[], events: GameEv
     events.push({ type: 'no_moves', seat, values });
     // ra mặt đặc biệt mà không đi được: được tung lại; ra liên tiếp tới MAX_SPECIAL_RETRIES lần mới mất lượt
     const retries = s.turn.retries + 1;
+    if (chain >= 3) { events.push({ type: 'triple_extra', seat }); advanceTurn(s, events); return; }
     if (isSpecial(s.config, values) && retries < MAX_SPECIAL_RETRIES) {
       const { chain: c, skillUsed, pickups, captures, used, main, buys } = s.turn;
       s.turn = { ...freshTurn(seat), chain: c, skillUsed, pickups, captures, used, main, retries, buys };
@@ -635,6 +632,8 @@ function resolveRoll(s: MatchState, seat: Seat, values: number[], events: GameEv
 /** Đã xong lần tung: tung tiếp nếu được thêm lượt, không thì sang người sau. */
 function endRoll(s: MatchState, events: GameEvent[], finished: boolean) {
   const { seat, chain, bonus, skillUsed, pickups, captures, used, buys, itemsUsed } = s.turn;
+  // đá được quân đã đặt lại chuỗi về 0 trước bước này, nên chuỗi còn ≥ 3 nghĩa là lần tung thứ 3 mà không đá được ai
+  if (chain >= 3) { events.push({ type: 'triple_extra', seat }); advanceTurn(s, events); return; }
   if ((chain > 0 || bonus) && !finished) {
     // lượt thêm vẫn là lượt này: chuỗi thêm lượt và việc đã dùng kỹ năng được giữ nguyên
     s.turn = { ...freshTurn(seat), chain, skillUsed, pickups, captures, used, main: false, buys, itemsUsed };
@@ -1104,6 +1103,9 @@ function resolveVictims(s: MatchState, seat: Seat, attacker: Piece, from: number
     gainEnergy(s, victim.seat, ENERGY.gain.captured, 'captured', events); // bù cho người bị đá
     noteCaptured(s, victim.seat);
     if (s.config.extraOnCapture) s.turn.bonus = true;
+    // đá được quân: chuỗi tung ra 1 hoặc 6 liên tiếp bắt đầu lại từ 0, xử lý trước giới hạn 3 lần
+    s.turn.chain = 0;
+    s.turn.priorChain = 0;
   }
   return false;
 }
@@ -1295,7 +1297,7 @@ export function apply(state: MatchState, action: Action): ApplyResult {
     if (s.turn.phase !== 'MOVE' || s.turn.moves.length > 0) throw new IllegalActionError('ILLEGAL_ACTION', 'Vẫn còn nước đi');
     events.push({ type: 'no_moves', seat: s.turn.seat, values: s.turn.natural as number[] });
     // đã nhận lượt thưởng (vd. Sen Thời Gian) thì vẫn được tung tiếp dù lần này không đi được
-    if (s.turn.bonus) endRoll(s, events, false); else advanceTurn(s, events);
+    if (s.turn.chain >= 3) { events.push({ type: 'triple_extra', seat: s.turn.seat }); advanceTurn(s, events); } else if (s.turn.bonus) endRoll(s, events, false); else advanceTurn(s, events);
   } else if (action.type === 'move') {
     if (s.turn.phase !== 'MOVE') throw new IllegalActionError('WRONG_PHASE');
     if (!hasMove(s, action.pieceId, action.die)) throw new IllegalActionError('ILLEGAL_ACTION', 'Quân không đi được');
