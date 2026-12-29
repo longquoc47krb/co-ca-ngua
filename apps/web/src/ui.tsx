@@ -262,6 +262,27 @@ export function RuleSettings({ mode, dice, teams, onMode, onDice, onTeams, disab
   );
 }
 
+export type PlayShape = '1v1' | 'ffa' | '2v2';
+export const shapeOf = (teams: boolean, maxPlayers: number): PlayShape => (teams ? '2v2' : maxPlayers === 2 ? '1v1' : 'ffa');
+/** Ba thẻ chế độ: 1v1 đấu đơn, 4 người đấu tự do, 2v2 đấu đồng đội. */
+export function PlayModeCards({ teams, maxPlayers, disabled, onChange }: { teams: boolean; maxPlayers: number; disabled?: boolean; onChange: (v: { teams: boolean; maxPlayers: number }) => void }) {
+  const value = shapeOf(teams, maxPlayers);
+  const cards: { id: PlayShape; title: string; sub: string; next: { teams: boolean; maxPlayers: number } }[] = [
+    { id: '1v1', title: '1v1', sub: 'Đấu đơn', next: { teams: false, maxPlayers: 2 } },
+    { id: 'ffa', title: '4 người', sub: 'Đấu tự do', next: { teams: false, maxPlayers: maxPlayers > 2 && !teams ? maxPlayers : 4 } },
+    { id: '2v2', title: '2v2', sub: 'Đấu đồng đội', next: { teams: true, maxPlayers: 4 } },
+  ];
+  return (
+    <div className="mode-cards" role="radiogroup" aria-label="Hình thức trận">
+      {cards.map((c) => (
+        <button key={c.id} type="button" role="radio" aria-checked={value === c.id} disabled={disabled} className={`mode-card ${value === c.id ? 'on' : ''}`} onClick={() => onChange(c.next)}>
+          <Glyph name="users" /><b>{c.title}</b><small>{c.sub}</small>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /** Chọn một trong vài giá trị bằng nút radio có ảnh; chưa có atlas thì dùng ô chọn thường. */
 function Choice({ label, icon, value, options, onChange, disabled }: { label: string; icon: string; value: string; options: { value: string; label: string; frame: string }[]; onChange: (v: string) => void; disabled?: boolean }) {
   const sheet = useAtlas(THEME.assets.modeIcons);
@@ -426,7 +447,7 @@ export const modeHelp = (mode: GameMode, dice: 1 | 2) => {
   return mode === 'sieu-cap' ? `${base}; có vật phẩm và nhân vật với kỹ năng riêng` : mode === 'co-dien' ? `${base}; không vật phẩm, không nhân vật` : base;
 };
 export const TEAM_NAME = TEAM_ORDER.map((id) => TEAMS[id].name) as readonly string[];
-export const TEAM_HELP = 'Hai người ngồi đối diện là một đội, không đá và không chặn nhau. Ai về hết thì đi giúp quân đồng đội; đội đưa đủ quân về trước thì thắng. Đá quân +10 điểm, quân về càng sớm càng nhiều điểm; Tốc chiến: đội có quân lên bậc chuồng 6 trước là thắng ngay.';
+export const TEAM_HELP = 'Hai người ngồi đối diện là một đội, không đá và không chặn nhau. Quân không dừng chung ô với đồng đội. Ai về đủ 4 quân thì nghỉ lượt; đội đưa đủ 8 quân về trước thì thắng. Đá quân +10 điểm, quân về càng sớm càng nhiều điểm; Tốc chiến: đội có quân lên bậc chuồng 6 trước là thắng ngay.';
 export const DICE_LABEL = { 1: '1 xúc xắc', 2: '2 xúc xắc' } as const;
 export const PRESET_HELP = {
   'chuan-viet': {

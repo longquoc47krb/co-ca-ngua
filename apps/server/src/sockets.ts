@@ -130,6 +130,9 @@ export function setupSockets(io: Server, store: Store) {
     on('room:color', (d, ack) => { lobby.setColor(userId, d.color, d.seat); ack({ ok: true }); });
     on('room:outfit', (d, ack) => { lobby.setOutfit(userId, d.outfitId, d.seat); ack({ ok: true }); });
     on('room:ready', (d, ack) => { lobby.ready(userId, d.ready); ack({ ok: true }); });
+    on('room:swap', (d, ack) => { lobby.swapSeats(userId, d.a, d.b); ack({ ok: true }); });
+    on('room:shuffle', (_d, ack) => { lobby.shuffleSeats(userId); ack({ ok: true }); });
+    on('room:fillBots', (d, ack) => { lobby.fillBots(userId, d?.difficulty); ack({ ok: true }); });
     on('room:seat', (d, ack) => { lobby.moveSeat(userId, d.seat); ack({ ok: true }); });
     on('room:start', (_d, ack) => { lobby.requestStart(userId); ack({ ok: true }); });
     on('room:rematch', (_d, ack) => { lobby.rematch(userId); ack({ ok: true }); });

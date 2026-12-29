@@ -55,6 +55,12 @@ export const clientMessages = {
   'room:ready': z.object({ ready: z.boolean() }),
   'room:start': z.object({}),
   'room:seat': z.object({ seat }),
+  /** đổi chỗ hai ghế (chủ phòng đổi ai cũng được; người chơi chỉ đổi ghế mình với ghế máy/ghế trống) */
+  'room:swap': z.object({ a: seat, b: seat }),
+  /** chủ phòng: ghép đội ngẫu nhiên */
+  'room:shuffle': z.object({}).optional(),
+  /** chủ phòng: lấp ghế trống bằng máy */
+  'room:fillBots': z.object({ difficulty: z.enum(['easy', 'medium']).optional() }).optional(),
   'room:rematch': z.object({}),
   'game:action': z.object({ matchId: z.string(), seq: z.number().int().min(1), expectedVersion: z.number().int().optional(), action }),
   'match:resync': z.object({ matchId: z.string(), lastEventSeq: z.number().int().optional() }),

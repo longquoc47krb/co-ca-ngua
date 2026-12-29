@@ -3497,7 +3497,7 @@
     {
       "id": "ui.team_badge_atlas",
       "category": "ui",
-      "description": "Huy hiệu đội 2v2: team_a (tím #7b3fb5), team_b (xanh ngọc #0f7c8c), mỗi đội một biểu tượng riêng.",
+      "description": "VẼ LẠI (v2) huy hiệu đội 2v2 cho khớp tên đội. Bản v1 hiện dùng (team_a: sao tím, team_b: tim xanh ngọc) không liên quan tên đội và phải thay. Frame giữ nguyên tên để thay là chạy: team_a = THIÊN LONG (teamId azure_dragon): đầu rồng cách điệu nhìn nghiêng đặt trong khiên góc cạnh, màu chủ đạo #38BDF8 trên nền xanh đậm #102D4D, điểm nhấn pha lê trắng-xanh. team_b = HỎA PHƯỢNG (teamId crimson_phoenix): phượng hoàng giương cánh cùng ngọn lửa, trong khung hình thoi/đôi cánh, màu chủ đạo #FB7185 trên nền đỏ sẫm #4C1422, điểm nhấn lửa cam-vàng. Hai biểu tượng phải phân biệt được chỉ bằng hình dạng (khiên góc cạnh với hình thoi cánh), không chỉ bằng màu. Hiển thị chủ yếu ở 18–30px trên thẻ người chơi và thẻ phòng chờ: hình đặc, viền tối rõ, ít chi tiết nhỏ, KHÔNG chữ. Màu phe CỐ ĐỊNH (không phụ thuộc màu quân người chơi chọn). Bộ lớn hơn (bảng điểm, kết quả) nằm ở yêu cầu ui.team_emblems; hai bộ phải cùng nhân vật thiết kế (rồng, phượng) để nhất quán.",
       "visualReference": "Đồng quê tre nứa, cùng nét với bộ icon và ngựa men sứ hiện có. Xem docs/assets/CODEX_PROMPT_TEAMS.md.",
       "format": "webp + atlas JSON",
       "resolution": "256x128 (2 frame 128x128)",
@@ -3512,9 +3512,11 @@
       "priority": "P2",
       "milestone": "M6",
       "acceptanceCriteria": [
-        "Frame: team_a, team_b",
-        "Phân biệt được bằng hình, không chỉ bằng màu",
-        "Đọc được ở 18px"
+        "Frame: team_a (Thiên Long: rồng + khiên, #38BDF8), team_b (Hỏa Phượng: phượng hoàng + lửa, #FB7185); tăng version lên v2, giữ id ui.team_badge_atlas",
+        "Phân biệt được bằng hình dạng khung (khiên góc cạnh / hình thoi cánh), không chỉ bằng màu",
+        "Đọc được ở 18px trên nền sáng và tối; không chứa chữ",
+        "Nhất quán với ui.team_emblems (cùng thiết kế rồng và phượng)",
+        "Atlas JSON giữ định dạng cũ (2 frame 128x128) để game thay file không cần sửa code"
       ],
       "status": "REQUESTED"
     },

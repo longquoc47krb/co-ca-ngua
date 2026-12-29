@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — 2v2 Phase 4: phòng chờ đội và multiplayer
+
+- Thẻ hình thức 1v1 / 4 người / 2v2 (tạo phòng và cài đặt phòng). Phòng chờ 2v2 có hai thẻ đội Thiên Long/Hỏa Phượng, ô A1 A2 B1 B2, chọn đội bằng cách ngồi ghế trống, nút Đổi đội / Đổi vị trí, Xáo đội, Điền máy.
+- Server: `room:swap`, `room:shuffle`, `room:fillBots` (chỉ ở sảnh; chủ phòng đổi ai cũng được, người thường chỉ đổi với máy/ghế trống); bắt đầu trận 2v2 kiểm tra `teamLayoutProblem`. Mô tả luật 2v2 trong phòng cập nhật theo luật mới (nghỉ lượt khi về đủ 4 quân).
+
 ## Unreleased — 2v2 Phase 3: Target Resolver và AI đội
 
 - `targeting.ts`: lớp mục tiêu SELF/ALLY/ENEMY/ALL_ALLIES/ALL_ENEMIES/BOARD, `relationOf`, `seatsIn`, `piecesIn`, `classesOf`, `targetsAllowed`; schema kỹ năng/vật phẩm có `targetClass` tùy chọn. Kỹ năng (`rivalSeats`, `hittable`) dùng resolver; `use_skill`/`use_item` bị từ chối nếu mục tiêu sai quan hệ (lớp chốt thứ hai ở engine/server).

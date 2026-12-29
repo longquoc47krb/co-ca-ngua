@@ -1,7 +1,7 @@
 import { FriendsButton } from '../Friends';
 import { friendAction, inviteLink, useFriends } from '../friendsStore';
 import { useEffect, useRef, useState } from 'react';
-import { CHARACTERS, seatLooks } from '@ccn/engine';
+import { CHARACTERS, TEAMS, TEAM_ORDER, seatLooks, seatSlot, teamLayoutProblem } from '@ccn/engine';
 import type { RoomSeat } from '@ccn/protocol';
 import { CharacterPicker } from '../CharacterPicker';
 import { HorseArt } from '../HorseArt';
@@ -11,7 +11,7 @@ import { setMyOutfit } from '../outfit';
 import { sfx } from '../sound';
 import { useGame } from '../store';
 import { THEME } from '../theme';
-import { Glyph, Modal, Portrait, modeHelp, modeOf, modeSettings, RuleSettings, ArenaSetting, TeamBadge, Screen, SeatBadge, Setting, SoundButton, Toggle, useCopy, useNow } from '../ui';
+import { PlayModeCards, Glyph, Modal, Portrait, modeHelp, modeOf, modeSettings, RuleSettings, ArenaSetting, TeamBadge, Screen, SeatBadge, Setting, SoundButton, Toggle, useCopy, useNow } from '../ui';
 import { Wardrobe } from '../Wardrobe';
 import { ColorPicker } from '../ColorPicker';
 
@@ -57,6 +57,13 @@ export function Room() {
     return `seat-card ${s.pid === profile.publicId ? 'mine' : ''}`;
   }
 
+  /** Đổi chỗ được khi là chủ phòng, hoặc mình với ghế máy/ghế trống (server kiểm tra lại). */
+  const canSwap = (s: RoomSeat, to: number) => {
+    const other = room.seats[to];
+    return !!other && (isHost || (s.pid === profile.publicId && (!other.kind || other.kind === 'bot')));
+  };
+  const teamProblem = settings.teams ? teamLayoutProblem(room.seats.filter((x) => x.kind).map((x) => x.seat)) : null;
+
   // hàm thường (không phải component) để thẻ không bị dựng lại mỗi nhịp đồng hồ
   function seatCard(s: RoomSeat) {
     if (!s.kind) {
@@ -64,7 +71,7 @@ export function Room() {
       return (
         <>
           <span className="avatar big"><Glyph name="plus" /></span>
-          <span className="who"><SeatBadge seat={s.seat} /> <b>Ghế trống</b>{settings.teams && <TeamBadge seat={s.seat} />}</span>
+          <span className="who"><SeatBadge seat={s.seat} /> <b>Ghế trống</b>{settings.teams && <b className="slot-chip">{seatSlot(s.seat).label}</b>}</span>
           <span className="card-actions">
             {mine && !checking && <button className="btn small" onClick={() => call('room:seat', { seat: s.seat })}>Ngồi đây</button>}
             <button className="btn small" onClick={() => useFriends.setState({ open: true, chat: null })}>Mời bạn</button>
@@ -85,7 +92,7 @@ export function Room() {
           {s.character ? <Portrait id={s.character} size={56} /> : <SeatBadge seat={s.seat} size={38} />}
           {host && <span className="crown" title="Chủ phòng"><Glyph name="crown" /></span>}
         </span>
-        <span className="who"><SeatBadge seat={s.seat} /> <b>{s.name}</b>{settings.teams && <TeamBadge seat={s.seat} />}</span>
+        <span className="who"><SeatBadge seat={s.seat} /> <b>{s.name}</b>{settings.teams && <b className="slot-chip">{seatSlot(s.seat).label}</b>}</span>
         <HorseArt seat={s.seat} value={s.outfit ?? ''} />
         <span className="card-tags">
           {host && <span className="tag">Chủ phòng</span>}
@@ -96,6 +103,8 @@ export function Room() {
         </span>
         <span className="card-actions">
           {s.kind === 'human' && s.pid && s.pid !== profile.publicId && !friendPids.includes(s.pid) && <button className="btn small" onClick={async () => { const r = await friendAction('friends:add', { pid: s.pid }); if (r.ok) say(r.relation === 'friend' ? `Đã kết bạn với ${s.name}` : `Đã gửi lời mời tới ${s.name}`); }}>Kết bạn</button>}
+          {settings.teams && !checking && canSwap(s, s.seat ^ 1) && <button className="btn small" aria-label={`Đổi ${s.name} sang đội kia`} onClick={() => call('room:swap', { a: s.seat, b: s.seat ^ 1 })}>⇄ Đổi đội</button>}
+          {settings.teams && !checking && canSwap(s, (s.seat + 2) % 4) && <button className="btn small" aria-label={`Đổi chỗ ${s.name} với đồng đội`} onClick={() => call('room:swap', { a: s.seat, b: (s.seat + 2) % 4 })}>⇅ Đổi vị trí</button>}
           {isHost && s.kind === 'bot' && !checking && <button className="btn small" aria-label={`Đổi áo ${s.name}`} onClick={() => setSheet({ wardrobe: s.seat })}><Glyph name="shirt" /> Đổi áo</button>}
           {isHost && s.kind === 'bot' && !checking && <button className="btn small" aria-label={`Đổi màu quân ${s.name}`} onClick={() => setSheet({ color: s.seat })}><Glyph name="palette" /> Màu</button>}
           {isHost && s.pid !== profile.publicId && !checking && <button className="btn small" onClick={() => call('room:kick', { seat: s.seat })}>Mời ra</button>}
@@ -130,12 +139,36 @@ export function Room() {
       </div>
 
       <div className="room-cols">
-        <ul className="seat-cards" aria-label={`Người chơi (${filled}/${settings.maxPlayers})`}>
-          {room.seats.map((s) => <li key={s.seat} className={cardClass(s)}>{seatCard(s)}</li>)}
-        </ul>
+        {settings.teams ? (
+          <div className="team-board" aria-label="Hai đội">
+            {([0, 1] as const).map((t) => {
+              const def = TEAMS[TEAM_ORDER[t]];
+              const members = [t, t + 2].map((n) => room.seats[n]);
+              const youHere = members.some((m) => m.pid === profile.publicId);
+              return (
+                <section key={def.name} className={`team-card t${t}`} style={{ ['--team' as string]: def.color, ['--teambg' as string]: def.uiBackground }} aria-label={def.name}>
+                  <header><TeamBadge seat={t} size={30} /><b>{def.name}</b>{youHere && <span className="tag">Đội của bạn</span>}<small>{members.filter((m) => m.kind).length}/2</small></header>
+                  <ul className="seat-cards">{members.map((s) => <li key={s.seat} className={cardClass(s)}>{seatCard(s)}</li>)}</ul>
+                </section>
+              );
+            })}
+            {isHost && !checking && (
+              <div className="team-tools">
+                <button className="btn small" onClick={() => call('room:shuffle')}>🔀 Xáo đội</button>
+                <button className="btn small" disabled={filled >= 4} onClick={() => call('room:fillBots', { difficulty: 'easy' })}>+ Điền máy vào chỗ trống</button>
+              </div>
+            )}
+            {teamProblem && <p className="hint center-text">{teamProblem}</p>}
+          </div>
+        ) : (
+          <ul className="seat-cards" aria-label={`Người chơi (${filled}/${settings.maxPlayers})`}>
+            {room.seats.map((s) => <li key={s.seat} className={cardClass(s)}>{seatCard(s)}</li>)}
+          </ul>
+        )}
         <details className="card settings rules" open={rulesOpen}>
           <summary><Glyph name="rules" /> Luật chơi</summary>
           <ArenaSetting value={settings.arena} disabled={locked} onChange={(arena) => call('room:settings', { arena })} />
+          <PlayModeCards teams={settings.teams} maxPlayers={settings.maxPlayers} disabled={locked} onChange={(v) => call('room:settings', v)} />
           <RuleSettings mode={modeOf(settings.rulePreset, settings.items, settings.characters)} dice={settings.dice} disabled={locked} teams={settings.teams} onTeams={(teams) => call('room:settings', { teams })}
             onMode={(mode) => call('room:settings', modeSettings(mode, settings.items, settings.characters))} onDice={(dice) => call('room:settings', { dice })} />
           <Setting label="Số người tối đa" icon="users" value={settings.maxPlayers} disabled={locked || settings.teams} onChange={(v) => call('room:settings', { maxPlayers: Number(v) })}>

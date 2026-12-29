@@ -52,6 +52,17 @@ Phân loại hiện tại (8 kỹ năng + toàn bộ vật phẩm): SELF 53, ENE
 
 **AI đội** (`bot.ts`, `TEAM_W`): (1) phạt đứng vào tầm hạ cánh 1–6 ô trước quân đồng đội, (2) giảm nguy cơ bị đá của quân đồng đội, (3) thưởng lớn khi hoàn thành 4/4 (tiến độ 8/8), (4) vẫn chỉ nhắm đối thủ, hỗ trợ đồng đội bằng Bình Năng Lượng cho người ít năng lượng nhất. Mô phỏng (`test/sim-team-ai.ts`, 300 trận mỗi dòng, đổi bên): AI đội thắng 48,0% (1 xúc xắc) và 51,0% (2 xúc xắc), sai số ±5,7 → **chưa đo được lợi thế**; tỉ lệ lượt đi bị đồng đội chặn ô hạ cánh gần như không đổi (6,82% so với 6,85%; 2,83% so với 2,64%). Kết luận trung thực: các hệ số AI đội an toàn, không làm yếu bot, nhưng chưa chứng minh có ích; cần chỉnh/đo tiếp ở Phase 6 trước khi dựa vào.
 
+## Phase 4 — Lobby và multiplayer
+
+- **Thẻ hình thức** `PlayModeCards`: 1v1 Đấu đơn, 4 người Đấu tự do, 2v2 Đấu đồng đội — trong màn Tạo phòng và trong cài đặt phòng (chủ phòng). Đổi sang 2v2 ép phòng 4 ghế.
+- **Phòng chờ 2v2**: hai thẻ đội Thiên Long (A1, A2 = ghế 0, 2) và Hỏa Phượng (B1, B2 = ghế 1, 3); thứ tự lượt A1→B1→A2→B2 trùng thứ tự ghế. Mỗi ô có nhãn A1/A2/B1/B2, huy hiệu đội, "Đội của bạn", đếm 2/2.
+- **Chọn/đổi đội**: ngồi vào ghế trống của đội mong muốn (`room:seat`), nút "Đổi đội" (hoán ghế `s` với `s^1`) và "Đổi vị trí" (với đồng đội, `s+2`) qua `room:swap`. Chủ phòng đổi chỗ bất kỳ ai; người thường chỉ đổi ghế mình với máy hoặc ghế trống. Ai bị đổi phải Sẵn sàng lại; máy tự đổi tên theo ghế mới.
+- **Ghép đội tự động**: `room:shuffle` (chủ phòng, xáo người và máy). **AI lấp chỗ trống**: `room:fillBots`.
+- **Bắt đầu**: `teamLayoutProblem` (engine) yêu cầu mỗi đội đúng 2 người (người hoặc máy); server từ chối nếu thiếu. Đổi chỗ/xáo/điền máy bị khóa khi phòng không ở sảnh (trận đã bắt đầu hoặc đang kiểm tra sẵn sàng).
+- **Server có thẩm quyền**: đội luôn suy ra từ ghế (`teamIdOf`); máy khách không gửi `teamId`. Màu cá nhân, đội, ghế, Sẵn sàng đều nằm trong `room:state` và `match:started`. Rớt mạng giữa trận giữ ghế/đội, máy giữ chỗ (đã có sẵn, thêm test).
+- Test: `apps/server/test/team-lobby.test.ts` (8 ca: chọn đội, quyền đổi chỗ, sẵn sàng lại, xáo, điền máy, điều kiện bắt đầu, khóa khi vào trận, reconnect). Đã xem trên trình duyệt ở 1366×768 và 390×844.
+- **Chưa làm** (cần máy thật/nhiều client): thử chạy 2 trình duyệt thật cùng phòng; ping chiến thuật chỉ gửi đồng đội (Phase 5); mời bạn vào đúng đội (hiện mời bằng mã/link rồi họ tự ngồi).
+
 ## Asset
 Yêu cầu gửi Codex: `docs/assets/ASSET_REQUESTS.json` (14 mục, trạng thái REQUESTED), hợp đồng: `docs/assets/TEAM_ASSET_CONTRACT.json`.
 

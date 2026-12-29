@@ -11,7 +11,7 @@ import { saveBotOutfit, savedBotOutfit, setMyOutfit, useMyOutfit } from '../outf
 import { ResumeButton } from '../ResumeButton';
 import { THEME } from '../theme';
 import { useGame } from '../store';
-import { Art, DICE_LABEL, Glyph, Modal, MODE_LABEL, modeHelp, modeSettings, PRESET_LABEL, RuleSettings, type GameMode, Setting, SoundButton, Toggle } from '../ui';
+import { Art, DICE_LABEL, Glyph, Modal, MODE_LABEL, modeHelp, modeSettings, PRESET_LABEL, PlayModeCards, RuleSettings, type GameMode, Setting, SoundButton, Toggle } from '../ui';
 import { Wardrobe } from '../Wardrobe';
 import { FarmLobby, Stage, useFarm, WfButton, WfTile, Wordmark } from './Welcome';
 
@@ -115,6 +115,7 @@ export function Home() {
       {sheet === 'create' && (
         <Modal title="Tạo phòng" onClose={() => setSheet(null)}>
           <div className="settings">
+            <PlayModeCards teams={teams} maxPlayers={maxPlayers} onChange={(v) => { setTeams(v.teams); setMaxPlayers(v.maxPlayers); }} />
             <RuleSettings mode={mode} dice={dice} teams={teams} onMode={setMode} onDice={setDice} onTeams={setTeams} />
             {extraToggles}
             <Setting label="Số người" icon="users" value={teams ? 4 : maxPlayers} disabled={teams} onChange={(v) => setMaxPlayers(Number(v))}>

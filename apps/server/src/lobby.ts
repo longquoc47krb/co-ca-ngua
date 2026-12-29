@@ -1,6 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import type { RoomSettings, RoomStatus, RoomView } from '@ccn/protocol';
-import { CHARACTERS, ENGINE_VERSION, RULE_PRESETS, THEMES, contentHash, findOutfit, normalizeHex, outfitColorId, ruleConfig, type BotLevel, type RulePreset, type Seat, arenaId } from '@ccn/engine';
+import { CHARACTERS, ENGINE_VERSION, RULE_PRESETS, THEMES, contentHash, findOutfit, normalizeHex, teamLayoutProblem, outfitColorId, ruleConfig, type BotLevel, type RulePreset, type Seat, arenaId } from '@ccn/engine';
 import { config } from './config.js';
 import { MatchRuntime, type Emitter, type MatchResult, type MatchSeat, type RestoreData } from './match.js';
 import type { LiveMatchRow, Store } from './store.js';
@@ -300,7 +300,7 @@ export class Lobby {
     const allowed = this.allowedSeats(room);
     const seat = seatWanted !== undefined && allowed.includes(seatWanted) && !room.slots[seatWanted] ? seatWanted : allowed.find((s) => !room.slots[s]);
     if (seat === undefined) throw new LobbyError('ROOM_FULL', 'Hết ghế trống');
-    room.slots[seat] = { seat, kind: 'bot', name: `Máy ${level === 'easy' ? 'Dễ' : 'Vừa'} ${seat + 1}`, level, ready: true, online: true };
+    room.slots[seat] = { seat, kind: 'bot', name: this.botName(level, seat), level, ready: true, online: true };
     this.push(room);
   }
 
@@ -344,13 +344,60 @@ export class Lobby {
     this.push(room);
   }
 
+  private botName = (level: BotLevel, seat: number) => `Máy ${level === 'easy' ? 'Dễ' : 'Vừa'} ${seat + 1}`;
+
+  /**
+   * Đổi chỗ hai ghế (kể cả ghế trống): chủ phòng đổi bất kỳ ai; người chơi thường chỉ đổi ghế của mình với ghế máy hoặc ghế trống.
+   * Đội do ghế quyết định (ghế chẵn/lẻ) nên máy khách không tự khai đội. Ai bị đổi đều phải bấm Sẵn sàng lại.
+   */
+  swapSeats(userId: string, a: Seat, b: Seat) {
+    const room = this.roomOf(userId);
+    if (!room || room.status !== 'LOBBY') throw new LobbyError('ROOM_BUSY', 'Chỉ đổi chỗ khi phòng ở sảnh chờ');
+    const allowed = this.allowedSeats(room);
+    if (a === b || !allowed.includes(a) || !allowed.includes(b)) throw new LobbyError('ILLEGAL_ACTION', 'Ghế không hợp lệ');
+    const mine = (s: Slot | null) => s?.userId === userId;
+    const [x, y] = [room.slots[a], room.slots[b]];
+    if (!(room.hostUserId === userId || (mine(x) && (!y || y.kind === 'bot')) || (mine(y) && (!x || x.kind === 'bot')))) throw new LobbyError('NOT_HOST', 'Chỉ chủ phòng đổi chỗ người khác được');
+    const move = (s: Slot | null, seat: Seat): Slot | null => (s ? { ...s, seat, ready: s.kind === 'bot', ...(s.kind === 'bot' ? { name: this.botName(s.level, seat) } : {}) } : null);
+    room.slots[a] = move(y, a);
+    room.slots[b] = move(x, b);
+    this.push(room);
+  }
+
+  /** Ghép đội tự động: chủ phòng xáo trộn người và máy giữa các ghế. */
+  shuffleSeats(userId: string) {
+    const room = this.roomOf(userId);
+    if (!room || room.status !== 'LOBBY') throw new LobbyError('ROOM_BUSY', 'Chỉ xáo đội khi phòng ở sảnh chờ');
+    this.requireHost(room, userId);
+    const seats = this.allowedSeats(room);
+    const people = seats.map((s) => room.slots[s]).filter((s): s is Slot => !!s);
+    for (let i = people.length - 1; i > 0; i--) { const j = randomInt(i + 1); [people[i], people[j]] = [people[j], people[i]]; }
+    const order = [...seats].sort((p, q) => p - q);
+    for (const s of seats) room.slots[s] = null;
+    // lấp đầy theo thứ tự ghế để vẫn đủ đội khi chưa đầy phòng
+    people.forEach((p, i) => { const seat = order[i]; room.slots[seat] = { ...p, seat, ready: p.kind === 'bot', ...(p.kind === 'bot' ? { name: this.botName(p.level, seat) } : {}) }; });
+    this.push(room);
+  }
+
+  /** Lấp mọi ghế trống bằng máy (AI lấp vị trí trống theo cấu hình phòng). */
+  fillBots(userId: string, level: BotLevel = 'easy') {
+    const room = this.roomOf(userId);
+    if (!room || room.status !== 'LOBBY') throw new LobbyError('ROOM_BUSY', 'Chỉ làm được khi phòng ở sảnh chờ');
+    this.requireHost(room, userId);
+    for (const seat of this.allowedSeats(room)) if (!room.slots[seat]) room.slots[seat] = { seat, kind: 'bot', name: this.botName(level, seat), level, ready: true, online: true };
+    this.push(room);
+  }
+
   requestStart(userId: string) {
     const room = this.roomOf(userId);
     if (!room) throw new LobbyError('ROOM_NOT_FOUND', 'Bạn chưa ở trong phòng');
     this.requireHost(room, userId);
     const filled = room.slots.filter(Boolean);
     if (filled.length < 2) throw new LobbyError('NOT_ENOUGH_PLAYERS', 'Cần ít nhất 2 người chơi (thêm máy nếu muốn)');
-    if (room.settings.teams && filled.length < 4) throw new LobbyError('NOT_ENOUGH_PLAYERS', 'Đồng đội 2v2 cần đủ 4 người (thêm máy nếu muốn)');
+    if (room.settings.teams) {
+      const problem = teamLayoutProblem(filled.map((s) => s!.seat));
+      if (problem) throw new LobbyError('NOT_ENOUGH_PLAYERS', problem);
+    }
     for (const s of filled) if (s!.kind === 'bot' || s!.userId === userId) s!.ready = true;
     const humans = filled.filter((s) => s!.kind === 'human');
     if (humans.every((s) => s!.ready)) return this.startMatch(room);

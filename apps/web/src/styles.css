@@ -1392,3 +1392,23 @@ html[data-motion="reduce"] .loading * { animation: none !important; transition: 
 .cp-warn { margin: 4px 0; padding: 6px 10px; border-radius: 8px; background: #fff3cd; color: #5c4400; font-size: .82rem; }
 .cp-actions { justify-content: center; gap: 10px; margin-top: 10px; }
 .psym { font-style: normal; margin-right: 4px; font-size: .8em; -webkit-text-stroke: .6px #000; paint-order: stroke fill; text-shadow: 0 0 2px #fff; }
+
+/* Chọn hình thức trận (1v1 / 4 người / 2v2) và phòng chờ 2v2 */
+.mode-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 8px; }
+.mode-card { display: grid; justify-items: center; gap: 2px; padding: 10px 6px; min-height: 76px; border-radius: var(--r-l); background: var(--cream); color: var(--ink); border: 3px solid #fffdf5; box-shadow: var(--shadow); }
+.mode-card b { font-size: 1.05rem; }
+.mode-card small { color: var(--ink-2, #5a5a4a); font-size: .75rem; }
+.mode-card.on { border-color: var(--gold-2); box-shadow: 0 0 0 2px var(--gold), var(--shadow); }
+.mode-card:disabled { opacity: .55; }
+.team-board { display: grid; gap: 10px; align-content: start; }
+.team-card { padding: 8px; border-radius: var(--r-l); background: var(--teambg); border: 2px solid var(--team); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), var(--shadow); }
+.team-card > header { display: flex; align-items: center; gap: 8px; margin: 0 2px 8px; color: var(--team); }
+.team-card > header small { margin-left: auto; color: #fff; opacity: .8; }
+.team-card .seat-cards { gap: 8px; }
+.slot-chip { padding: 0 6px; border-radius: 8px; background: var(--team, #888); color: #0b1a2a; font-size: .72rem; display: inline-block !important; -webkit-line-clamp: unset; }
+.team-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.team-card .card-actions { display: flex; flex-flow: row wrap; justify-content: center; gap: 4px; }
+.team-card .card-actions .btn.small { padding: 4px 8px; min-height: 36px; font-size: .78rem; }
+.team-card .seat-card > .horse { width: 52px; height: 52px; }
+.team-card .seat-card .avatar.big { width: 52px; height: 52px; }
+@media (max-width: 520px) { .team-card .seat-card { padding: 8px 4px; } .team-card .card-actions .btn.small { padding: 4px 6px; font-size: .72rem; } }

@@ -100,3 +100,17 @@ export function buildIdentities(seats: readonly IdentityInput[], config: { teams
     };
   });
 }
+
+/** Nhãn ô trong phòng 2v2: A1 B1 A2 B2 theo thứ tự lượt (ghế 0..3). */
+export function seatSlot(seat: number): { teamId: string; team: 0 | 1; label: string } {
+  const team = (seat % 2) as 0 | 1;
+  return { teamId: TEAM_ORDER[team], team, label: `${team === 0 ? 'A' : 'B'}${Math.floor(seat / 2) + 1}` };
+}
+
+/** Cấu hình đội hợp lệ để bắt đầu: đủ 4 ghế, mỗi đội 2 người (người hoặc máy). Trả về lý do nếu chưa hợp lệ. */
+export function teamLayoutProblem(filledSeats: readonly number[]): string | null {
+  const per = [0, 0];
+  for (const s of filledSeats) per[s % 2]++;
+  if (per[0] !== 2 || per[1] !== 2) return 'Mỗi đội cần đủ 2 người (thêm máy nếu muốn)';
+  return null;
+}
