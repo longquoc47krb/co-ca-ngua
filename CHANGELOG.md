@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — Cân bằng Băng và Mộc
+
+- Băng Vực: hồi 3→4 lượt, tốn 25→30 (cấp 3: 22→27). Cấm Địa (Mộc): hồi 4→3 lượt, tốn 35→30 (cấp 4: 32→27). `ENGINE_VERSION` 40. Đo trong 2v2: Băng 61,6%→55,0%, Mộc 43,1%→49,9%; Thủy giờ yếu nhất (43,0%). Xem `docs/design/TEAM_2V2_BALANCE.md` §5.
+
 ## Unreleased — 2v2 Phase 7: hoàn thiện
 
 - Màn kết quả đội: n/8 quân về đích mỗi đội, n/4 mỗi thành viên. Hợp đồng asset v0.2 (Tứ Linh, khóa `art`). `TEAM_2V2_IMPLEMENTATION.md` có bảng đối chiếu đặc tả và danh sách tồn tại.

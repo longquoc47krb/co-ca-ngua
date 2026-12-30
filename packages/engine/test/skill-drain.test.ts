@@ -21,7 +21,7 @@ describe('kỹ năng rút năng lượng', () => {
     const r = apply(s, { type: 'use_skill', target: 0 }).state;
     // 16% rồi 12% năng lượng hiện có (50): 8 rồi 5 (12% của 42 = 5,04)
     expect(r.energy[1]).toBe(50 - 8 - 5);
-    expect(r.energy[0]).toBe(50 - 25 + 8 + 5);
+    expect(r.energy[0]).toBe(50 - 30 + 8 + 5);
   });
   it('Mộc hút khi quân đối thủ dừng trong vùng rễ', () => {
     const s = setup('c05');

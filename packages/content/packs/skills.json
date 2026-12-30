@@ -413,8 +413,8 @@
     "description": "Vạn Mộc Cấm Địa: triệu hồi rễ cổ thụ phủ 4 ô liên tiếp trong 3 vòng. Đối thủ tốn 2 điểm di chuyển cho mỗi ô rễ và phải dừng ở ô hợp lệ cuối cùng nếu hết điểm. Mỗi lần quân đối thủ mắc kẹt (dừng trong vùng rễ), Mộc hút 10% năng lượng hiện có của quân đó. Quân của Mộc đi qua bình thường.",
     "activation": {
       "phase": "pre_roll",
-      "cooldownTurns": 4,
-      "energyCost": 35,
+      "cooldownTurns": 3,
+      "energyCost": 30,
       "mainTurnOnly": true
     },
     "target": "zone",
@@ -457,11 +457,11 @@
         }
       },
       {
-        "text": "Kéo dài 4 vòng, tốn 32 năng lượng",
+        "text": "Kéo dài 4 vòng, tốn 27 năng lượng",
         "set": {
           "turns": 4
         },
-        "energyCost": 32
+        "energyCost": 27
       }
     ]
   },
@@ -569,8 +569,8 @@
     "description": "Luồng băng lan 18 ô trước một quân của bạn. Đối thủ gần nhất trong vùng bị đóng băng, đứng im trong 2 lượt. Các đối thủ phía sau vẫn áp dụng luật cũ: bị giảm mọi nước đi của quân đó trong 2 lượt của họ, cách 1–6 ô giảm 90%, 7–12 ô giảm 60%, 13–18 ô giảm 30% (làm tròn xuống, tối thiểu đi 1 ô). Hút năng lượng của chủ mỗi quân bị đóng băng hoặc làm chậm: 16% / 12% / 6% năng lượng hiện có của họ theo khoảng cách. Không ảnh hưởng quân có khiên, đứng cặp hoặc ở ô an toàn.",
     "activation": {
       "phase": "pre_roll",
-      "cooldownTurns": 3,
-      "energyCost": 25,
+      "cooldownTurns": 4,
+      "energyCost": 30,
       "mainTurnOnly": true
     },
     "target": "own_piece",
@@ -653,8 +653,8 @@
         }
       },
       {
-        "text": "Tốn 22 năng lượng",
-        "energyCost": 22
+        "text": "Tốn 27 năng lượng",
+        "energyCost": 27
       },
       {
         "text": "Hút 20% / 16% / 10%, kéo dài 3 lượt",

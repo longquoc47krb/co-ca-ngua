@@ -55,3 +55,24 @@ Tỉ lệ thắng của đội khi có nhân vật đó (sai số 95% ≈ ±3,9 
 - `match/test/team.test.ts`: 2v2 qua `MatchController` — trận 4 máy chạy hết; rớt mạng quá hạn thì máy giữ chỗ, không loại, trận vẫn kết thúc; nối lại trước hạn thì online; cả hai đồng đội cùng rớt vẫn kết thúc; meta chỉ mang tên/danh tính đội ở 2v2.
 - Bản đồ khác (arena) chỉ là cảnh hiển thị; luật theo `mapId`, nên hai bản đồ ở trên là toàn bộ biến thể luật.
 - Chưa thử: hai trình duyệt thật cùng một phòng (cần thao tác tay), mất mạng giữa trận trên mạng thật.
+
+## 5. Chỉnh Băng và Mộc (2026-12-30, theo quyết định của Project Owner)
+
+Thay đổi dữ liệu (`packs/skills.json`), `ENGINE_VERSION` 39 → 40:
+
+| Kỹ năng | Trước | Sau |
+|---|---|---|
+| Băng Vực (c06) | hồi 3 lượt, tốn 25 năng lượng (cấp 3: 22) | hồi 4 lượt, tốn 30 (cấp 3: 27) |
+| Cấm Địa (c05, Mộc) | hồi 4 lượt, tốn 35 năng lượng (cấp 4: 32) | hồi 3 lượt, tốn 30 (cấp 4: 27) |
+
+Đo lại cùng phương pháp (1200 ván có nhân vật, bot medium; dữ liệu `team-balance-results-after-tuning.json`):
+
+| Nhân vật | Trước | Sau |
+|---|---|---|
+| Băng | 61,6% | **55,0%** |
+| Mộc | 43,1% | **49,9%** |
+| Vân | 56,2% | 54,9% |
+| Thủy | 46,8% | **43,0%** |
+| Còn lại | 46,7–48,5% | 47,3–50,4% |
+
+Kết luận: Mộc về mức cân bằng; Băng giảm 6,6 điểm nhưng vẫn cao hơn 50% một chút (sai số ±3,9). **Thủy hiện là nhân vật yếu nhất (43,0%)**; đây chính là quyết định buff Thủy còn treo từ trước. Cặp nổi bật mới: Phong+Vân 62,7%, Vân+Băng 61,6%; yếu nhất Lôi+Mộc 33,3% (n=57, nhiễu), Thủy+Hỏa 35,4%. Chưa chỉnh thêm; chờ quyết định.

@@ -42,7 +42,7 @@ const itemUse: Record<string, number> = {};
 const report: any[] = [];
 let illegal = 0;
 
-for (const cfg of CONFIGS) {
+for (const cfg of CONFIGS.filter((c) => !process.env.ONLY_CHARS || c.characters)) {
   const wins = [0, 0], starterWins = [0, 0]; // starterWins[0] = số trận đội đi trước thắng, [1] = tổng
   let rounds = 0, stuck = 0, done = 0, firstWon = 0, withFirst = 0, longest = 0, moveTurns = 0, blocked = 0, skills = 0, items = 0, captures = 0;
   const t0 = Date.now();
