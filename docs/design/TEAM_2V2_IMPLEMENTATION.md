@@ -67,7 +67,7 @@ Phân loại hiện tại (8 kỹ năng + toàn bộ vật phẩm): SELF 53, ENE
 
 **Danh tính đội = Tứ Linh** (theo yêu cầu của chủ dự án, thay Thiên Long/Hỏa Phượng): `teams.json` có 4 danh tính `thanh_long` (#38BDF8), `bach_ho` (#E2E8F0), `chu_tuoc` (#FB7185), `huyen_vu` (#818CF8); mặc định ô A = Thanh Long, ô B = Chu Tước. Mỗi đội (đội trưởng) chọn một danh tính trong phòng chờ (`room:teamEmblem`), hai đội không trùng, khóa khi vào trận. Danh tính quyết định tên mặc định, màu viền, huy hiệu. Engine vẫn chỉ biết ô đội 0/1 (`teamOf`), danh tính là dữ liệu hiển thị (`teamIdentityOf`, `teamArtOf`) nên không đổi `ENGINE_VERSION`. Hình rồng/phượng đã giao ánh xạ qua khóa `art` (Thanh Long → `azure_dragon`, Chu Tước → `crimson_phoenix`); Bạch Hổ và Huyền Vũ đã có đủ bộ hình riêng (Codex v2, khóa `art` = `bach_ho`/`huyen_vu`; băng lời bình ưu tiên `ui.team_identity_variants`). Huy hiệu Tứ Linh (`ui.four_symbols_badges`) đã giao và đang dùng.
 
-**Tên đội và đội trưởng**: `room:teamName` (≤16 ký tự, làm sạch, không trùng tên đội kia, khóa khi vào trận). Đội trưởng = người thật ngồi ghế thấp nhất của đội (`teamCaptainSeat`, suy ra từ chỗ ngồi, không lưu); chỉ đội trưởng đổi tên và danh tính đội, server từ chối người khác (`NOT_CAPTAIN`). Tên đi vào `MatchMeta.teamNames/teamEmblems`.
+**Tên đội và đội trưởng**: `room:teamName` (≤16 ký tự, làm sạch, không trùng tên đội kia, khóa khi vào trận). Đội trưởng do server chọn ngẫu nhiên trong số người thật của đội (`Lobby.fixCaptains`; chọn lại khi đội vừa đủ 2 người mà chưa đặt tên/danh tính, khi đội trưởng rời đội, hoặc khi xáo đội) và có thể nhường cho đồng đội người thật (`room:captain`); chỉ đội trưởng đổi tên và danh tính đội, server từ chối người khác (`NOT_CAPTAIN`). Tên đi vào `MatchMeta.teamNames/teamEmblems`.
 
 **Sẵn sàng**: ở 2v2 chủ phòng chỉ bắt đầu khi mọi người thật đã Sẵn sàng (`NOT_READY`), không còn kiểm tra sẵn sàng đá người.
 
@@ -126,7 +126,7 @@ Yêu cầu gửi Codex trong `docs/assets/ASSET_REQUESTS.json`. Đã giao và đ
 3. **AI đội** chưa chứng minh lợi thế đo được (48–51%, ±5,7).
 4. **AI đọc thông tin ẩn**: Cần Dò Mạch/Máy Dò Bẫy dùng `state.traps` của đối thủ. Trái với "không dùng thông tin ẩn"; ảnh hưởng cả 4 người nên chưa sửa.
 5. **Ping** chưa chỉ vào quân/ô cụ thể; vòng đội chưa đổi trạng thái (đang chọn/hoàn thành); hạt `crystal_*`/`ember_*` chưa dùng.
-6. **Đội trưởng** suy từ chỗ ngồi: đội toàn máy không ai đặt được tên/danh tính (dùng mặc định); đổi chỗ thì đội trưởng đổi theo.
+6. **Đội trưởng** do máy chọn ngẫu nhiên, nhường được (`room:captain`): đội toàn máy không có đội trưởng nên dùng tên/danh tính mặc định.
 7. **Chưa kiểm thử tay**: hai trình duyệt thật cùng phòng, mạng chập chờn thật, ping trên máy thật (cần hai người). Bộ e2e đầy đủ đã chạy sau Phase 7: 22/22 pass (9,8 phút).
 8. **Chưa làm**: mời bạn thẳng vào một đội (hiện mời bằng mã/link rồi tự ngồi); màu cá nhân cho chơi chung máy/hot-seat; khung chat nằm trong phòng chờ (hiện là cửa sổ nhỏ).
 9. Phòng 2v2 yêu cầu chủ phòng chờ mọi người Sẵn sàng; chưa có hạn giờ tự đá người không sẵn sàng như chế độ khác.

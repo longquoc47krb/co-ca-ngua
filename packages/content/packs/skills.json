@@ -687,8 +687,8 @@
     "description": "Chọn một trong hai. Nộ Hải: chạm quân đối thủ cách tối đa 8 ô phía trước quân bạn để rồng nước đẩy lùi tối đa 5 ô. Thủy Ảnh: chạm quân mình để bảo vệ trong 2 vòng; khi bị đá, quân dịch chuyển tới ô trống trong 3 ô phía trước, không có thì phía sau.",
     "activation": {
       "phase": "pre_roll",
-      "cooldownTurns": 4,
-      "energyCost": 40,
+      "cooldownTurns": 3,
+      "energyCost": 35,
       "mainTurnOnly": true
     },
     "target": "any_piece",
@@ -731,8 +731,8 @@
         }
       },
       {
-        "text": "Tốn 34 năng lượng",
-        "energyCost": 34
+        "text": "Tốn 30 năng lượng",
+        "energyCost": 30
       }
     ]
   },

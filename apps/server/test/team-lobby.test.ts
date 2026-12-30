@@ -134,6 +134,9 @@ describe('Tên đội và đội trưởng', () => {
     const l = await lobby();
     room2v2(l);
     l.join(guest, { inviteCode: l.roomOf('u1')!.inviteCode });
+    const v = l.view(l.roomOf('u1')!).seats;
+    const hs = v.find((s) => s.pid === 'P1')!.seat;
+    if (v.find((s) => s.pid === 'P2')!.seat % 2 === hs % 2) l.moveSeat('u2', ((hs % 2) === 0 ? 1 : 0) as 0 | 1);
     return l;
   };
   const names = (l: L) => l.view(l.roomOf('u1')!).settings.teamNames;
@@ -141,12 +144,14 @@ describe('Tên đội và đội trưởng', () => {
 
   it('đội trưởng đặt được tên đội; tên được làm sạch và đồng bộ qua view', async () => {
     const l = await setup();
-    const t = (l.view(l.roomOf('u1')!).seats.find((s) => s.pid === 'P1')!.seat % 2) as 0 | 1;
-    l.setTeamName('u1', t, '  Rồng   <b>Vàng</b>  ');
+    const cap = l.view(l.roomOf('u1')!).seats.find((s) => s.captain)!;
+    const user = cap.pid === 'P1' ? 'u1' : 'u2';
+    const t = (cap.seat % 2) as 0 | 1;
+    l.setTeamName(user, t, '  Rồng   <b>Vàng</b>  ');
     expect(names(l)![t]).toBe('Rồng bVàng/b');
-    l.setTeamName('u1', t, 'x'.repeat(40));
+    l.setTeamName(user, t, 'x'.repeat(40));
     expect(names(l)![t]!.length).toBe(16);
-    l.setTeamName('u1', t, null);
+    l.setTeamName(user, t, null);
     expect(names(l)).toBeUndefined();
   });
 
@@ -155,7 +160,7 @@ describe('Tên đội và đội trưởng', () => {
     const hostTeam = (l.view(l.roomOf('u1')!).seats.find((s) => s.pid === 'P1')!.seat % 2) as 0 | 1;
     const other = (1 - hostTeam) as 0 | 1;
     // khách vào ghế đầu của đội kia → là đội trưởng đội kia, không đổi được tên đội chủ phòng
-    if (mateOf(l) % 2 === hostTeam) l.moveSeat('u2', (other === 1 ? 1 : 0) as 0 | 1);
+    l.setTeamName('u1', hostTeam, 'Chủ');
     expect(() => l.setTeamName('u2', hostTeam, 'Lén đổi')).toThrow();
     l.setTeamName('u2', other, 'Đội Khách');
     expect(names(l)![other]).toBe('Đội Khách');
@@ -167,14 +172,14 @@ describe('Tên đội và đội trưởng', () => {
 
   it('không trùng tên giữa hai đội, khóa khi không phải sảnh, và tên đi vào meta trận', async () => {
     const l = await setup();
-    l.setTeamName('u1', 0, 'Sói');
-    const g = mateOf(l);
-    if (g % 2 === 0) l.moveSeat('u2', 1);
-    expect(() => l.setTeamName('u2', 1, 'sói')).toThrow(/trùng/);
-    l.setTeamName('u2', 1, 'Hổ');
+    const hs = l.view(l.roomOf('u1')!).seats.find((x) => x.pid === 'P1')!.seat % 2 as 0 | 1;
+    const os = (1 - hs) as 0 | 1;
+    l.setTeamName('u1', hs, 'Sói');
+    expect(() => l.setTeamName('u2', os, 'sói')).toThrow(/trùng/);
+    l.setTeamName('u2', os, 'Hổ');
     l.settings('u1', { teams: false });
     expect(names(l)).toBeUndefined(); // tắt 2v2 thì xóa tên
-    expect(() => l.setTeamName('u1', 0, 'Sói')).toThrow();
+    expect(() => l.setTeamName('u1', hs, 'Sói')).toThrow();
   });
 });
 
@@ -242,6 +247,7 @@ describe('Biểu tượng Tứ Linh của đội', () => {
     room2v2(l);
     l.join(guest, { inviteCode: l.roomOf('u1')!.inviteCode });
     const hostTeam = (l.view(l.roomOf('u1')!).seats.find((s) => s.pid === 'P1')!.seat % 2) as 0 | 1;
+    if (l.view(l.roomOf('u1')!).seats.find((s) => s.pid === 'P2')!.seat % 2 === hostTeam) l.moveSeat('u2', (hostTeam === 0 ? 1 : 0) as 0 | 1);
     l.setTeamEmblem('u1', hostTeam, 'bach_ho');
     expect(l.view(l.roomOf('u1')!).settings.teamEmblems![hostTeam]).toBe('bach_ho');
     expect(() => l.setTeamEmblem('u1', hostTeam, 'rong_den')).toThrow();
@@ -258,5 +264,63 @@ describe('Biểu tượng Tứ Linh của đội', () => {
     l.setTeamEmblem('u2', (1 - hostTeam) as 0 | 1, 'huyen_vu');
     l.setTeamEmblem('u1', hostTeam, null);
     expect(l.view(l.roomOf('u1')!).settings.teamEmblems).toEqual(hostTeam === 0 ? [null, 'huyen_vu'] : ['huyen_vu', null]);
+  });
+});
+
+describe('Đội trưởng: máy chọn ngẫu nhiên, có thể nhường', () => {
+  const caps = (l: L) => l.view(l.roomOf('u1')!).seats.filter((s) => s.captain).map((s) => s.pid);
+  const sameTeam = async () => {
+    const l = await lobby();
+    room2v2(l);
+    l.join(guest, { inviteCode: l.roomOf('u1')!.inviteCode });
+    const seatOf = (pid: string) => l.view(l.roomOf('u1')!).seats.find((s) => s.pid === pid)!.seat;
+    if (seatOf('P2') % 2 !== seatOf('P1') % 2) l.moveSeat('u2', ((seatOf('P1') + 2) % 4) as 0 | 1 | 2 | 3);
+    return l;
+  };
+
+  it('mỗi đội có đúng một đội trưởng là người thật; đội toàn máy thì không có', async () => {
+    const l = await lobby();
+    room2v2(l);
+    expect(caps(l)).toEqual(['P1']);
+    l.fillBots('u1', 'easy');
+    expect(caps(l)).toEqual(['P1']);
+  });
+
+  it('hai người cùng đội: máy chọn một trong hai, ngẫu nhiên giữa các lần chơi', async () => {
+    const seen = new Set<string>();
+    for (let i = 0; i < 40 && seen.size < 2; i++) {
+      const l = await sameTeam();
+      expect(caps(l)).toHaveLength(1);
+      seen.add(caps(l)[0]!);
+    }
+    expect([...seen].sort()).toEqual(['P1', 'P2']);
+  }, 60_000);
+
+  it('đội trưởng nhường được cho đồng đội; người không phải đội trưởng thì không', async () => {
+    const l = await sameTeam();
+    const cap = caps(l)[0]!;
+    const [capUser, otherUser, otherPid] = cap === 'P1' ? ['u1', 'u2', 'P2'] : ['u2', 'u1', 'P1'];
+    const team = (l.view(l.roomOf('u1')!).seats.find((s) => s.pid === cap)!.seat % 2) as 0 | 1;
+    expect(() => l.setCaptain(otherUser, team, cap)).toThrow(/đội trưởng/);
+    expect(() => l.setCaptain(capUser, team, cap)).toThrow(); // không tự nhường cho mình
+    l.setCaptain(capUser, team, otherPid);
+    expect(caps(l)).toEqual([otherPid]);
+    // đội trưởng cũ mất quyền
+    expect(() => l.setTeamName(capUser, team, 'Cũ')).toThrow(/đội trưởng/);
+    l.setTeamName(otherUser, team, 'Mới');
+    l.setTeamEmblem(otherUser, team, 'bach_ho');
+    expect(l.view(l.roomOf('u1')!).settings.teamNames![team]).toBe('Mới');
+  });
+
+  it('đội trưởng rời đội thì máy chọn người còn lại; xáo đội thì chọn lại', async () => {
+    const l = await sameTeam();
+    const cap = caps(l)[0]!;
+    const capUser = cap === 'P1' ? 'u1' : 'u2';
+    const stay = cap === 'P1' ? 'P2' : 'P1';
+    if (capUser === 'u1') { l.moveSeat('u1', 1); } else { l.moveSeat('u2', 1); }
+    // người rời sang đội kia thành đội trưởng đội đó; đội cũ còn đúng một người
+    expect(new Set(caps(l))).toEqual(new Set([cap, stay]));
+    l.shuffleSeats('u1');
+    expect(caps(l).length).toBeGreaterThan(0);
   });
 });

@@ -31,7 +31,7 @@ export const openapi = {
     description:
       'API HTTP cho tài khoản khách, khôi phục hồ sơ, thiết bị và lịch sử trận.\n\n' +
       '**Phòng và trận đấu chạy qua Socket.IO, không nằm ở đây.** Kết nối bằng `io(url, { auth: { token: accessToken } })`. ' +
-      'Sự kiện client gửi: `room:create`, `room:join`, `room:leave`, `room:list`, `room:settings`, `room:addBot`, `room:kick`, `room:swap`, `room:shuffle`, `room:fillBots`, `room:character`, `room:outfit`, `room:color`, `room:teamName`, `room:teamEmblem`, `ping:send`, `room:ready`, `room:start`, `room:rematch`, `game:action`, `match:resync`, `chat:send`, `emote:send`. ' +
+      'Sự kiện client gửi: `room:create`, `room:join`, `room:leave`, `room:list`, `room:settings`, `room:addBot`, `room:kick`, `room:swap`, `room:shuffle`, `room:fillBots`, `room:character`, `room:outfit`, `room:color`, `room:teamName`, `room:teamEmblem`, `room:captain`, `ping:send`, `room:ready`, `room:start`, `room:rematch`, `game:action`, `match:resync`, `chat:send`, `emote:send`. ' +
       'Schema đầy đủ: `packages/protocol`.\n\n' +
       '**Đăng nhập:** `POST /api/guest` trả `accessToken` và đặt cookie httpOnly `ccn_rt` (refresh). Bấm **Authorize** và dán `accessToken` để thử các route cần đăng nhập. ' +
       'Mọi lỗi có dạng `{ ok: false, code, message }`. Rate limit: 300 yêu cầu/phút/IP, các route khôi phục chặt hơn.',

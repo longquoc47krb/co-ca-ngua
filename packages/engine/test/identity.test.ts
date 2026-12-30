@@ -71,7 +71,7 @@ describe('danh tính đội', () => {
   it('màu hỏng bị loại, về mặc định', () => expect(buildIdentities([{ seat: 0, color: 'zzz' }], {})[0].playerColor).toBeNull());
 });
 
-import { cleanTeamName, teamCaptainSeat } from '../src';
+import { cleanTeamName } from '../src';
 describe('tên đội, đội trưởng', () => {
   it('cleanTeamName làm sạch và giới hạn độ dài', () => {
     expect(cleanTeamName('  A   B ')).toBe('A B');
@@ -79,12 +79,6 @@ describe('tên đội, đội trưởng', () => {
     expect(cleanTeamName('   ')).toBeNull();
     expect(cleanTeamName(5)).toBeNull();
     expect([...cleanTeamName('á'.repeat(30))!]).toHaveLength(16);
-  });
-  it('đội trưởng là người thật ngồi ghế thấp nhất của đội', () => {
-    const seats = [{ seat: 0, kind: 'bot' }, { seat: 1, kind: 'human' }, { seat: 2, kind: 'human' }, { seat: 3, kind: 'human' }];
-    expect(teamCaptainSeat(seats, 0)).toBe(2);
-    expect(teamCaptainSeat(seats, 1)).toBe(1);
-    expect(teamCaptainSeat([{ seat: 0, kind: 'bot' }, { seat: 2, kind: 'bot' }], 0)).toBeNull();
   });
 });
 

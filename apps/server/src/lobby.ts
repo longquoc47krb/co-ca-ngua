@@ -1,6 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import type { RoomSettings, RoomStatus, RoomView } from '@ccn/protocol';
-import { CHARACTERS, ENGINE_VERSION, RULE_PRESETS, THEMES, contentHash, findOutfit, normalizeHex, cleanTeamName, teamCaptainSeat, PING_KINDS, TEAMS, TEAM_ORDER, teamLayoutProblem, outfitColorId, ruleConfig, type BotLevel, type RulePreset, type Seat, arenaId } from '@ccn/engine';
+import { CHARACTERS, ENGINE_VERSION, RULE_PRESETS, THEMES, contentHash, findOutfit, normalizeHex, cleanTeamName, PING_KINDS, TEAMS, TEAM_ORDER, teamLayoutProblem, outfitColorId, ruleConfig, type BotLevel, type RulePreset, type Seat, arenaId } from '@ccn/engine';
 import { config } from './config.js';
 import { MatchRuntime, type Emitter, type MatchResult, type MatchSeat, type RestoreData } from './match.js';
 import type { LiveMatchRow, Store } from './store.js';
@@ -38,6 +38,10 @@ export interface Room {
   match?: MatchRuntime;
   rematch: Set<string>;
   createdAt: number;
+  /** đội trưởng mỗi đội (userId), máy chọn ngẫu nhiên và có thể nhường; chỉ có ở 2v2 */
+  captains?: [string | null, string | null];
+  /** số người thật mỗi đội ở lần chọn đội trưởng trước (để biết khi đội vừa đủ hai người) */
+  capHumans?: [number, number];
 }
 
 /** Dữ liệu lưu cho một trận đang chơi (T505). Đổi hình dạng thì tăng `v`. */
@@ -106,13 +110,52 @@ export class Lobby {
       matchId: room.match?.id ?? null,
       seats: room.slots.map((s, seat) =>
         s
-          ? { seat, kind: s.kind, pid: s.pid, name: s.name, level: s.kind === 'bot' ? s.level : undefined, character: room.settings.characters ? s.character : undefined, outfit: s.outfit, color: s.color, ready: s.ready, online: s.online }
+          ? { seat, kind: s.kind, pid: s.pid, name: s.name, level: s.kind === 'bot' ? s.level : undefined, character: room.settings.characters ? s.character : undefined, outfit: s.outfit, color: s.color, captain: room.settings.teams && room.captains?.[seat % 2] === s.userId ? true : undefined, ready: s.ready, online: s.online }
           : { seat, empty: this.allowedSeats(room).includes(seat as Seat) ? 'open' : 'closed' },
       ),
     };
   }
   private allowedSeats(room: Room): Seat[] { return SEAT_ORDER.slice(0, room.settings.maxPlayers); }
-  private push(room: Room) { this.hooks.toRoom(room.id, 'room:state', this.view(room)); }
+  private push(room: Room) {
+    this.fixCaptains(room);
+    this.hooks.toRoom(room.id, 'room:state', this.view(room));
+  }
+
+  /**
+   * Mỗi đội 2v2 có đúng một đội trưởng là người thật trong đội. Đội trưởng cũ còn trong đội thì giữ; mất (rời, đổi đội, bị mời ra)
+   * thì máy chọn ngẫu nhiên một người thật còn lại; không còn người thật thì để trống.
+   */
+  private fixCaptains(room: Room) {
+    if (!room.settings.teams) { room.captains = undefined; room.capHumans = undefined; return; }
+    const caps: [string | null, string | null] = room.captains ?? [null, null];
+    const before = room.capHumans ?? [0, 0];
+    const now: [number, number] = [0, 0];
+    for (const t of [0, 1] as const) {
+      const humans = room.slots.filter((s): s is Slot => !!s && s.kind === 'human' && !!s.userId && s.seat % 2 === t);
+      now[t] = humans.length;
+      const keep = !!caps[t] && humans.some((h) => h.userId === caps[t]);
+      // đội vừa đủ hai người thật mà chưa ai đặt tên/biểu tượng: máy chọn lại ngẫu nhiên giữa hai người cho công bằng
+      const formed = humans.length === 2 && before[t] < 2 && !room.settings.teamNames?.[t] && !room.settings.teamEmblems?.[t];
+      if (keep && !formed) continue;
+      caps[t] = humans.length ? humans[randomInt(humans.length)].userId! : null;
+    }
+    room.captains = caps;
+    room.capHumans = now;
+  }
+
+  /** Nhường chức đội trưởng cho một người thật cùng đội. Chỉ đội trưởng hiện tại. */
+  setCaptain(userId: string, team: 0 | 1, pid: string) {
+    const room = this.roomOf(userId);
+    if (!room) throw new LobbyError('ROOM_NOT_FOUND', 'Bạn chưa ở trong phòng');
+    if (room.status !== 'LOBBY') throw new LobbyError('ROOM_BUSY', 'Đội trưởng đã khóa khi trận bắt đầu');
+    if (!room.settings.teams) throw new LobbyError('ILLEGAL_ACTION', 'Chỉ có đội trưởng ở chế độ 2v2');
+    if (room.captains?.[team] !== userId) throw new LobbyError('NOT_CAPTAIN', 'Chỉ đội trưởng mới nhường được chức này');
+    const target = room.slots.find((s) => s?.pid === pid && s.kind === 'human' && s.seat % 2 === team);
+    if (!target?.userId || target.userId === userId) throw new LobbyError('ILLEGAL_ACTION', 'Chỉ nhường được cho người thật cùng đội');
+    room.captains![team] = target.userId;
+    this.push(room);
+  }
+
 
   list(mode?: string, page = 0) {
     const open = [...this.rooms.values()].filter(
@@ -303,9 +346,7 @@ export class Lobby {
     if (!room) throw new LobbyError('ROOM_NOT_FOUND', 'Bạn chưa ở trong phòng');
     if (room.status !== 'LOBBY') throw new LobbyError('ROOM_BUSY', 'Tên đội đã khóa khi trận bắt đầu');
     if (!room.settings.teams) throw new LobbyError('ILLEGAL_ACTION', 'Chỉ đặt tên đội ở chế độ 2v2');
-    const mine = room.slots.find((s) => s?.userId === userId);
-    const captain = teamCaptainSeat(room.slots.filter((s): s is Slot => !!s), team);
-    if (!mine || captain === null || mine.seat !== captain) throw new LobbyError('NOT_CAPTAIN', 'Chỉ đội trưởng mới đổi được tên đội');
+    if (room.captains?.[team] !== userId) throw new LobbyError('NOT_CAPTAIN', 'Chỉ đội trưởng mới đổi được tên đội');
     const clean = name === null ? null : cleanTeamName(name);
     if (name !== null && name.trim() && !clean) throw new LobbyError('ILLEGAL_ACTION', 'Tên đội không hợp lệ');
     const names: [string | null, string | null] = [...(room.settings.teamNames ?? [null, null])] as [string | null, string | null];
@@ -322,9 +363,7 @@ export class Lobby {
     if (!room) throw new LobbyError('ROOM_NOT_FOUND', 'Bạn chưa ở trong phòng');
     if (room.status !== 'LOBBY') throw new LobbyError('ROOM_BUSY', 'Biểu tượng đội đã khóa khi trận bắt đầu');
     if (!room.settings.teams) throw new LobbyError('ILLEGAL_ACTION', 'Chỉ chọn biểu tượng đội ở chế độ 2v2');
-    const mine = room.slots.find((s) => s?.userId === userId);
-    const captain = teamCaptainSeat(room.slots.filter((s): s is Slot => !!s), team);
-    if (!mine || captain === null || mine.seat !== captain) throw new LobbyError('NOT_CAPTAIN', 'Chỉ đội trưởng mới chọn được biểu tượng đội');
+    if (room.captains?.[team] !== userId) throw new LobbyError('NOT_CAPTAIN', 'Chỉ đội trưởng mới chọn được biểu tượng đội');
     if (emblem !== null && !Object.hasOwn(TEAMS, emblem)) throw new LobbyError('ILLEGAL_ACTION', 'Biểu tượng không hợp lệ');
     const cur: [string | null, string | null] = [...(room.settings.teamEmblems ?? [null, null])] as [string | null, string | null];
     // đội kia đang dùng danh tính nào (đã chọn hoặc mặc định) thì không chọn trùng
@@ -438,6 +477,7 @@ export class Lobby {
     for (const s of seats) room.slots[s] = null;
     // lấp đầy theo thứ tự ghế để vẫn đủ đội khi chưa đầy phòng
     people.forEach((p, i) => { const seat = order[i]; room.slots[seat] = { ...p, seat, ready: p.kind === 'bot', ...(p.kind === 'bot' ? { name: this.botName(p.level, seat) } : {}) }; });
+    room.captains = undefined; room.capHumans = undefined; // xáo đội thì máy chọn lại đội trưởng ngẫu nhiên
     this.push(room);
   }
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — Buff Thủy
+
+- Thủy Thế: hồi 4→3 lượt, tốn 40→35 (cấp 4: 34→30). `ENGINE_VERSION` 41. Trước buff Thủy thắng 43,0% trong 2v2; chưa đo lại với 2800 trận (đang chạy khi commit).
+- Vite: cho phép host `.onrender.com`, `.vercel.app` (dev và preview).
+
+## Unreleased — 2v2: đội trưởng ngẫu nhiên, nhường được
+
+- Server chọn ngẫu nhiên đội trưởng mỗi đội (người thật), có thể nhường cho đồng đội (`room:captain`, nút "Nhường đội trưởng"). Chỉ đội trưởng chọn logo Tứ Linh và đặt tên đội. Bỏ `teamCaptainSeat`. Thêm 4 test server.
+
 ## Unreleased — Cân bằng Băng và Mộc
 
 - Băng Vực: hồi 3→4 lượt, tốn 25→30 (cấp 3: 22→27). Cấm Địa (Mộc): hồi 4→3 lượt, tốn 35→30 (cấp 4: 32→27). `ENGINE_VERSION` 40. Đo trong 2v2: Băng 61,6%→55,0%, Mộc 43,1%→49,9%; Thủy giờ yếu nhất (43,0%). Xem `docs/design/TEAM_2V2_BALANCE.md` §5.

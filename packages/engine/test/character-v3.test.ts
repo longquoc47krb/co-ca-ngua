@@ -34,8 +34,8 @@ const use = (s: MatchState, target?: number, target2?: number) => apply(s, { typ
 
 describe('V3: bảng thông số', () => {
   it('hồi chiêu, giờ dùng và chi phí đúng cấu hình', () => {
-    const cd: Record<string, number> = { c01: 5, c02: 5, c03: 8, c04: 4, c05: 3, c06: 4, c07: 4, c08: 6 };
-    const cost: Record<string, number> = { c01: 40, c02: 40, c03: 50, c04: 30, c05: 30, c06: 30, c07: 40, c08: 60 };
+    const cd: Record<string, number> = { c01: 5, c02: 5, c03: 8, c04: 4, c05: 3, c06: 4, c07: 3, c08: 6 };
+    const cost: Record<string, number> = { c01: 40, c02: 40, c03: 50, c04: 30, c05: 30, c06: 30, c07: 35, c08: 60 };
     for (const [id, n] of Object.entries(cd)) {
       const skill = SKILLS[CHARACTERS[id].skill];
       expect(skill.activation.cooldownTurns, id).toBe(n);
@@ -258,7 +258,7 @@ describe('V4: Thủy — Nộ Hải / Thủy Ảnh', () => {
     const before = s.pieces[4].prog;
     const r = use(s, 4);
     expect(before - r.state.pieces[4].prog).toBe(5);
-    expect(r.state.cooldowns[0]).toBe(4);
+    expect(r.state.cooldowns[0]).toBe(3);
   });
   it('Thủy Ảnh: bị đá thì tới ô trống xa nhất trong 3 ô phía trước', () => {
     const s = use(setup('c07', { 0: 20, 4: sameTile(1, 17) }), 0).state;

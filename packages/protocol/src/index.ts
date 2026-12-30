@@ -52,6 +52,7 @@ export const clientMessages = {
   'room:outfit': z.object({ outfitId: z.string().max(64), seat: seat.optional() }),
   /** màu quân cá nhân #rrggbb; null = màu mặc định. `seat`: chủ phòng chọn cho ghế máy */
   'room:teamName': z.object({ team: z.union([z.literal(0), z.literal(1)]), name: z.string().max(64).nullable() }),
+  'room:captain': z.object({ team: z.union([z.literal(0), z.literal(1)]), pid: z.string().max(64) }),
   'room:teamEmblem': z.object({ team: z.union([z.literal(0), z.literal(1)]), emblem: z.enum(['thanh_long', 'bach_ho', 'chu_tuoc', 'huyen_vu']).nullable() }),
   'room:color': z.object({ color: z.string().max(9).nullable(), seat: seat.optional() }),
   'room:ready': z.object({ ready: z.boolean() }),
@@ -114,6 +115,8 @@ export interface RoomSeat {
   outfit?: string;
   /** màu quân cá nhân (#rrggbb), chỉ để hiển thị */
   color?: string;
+  /** đội trưởng của đội (2v2) */
+  captain?: boolean;
   ready?: boolean;
   online?: boolean;
   empty?: 'open' | 'closed';

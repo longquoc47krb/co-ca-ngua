@@ -9,10 +9,12 @@ export default defineConfig({
   server: {
     port: 5173,
     host: true,
+    allowedHosts: ['.onrender.com', '.vercel.app'],
     proxy: {
       '/api': { target, changeOrigin: true },
       '/socket.io': { target, ws: true, changeOrigin: true },
     },
   },
+  preview: { host: true, allowedHosts: ['.onrender.com', '.vercel.app'] },
   build: { chunkSizeWarningLimit: 900 },
 });

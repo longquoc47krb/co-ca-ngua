@@ -1,7 +1,7 @@
 import { FriendsButton } from '../Friends';
 import { friendAction, inviteLink, useFriends } from '../friendsStore';
 import { useEffect, useRef, useState } from 'react';
-import { CHARACTERS, TEAMS, TEAM_NAME_MAX, TEAM_ORDER, seatLooks, seatSlot, teamCaptainSeat, teamIdentityOf, teamLayoutProblem } from '@ccn/engine';
+import { CHARACTERS, TEAMS, TEAM_NAME_MAX, TEAM_ORDER, seatLooks, seatSlot, teamIdentityOf, teamLayoutProblem } from '@ccn/engine';
 import type { RoomSeat } from '@ccn/protocol';
 import { CharacterPicker } from '../CharacterPicker';
 import { HorseArt } from '../HorseArt';
@@ -97,6 +97,7 @@ export function Room() {
         <HorseArt seat={s.seat} value={s.outfit ?? ''} />
         <span className="card-tags">
           {host && <span className="tag">Chủ phòng</span>}
+          {settings.teams && s.captain && <span className="tag">👑 Đội trưởng</span>}
           {s.pid === profile.publicId && <span className="tag">Bạn</span>}
           <span className="tag">{s.kind === 'bot' ? `Máy · ${s.level === 'medium' ? 'Vừa' : 'Dễ'}` : s.online ? 'Trực tuyến' : 'Mất kết nối'}</span>
           {settings.characters && <span className="tag">{s.character ? CHARACTERS[s.character].name : 'Ngẫu nhiên'}</span>}
@@ -104,6 +105,7 @@ export function Room() {
         </span>
         <span className="card-actions">
           {s.kind === 'human' && s.pid && s.pid !== profile.publicId && !friendPids.includes(s.pid) && <button className="btn small" onClick={async () => { const r = await friendAction('friends:add', { pid: s.pid }); if (r.ok) say(r.relation === 'friend' ? `Đã kết bạn với ${s.name}` : `Đã gửi lời mời tới ${s.name}`); }}>Kết bạn</button>}
+          {settings.teams && !checking && s.kind === 'human' && s.pid && s.pid !== profile.publicId && mine?.captain && s.seat % 2 === mine.seat % 2 && <button className="btn small" aria-label={`Nhường đội trưởng cho ${s.name}`} onClick={() => call('room:captain', { team: (s.seat % 2) as 0 | 1, pid: s.pid })}>👑 Nhường đội trưởng</button>}
           {settings.teams && !checking && canSwap(s, s.seat ^ 1) && <button className="btn small" aria-label={`Đổi ${s.name} sang đội kia`} onClick={() => call('room:swap', { a: s.seat, b: s.seat ^ 1 })}>⇄ Đổi đội</button>}
           {settings.teams && !checking && canSwap(s, (s.seat + 2) % 4) && <button className="btn small" aria-label={`Đổi chỗ ${s.name} với đồng đội`} onClick={() => call('room:swap', { a: s.seat, b: (s.seat + 2) % 4 })}>⇅ Đổi vị trí</button>}
           {isHost && s.kind === 'bot' && !checking && <button className="btn small" aria-label={`Đổi áo ${s.name}`} onClick={() => setSheet({ wardrobe: s.seat })}><Glyph name="shirt" /> Đổi áo</button>}
@@ -146,10 +148,10 @@ export function Room() {
               const def = TEAMS[teamIdentityOf(t, settings.teamEmblems)];
               const members = [t, t + 2].map((n) => room.seats[n]);
               const youHere = members.some((m) => m.pid === profile.publicId);
-              const captain = teamCaptainSeat(room.seats, t);
+              const captain = room.seats.find((x) => x.captain && x.seat % 2 === t)?.seat ?? null;
               return (
                 <section key={def.name} className={`team-card t${t}`} style={{ ['--team' as string]: def.color, ['--teambg' as string]: def.uiBackground }} aria-label={def.name}>
-                  <header><TeamEmblemPicker team={t} value={settings.teamEmblems?.[t] ?? null} other={teamIdentityOf(1 - t, settings.teamEmblems)} canEdit={captain !== null && room.seats[captain].pid === profile.publicId && !checking} onPick={(emblem) => call('room:teamEmblem', { team: t, emblem })} /><TeamNameField team={t} fallback={def.name} value={settings.teamNames?.[t] ?? null} canEdit={captain !== null && room.seats[captain].pid === profile.publicId && !checking} onSave={(name) => call('room:teamName', { team: t, name })} />{captain !== null && <span className="tag" title="Đội trưởng: người thật ngồi ghế đầu của đội, được đổi tên đội">👑 {room.seats[captain].name}</span>}{youHere && <span className="tag">Đội của bạn</span>}<small>{members.filter((m) => m.kind).length}/2</small></header>
+                  <header><TeamEmblemPicker team={t} value={settings.teamEmblems?.[t] ?? null} other={teamIdentityOf(1 - t, settings.teamEmblems)} canEdit={captain !== null && room.seats[captain].pid === profile.publicId && !checking} onPick={(emblem) => call('room:teamEmblem', { team: t, emblem })} /><TeamNameField team={t} fallback={def.name} value={settings.teamNames?.[t] ?? null} canEdit={captain !== null && room.seats[captain].pid === profile.publicId && !checking} onSave={(name) => call('room:teamName', { team: t, name })} />{captain !== null && <span className="tag" title="Đội trưởng (máy chọn ngẫu nhiên, có thể nhường): chọn logo và tên đội">👑 {room.seats[captain].name}</span>}{youHere && <span className="tag">Đội của bạn</span>}<small>{members.filter((m) => m.kind).length}/2</small></header>
                   <ul className="seat-cards">{members.map((s) => <li key={s.seat} className={cardClass(s)}>{seatCard(s)}</li>)}</ul>
                 </section>
               );

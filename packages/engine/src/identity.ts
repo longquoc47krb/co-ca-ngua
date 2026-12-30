@@ -22,11 +22,6 @@ export interface PlayerIdentity {
 
 export const symbolOfSeat = (seat: number): string => PLAYER_SYMBOLS[seat % PLAYER_SYMBOLS.length];
 
-/** Đội trưởng = người thật ngồi ghế thấp nhất của đội (A1 / B1, nếu ghế đó là máy thì người kế). Suy ra từ chỗ ngồi, không lưu thêm. */
-export function teamCaptainSeat(seats: readonly { seat: number; kind?: string }[], team: number): number | null {
-  const humans = seats.filter((s) => s.kind === 'human' && s.seat % 2 === team).map((s) => s.seat).sort((a, b) => a - b);
-  return humans.length ? humans[0] : null;
-}
 export const TEAM_NAME_MAX = 16;
 /** Tên đội do người chơi đặt: bỏ ký tự điều khiển và < > ; gộp khoảng trắng; tối đa 16 ký tự. Rỗng → null (dùng tên mặc định). */
 export function cleanTeamName(input: unknown): string | null {

@@ -128,6 +128,7 @@ export function setupSockets(io: Server, store: Store) {
     on('room:kick', (d, ack) => { lobby.kick(userId, d.seat); ack({ ok: true }); });
     on('room:character', (d, ack) => { lobby.setCharacter(userId, d.characterId); ack({ ok: true }); });
     on('room:teamName', (d, ack) => { lobby.setTeamName(userId, d.team, d.name); ack({ ok: true }); });
+    on('room:captain', (d, ack) => { lobby.setCaptain(userId, d.team, d.pid); ack({ ok: true }); });
     on('room:teamEmblem', (d, ack) => { lobby.setTeamEmblem(userId, d.team, d.emblem); ack({ ok: true }); });
     on('room:color', (d, ack) => { lobby.setColor(userId, d.color, d.seat); ack({ ok: true }); });
     on('room:outfit', (d, ack) => { lobby.setOutfit(userId, d.outfitId, d.seat); ack({ ok: true }); });
